@@ -24,6 +24,7 @@ import {
   calibrationsKey,
   combinedButtonImageIntensityKey,
   declinedPlayUpdateKey,
+  pendingPlayUpdateKey,
   lastExportedAdvancedTargetKey,
   lastExportedModeKey,
   lastImageDiskCacheClearAtKey,
@@ -160,6 +161,22 @@ export function usePlayUpdatePreferences() {
   const [declinedVersion, setDeclinedVersion] = useMMKVString(declinedPlayUpdateKey, storage);
   const [announcement] = useMMKVString(releaseAnnouncementKey, storage);
   return { declinedVersion, setDeclinedVersion, announcementAcknowledged: announcement === activeReleaseAnnouncementId };
+}
+
+export function savePendingPlayUpdate(version: number) {
+  if (Number.isSafeInteger(version) && version > 0) storage.set(pendingPlayUpdateKey, String(version));
+}
+
+export function clearPendingPlayUpdate() {
+  storage.remove(pendingPlayUpdateKey);
+}
+
+export function hasCompletedPlayUpdate(installedVersion: string | null): boolean {
+  const target = storage.getString(pendingPlayUpdateKey);
+  if (!target || !installedVersion || !/^\d+$/.test(target) || !/^\d+$/.test(installedVersion)) return false;
+  const expected = Number(target);
+  const installed = Number(installedVersion);
+  return Number.isSafeInteger(expected) && expected > 0 && Number.isSafeInteger(installed) && installed >= expected;
 }
 
 export function loadSeenHelp(): SavedSeenHelp {

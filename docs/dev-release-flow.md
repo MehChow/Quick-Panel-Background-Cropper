@@ -273,13 +273,15 @@ identity and a tester account that has acquired the app from Google Play.
    it to the same track and wait until it is available to the tester. Keep both
    user-visible versions at 1.7.5 for this experiment. Do not promote either
    candidate to Production.
-3. Open the installed baseline and check the update dialog. Closing Play's
+3. Open the installed baseline and check the update dialog. The offer stays
+   visible without a spinner while Play's confirmation is open. Closing Play's
    confirmation returns to the dialog; Postpone suppresses that version on
    later launches. A subsequent higher-code candidate should be offered again.
 4. Accept the update. Confirm that the dialog blocks the app during the
    download, progress is shown when available, and the app installs and
-   restarts after download. If possible, test a failed download and relaunch
-   during download. Inspect the Play dialog's What's new content.
+   restarts after download. Confirm the update-success dialog appears once,
+   before any pending release announcement. If possible, test a failed download
+   and relaunch during download. Inspect the Play dialog's What's new content.
 5. For a later real release, use a new release version and a version code
    higher than every candidate already uploaded, and follow the regular release
    process. Preserve the upload confirmation and avoid publishing the test

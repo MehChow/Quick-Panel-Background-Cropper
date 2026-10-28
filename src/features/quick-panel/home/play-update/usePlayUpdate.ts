@@ -1,7 +1,7 @@
 import { usePathname } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
-import { usePlayUpdatePreferences } from "../../store/storage";
+import { clearPendingPlayUpdate, savePendingPlayUpdate, usePlayUpdatePreferences } from "../../store/storage";
 import { playUpdate, type PlayUpdateState } from "./play-update-native";
 
 export function usePlayUpdate() {
@@ -16,6 +16,7 @@ export function usePlayUpdate() {
   const statusRef = useRef(0);
   const completing = useRef(false);
   const ignoreCanceled = useRef(false);
+  const attemptInFlight = useRef(false);
   const revision = useRef(0);
   const offeredVersion = useRef<number | null>(null);
   const declinedRef = useRef(declinedVersion);
@@ -35,6 +36,7 @@ export function usePlayUpdate() {
     revision.current += 1;
     statusRef.current = status;
     if ([1, 2, 3, 11].includes(status)) {
+      if (attemptInFlight.current && offeredVersion.current !== null) savePendingPlayUpdate(offeredVersion.current);
       setBusy(true);
       setError(false);
       if (state && state.totalBytes > 0) setProgress(Math.round(100 * state.bytesDownloaded / state.totalBytes));
@@ -84,6 +86,7 @@ export function usePlayUpdate() {
   }, [focused]);
 
   const decline = () => {
+    clearPendingPlayUpdate();
     if (offeredVersion.current !== null) {
       declinedRef.current = String(offeredVersion.current);
       setDeclinedVersion(declinedRef.current);
@@ -94,15 +97,20 @@ export function usePlayUpdate() {
     if (!playUpdate || starting) return;
     if (error && statusRef.current === 11) { await complete(); return; }
     ignoreCanceled.current = false;
+    attemptInFlight.current = true;
     setStarting(true); setError(false);
     const result = await playUpdate.start().catch(() => "failed" as const);
+    attemptInFlight.current = false;
     setStarting(false);
-    if (result === "accepted" && statusRef.current !== 5 && statusRef.current !== 6) setBusy(true);
+    if (result === "accepted") {
+      if (offeredVersion.current !== null) savePendingPlayUpdate(offeredVersion.current);
+      if (statusRef.current !== 5 && statusRef.current !== 6) setBusy(true);
+    }
     if (result === "failed") { setBusy(false); setError(true); }
     if (result === "declined") { ignoreCanceled.current = true; setBusy(false); setError(false); }
   };
   return {
-    busy: busy || starting, checked, decline, error, progress, start,
+    busy, starting, checked, decline, error, progress, start,
     showOffer: focused && version !== null && String(version) !== declinedVersion && announcementAcknowledged && !busy && !starting && !error,
     showDialog: announcementAcknowledged && (busy || starting || error || (focused && version !== null && String(version) !== declinedVersion)),
   };

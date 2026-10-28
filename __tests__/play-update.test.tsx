@@ -1,5 +1,5 @@
 import { usePlayUpdate } from "@/features/quick-panel/home/play-update/usePlayUpdate";
-import { acknowledgeReleaseAnnouncement, activeReleaseAnnouncementId } from "@/features/quick-panel/store/storage";
+import { acknowledgeReleaseAnnouncement, activeReleaseAnnouncementId, hasCompletedPlayUpdate } from "@/features/quick-panel/store/storage";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 
 const mockCheck = jest.fn();
@@ -75,6 +75,33 @@ it("returns to the offer after cancellation of the Play confirmation", async () 
   first.unmount();
   const second = renderHook(() => usePlayUpdate());
   await waitFor(() => expect(second.result.current.showOffer).toBe(true));
+});
+
+it("keeps the offer without a spinner while waiting for Play confirmation", async () => {
+  let resolveStart: (value: "accepted" | "declined" | "failed") => void = () => {};
+  mockStart.mockImplementation(() => new Promise(resolve => { resolveStart = resolve; }));
+  const hook = renderHook(() => usePlayUpdate());
+  await waitFor(() => expect(hook.result.current.showOffer).toBe(true));
+  act(() => { void hook.result.current.start(); });
+  expect(hook.result.current.starting).toBe(true);
+  expect(hook.result.current.busy).toBe(false);
+  expect(hook.result.current.showDialog).toBe(true);
+  expect(hasCompletedPlayUpdate("42")).toBe(false);
+  await act(async () => { resolveStart("accepted"); });
+  expect(hook.result.current.busy).toBe(true);
+  expect(hasCompletedPlayUpdate("41")).toBe(false);
+  expect(hasCompletedPlayUpdate("42")).toBe(true);
+  expect(hasCompletedPlayUpdate("43")).toBe(true);
+});
+
+it("clears the pending success when a failed update is postponed", async () => {
+  mockStart.mockResolvedValue("accepted");
+  const hook = renderHook(() => usePlayUpdate());
+  await waitFor(() => expect(hook.result.current.showOffer).toBe(true));
+  await act(async () => { await hook.result.current.start(); });
+  act(() => mockListener?.({ status: 5, bytesDownloaded: 0, totalBytes: 100 }));
+  act(() => hook.result.current.decline());
+  expect(hasCompletedPlayUpdate("42")).toBe(false);
 });
 
 it("defers a late offer until returning home", async () => {

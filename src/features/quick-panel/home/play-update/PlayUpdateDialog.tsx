@@ -13,10 +13,11 @@ interface PlayUpdateDialogProps {
   progress: number | null;
   onPostpone: () => void;
   onUpdate: () => void;
+  actionsDisabled?: boolean;
   onClosePreview?: () => void;
 }
 
-export function PlayUpdateDialog({ open, state, progress, onPostpone, onUpdate, onClosePreview }: PlayUpdateDialogProps) {
+export function PlayUpdateDialog({ open, state, progress, onPostpone, onUpdate, onClosePreview, actionsDisabled = false }: PlayUpdateDialogProps) {
   const { t } = useTranslation();
   return (
     <AlertDialog open={open} onOpenChange={() => {}}>
@@ -33,10 +34,10 @@ export function PlayUpdateDialog({ open, state, progress, onPostpone, onUpdate, 
           </View>
         ) : (
           <AlertDialogFooter>
-            <AlertDialogCancel onPress={onPostpone} className="border-0">
+            <AlertDialogCancel onPress={onPostpone} disabled={actionsDisabled} className="border-0">
               <Text className="text-sm font-medium text-white">{t("playUpdate.notNow")}</Text>
             </AlertDialogCancel>
-            <AlertDialogAction onPress={onUpdate} className="bg-white">
+            <AlertDialogAction onPress={onUpdate} disabled={actionsDisabled} className="bg-white">
               <Text className="text-sm font-medium text-black">{t(state === "error" ? "playUpdate.retry" : "playUpdate.update")}</Text>
             </AlertDialogAction>
           </AlertDialogFooter>

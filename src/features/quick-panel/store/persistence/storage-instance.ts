@@ -8,6 +8,7 @@ export const lastExportedAdvancedTargetKey =
 export const seenHelpKey = "quick-panel.seen-help";
 export const releaseAnnouncementKey = "quick-panel.acknowledged-release-announcement";
 export const declinedPlayUpdateKey = "quick-panel.declined-play-update";
+export const pendingPlayUpdateKey = "quick-panel.pending-play-update";
 export const combinedButtonImageIntensityKey =
   "quick-panel.combined-button-image-intensity";
 export const snapSensitivityKey = "quick-panel.snap-sensitivity";

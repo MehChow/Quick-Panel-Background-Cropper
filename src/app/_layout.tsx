@@ -1,6 +1,5 @@
 import { runColdStartCacheMaintenance } from "@/features/quick-panel/cache/cache-maintenance";
-import { PlayUpdateHost } from "@/features/quick-panel/home/play-update/PlayUpdateHost";
-import { ReleaseAnnouncementHost } from "@/features/quick-panel/release/ReleaseAnnouncementHost";
+import { UpdateDialogCoordinator } from "@/features/quick-panel/home/play-update/UpdateDialogCoordinator";
 import { AppGradientBackground } from "@/features/quick-panel/shared/AppGradientBackground";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { Stack } from "expo-router";
@@ -37,8 +36,7 @@ export default function RootLayout() {
               }}
             />
           </View>
-          <ReleaseAnnouncementHost />
-          <PlayUpdateHost />
+          <UpdateDialogCoordinator />
         </BottomSheetModalProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

@@ -8,7 +8,7 @@ import {
 } from "./ReleaseAnnouncementContent";
 import { ReleaseAnnouncementDialog } from "./ReleaseAnnouncementDialog";
 
-export function ReleaseAnnouncementHost() {
+export function ReleaseAnnouncementHost({ blocked = false }: { blocked?: boolean }) {
   const [isOpen, setIsOpen] = useState(
     () => loadAcknowledgedReleaseAnnouncement() !== activeReleaseAnnouncement.id,
   );
@@ -22,7 +22,7 @@ export function ReleaseAnnouncementHost() {
     <ReleaseAnnouncementDialog
       descriptor={activeReleaseAnnouncement}
       onDismiss={acknowledge}
-      open={isOpen}
+      open={isOpen && !blocked}
     />
   );
 }
