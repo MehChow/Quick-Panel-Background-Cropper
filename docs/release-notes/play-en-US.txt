@@ -1,2 +1,3 @@
 • Large images now resize to a maximum of 2048 pixels on the longest edge to reduce memory use.
 • Added 4 custom button icons: Dark mode, Sound, Vibrate, and Mute.
+• Improved the in-app update prompt and download experience.

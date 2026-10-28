@@ -4,107 +4,106 @@ import { AppState } from "react-native";
 import { usePlayUpdatePreferences } from "../../store/storage";
 import { playUpdate, type PlayUpdateState } from "./play-update-native";
 
-const pending = 1;
-const downloading = 2;
-const installing = 3;
-const failed = 5;
-const canceled = 6;
-const downloaded = 11;
-
 export function usePlayUpdate() {
   const focused = usePathname() === "/";
-  const { declinedVersion: declined, setDeclinedVersion: setDeclined, announcementAcknowledged } = usePlayUpdatePreferences();
+  const { declinedVersion, setDeclinedVersion, announcementAcknowledged } = usePlayUpdatePreferences();
   const [version, setVersion] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState(false);
-  const [starting, setStarting] = useState(false);
   const [checked, setChecked] = useState(!playUpdate);
+  const [starting, setStarting] = useState(false);
+  const statusRef = useRef(0);
   const completing = useRef(false);
-  const suppressOffer = useRef(false);
-  const lastStatus = useRef(0);
+  const ignoreCanceled = useRef(false);
+  const revision = useRef(0);
+  const offeredVersion = useRef<number | null>(null);
+  const declinedRef = useRef(declinedVersion);
+  useEffect(() => { declinedRef.current = declinedVersion; }, [declinedVersion]);
 
-  useEffect(() => {
-    if (!focused) {
-      suppressOffer.current = false;
+  const complete = async () => {
+    if (!playUpdate || completing.current) return;
+    completing.current = true;
+    setBusy(true);
+    setError(false);
+    const success = await playUpdate.complete().catch(() => false);
+    if (!success) { completing.current = false; setBusy(false); setError(true); }
+  };
+
+  const handleStatus = (status: number, state?: PlayUpdateState) => {
+    if (status === 6 && ignoreCanceled.current) return;
+    revision.current += 1;
+    statusRef.current = status;
+    if ([1, 2, 3, 11].includes(status)) {
+      setBusy(true);
+      setError(false);
+      if (state && state.totalBytes > 0) setProgress(Math.round(100 * state.bytesDownloaded / state.totalBytes));
+      if (status === 11) void complete();
+    } else if (status === 5 || status === 6) {
+      setBusy(false);
+      setProgress(null);
+      setError(true);
     }
-  }, [focused]);
+  };
 
   useEffect(() => {
     if (!playUpdate) return;
     const update = playUpdate;
     let active = true;
-    const handleStatus = (status: number, state?: PlayUpdateState) => {
-      if (!active) return;
-      lastStatus.current = status;
-      if (status === pending || status === downloading || status === installing || status === downloaded) {
-        setBusy(true);
-        setVersion(null);
-        if (state && state.totalBytes > 0) setProgress(Math.round(100 * state.bytesDownloaded / state.totalBytes));
-      }
-      if (status === failed || status === canceled) {
-        setBusy(false);
-        setProgress(null);
-        setError(true);
-        suppressOffer.current = true;
-      }
-      if (status === downloaded && !completing.current) {
-        completing.current = true;
-        void update.complete().catch(() => false).then(success => {
-          if (!success && active) {
-            completing.current = false;
-            setBusy(false);
-            setError(true);
-          }
-        });
-      }
-    };
     const check = async () => {
+      const before = revision.current;
       const info = await update.check().catch(() => null);
       if (!active) return;
       setChecked(true);
-      if (!info) return;
-      handleStatus(info.status);
-      if (info.available && info.status !== pending && info.status !== downloading && info.status !== installing && info.status !== downloaded && !suppressOffer.current && String(info.versionCode) !== declined) {
-        setError(false);
-        setVersion(info.versionCode);
-      }
+      if (!info || before !== revision.current) return;
+      if (info.versionCode > 0) { offeredVersion.current = info.versionCode; setVersion(info.versionCode); }
+      if ([1, 2, 3, 11].includes(info.status) || ([5, 6].includes(info.status) && String(info.versionCode) !== declinedRef.current)) handleStatus(info.status);
+      else if (!info.available) setVersion(null);
     };
     const subscription = update.addListener("onUpdateState", state => handleStatus(state.status, state));
-    if (focused) void check();
-    const appState = AppState.addEventListener("change", state => {
-      if (state === "active" && focused) void check();
-    });
+    void check();
+    const appState = AppState.addEventListener("change", state => { if (state === "active") void check(); });
     return () => { active = false; subscription.remove(); appState.remove(); };
-  }, [declined, focused]);
+    // The listener must survive route changes and preference updates.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!focused || !checked || !playUpdate || busy || starting || error) return;
+    let active = true;
+    const before = revision.current;
+    void playUpdate.check().then(info => {
+      if (!active || !info || before !== revision.current) return;
+      if (info.versionCode > 0) { offeredVersion.current = info.versionCode; setVersion(info.versionCode); }
+      if ([1, 2, 3, 11].includes(info.status) || ([5, 6].includes(info.status) && String(info.versionCode) !== declinedRef.current)) handleStatus(info.status);
+      else if (!info.available) setVersion(null);
+    }).catch(() => {});
+    return () => { active = false; };
+    // A fresh check is needed when returning home.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focused]);
 
   const decline = () => {
-    if (version !== null) setDeclined(String(version));
-    setVersion(null);
+    if (offeredVersion.current !== null) {
+      declinedRef.current = String(offeredVersion.current);
+      setDeclinedVersion(declinedRef.current);
+    }
+    setVersion(null); setBusy(false); setError(false);
   };
   const start = async () => {
-    if (!playUpdate || version === null || starting) return;
-    const offeredVersion = version;
-    setStarting(true);
-    setVersion(null);
+    if (!playUpdate || starting) return;
+    if (error && statusRef.current === 11) { await complete(); return; }
+    ignoreCanceled.current = false;
+    setStarting(true); setError(false);
     const result = await playUpdate.start().catch(() => "failed" as const);
     setStarting(false);
-    if (result === "declined") {
-      setDeclined(String(offeredVersion));
-      setVersion(null);
-      setBusy(false);
-      setError(false);
-    }
-    if (result === "accepted" && lastStatus.current !== failed && lastStatus.current !== canceled) setBusy(true);
-    if (result === "failed") { setBusy(false); setError(true); suppressOffer.current = true; }
+    if (result === "accepted" && statusRef.current !== 5 && statusRef.current !== 6) setBusy(true);
+    if (result === "failed") { setBusy(false); setError(true); }
+    if (result === "declined") { ignoreCanceled.current = true; setBusy(false); setError(false); }
   };
-
   return {
-    busy: busy || starting || !checked,
-    decline,
-    error,
-    progress,
-    showOffer: focused && version !== null && String(version) !== declined && announcementAcknowledged && !busy && !starting,
-    start,
+    busy: busy || starting, checked, decline, error, progress, start,
+    showOffer: focused && version !== null && String(version) !== declinedVersion && announcementAcknowledged && !busy && !starting && !error,
+    showDialog: announcementAcknowledged && (busy || starting || error || (focused && version !== null && String(version) !== declinedVersion)),
   };
 }

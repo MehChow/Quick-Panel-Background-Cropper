@@ -1,4 +1,5 @@
 import { runColdStartCacheMaintenance } from "@/features/quick-panel/cache/cache-maintenance";
+import { PlayUpdateHost } from "@/features/quick-panel/home/play-update/PlayUpdateHost";
 import { ReleaseAnnouncementHost } from "@/features/quick-panel/release/ReleaseAnnouncementHost";
 import { AppGradientBackground } from "@/features/quick-panel/shared/AppGradientBackground";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -11,6 +12,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import "../../global.css";
 import "../../i18next/i18next";
 
+void SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({
   duration: 500,
   fade: true,
@@ -36,6 +38,7 @@ export default function RootLayout() {
             />
           </View>
           <ReleaseAnnouncementHost />
+          <PlayUpdateHost />
         </BottomSheetModalProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

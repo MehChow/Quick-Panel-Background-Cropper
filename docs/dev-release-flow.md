@@ -273,11 +273,10 @@ identity and a tester account that has acquired the app from Google Play.
    it to the same track and wait until it is available to the tester. Keep both
    user-visible versions at 1.7.5 for this experiment. Do not promote either
    candidate to Production.
-3. Open the installed baseline and check the landing-screen notice. Verify
-   that dismissing it, or cancelling Play's confirmation, suppresses the same
-   version on later launches. A subsequent higher-code candidate should be
-   offered again.
-4. Accept the update. Confirm that Start customizing is disabled during the
+3. Open the installed baseline and check the update dialog. Closing Play's
+   confirmation returns to the dialog; Postpone suppresses that version on
+   later launches. A subsequent higher-code candidate should be offered again.
+4. Accept the update. Confirm that the dialog blocks the app during the
    download, progress is shown when available, and the app installs and
    restarts after download. If possible, test a failed download and relaunch
    during download. Inspect the Play dialog's What's new content.

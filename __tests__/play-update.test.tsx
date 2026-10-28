@@ -6,8 +6,9 @@ const mockCheck = jest.fn();
 const mockStart = jest.fn();
 const mockComplete = jest.fn();
 let mockListener: ((state: { status: number; bytesDownloaded: number; totalBytes: number }) => void) | undefined;
+let mockPathname = "/";
 
-jest.mock("expo-router", () => ({ usePathname: () => "/" }));
+jest.mock("expo-router", () => ({ usePathname: () => mockPathname }));
 jest.mock("@/features/quick-panel/home/play-update/play-update-native", () => ({
   playUpdate: {
     check: (...args: unknown[]) => mockCheck(...args),
@@ -22,6 +23,7 @@ jest.mock("@/features/quick-panel/home/play-update/play-update-native", () => ({
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockPathname = "/";
   const store = (globalThis as typeof globalThis & { __mmkvStore: Map<string, string> }).__mmkvStore;
   store.clear();
   acknowledgeReleaseAnnouncement(activeReleaseAnnouncementId);
@@ -62,15 +64,41 @@ it("unblocks customization after a download failure", async () => {
   expect(result.current.error).toBe(true);
 });
 
-it("records a cancellation of the Play confirmation", async () => {
+it("returns to the offer after cancellation of the Play confirmation", async () => {
   mockStart.mockResolvedValue("declined");
   const first = renderHook(() => usePlayUpdate());
   await waitFor(() => expect(first.result.current.showOffer).toBe(true));
   await act(async () => { await first.result.current.start(); });
+  expect(first.result.current.showOffer).toBe(true);
+  act(() => mockListener?.({ status: 6, bytesDownloaded: 0, totalBytes: 0 }));
+  expect(first.result.current.showOffer).toBe(true);
   first.unmount();
   const second = renderHook(() => usePlayUpdate());
-  await waitFor(() => expect(second.result.current.busy).toBe(false));
-  expect(second.result.current.showOffer).toBe(false);
+  await waitFor(() => expect(second.result.current.showOffer).toBe(true));
+});
+
+it("defers a late offer until returning home", async () => {
+  let resolveCheck: (value: { available: boolean; versionCode: number; status: number }) => void = () => {};
+  mockCheck.mockImplementation(() => new Promise(resolve => { resolveCheck = resolve; }));
+  const hook = renderHook(() => usePlayUpdate());
+  mockPathname = "/select-mode";
+  hook.rerender({});
+  await act(async () => { resolveCheck({ available: true, versionCode: 42, status: 0 }); });
+  expect(hook.result.current.showDialog).toBe(false);
+  mockPathname = "/";
+  hook.rerender({});
+  expect(hook.result.current.showOffer).toBe(true);
+});
+
+it("retries installation when completion fails", async () => {
+  mockComplete.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  const hook = renderHook(() => usePlayUpdate());
+  await waitFor(() => expect(hook.result.current.showOffer).toBe(true));
+  await act(async () => { mockListener?.({ status: 11, bytesDownloaded: 100, totalBytes: 100 }); });
+  expect(hook.result.current.error).toBe(true);
+  await act(async () => { await hook.result.current.start(); });
+  expect(mockComplete).toHaveBeenCalledTimes(2);
+  expect(mockStart).not.toHaveBeenCalled();
 });
 
 it("restores an active download after reopening", async () => {
