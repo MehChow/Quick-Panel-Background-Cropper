@@ -46,9 +46,6 @@ export function LandingScreen() {
             >
               {t("landing.startCustomizing")}
             </Button>
-            <Button variant="outline" className="mt-2 w-full" onPress={() => router.push("/update-dialog-preview" as Href)}>
-              {t("playUpdate.previewPage")}
-            </Button>
           </View>
         </View>
       </QuickPanelScreenShell>
