@@ -23,6 +23,7 @@ export function usePlayUpdate() {
   useEffect(() => { declinedRef.current = declinedVersion; }, [declinedVersion]);
 
   const complete = async () => {
+    console.info("[DEBUG-a4f2] JS complete requested", { alreadyCompleting: completing.current });
     if (!playUpdate || completing.current) return;
     completing.current = true;
     setBusy(true);
@@ -32,6 +33,7 @@ export function usePlayUpdate() {
   };
 
   const handleStatus = (status: number, state?: PlayUpdateState) => {
+    console.info("[DEBUG-a4f2] JS status", { status, hasState: !!state, revision: revision.current });
     if (status === 6 && ignoreCanceled.current) return;
     revision.current += 1;
     statusRef.current = status;
@@ -55,6 +57,7 @@ export function usePlayUpdate() {
     const check = async () => {
       const before = revision.current;
       const info = await update.check().catch(() => null);
+      console.info("[DEBUG-a4f2] JS check", { active, stale: before !== revision.current, status: info?.status ?? null });
       if (!active) return;
       setChecked(true);
       if (!info || before !== revision.current) return;
@@ -85,6 +88,19 @@ export function usePlayUpdate() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focused]);
 
+  useEffect(() => {
+    if (!busy || !playUpdate) return;
+    const update = playUpdate;
+    let checks = 0;
+    const timer = setInterval(() => {
+      checks += 1;
+      console.info("[DEBUG-a4f2] diagnostic check", { checks });
+      void update.check().catch(() => null);
+      if (checks >= 6) clearInterval(timer);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [busy]);
+
   const decline = () => {
     clearPendingPlayUpdate();
     if (offeredVersion.current !== null) {
@@ -100,6 +116,7 @@ export function usePlayUpdate() {
     attemptInFlight.current = true;
     setStarting(true); setError(false);
     const result = await playUpdate.start().catch(() => "failed" as const);
+    console.info("[DEBUG-a4f2] JS start result", { result, status: statusRef.current });
     attemptInFlight.current = false;
     setStarting(false);
     if (result === "accepted") {
