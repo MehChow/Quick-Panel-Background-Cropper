@@ -261,6 +261,36 @@ that also changes `versionCode`.
 
 ## Testing Google Play in-app updates
 
+### Current acceptance and deferred retest
+
+On 2026-11-01 (Hong Kong), the user accepted the update flow as successful for
+now and deferred further stall investigation until after the UI revamp. Resume
+testing then with the real release announcement update, before production.
+
+The Samsung SM-S9360 completed Internal update 30000050 -> 30000051 with passive
+native/JS logging and diagnostic polling removed. Play acceptance, download
+progress, downloaded status, completion request, installation and the one-time
+success dialog were observed. The earlier 30000045 -> 30000046 indefinite
+spinner remains unexplained; this acceptance records a successful test, not an
+established root cause or verified fix. Local evidence, when available, is in
+`.expo/diagnostics/play-update-50-51/` (Git-ignored).
+
+At the deferred retest:
+
+1. Use the procedure below with an installed baseline and a higher Internal
+   candidate containing the revamped UI and actual localized release announcement.
+2. Verify download/install/restart, then the update-success dialog followed by
+   the release announcement; acknowledge both and relaunch to verify neither
+   repeats. Confirm existing user data survives.
+3. Record exact source/destination builds, device, timestamps and result. If the
+   spinner stalls, capture the screen, installed version and native/JS update
+   logs before restarting; resume diagnosis from that failing evidence.
+4. Remove temporary `[DEBUG-a4f2]` instrumentation before production and test
+   the final artifact. Record the outcome here and retire this pending retest
+   once the checks pass or a reproduced failure is tracked explicitly.
+
+### Internal test procedure
+
 This test requires two Play builds containing the update feature; an older
 installed release without the feature cannot display its prompt. Use the
 internal testing track only, with the same application ID and Play signing

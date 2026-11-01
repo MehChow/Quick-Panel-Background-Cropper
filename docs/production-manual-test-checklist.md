@@ -19,6 +19,9 @@ for the exact APK/AAB and package tested. Do not treat blank items as passes.
 - [ ] Check legacy identifier visibility and saved custom icons where fixtures
   are available. No new recalibration requirement is introduced by a UI change.
 - [ ] Active announcement appears once and acknowledgement survives relaunch.
+- [ ] After the UI revamp, run the [deferred Play update and real-announcement
+  retest](dev-release-flow.md#current-acceptance-and-deferred-retest) and record
+  its result before production.
 - [ ] Clean install opens normally and resolves English, Traditional Chinese
   and Spanish device locales; unsupported locales fall back to English.
 
