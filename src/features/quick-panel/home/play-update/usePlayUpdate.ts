@@ -88,19 +88,6 @@ export function usePlayUpdate() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focused]);
 
-  useEffect(() => {
-    if (!busy || !playUpdate) return;
-    const update = playUpdate;
-    let checks = 0;
-    const timer = setInterval(() => {
-      checks += 1;
-      console.info("[DEBUG-a4f2] diagnostic check", { checks });
-      void update.check().catch(() => null);
-      if (checks >= 6) clearInterval(timer);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [busy]);
-
   const decline = () => {
     clearPendingPlayUpdate();
     if (offeredVersion.current !== null) {
