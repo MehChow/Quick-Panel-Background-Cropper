@@ -3,6 +3,10 @@ name: Verify
 on:
   pull_request:
   push:
+    branches-ignore:
+      - 'ui/revamp'
+    tags:
+      - '**'
 
 permissions:
   contents: read
