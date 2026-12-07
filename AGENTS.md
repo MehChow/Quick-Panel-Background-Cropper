@@ -6,21 +6,23 @@ Use the sections and linked sources relevant to the task; once a routed source
 answers the question, there is no need to read unrelated sections or documents.
 Apply all project instructions that are relevant to the work.
 
-- **UI revamp, all screens:** use the `QPBC revamp · Design system` group in the
-  editable OpenPencil file below for shared visual foundations and reusable
-  components. Extend it as new screens require; preserve product behavior and
-  calibration semantics. The [board preview](design/openpencil/design-system.png)
-  is a static reference.
-- **UI revamp, landing screen:** use the editable OpenPencil design
-  [single-preview-landing.fig](design/openpencil/single-preview-landing.fig)
-  and its [preview](design/openpencil/single-preview-landing.png). Inspect the
-  editable file with OpenPencil MCP. This is the current landing visual reference
-  in place of the older landing design; it does not replace the remaining-screen
-  designs or change product behavior. Verify responsive layout and localization
-  during implementation.
-- **UI revamp, other screens:** use the remaining-screen references routed from
-  [styling](docs/styling.md) for screen coverage and behavior; adapt their older
-  visual styling to the OpenPencil design system as screens are redesigned.
+- **UI revamp, all screens:** use the main editable OpenPencil file
+  [qpbc-ui-revamp.fig](design/openpencil/qpbc-ui-revamp.fig) (`QPBC revamp ·
+  Design system` group for shared visual foundations and reusable components).
+  Inspect and edit it with OpenPencil MCP, extending the design system as new
+  screens require; preserve product behavior and calibration semantics. The
+  [board preview](design/openpencil/design-system.png) is a static reference.
+- **UI revamp, landing screen:** use the landing design in
+  [qpbc-ui-revamp.fig](design/openpencil/qpbc-ui-revamp.fig) and its static
+  [preview](design/openpencil/single-preview-landing.png). This is the current
+  landing visual reference in place of the older landing design; it does not
+  replace the remaining-screen behavior references. Verify responsive layout and
+  localization during implementation.
+- **UI revamp, other screens:** design new screens in
+  [qpbc-ui-revamp.fig](design/openpencil/qpbc-ui-revamp.fig), using the
+  remaining-screen references routed from [styling](docs/styling.md) for screen
+  coverage and behavior while adapting their older visual styling to the
+  OpenPencil design system.
 
 For each UI revamp design, inspect the editable design system and landing screen
 with OpenPencil MCP before designing. Read the actual typography, colors, spacing,
