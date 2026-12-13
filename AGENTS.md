@@ -7,20 +7,21 @@ answers the question, there is no need to read unrelated sections or documents.
 Apply all project instructions that are relevant to the work.
 
 For UI revamp design, implementation and review, use OpenPencil MCP with
-[qpbc-ui-revamp.fig](design/openpencil/qpbc-ui-revamp.fig). Use `Page 1` for
-the new visual direction and keep `Legacy UI · Screenshots & flows` as a
-read-only reference for existing behavior.
+[qpbc-ui-revamp.fig](design/openpencil/qpbc-ui-revamp.fig) and track status and
+locked UX decisions in [ui-revamp-progress.md](design/ui-revamp-progress.md).
+Use `Page 1` for the new visual direction and keep `Legacy UI · Screenshots & flows`
+as a read-only reference for existing behavior.
 
 1. Start with `00 · Start here` on the legacy page for terminology, navigation
    and shared rules. Use `00.4 · Screen finder` to locate dialogs and overlays.
-2. Inspect the relevant sections in `01 · Entry & mode selection` or paths
-   `02`–`05`. Search layers by section number or scenario ID. For example,
+2. Inspect the relevant sections in `01 · Entry & mode selection` or the three
+   active target paths `03`–`05` (`02 · Default` is legacy-only and deprecated in
+   the revamp). Search layers by section number or scenario ID. For example,
    `05.08` contains `combined-review` (A11). Read the behavior notes alongside
    the captures to trace entry, actions, validation, recovery and exits.
 3. For shared screens, use `06 · Compare paths` to check each affected path.
-   Use the remaining-screen references in [styling](docs/styling.md) for
-   additional coverage. Resolve gaps using the [product behavior](docs/product-behavior.md)
-   and [architecture](docs/architecture.md) contracts and the cited source files.
+   Resolve gaps using the [product behavior](docs/product-behavior.md) and
+   [architecture](docs/architecture.md) contracts and the cited source files.
 4. Check the proposed flow against the relevant transitions in
    `07 · Review checklist`. During implementation, verify responsive layout
    and all three app languages even though the gallery is English-only.
@@ -44,15 +45,17 @@ or below only.
 ## Current sources of truth
 
 QPBC is a released Samsung Good Lock QuickStar background cropper. Release
-metadata is authoritative in app.json. Keep all existing features during the
-upcoming UI revamp.
+metadata is authoritative in app.json. Preserve core QuickStar workflows,
+validation, persistence and export contracts during the UI revamp while
+deprecating legacy Default mode.
 
+- [UI revamp progress](design/ui-revamp-progress.md): locked UX decisions, phase status and critique tracker.
 - [Documentation index](docs/README.md)
 - [Domain glossary](GLOSSARY.md): read when naming or discussing product concepts.
 - [Task map](docs/task-map.md): read when locating an implementation owner and its tests.
-- [Product behavior](docs/product-behavior.md): four customization paths and user-facing contracts.
+- [Product behavior](docs/product-behavior.md): customization paths and user-facing contracts (revamp targets Controls only, Buttons only and Controls + Buttons; Default is deprecated).
 - [Architecture](docs/architecture.md): geometry, image composition and persistence compatibility.
-- [Current styling](docs/styling.md): baseline until explicitly superseded by the revamp.
+- [Current styling](docs/styling.md): legacy baseline superseded by `QPBC revamp · Design system` on `Page 1` of `qpbc-ui-revamp.fig`.
 - [Testing](docs/testing.md) and [manual acceptance](docs/production-manual-test-checklist.md).
 - [Release workflow](docs/dev-release-flow.md) and [announcements](docs/release-announcement-guideline.md).
 
@@ -63,8 +66,10 @@ flow/advanced/buttons-only, flow/advanced/combined and flow/bottom-sheet-tutoria
 
 ## Non-negotiable behavior
 
-- Preserve Default and all three independent Advanced targets: Controls only,
-  Buttons only, Controls + Buttons. Combined requires at least one of each family.
+- Preserve all three independent targets: Controls only (default preselection),
+  Buttons only and Controls + Buttons (unified naming; requires at least one
+  Control and one Button). Legacy Default mode is deprecated in the UI revamp;
+  keep storage parsers and migrate returning users safely.
 - Preserve local data across updates. Keep storage keys and compatibility
   parsers; warn the user before any newly necessary reset.
 - Keep English, Traditional Chinese and Spanish copy synchronized.
@@ -88,7 +93,8 @@ flow/advanced/buttons-only, flow/advanced/combined and flow/bottom-sheet-tutoria
   React.memo outside src/components/ani-ui.
 - Use expo-image for raster images. Reuse current AniUI primitives for routine
   maintenance; the explicitly requested UI-library revamp may replace them.
-- Use consistent padding and responsive layouts; consult docs/styling.md.
+- Use consistent padding and responsive layouts aligned with `QPBC revamp · Design system`
+  (and legacy responsive bounds in docs/styling.md until migrated).
 
 ## Commands
 

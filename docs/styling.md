@@ -14,22 +14,17 @@ AniUI primitives in `src/components/ani-ui`, and the current flow screenshots un
 
 ## Approved design authority and handoff
 
-The sections below govern the current implementation. Future approved UI
-migration follows the Charcoal + Amber [design system](../design/design-system/README.md),
-its canonical [tokens](../design/design-system/tokens.json) and
-[components](../design/design-system/components.json). Use the
-[remaining-screen manifest](../design/remaining-screens/manifest.json) and
-[coverage matrix](../design/remaining-screens/coverage-matrix.md) to map inventory
-states to designs. The [handoff](../design/design-system/remaining-screens-handoff.md)
-records preserved design constraints; its historical session instructions are
-superseded by the [current remaining-screen guidance](../design/remaining-screens/README.md)
-and [canvas organization](../design/remaining-screens/canvas-organization/README.md).
+The sections below document the legacy implementation baseline. Approved UI
+revamp design work follows `QPBC revamp · Design system` on `Page 1` of
+[qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig) (via OpenPencil
+MCP) and the locked UX decisions and phase tracker in
+[ui-revamp-progress.md](../design/ui-revamp-progress.md).
 
 These sources govern visual migration; [product behavior](product-behavior.md)
-and [architecture](architecture.md) remain the behavior contracts. Follow the
-design system's MCP-only guidance for its encrypted editable `.pen` document.
-Repository PNGs/manifests are static references; live canvas inspection and
-device acceptance are separate checks when design or implementation resumes.
+and [architecture](architecture.md) remain the behavioral contracts (noting
+that legacy Default mode is being deprecated in favor of Controls only, Buttons
+only, and Controls + Buttons). Repository PNGs are static references; inspect
+live variables, components, and exports via OpenPencil MCP and verify on device.
 
 ## Core direction
 
