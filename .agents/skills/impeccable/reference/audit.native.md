@@ -40,7 +40,7 @@ Run comprehensive checks across 5 dimensions. Score each dimension 0-4 using the
 
 **Score 0-4**: 0=Hard-coded everything, 1=Minimal tokens, 2=Partial (tokens exist, inconsistently used), 3=Good (minor hard-coded values), 4=Excellent (semantic throughout, both appearances first-class)
 
-### 4. Platform Conformance (CRITICAL)
+### 4. Platform Conformance
 
 Score against the loaded platform reference(s), including their slop tests. **Check for**:
 - **Broken system gestures**: edge-swipe back disabled (iOS), predictive Back hijacked (Android)
