@@ -1,7 +1,7 @@
 ---
 name: grill-me
-description: A relentless interview to sharpen a plan or design.
+description: "Stress-test a plan through a focused decision interview."
 disable-model-invocation: true
 ---
 
-Call the Skill tool with "grilling".
+Use [grilling](../grilling/SKILL.md) for the interview.

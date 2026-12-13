@@ -6,10 +6,10 @@
 - Use `[]` for dynamic routes, e.g. `[id].tsx`
 - Routes can never be named `(foo).tsx` - use `(foo)/index.tsx` instead
 - Use `(group)` routes to simplify the public URL structure
-- NEVER co-locate components, types, or utilities in the app directory - these should be in separate directories like `components/`, `utils/`, etc.
+- Keep non-route components, types and utilities outside the app directory.
 - The app directory should only contain route and `_layout` files; every file should export a default component
 - Ensure the app always has a route that matches "/" so the app is never blank
-- ALWAYS use `_layout.tsx` files to define stacks
+- Define stacks in `_layout.tsx` files.
 
 ## Dynamic Routes
 

@@ -1,0 +1,50 @@
+# QPBC UI revamp workflow
+
+For design, implementation and review, use OpenPencil MCP with
+[qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig). Track phase status,
+locked UX decisions and critique findings in [UI revamp progress](../design/ui-revamp-progress.md).
+
+## Design authority
+
+Use `Page 1` for new designs. Its `QPBC revamp · Design system` supersedes
+[legacy styling](styling.md). Keep the legacy responsive bounds until migrated.
+
+Before designing any screen, inspect the design system and landing screen in
+OpenPencil MCP. Read their actual typography, colors, spacing and relevant
+component properties. The [board preview](../design/openpencil/design-system.png)
+and [landing preview](../design/openpencil/single-preview-landing.png) are static references.
+
+Create designs in the same file. Reuse existing variables and components and
+extend the design system for reusable additions.
+
+## Existing behavior
+
+Keep `Legacy UI · Screenshots & flows` read-only. Locate the relevant sections
+by number or scenario ID and read the behavior notes alongside the captures.
+
+| Question | Legacy section |
+| --- | --- |
+| Terminology, navigation and shared rules | `00 · Start here` |
+| Dialogs and overlays | `00.4 · Screen finder` |
+| Entry and mode selection | `01 · Entry & mode selection` |
+| Active target paths | `03`–`05`. `02 · Default` is legacy-only. |
+| Shared screens across affected paths | `06 · Compare paths` |
+| Transitions to verify | `07 · Review checklist` |
+
+Preserve entry, actions, validation, recovery and exits for each affected path.
+Resolve gaps against [product behavior](product-behavior.md), [architecture](architecture.md)
+and the cited source files.
+
+Additional captures cover [Controls only](../flow/advanced/controls-only/),
+[Buttons only](../flow/advanced/buttons-only/), [Controls + Buttons](../flow/advanced/combined/),
+[legacy Default](../flow/default/) and [bottom sheet tutorials](../flow/bottom-sheet-tutorial/).
+
+## Verification
+
+After editing a design, inspect the resulting properties and export the screen
+for visual comparison with the landing screen and design system. Correct unintended
+differences before reporting alignment. Identify intentional departures and
+unverified checks.
+
+During implementation, verify responsive layouts and English, Traditional Chinese
+and Spanish even though the gallery is English-only.
