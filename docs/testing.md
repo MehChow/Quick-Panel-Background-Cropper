@@ -6,6 +6,9 @@ and jest.setup.ts for shared native/environment mocks.
 
 ## Routine checks
 
+For visual review on the paired S25+, follow the [screenshot runbook](screenshot-reference.md).
+Use `npm run screenshots:test` for the host-side checks without a phone.
+
 Run from the repository root:
 
 ```sh

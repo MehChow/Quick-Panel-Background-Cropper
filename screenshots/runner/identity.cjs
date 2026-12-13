@@ -1,0 +1,49 @@
+const assert = require("node:assert/strict");
+
+function destination(scene) {
+  if (scene.interaction?.startsWith("export")) return "/result";
+  if (scene.interaction === "recalibrate")
+    return scene.flow === "default" ? "/calibration" : "/advanced-calibration";
+  return scene.route;
+}
+
+function assertRender(scene, state, locale) {
+  const route = destination(scene);
+  assert.equal(state.id, scene.id);
+  assert.equal(state.locale, locale);
+  assert.ok(state.token && state.elapsed >= 550, "Missing render acknowledgement");
+  assert.equal(state.pathname, route);
+  assert.deepEqual(state.unapplied, []);
+  const steps = {
+    "/": "landing",
+    "/select-mode": "landing",
+    "/update-dialog-preview": "landing",
+    "/calibration": "calibration",
+    "/advanced-calibration": "advancedCalibration",
+    "/customize": scene.image ? "adjustBackground" : "imageSelection",
+    "/result": "exported",
+  };
+  assert.equal(state.step, steps[route]);
+  if (scene.flow !== "default" && scene.flow !== "shared")
+    assert.equal(state.selectedAdvancedTarget, scene.flow);
+  assert.equal(state.keyboard, scene.interaction === "keyboard");
+  assert.equal(state.isExporting, scene.loading === "export");
+  if (scene.image) {
+    const { scale, x, y } = state.transform;
+    assert.ok(scale > 0 && [scale, x, y].every(Number.isFinite), "Missing placement");
+  }
+  if (route === "/result") {
+    const controls = ["buttonBox", "mediaPlayer", "brightness", "volume"];
+    const buttons = Array.from(
+      { length: scene.shape === "one" ? 1 : 5 },
+      (_, index) => "button-" + (index + 1),
+    );
+    const order = [
+      ...(scene.flow === "buttons" ? [] : controls),
+      ...(["combined", "buttons"].includes(scene.flow) ? buttons : []),
+    ];
+    assert.deepEqual(state.exports, order);
+    assert.deepEqual(state.order, order);
+  }
+}
+module.exports = { assertRender, destination };

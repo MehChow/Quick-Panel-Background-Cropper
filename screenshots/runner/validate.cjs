@@ -1,0 +1,146 @@
+const fs = require("node:fs");
+const path = require("node:path");
+const assert = require("node:assert/strict");
+const { Script } = require("node:vm");
+const { parseArgs } = require("node:util");
+const { audit } = require("./inventory.cjs");
+const { locate } = require("./report.cjs");
+const { assertRender } = require("./identity.cjs");
+const { hash, reusable } = require("./images.cjs");
+
+function load(dir, name) {
+  return JSON.parse(fs.readFileSync(path.join(dir, name + ".json"), "utf8"));
+}
+async function validate({ run, locale = "en", partial, repeat, journeys, checkpoint }) {
+  const { scenes, journeys: paths } = audit();
+  const dir = locate(run, locale);
+  const record = load(dir, "run");
+  const gallery = load(dir, "coverage");
+  assert.equal(record.name, run);
+  assert.equal(gallery.run, run);
+  assert.equal(gallery.locale, locale);
+  assert.equal(record.locale, locale);
+  const chosen = partial ? scenes.filter((s) => record.expected.includes(s.id)) : scenes;
+  assert.ok(chosen.length && record.finished, "Run is incomplete");
+  assert.deepEqual(
+    record.expected,
+    chosen.map((s) => s.id),
+  );
+  assert.deepEqual(record.failures, {});
+  assert.equal(record.signature, hash(JSON.stringify(chosen)), "Inventory changed");
+  assert.deepEqual(
+    gallery.rows.map((r) => r.id),
+    record.expected,
+  );
+  const html = fs.readFileSync(path.join(dir, "index.html"), "utf8");
+  const code = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  new Script(code);
+  assert.ok(code.includes(JSON.stringify(gallery, null, 2).replaceAll("<", "\\u003c")), "Stale gallery");
+  const tokens = new Set();
+  const prior = repeat && load(locate(gallery.baseline, locale), "run");
+  if (prior) {
+    assert.notEqual(prior.name, record.name);
+    assert.equal(prior.source, record.source);
+    assert.equal(prior.signature, record.signature);
+    assert.deepEqual(prior.expected, record.expected);
+  }
+  const frames = [];
+  for (const [index, scene] of chosen.entries()) {
+    const { id } = scene;
+    const row = gallery.rows[index];
+    const result = record.results[id];
+    assertRender(scene, result.state, locale);
+    assert.ok(!tokens.has(result.state.token), "Repeated acknowledgement");
+    tokens.add(result.state.token);
+    assert.equal(row.image, "images/" + id + ".png");
+    assert.ok(await reusable(path.join(dir, row.image), result), "Invalid frame " + id);
+    assert.ok(row.thumb && fs.existsSync(path.join(dir, row.thumb)));
+    if (row.exact) assert.ok(row.diff && fs.existsSync(path.join(dir, row.diff)));
+    if (prior) {
+      const before = prior.results[id];
+      assert.ok(
+        row.before && (await reusable(path.join(dir, row.before), before)),
+        "Invalid reference " + id,
+      );
+      assertRender(scene, before.state, locale);
+      assert.notEqual(result.state.token, before.state.token);
+      assert.deepEqual(result.state.transform, before.state.transform, "Placement changed for " + id);
+      if (before.sha256 === result.sha256) assert.equal(row.status, "identical");
+      else assert.ok(["changed", "subtle", "identical"].includes(row.status) && row.exact >= 0);
+      if (row.status !== "identical")
+        frames.push({
+          id,
+          status: row.status,
+          exact: row.exact,
+          changed: row.changed,
+          bounds: row.bounds,
+          maxDelta: row.maxDelta,
+          withinOnePixel: row.withinOnePixel,
+          percent: row.percent,
+        });
+    }
+  }
+  const evidence = { run, locale, validated: tokens.size, counts: gallery.counts };
+  if (prior) {
+    const totalPixels = chosen.reduce(
+      (sum, { id }) => sum + record.results[id].width * record.results[id].height,
+      0,
+    );
+    const exactDifferences = frames.reduce((sum, row) => sum + row.exact, 0);
+    const aboveThreshold = frames.reduce((sum, row) => sum + row.changed, 0);
+    Object.assign(evidence, {
+      baseline: prior.name,
+      matchingTransforms: true,
+      placements: chosen
+        .filter((s) => s.id.endsWith("-positioned"))
+        .map(({ id }) => ({ id, transform: record.results[id].state.transform })),
+      totalPixels,
+      exactDifferences,
+      aboveThreshold,
+      differences: frames,
+    });
+  }
+  if (checkpoint) {
+    const saved = load(dir, "first-checkpoint");
+    const ids = Object.keys(saved.results);
+    assert.ok(ids.length && ids.length < tokens.size);
+    for (const id of ids) assert.deepEqual(saved.results[id], record.results[id]);
+    evidence.resumedWithoutRecapture = ids;
+  }
+  if (journeys) {
+    const verified = load(locate(journeys, locale), "journeys");
+    assert.deepEqual(
+      verified.map((v) => v.id),
+      paths,
+    );
+    for (const result of verified) {
+      assert.ok(!result.error && result.steps.length && result.route);
+      if (result.id.endsWith("-new")) {
+        assert.equal(result.route, "/result");
+        assert.ok(result.exports?.length);
+      } else {
+        assert.equal(
+          result.route,
+          result.id.startsWith("default-") ? "/calibration" : "/advanced-calibration",
+        );
+      }
+    }
+    evidence.journeys = verified.map((item) => ({ id: item.id, taps: item.steps.length }));
+  }
+  fs.writeFileSync(path.join(dir, "validation.json"), JSON.stringify(evidence, null, 2));
+  console.log(run, locale, tokens.size, "verified", gallery.counts, frames.length, "differences for review");
+}
+const { values } = parseArgs({
+  options: {
+    run: { type: "string" },
+    locale: { type: "string" },
+    partial: { type: "boolean" },
+    repeat: { type: "boolean" },
+    journeys: { type: "string" },
+    checkpoint: { type: "boolean" },
+  },
+});
+validate(values).catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

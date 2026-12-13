@@ -1,0 +1,31 @@
+import { useEffect } from "react";
+import { AppState, Keyboard, PixelRatio } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
+import i18n from "../../i18next/i18next";
+import { request, unapplied } from "./setup";
+
+export const endpoint = "http://127.0.0.1:8174";
+export async function report(data: object) {
+  await fetch(endpoint + "/state",{method:"POST",body:JSON.stringify(data)}).catch(() => undefined);
+}
+
+export function useReport(pathname: string) {
+  const {top,bottom} = useSafeAreaInsets();
+  useEffect(() => {
+    const {scene,token} = request();
+    const mounted = Date.now();
+    const timer = setInterval(() => {
+      if (AppState.currentState !== "active") return;
+      const {step,transform,exports,selectedAdvancedTarget,activePreset,image,isExporting} = useQuickPanelStore.getState();
+      void report({
+        token, id:scene.id, locale:i18n.resolvedLanguage, pathname, step, isExporting,
+        selectedAdvancedTarget, transform:image ? transform : null, order:activePreset.goodLockOrder,
+        exports:exports.map(item=>item.id), unapplied:unapplied(), elapsed:Date.now()-mounted,
+        keyboard:Keyboard.isVisible(), keyboardHeight:Math.round((Keyboard.metrics()?.height ?? 0)*PixelRatio.get()),
+        top:Math.round(top*PixelRatio.get()),bottom:Math.round(bottom*PixelRatio.get()),
+      });
+    },250);
+    return () => clearInterval(timer);
+  },[pathname,top,bottom]);
+}

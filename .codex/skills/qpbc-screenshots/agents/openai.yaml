@@ -1,0 +1,4 @@
+interface:
+  display_name: "QPBC Screenshots"
+  short_description: "Capture and compare QPBC Dev screens on the Galaxy S25+"
+  default_prompt: "Use $qpbc-screenshots to refresh QPBC Dev references and inspect the changes against the previous run."

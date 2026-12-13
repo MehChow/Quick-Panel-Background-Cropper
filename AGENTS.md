@@ -6,28 +6,32 @@ Use the sections and linked sources relevant to the task; once a routed source
 answers the question, there is no need to read unrelated sections or documents.
 Apply all project instructions that are relevant to the work.
 
-- **UI revamp, all screens:** use the main editable OpenPencil file
-  [qpbc-ui-revamp.fig](design/openpencil/qpbc-ui-revamp.fig) (`QPBC revamp ·
-  Design system` group for shared visual foundations and reusable components).
-  Inspect and edit it with OpenPencil MCP, extending the design system as new
-  screens require; preserve product behavior and calibration semantics. The
-  [board preview](design/openpencil/design-system.png) is a static reference.
-- **UI revamp, landing screen:** use the landing design in
-  [qpbc-ui-revamp.fig](design/openpencil/qpbc-ui-revamp.fig) and its static
-  [preview](design/openpencil/single-preview-landing.png). This is the current
-  landing visual reference in place of the older landing design; it does not
-  replace the remaining-screen behavior references. Verify responsive layout and
-  localization during implementation.
-- **UI revamp, other screens:** design new screens in
-  [qpbc-ui-revamp.fig](design/openpencil/qpbc-ui-revamp.fig), using the
-  remaining-screen references routed from [styling](docs/styling.md) for screen
-  coverage and behavior while adapting their older visual styling to the
-  OpenPencil design system.
+For UI revamp design, implementation and review, use OpenPencil MCP with
+[qpbc-ui-revamp.fig](design/openpencil/qpbc-ui-revamp.fig). Use `Page 1` for
+the new visual direction and keep `Legacy UI · Screenshots & flows` as a
+read-only reference for existing behavior.
 
-For each UI revamp design, inspect the editable design system and landing screen
-with OpenPencil MCP before designing. Read the actual typography, colors, spacing,
-and relevant component properties; reuse existing variables and components where
-applicable, and extend the design system for reusable additions. After editing,
+1. Start with `00 · Start here` on the legacy page for terminology, navigation
+   and shared rules. Use `00.4 · Screen finder` to locate dialogs and overlays.
+2. Inspect the relevant sections in `01 · Entry & mode selection` or paths
+   `02`–`05`. Search layers by section number or scenario ID. For example,
+   `05.08` contains `combined-review` (A11). Read the behavior notes alongside
+   the captures to trace entry, actions, validation, recovery and exits.
+3. For shared screens, use `06 · Compare paths` to check each affected path.
+   Use the remaining-screen references in [styling](docs/styling.md) for
+   additional coverage. Resolve gaps using the [product behavior](docs/product-behavior.md)
+   and [architecture](docs/architecture.md) contracts and the cited source files.
+4. Check the proposed flow against the relevant transitions in
+   `07 · Review checklist`. During implementation, verify responsive layout
+   and all three app languages even though the gallery is English-only.
+
+Before designing any screen, inspect `QPBC revamp · Design system` and the
+landing screen on `Page 1` with OpenPencil MCP. The
+[board preview](design/openpencil/design-system.png) and
+[landing preview](design/openpencil/single-preview-landing.png) are static
+references. Read the actual typography, colors, spacing and relevant component
+properties. Create new designs in the same file, reuse existing variables and
+components, and extend the design system for reusable additions. After editing,
 inspect the resulting properties and export the screen for a visual comparison
 with the landing and design system. Correct unintended differences before
 reporting alignment, and identify intentional departures or unverified checks.
@@ -54,7 +58,7 @@ upcoming UI revamp.
 
 Historical plans and handoffs in Git history are not current instructions.
 Deferred ideas under docs/backlog are not approved implementation scope.
-Current screenshots are under flow/default, flow/advanced/controls-only,
+Additional screenshots are under flow/default, flow/advanced/controls-only,
 flow/advanced/buttons-only, flow/advanced/combined and flow/bottom-sheet-tutorial.
 
 ## Non-negotiable behavior

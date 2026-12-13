@@ -1,0 +1,123 @@
+# QPBC Dev screenshot references
+
+Use this workflow to review app UI changes on the paired Samsung Galaxy S25+. The older [flow images](screen-inventory.md) remain the approved references pending review. This workflow never promotes a baseline or writes to `flow/`.
+
+## Run a refresh
+
+Use Node 24 (native TypeScript stripping), the project dependencies from `npm ci`, Android platform tools, the global agent-device CLI (tested with 0.21.15) and the installed debuggable QPBC Dev. On Windows the runner uses the npm global installation under `%APPDATA%\npm`. Run from the repository root in PowerShell.
+
+The local inputs are `screenshots/fixtures/quick-panel.jpeg` (1080 × 2340) and `screenshots/fixtures/background.png` (2432 × 1664). Keep the original files. The panel contains network details. Fixtures and outputs are ignored by Git and stay on this machine. Copy them privately when preparing another checkout.
+
+Use the current connection address from Android wireless debugging. Pair once if necessary, then use the connection port, which can change after reconnecting. Keep the phone unlocked, available and free of incoming overlays. Do not change system language, keyboard or display settings. Avoid editing app code while a run is in progress.
+
+```powershell
+$env:QPBC_SERIAL = '192.168.50.108:44463'  # replace if Android assigned a new port
+adb connect $env:QPBC_SERIAL
+npm run screenshots:inventory
+npm run screenshots:test
+npm run screenshots -- --run first --diagnose
+npm run screenshots -- --run second --baseline first --diagnose
+npm run screenshots:journeys -- --run navigation
+```
+
+Give each run a fresh name made of letters, digits, underscores and hyphens. Run one job at a time. A timestamp is used if omitted. The dedicated Metro server and the scenario dispatcher use IPv4 loopback with ADB reverse on TCP 8173 and 8174. The regular Metro server on 8081 can stay up. The runner verifies the Samsung model, debuggable package and Metro metadata, opens only `com.meh_chow.quickpanelbackgroundcropper.dev` and closes its own session. It removes only reverse mappings it created.
+
+### Select states and languages
+
+```powershell
+npm run screenshots -- --run editor --group O12 --baseline first
+npm run screenshots -- --run combined --flow combined
+npm run screenshots -- --run pair --ids default-outer,default-positioned
+npm run screenshots -- --run languages --locale zh
+npm run screenshots:journeys -- --run combined-paths --flow combined
+npm run screenshots:report -- --run second --baseline first
+```
+
+The default locale is English (`en`). The runner switches i18next in memory for Traditional Chinese (`zh`). Use the same locale when regenerating a report. The original panel screenshot and the phone keyboard retain their own language. Flow names are `shared`, `default`, `controls`, `buttons` and `combined`. Filters intersect. Journeys support a customization flow and locale. Use the inventory JSON for exact IDs.
+
+### Recover a run
+
+```powershell
+npm run screenshots -- --run interrupted --limit 12
+npm run screenshots -- --run interrupted --resume --diagnose
+```
+
+A partial run exits nonzero. Restore the connection and repeat the same selection, name and locale with `--resume`, omitting the limit. Each accepted frame is atomically saved, then recorded in `run.json`. A resume checks the selection, source fingerprint, SHA-256 and Expo banner before reusing a frame. Start a new run if the app, fixture or selection changed. By default one retry remounts the scenario. Use `--retries 0` through `--retries 5` to adjust this.
+
+Inspect the attempts in `run.json`, the optional app tree excerpts in `diagnostics/` and the latest server log in `.screenshot-results/metro.log`. Loss of focus or the companion connection interrupts the capture. After a hard process kill, check for a leftover dedicated server and reverse mappings before resuming. Do not close unrelated processes or change the user's network settings. Never reset app storage to repair a run.
+
+Journey runs have a separate `journeys.json` checkpoint. Resume with the original arguments and `--resume`. The retry starts from Home for each unfinished path. The host records tap labels, expected text, final routes and export order. If ADB reports a dropped connection, reconnect only to the paired device. After a host ADB restart, restore any pre-existing development tunnel, such as `adb -s $env:QPBC_SERIAL reverse tcp:8081 tcp:8081` for the regular server.
+
+## Review and validate
+
+```powershell
+npm run screenshots:validate -- --run first
+npm run screenshots:validate -- --run second --repeat --journeys navigation
+npm run screenshots:validate -- --run editor --partial
+```
+
+Open `.screenshot-results/<run>/<locale>/index.html` offline. Search by screen name, ID or inventory code, filter by path or comparison, then open a tile. Use the arrows to move between images. The two named run directories must stay together under the results root so the relative links to previous images work.
+
+- `run.json` contains every requested ID, state, transform, export order, checksum, duration and retry. `images/` holds full 1080 × 2340 PNGs. `thumbs/` contains smaller WebP previews.
+- `coverage.json` lists missing or failed captures, IDs outside the selection, removed scenarios, identical groups and per-image metrics. `diff/` keeps full-resolution heatmaps. An identical frame needs no heatmap. Blue marks a difference of 1–12 in the largest RGB channel. Coral marks a difference above 12. `exact` counts every differing pixel. `changed` counts coral pixels, with inclusive bounding coordinates in `bounds`. `withinOnePixel` counts coral pixels where both colors match a neighbor in the opposite image within the same tolerance. This secondary measure never removes a difference.
+- The validator checks the current inventory, every rendered ID and unique token, locale, route, store step, requested seeds, image hash, missing files, gallery data and JavaScript syntax. Use `--partial` for subsets. Use `--repeat` only for two independent runs of the same source and selection. It checks separate tokens and exact transform equality and lists differences in `validation.json`. For a UI change, omit `--repeat` and inspect the comparison manually. Validation does not approve visual changes.
+- Look at changed and subtle frames. Android spinners, the pulsing export skeleton, text cursor, image decoding and one-pixel layout rounding can vary. Check duplicate groups too. Recalibrate ends at the same import UI, some target-specific screens share the same view, four Controls results can fit without scrolling, and some disabled actions change behavior without changing color. A matching screenshot alone does not prove behavior.
+
+## Coverage and boundaries
+
+The [source inventory](../screenshots/inventory.ts) expands to 243 English scenarios. The generated `.screenshot-results/inventory.json` connects them to route owners, the 16 error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
+
+| Path | States | Coverage |
+| --- | ---: | --- |
+| Shared | 20 | Home, announcement, update dialog states, update preview, mode carousel, help and target selection |
+| Default | 36 | Import, adjustment, tutorial examples and zoom, failure and loading states, placement, export, Good Lock fallback |
+| Controls only | 45 | Control selection, grid axes and limits, four active panel steps, snap strengths, tutorial zoom, validation and export |
+| Buttons only | 67 | Search, chips, keyboard, custom icons, five active Button steps, label combinations, editor, result sizes |
+| Controls + Buttons | 75 | Both selections, all nine active steps, validation, tutorials, placement, editor and scrollable result |
+
+The screenshot runner mounts the actual Expo Router screens in QPBC Dev. A dedicated Metro transformer substitutes the root coordinator, a fixture picker, memory-backed preferences, temporary export storage and external links. Local hook initializers can open individual states. A token tied to the request, an active app report, Android focus, the accessibility tree and PNG checks guard capture identity. The runner masks the live status bar and keyboard suggestion area on the host and uses agent-device without Android screenshot stabilization or a test IME.
+
+Each customization flow has a fresh and a saved-calibration journey. These use agent-device taps, real navigation and app validation. Precise coordinates replace manual rectangle dragging. Fresh paths go through the actual sequential capture renderer, verify Good Lock order and keep the output in temporary app files. Saved paths verify the shortcut to Customize and the recalibration route. Direct error and busy captures demonstrate UI states. They do not test an actual failed update, permission request or media operation.
+
+The system picker, permission UI, external Good Lock and Samsung Store, applied system panel, production version label and native startup splash are excluded. The development launcher and startup transition cannot represent a released cold start reliably. No system UI is opened for these cases. The user-supplied fixture remains visible in calibration. Test manual device integration separately if needed.
+
+## Placement and maintenance
+
+The fixture mapping in [geometry.ts](../screenshots/runtime/geometry.ts) is expressed in the original screenshot's pixels. It scales to the working image after normal import. The source focal point is (0.487, 0.337) of the wallpaper. Each zoom multiplies the app's fit transform. The resulting placement is clamped by the app and recorded in every applicable capture.
+
+| Path | Zoom | Target inside the customization area |
+| --- | ---: | --- |
+| Default | 1.09 | (0.49, 0.20) |
+| Controls only | 1.13 | (0.49, 0.20) |
+| Buttons only | 1.46 | (0.50, 0.057) |
+| Controls + Buttons | 1.08 | (0.49, 0.25) |
+
+The eye line falls inside the Button box for layouts with Controls and across the upper Buttons in Buttons only. When swapping fixtures, measure the new rectangles, adjust these anchors, then review all four positioned and result screens. Keep a new baseline name.
+
+1. Inspect changed screens, hooks and dialogs. Add a stable scenario ID, inventory code, starting route, localized assertion and any required state to `screenshots/inventory.ts`. Keep existing IDs for unchanged concepts. Update the route and surface map in `runner/inventory.cjs`. The audit detects file names and literal error keys. It cannot infer new states within an existing component.
+2. Use real actions for interactive behavior. Add selector handling in `runner/actions.cjs` and destination checks in `runner/identity.cjs`. If a state is otherwise difficult to hold, add only the necessary initializer to the dev transformer. Unapplied seeds must fail the run. Keep storage, external destinations, picker and export substitutions isolated during refactors.
+3. Run the inventory, host tests, selective refresh, relevant journeys and `npm run verify`. Run two full passes for a new baseline and inspect the comparison before approval. Retain the previous reviewed library.
+4. The Metro flag requires development mode, `APP_VARIANT=dev` and `QPBC_CAPTURE=1`. The transformer additionally checks Android and the dev transform option. The mounted runtime checks the application ID and `__DEV__`. Never import this harness or its fixtures from production code. Recheck bundle exclusion after changing Metro or Expo.
+
+## S25+ verification record
+
+The initial local library was captured on 12–13 December 2026 with QPBC Dev 1.7.5-dev on the paired S25+. The two full English runs used the same fixture and rendering inputs. Outputs below are local to this checkout and have not been promoted.
+
+| Directory under `.screenshot-results/` | Evidence |
+| --- | --- |
+| `reference/en/` | 243 captures, zero missing. The first 12 entries retained their hashes and render tokens across an interruption. Five Expo refresh banners detected during review were recaptured. |
+| `repeat/en/` | 243 independent captures with fresh tokens and equal placement transforms. All four positioned screenshots, all four primary result screenshots and all four keyboard states matched pixel for pixel. |
+| `paths/en/` | Eight successful journeys with 83 taps in total. The saved paths reached recalibration. Fresh paths exported 4, 4, 2 and 6 panels respectively. Three Advanced journeys were resumed following an Android radio-button selector correction. |
+| `languages/zh/` | 12 Traditional Chinese samples. A controlled stop produced 3 captures and 9 missing entries. Resume preserved those 3 and captured the remaining 9. Full Traditional Chinese coverage remains unverified. |
+
+The English comparison found 190 pixel-identical frames and 21 with only small color shifts. In 32 frames at least one channel changed by more than 12. Of these, 22 showed a spinner or loading skeleton and 10 showed differences in calibration outlines or appearance previews. Across 614,109,600 pixels, 539,058 differed at all and 93,790 exceeded the threshold. The gallery keeps all 53 difference images. Use the metrics as review evidence, never as a blanket tolerance for future changes.
+
+The online device session is unnecessary for regenerating these local reports. From the repository root run the following checks.
+
+```powershell
+npm run screenshots:validate -- --run reference --checkpoint
+npm run screenshots:validate -- --run repeat --repeat --journeys paths
+npm run screenshots:validate -- --run languages --locale zh --partial --checkpoint
+```
+
+A local production-mode Android JS export of the dev variant was checked for capture runtime markers and both fixture hashes. No capture assets or runtime markers were present. This check did not install or run the released app. The offline gallery was exercised in a local DOM test, including search, filters, comparison views and navigation. The initial host ADB connection stalled during cleanup. Closing QPBC Dev before disconnecting the local dispatcher allowed subsequent jobs to finish normally.

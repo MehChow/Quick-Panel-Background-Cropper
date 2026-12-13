@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QPBC • Screen library</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:15px/1.5 system-ui,sans-serif;background:#121119;color:#faf7fc;--muted:#aaa8b9;--accent:#9ceac4}
+body{margin:0}main{width:min(96%,1460px);margin:auto;padding:42px 18px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+h1{font-size:clamp(34px,4.2vw,56px);letter-spacing:-.05em;line-height:1.07;margin:7px 0 10px;font-weight:630}
+small,figcaption{color:var(--muted)}small{font-size:13px}strong{color:var(--accent);letter-spacing:.09em;font-size:.8rem;text-transform:uppercase}
+nav{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:10px;background:#121119f5;align-items:center;padding:19px 0;margin:20px 0;border-bottom:1px solid #383440}
+input,button,select{font:inherit;color:inherit;background:#201f2b;border:1px solid #413e52;border-radius:10px;padding:9px 14px}input{flex:1 1 210px;min-width:155px}button,select{cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--accent)}#count{font-variant-numeric:tabular-nums}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(196px,100%),1fr));gap:24px 17px}
+.tile{padding:0;text-align:left;background:transparent;border:0;display:flex;flex-direction:column;gap:6px}
+.frame{background:#211e2b;aspect-ratio:1080/2340;border-radius:12px;overflow:hidden;border:1px solid #393544;width:100%;display:grid;place-items:center;margin-bottom:4px}
+.tile:hover .frame{border-color:var(--accent)}.tile b{font-weight:580;line-height:1.3;overflow-wrap:anywhere}
+.tile img{width:100%;display:block}.changed,.failed,.missing{color:#ffa89c}.new,.captured{color:var(--accent)}
+.tile span{font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--muted)}
+em{font-style:normal}dialog{width:min(96%,1240px);max-height:98vh;border:1px solid #41394a;background:#17151f;color:inherit;border-radius:18px;padding:20px}dialog::backdrop{background:#06040bd9}
+h2{margin:0;letter-spacing:-.03em}#views{display:flex;gap:16px;overflow:auto;justify-content:safe center}
+figure{margin:12px 0 0;text-align:center}figure img{height:min(72vh,65vw);max-width:100%;object-fit:contain;border-radius:8px}figcaption{margin:0 0 8px}
+footer{padding:26px 0;color:var(--muted)}a{color:var(--accent)}#keys{display:flex;gap:8px}
+@media(max-width:640px){main{padding:22px 8px}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}figure{min-width:68vw}figure img{height:auto}nav{gap:6px}select{max-width:48%}}
+</style>
+<main>
+<header><div><strong>QPBC &nbsp; / &nbsp; Galaxy S25+</strong><h1>Screen library</h1><small id="meta"></small></div><div id="totals"></div></header>
+<nav><input type="search" placeholder="Search scenes or inventory ID" aria-label="Search" id="search">
+<select id="flow" aria-label="Flow"><option value="">All paths</option></select>
+<select id="state" aria-label="Comparison"><option value="">All comparisons</option></select><small id="count" aria-live="polite"></small></nav>
+<div id="cards"></div>
+<footer>Open a capture to compare it, then select an image for full size. Coral shows an RGB channel change above 12. Blue shows smaller shifts. Live status content is masked. <a href="coverage.json">Coverage report</a> · <a href="run.json">Run details</a></footer>
+</main>
+<dialog id="viewer"><header><div><h2 id="title"></h2><small id="detail"></small></div><div id="keys"><button id="prev" aria-label="Previous">←</button><button id="next" aria-label="Next">→</button><button id="close">Close</button></div></header><div id="views"></div></dialog>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const names={shared:"Entry",default:"Default",buttons:"Buttons only",controls:"Controls only",combined:"Controls + Buttons"};
+const title=row=>row.id.replace(new RegExp("^"+row.flow+"-"),"").replace(/([a-z])([A-Z])/g,"$1 $2").replaceAll("-"," ").replace(/^./,s=>s.toUpperCase());
+const result=row=>row.status+(row.changed?" · "+row.percent.toFixed(3)+"%":"");
+$("meta").textContent=[data.run,data.locale.toUpperCase(),data.baseline?"Compared with "+data.baseline:"Reference set"].join("   /   ");
+$("totals").textContent=Object.entries(data.counts).map(([key,value])=>value+" "+key).join("  ·  ");
+for(const flow of new Set(data.rows.map(r=>r.flow)))$("flow").add(new Option(names[flow]||flow,flow));
+for(const key of Object.keys(data.counts))$("state").add(new Option(key,key));
+let filtered=[],index=0;
+function draw(){
+  const q=$("search").value.trim().toLowerCase();
+  filtered=data.rows.filter(r=>(!$("flow").value||r.flow===$("flow").value)&&(!$("state").value||r.status===$("state").value)&&
+    [r.id,r.category,title(r),names[r.flow]].join(" ").toLowerCase().includes(q));
+  $("count").textContent=filtered.length+" of "+data.rows.length;
+  $("cards").replaceChildren(...filtered.map((row,i)=>{
+    const tile=document.createElement("button");tile.className="tile";
+    const frame=document.createElement("div");frame.className="frame";
+    if(row.image){const img=new Image();img.loading="lazy";img.alt="";img.src=row.thumb;frame.append(img)}else frame.textContent=row.status;
+    const info=document.createElement("span");info.textContent=(names[row.flow]||row.flow)+" · "+row.category+" / ";
+    const status=document.createElement("em");status.className=row.status;status.textContent=result(row);info.append(status);
+    const name=document.createElement("b");name.textContent=title(row);tile.append(frame,info,name);
+    tile.onclick=()=>show(i);return tile;
+  }));
+}
+function show(i){
+  index=(i+filtered.length)%filtered.length;
+  const r=filtered[index];
+  $("title").textContent=title(r);$("detail").textContent=r.id+" · "+result(r)+(r.exact?" · "+r.exact+" differing pixels · "+r.changed+" above threshold":"");
+  $("views").replaceChildren();
+  for(const [name,url] of [["Previous",r.before],["Current",r.image],["Difference",r.diff]]){
+    if(!url)continue;
+    const f=document.createElement("figure"),label=document.createElement("figcaption"),a=document.createElement("a"),img=new Image();
+    label.textContent=name;a.href=url;a.target="_blank";img.src=url;img.alt=r.id+" "+name;a.append(img);f.append(label,a);$("views").append(f);
+  }
+  if(!$("viewer").open)$("viewer").showModal();
+}
+for(const id of ["search","flow","state"])$(id).oninput=draw;
+$("close").onclick=()=>$("viewer").close();$("next").onclick=()=>show(index+1);$("prev").onclick=()=>show(index-1);
+$("viewer").onkeydown=e=>{if(e.key==="ArrowRight")show(index+1);if(e.key==="ArrowLeft")show(index-1)};
+draw();
+</script></html>

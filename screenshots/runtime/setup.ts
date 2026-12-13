@@ -1,0 +1,126 @@
+import { images } from "@/data/images";
+import { s25PlusOneUi85Preset } from "@/features/quick-panel/model/preset";
+import { defaultButtonCustomizeSettings } from "@/features/quick-panel/model/button-customize-settings";
+import { createInitialQuickPanelStateData } from "@/features/quick-panel/store/quick-panel-defaults";
+import { useQuickPanelStore as store } from "@/features/quick-panel/store/quick-panel-store";
+import {
+  helpEntryIds, markHelpSeen, saveButtonCustomizeSettings,
+  saveCombinedButtonImageIntensity, saveSnapSensitivity,
+} from "@/features/quick-panel/store/storage";
+import i18n from "../../i18next/i18next";
+import { type Locale, type Scenario } from "../inventory";
+import { layout, placement } from "./geometry";
+import { resetPreferences } from "./memory";
+import { fixtures } from "./picker";
+
+export interface Request {
+  token: string;
+  scene: Scenario;
+  locale: Locale;
+}
+let current: Request;
+let unsubscribe: (() => void) | undefined;
+export const request = () => current;
+const applied = new Set<string>();
+let seeds: Record<string,unknown> = {};
+export function unapplied() { return Object.keys(seeds).filter(key => !applied.has(key)); }
+Object.assign(globalThis, {
+  __qpbcInitial(key: string, fallback: unknown, source?: number) {
+    if (key === "isOpen" && source !== images[current.scene.zoom as keyof typeof images]) return fallback;
+    if (!Object.hasOwn(seeds,key)) return fallback;
+    applied.add(key);
+    return seeds[key];
+  },
+});
+
+export async function setup(job: Request) {
+  unsubscribe?.();
+  current = job;
+  const {scene,locale} = job;
+  await i18n.changeLanguage(locale);
+  // The preset normally resolves its labels once at app startup in the device locale.
+  for (const id of s25PlusOneUi85Preset.visualOrder) {
+    s25PlusOneUi85Preset.panels[id].label = i18n.t("panels." + id);
+  }
+  s25PlusOneUi85Preset.label = i18n.t("preset.defaultLabel");
+  const {screenshot,image} = await fixtures();
+  resetPreferences();
+  helpEntryIds.forEach(markHelpSeen);
+  saveSnapSensitivity(scene.snap ?? "balanced");
+  const settings = {...defaultButtonCustomizeSettings,...scene.settings};
+  saveButtonCustomizeSettings(settings);
+  saveCombinedButtonImageIntensity(settings.buttonPanelOpacity);
+  applied.clear();
+  seeds = {...scene.seeds};
+  if (scene.zoom) seeds.isOpen = true;
+  if (seeds.error === "invalid") seeds.error = i18n.t("customize.invalidButtonIdentifierHex");
+  store.setState({...createInitialQuickPanelStateData(), lastExportedMode: scene.selected ?? null,
+    lastExportedAdvancedTarget: scene.target ?? null});
+  if (scene.flow === "shared") return;
+  const state = store.getState();
+  const {flow} = scene;
+  const advanced = flow !== "default";
+  const {outerRect, grid, panels, buttons, enabled} = layout(scene,screenshot);
+  const customize = scene.route === "/customize";
+  if (scene.journey === "new") {
+    // Replace manual dragging with the measured rectangles. Selection, validation,
+    // Next, save, import and sequential export still go through the app's handlers.
+    unsubscribe = store.subscribe((next,prev)=>{
+      if (next.screenshot && !prev.screenshot) state.setCalibrationRect(outerRect);
+      if (next.advancedDraft?.screenshot && !prev.advancedDraft?.screenshot) {
+        store.setState({advancedDraft:{...next.advancedDraft,outerRect,panels}});
+      }
+      const picked = next.advancedButtonsDraft;
+      if (picked?.screenshot && (!prev.advancedButtonsDraft?.screenshot ||
+        picked.buttons.length !== prev.advancedButtonsDraft.buttons.length)) {
+        store.setState({advancedButtonsDraft:{...picked,outerRect,buttons:buttons.slice(0,picked.buttons.length)}});
+      }
+      const both = next.advancedCombinedDraft;
+      if (both?.screenshot && (!prev.advancedCombinedDraft?.screenshot ||
+          both.buttons.length !== prev.advancedCombinedDraft.buttons.length)) {
+        store.setState({advancedCombinedDraft:{...both,outerRect,controlPanels:panels,buttons:buttons.slice(0,both.buttons.length)}});
+      }
+      if (next.image && !prev.image) state.setTransform(placement(flow,next.image,next.activePreset));
+    });
+    return;
+  }
+  state.selectMode(advanced ? "advanced" : "default");
+  if (advanced) state.selectAdvancedTarget(flow);
+  if (scene.phase || customize || scene.journey === "saved") {
+    if (!advanced) state.setScreenshot(screenshot, outerRect);
+    else {
+      if (!customize && !scene.journey) Object.assign(seeds,{phase:scene.phase,grid});
+      if (flow === "combined") {
+        store.setState({advancedCombinedDraft: {screenshot,outerRect,controlPanels:panels,enabledControls:enabled,buttons}});
+      } else if (flow === "buttons") {
+        store.setState({advancedButtonsDraft: {screenshot,outerRect,buttons}});
+      } else {
+        store.setState({advancedDraft: {screenshot,outerRect,panels,enabledPanels:enabled}});
+      }
+    }
+  }
+  if (customize || scene.journey === "saved") {
+    const valid = !advanced ? state.acceptCalibration() : flow === "combined"
+      ? state.acceptCombinedCalibration(grid) : state.acceptAdvancedCalibration(grid);
+    if (!valid) throw new Error("Invalid calibration for " + scene.id);
+    if (scene.journey) {
+      state.goToLanding();
+      store.setState({lastExportedMode: advanced ? "advanced" : "default", lastExportedAdvancedTarget: advanced ? flow : null});
+      return;
+    }
+    if (scene.image) {
+      state.setImage(image);
+      const {activePreset} = store.getState();
+      if (scene.image === "positioned") state.setTransform(placement(flow,image,activePreset));
+      if (scene.shape === "unavailable") {
+        const panels = Object.fromEntries(Object.entries(activePreset.panels)
+          .map(([id,panel]) => [id,{...panel,buttonIdentifier:undefined}]));
+        store.setState({activePreset:{...activePreset,panels}});
+      }
+    }
+  }
+  store.setState({
+    isExporting:scene.loading === "export", isProcessingImage:scene.loading === "import",
+    error:scene.error ? i18n.t("errors." + scene.error,{panel:i18n.t("panels.buttonBox")}) : null,
+  });
+}

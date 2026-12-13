@@ -5,6 +5,8 @@ node_modules/
 
 # Expo
 .expo/
+.screenshot-results/
+screenshots/fixtures/
 dist/
 web-build/
 expo-env.d.ts

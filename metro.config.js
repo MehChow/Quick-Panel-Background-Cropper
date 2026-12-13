@@ -12,3 +12,8 @@ module.exports = withUniwindConfig(config, {
   // defaults to project's root
   dtsFile: "./uniwind-types.d.ts",
 });
+
+if (process.env.APP_VARIANT === "dev" && process.env.QPBC_CAPTURE === "1" &&
+    process.env.NODE_ENV === "development") {
+  module.exports.transformer.babelTransformerPath = require.resolve("./screenshots/transformer.cjs");
+}

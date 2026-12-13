@@ -9,6 +9,7 @@ Use these maintained references for current behavior. Release metadata lives in
 - [Architecture](architecture.md): geometry, rendering, gestures, persistence and compatibility.
 - [Styling](styling.md): current UI baseline and approved Charcoal + Amber design authority for future migration.
 - [Screen inventory](screen-inventory.md): current screens, workflow steps, overlays and states to cover in the UI revamp.
+- [Screenshot references](screenshot-reference.md) covers the QPBC Dev capture library, device journeys and offline visual comparisons.
 - [Testing](testing.md): automated checks and test boundaries.
 - [Manual acceptance](production-manual-test-checklist.md): current device regression checklist.
 - [Cache ownership](cache-optimization.md): cleanup lifetimes and measurement.

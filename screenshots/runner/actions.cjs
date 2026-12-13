@@ -1,0 +1,153 @@
+const { setTimeout: delay } = require("node:timers/promises");
+const assert = require("node:assert/strict");
+
+function translate(locale) {
+  const strings = require("../../i18next/locales/" + locale + ".ts").default.translation;
+  return (key, panel = strings.panels.buttonBox) => {
+    const text = key.split(".").reduce((node, k) => node?.[k], strings);
+    if (typeof text !== "string") throw new Error("Missing " + locale + " translation " + key);
+    return text.replace("{{progress}}", "50").replace("{{panel}}", panel).trim();
+  };
+}
+function normalize(text) {
+  return text.toLowerCase().replace(/[\s\\…"“”'’.,!?\-:]/gu, "");
+}
+function contains(tree, text) {
+  return normalize(tree).includes(normalize(text));
+}
+function visible(tree, text) {
+  if (!contains(tree, text)) throw new Error("Missing visible " + text);
+}
+function labelForButton(phase, t) {
+  const label = ["wi-fi", "bluetooth", "Shazam", "quick-share", "mobile-data"][
+    Number(phase.split("-")[1]) - 1
+  ];
+  return label === "Shazam" ? label : t("buttonLabels." + label);
+}
+function checkScene(scene, state, tree, t) {
+  assert.equal(state.id, scene.id);
+  assert.deepEqual(state.unapplied, []);
+  if (/There was a problem loading|Uncaught Error|Render Error|LogBox|Unable to resolve module/.test(tree))
+    throw new Error("Development error");
+  if (tree.includes("scene-")) visible(tree, "scene-" + scene.id);
+  if (scene.expect === "@zoom") {
+    visible(tree, "Expanded tutorial");
+  } else {
+    const labels = {
+      "@area": "Close outlined area preview",
+      "@wifi": t("buttonLabels.wi-fi"),
+      "@query": "Wi",
+      "@duplicate": "Shazam",
+      "@custom": "Aurora",
+    };
+    const expected =
+      scene.expect === "@button" ? labelForButton(scene.phase, t) : (labels[scene.expect] ?? t(scene.expect));
+    visible(tree, expected);
+  }
+  if (scene.interaction === "keyboard") assert.ok(state.keyboard, "Keyboard did not open");
+  else assert.ok(!state.keyboard, "Unexpected keyboard");
+  if (scene.interaction === "intensity") visible(tree, "45%");
+  if (scene.interaction === "horizontal") visible(tree, "5%");
+  if (scene.interaction === "vertical") visible(tree, "95%");
+  if (
+    scene.phase &&
+    /^(button-\d+|brightness|volume|mediaPlayer|buttonBox)$/.test(scene.phase) &&
+    !scene.zoom &&
+    scene.inventory !== "O05"
+  ) {
+    const panel = scene.phase.startsWith("button-")
+      ? labelForButton(scene.phase, t)
+      : t("panels." + scene.phase);
+    visible(tree, t("advancedCalibration.panelSubtitle", panel));
+  }
+  if (scene.interaction === "other") visible(tree, t("advancedCalibration.customIconStar"));
+  if (scene.interaction?.startsWith("export")) {
+    assert.equal(state.pathname, "/result");
+    assert.deepEqual(state.exports, state.order);
+    assert.ok(state.exports.length > 0);
+  }
+  if (
+    scene.image &&
+    scene.loading !== "preview" &&
+    !scene.interaction?.startsWith("export") &&
+    !scene.seeds?.isAppearanceDialogOpen &&
+    !scene.seeds?.isHelpOpen
+  ) {
+    visible(tree, "quick-panel-preview-stage");
+    for (const panel of state.order) visible(tree, "panel-slice-" + panel);
+  }
+  if (scene.phase === "confirm" && !scene.zoom && scene.inventory !== "O06") {
+    if (scene.flow !== "buttons") visible(tree, t("panels.mediaPlayer"));
+    if (scene.flow !== "controls") visible(tree, "Shazam");
+  }
+  if (scene.inventory === "A10" || scene.inventory?.match(/^A0[6-9]$/))
+    visible(tree, t("advancedCalibration.snapStrengthTitle"));
+  if (scene.loading === "export") assert.ok(state.isExporting);
+}
+function actions(device, bridge, locale) {
+  const t = translate(locale);
+  const press = (tree, label, role) => {
+    const matches = tree
+      .split("\n")
+      .filter(
+        (line) =>
+          line.includes("@e") &&
+          (!role || line.includes("[" + role + "]")) &&
+          (!label || contains(line, label)) &&
+          !line.includes("[covered]"),
+      );
+    const match = matches.find((line) => line.includes('"' + label + '"')) ?? matches.at(-1);
+    if (!match) throw new Error("No actionable target: " + (label || role));
+    device.guard();
+    device.agent("press", match.match(/@e\d+/)[0]);
+  };
+  const swipe = async (...coords) => {
+    device.guard();
+    device.agent("swipe", ...coords.map(String));
+    await delay(800);
+  };
+  async function interact(scene, tree) {
+    switch (scene.interaction) {
+      case "keyboard":
+        press(tree, "", "text-field");
+        await bridge.wait((s) => s.keyboard, 4500);
+        break;
+      case "preview":
+        press(tree, "Preview outlined area", "button");
+        break;
+      case "other":
+        press(tree, t("advancedCalibration.customIconOtherTab"));
+        break;
+      case "intensity":
+        press(tree, t("customize.buttonIdentifierIntensity"));
+        break;
+      case "horizontal":
+        press(tree, t("customize.horizontalIdentifierPosition"));
+        break;
+      case "vertical":
+        press(tree, t("customize.verticalIdentifierPosition"));
+        break;
+      case "scroll":
+        await swipe(545, 1880, 545, 730);
+        break;
+      case "carousel":
+        for (let i = 1; i < scene.page; i++) await swipe(931, 1030, 590, 1030);
+        break;
+      case "recalibrate":
+        press(tree, t("customize.recalibrate"));
+        await bridge.wait(
+          (s) => s.pathname === (scene.flow === "default" ? "/calibration" : "/advanced-calibration"),
+        );
+        break;
+      case "export":
+      case "export-scroll":
+        press(tree, t("customize.exportPngs"), "button");
+        await bridge.wait((s) => s.pathname === "/result" && s.elapsed > 650, 25000);
+        if (scene.interaction === "export-scroll") await swipe(400, 1450, 400, 480);
+        break;
+    }
+    await delay(470);
+  }
+  return { press, swipe, t, interact };
+}
+module.exports = { actions, checkScene, translate, visible, contains, labelForButton };
