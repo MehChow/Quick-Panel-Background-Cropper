@@ -35,10 +35,6 @@ Preserve entry, actions, validation, recovery and exits for each affected path.
 Resolve gaps against [product behavior](product-behavior.md), [architecture](architecture.md)
 and the cited source files.
 
-Additional captures cover [Controls only](../flow/advanced/controls-only/),
-[Buttons only](../flow/advanced/buttons-only/), [Controls + Buttons](../flow/advanced/combined/),
-[legacy Default](../flow/default/) and [bottom sheet tutorials](../flow/bottom-sheet-tutorial/).
-
 ## Verification
 
 After editing a design, inspect the resulting properties and export the screen
@@ -48,3 +44,9 @@ unverified checks.
 
 During implementation, verify responsive layouts and English, Traditional Chinese
 and Spanish even though the gallery is English-only.
+
+Whenever a screen, overlay, flow, or component is added, renamed, removed, or
+modified in [qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig) or app
+code, update every Markdown file that references it before finishing (including
+[UI revamp progress](../design/ui-revamp-progress.md) and affected files under
+`docs/`, `PRODUCT.md`, or `GLOSSARY.md`) and confirm all references resolve.

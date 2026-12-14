@@ -1,0 +1,72 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+android
+
+## Users
+
+- **Returning Good Lock enthusiasts:** Samsung Galaxy (S / A / Z series) users who already use Good Lock QuickStar and swap Quick Panel wallpapers often. They want fast re-entry through saved calibrations, accurate alignment, and predictable export order.
+- **First-time QuickStar customizers:** Samsung users trying Quick Panel background customization for the first time who are unfamiliar with QuickStar's square-crop behavior and multi-panel setup. They need clear step-by-step guidance, visual examples, and reassuring error recovery.
+
+## Product Purpose
+
+Quick Panel Background Cropper (QPBC) turns a single chosen image locally on-device into an ordered set of `1024×1024` PNG backgrounds for Samsung Good Lock QuickStar, aligned so the exported panels form one continuous background across the user's Quick Panel layout.
+
+Success means a user can calibrate their Quick Panel layout once (or reuse a saved calibration), adjust image placement and optional Button identifiers in one shared live preview, export ordered PNGs reliably without partial results, and apply them smoothly in Good Lock QuickStar.
+
+## Positioning
+
+Unlike generic photo croppers or manual image editors that force users to measure and cut each QuickStar tile by hand, QPBC calibrates directly against the user's own expanded Quick Panel screenshot and uses one shared working-image coordinate system, centered-square QuickStar crop geometry, optional Button identifier compositing, and Good Lock-ordered export naming.
+
+## Operating Context
+
+- **Target devices & OS:** Released Android app (`com.meh_chow.quickpanelbackgroundcropper`) built for Samsung phones running Android 16+ / One UI 8.5+ (mainly Galaxy S, A, and Z series) in portrait orientation with a dark-mode-only UI revamp.
+- **Companion workflow:** Users capture a fully expanded Quick Panel screenshot to calibrate, pick and position one wallpaper locally offline, export PNGs to `Quick Panel Exports` in the device gallery, and open Good Lock (or apply the numbered exports manually when Good Lock is unavailable in their region).
+- **Explicitly out of scope:** DeX and external displays, older or other One UI versions, automatic enumeration of system Quick Settings Buttons (restricted by Android), multiple saved layout profiles per target, Galaxy Z Fold/Flip multi-posture layouts, and the deferred My Icons proposal.
+
+## Capabilities and Constraints
+
+- **Three independent targets (legacy Default mode deprecated in UI revamp):**
+  - **Controls only** (default preselection): any selected subset of `Button box`, `Media player`, `Brightness`, and `Volume`.
+  - **Buttons only:** one or more manually chosen built-in (32 labels) or custom Buttons (with preset or 28 generic icons).
+  - **Controls + Buttons** (unified naming): requires at least one Control and one Button sharing one calibrated outer area, grid, coordinate system, and image transform.
+  - Each target persists calibration independently. Preserve existing storage keys and compatibility parsers to migrate returning users safely, and warn before any newly necessary reset.
+- **Calibration rules:** Required per-target snapping grid (`1–8` columns/rows), guided Control alignment order (`Button box`, `Brightness`, `Volume`, `Media player`), selection-order Buttons, bounds and overlap validation (temporary overlap allowed while dragging; Next and Save reject overlap with visible completed boxes), global `Low` / `Balanced` / `Strong` snap strength (no snapping Off mode), haptics, and atomic gesture commits before advancing steps.
+- **Image composition & export:** Local-only processing. Imported images above a `2048px` long edge are silently optimized into the **working image**, which defines the shared coordinate system for preview and export. A `1080px` **preview proxy** may accelerate display but is never used for export. Exports produce `1024×1024` PNGs from centered square source areas sequentially (with capture-failure cleanup so no partial results reach the gallery), ordered as enabled Controls in Good Lock order followed by Buttons in selection order. Preserve URI-based cache ownership.
+- **Button identifiers & appearance:** Buttons-only and Controls + Buttons share `Both` / `Icon` / `None` visibility, positioning, glyph color/brightness, identifier intensity, and `Light` / `Dark` neutral background theme. Appearance edits are transactional (`Confirm` persists; `Cancel`, backdrop dismissal, and Android Back discard). Button image intensity defaults to `78%` and persists separately for Buttons-only vs. Controls + Buttons.
+- **Localization:** English (`en`), Traditional Chinese (`zh-TW`), and Spanish (`es`) copy must stay synchronized. Language resolves from the device locale with English fallback (no in-app switcher).
+- **In-app updates:** The Play in-app update downloading state intentionally omits a dismiss button because Play restarts the app automatically on download completion; copy instructs users to keep the app open.
+- **Terminology:** Follow `GLOSSARY.md` consistently — distinguish `Panel`, `Control`, `Button`, `Button box`, `Identifier`, `Controls + Buttons` (never "Combined mode" or "Buttons + Controls"), `Working image`, and `Preview proxy`.
+
+## Brand Commitments
+
+- **Name:** Quick Panel Background Cropper (QPBC).
+- **Voice and tone:** Warm and encouraging — a friendly coaching tone throughout calibration, customization, and export, paired with clear plain-language instructions and reassuring recovery on errors.
+- **Design authority:** The UI revamp in `design/openpencil/qpbc-ui-revamp.fig` (`Page 1`) and locked UX decisions in `design/ui-revamp-progress.md` govern the revamp (including dark-mode-only UI and the 3-target looping mode carousel). `Legacy UI · Screenshots & flows` is a read-only behavior reference.
+- **Brand assets:** App icon and monochrome themed icon at `assets/images/appicon.png` and `assets/images/appicon_themed.png`.
+
+## Evidence on Hand
+
+- Product behavior, architecture, and glossary: `docs/product-behavior.md`, `docs/architecture.md`, `GLOSSARY.md`, `docs/task-map.md`.
+- UI revamp design file, progress tracker, and workflow: `design/openpencil/qpbc-ui-revamp.fig`, `design/ui-revamp-progress.md`, `docs/ui-revamp-workflow.md`.
+- Localized release notes and guidelines: `docs/release-announcement-guideline.md`, `docs/release-notes/`.
+- **Do not fabricate:** User testimonials, Play Store ratings or download counts, cloud backup/sync, or automatic detection of the device's Quick Settings Buttons.
+
+## Product Principles
+
+- **Calibrate once, reuse effortlessly:** Let returning users jump straight to picking a wallpaper via saved per-target layouts while guiding first-timers smoothly through initial setup.
+- **What you preview is what exports:** Share one working-image coordinate space, transform, and identifier treatment across preview and export so saved PNGs match what the user framed.
+- **Coach through precision, forgive mistakes:** Break calibration into manageable steps with visual guidance, snapping, and clear panel-named recovery rather than cryptic rejections.
+- **Local, safe, and transactional:** Keep processing on-device, preserve user calibrations and caches safely across updates, and prevent partial exports or accidental unconfirmed appearance edits.
+- **Faithful to real One UI QuickStar usage:** Align every output format, ordering, and handoff with Samsung Android 16+ / One UI 8.5+ workflows across `en`, `zh-TW`, and `es`.
+
+## Accessibility & Inclusion
+
+- **Touch targets & legibility:** Minimum `48×48dp` touch targets with adequate spacing, contrast-safe dark-mode-only surfaces, and resilient layouts on short portrait phones and Android system `font_scale=1.3` (`sp` text scaling).
+- **Motion sensitivity:** Honor Android Reduce Motion / Remove animations (e.g., disable pulsing/waving helper icon cues and decorative motion when reduced motion is enabled).
+- **Non-color cues:** Always pair status and calibration error colors (overlap, out-of-bounds) with icons, dashed outlines, and panel-named messages rather than color alone.
+- **Language inclusion:** Full parity across English (`en`), Traditional Chinese (`zh-TW`), and Spanish (`es`), designing layouts to absorb Spanish text expansion and Traditional Chinese wrapping.
+- **Explicit scope boundary:** TalkBack / screen-reader labeling is intentionally deprioritized for QPBC because the core workflow is visual wallpaper alignment for Quick Panel themes.

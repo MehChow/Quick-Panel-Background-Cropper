@@ -7,8 +7,8 @@ Use these maintained references for current behavior. Release metadata lives in
 - [Domain glossary](../GLOSSARY.md): canonical product terms.
 - [Task map](task-map.md): common changes, implementation owners and regression tests.
 - [Architecture](architecture.md): geometry, rendering, gestures, persistence and compatibility.
-- [Styling](styling.md): current UI baseline and approved Charcoal + Amber design authority for future migration.
-- [Screen inventory](screen-inventory.md): current screens, workflow steps, overlays and states to cover in the UI revamp.
+- [Styling](styling.md): legacy AniUI baseline (retained for responsive bounds until Phase 5 migration completes).
+- [UI revamp workflow](ui-revamp-workflow.md) and [UI revamp progress](../design/ui-revamp-progress.md): OpenPencil design authority (`Page 1`), locked UX decisions, and screen coverage tracker.
 - [Screenshot references](screenshot-reference.md) covers the QPBC Dev capture library, device journeys and offline visual comparisons.
 - [Testing](testing.md): automated checks and test boundaries.
 - [Manual acceptance](production-manual-test-checklist.md): current device regression checklist.

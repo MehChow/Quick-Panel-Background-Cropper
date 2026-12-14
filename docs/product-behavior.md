@@ -92,6 +92,8 @@ Result shows successful exports and supports opening Good Lock for manual use.
 
 Layout, visual tokens, and UI primitives can be redesigned. Preserve the four
 paths, validation, accessibility, localization, persistence, image composition,
-and export contracts above. Current screenshots remain in `flow/`; current
-styling is documented separately. The deferred My Icons proposal adds features
-and is not part of a feature-preserving revamp.
+and export contracts above. Legacy UI captures remain in
+[qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig)
+(`Legacy UI · Screenshots & flows`); current styling is documented separately.
+The deferred My Icons proposal adds features and is not part of a
+feature-preserving revamp.

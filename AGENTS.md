@@ -50,6 +50,11 @@ plans, handoffs and `docs/backlog` proposals are outside approved scope.
 - For UI revamp design, implementation or review, follow the [OpenPencil MCP workflow](docs/ui-revamp-workflow.md)
   and [locked UX decisions](design/ui-revamp-progress.md). Design on `Page 1` and keep
   the legacy gallery read-only. Verify responsive layouts and all three languages.
+- Whenever a screen, overlay, flow, or component is added, renamed, removed, or
+  changed in `qpbc-ui-revamp.fig` or app code, update every Markdown file that
+  references it in the same task (such as `design/ui-revamp-progress.md`,
+  `docs/product-behavior.md`, `docs/task-map.md`, `docs/ui-revamp-workflow.md`,
+  `docs/styling.md`, `PRODUCT.md`, and `GLOSSARY.md`) and verify all links resolve.
 - For Expo API, dependency, native configuration or version-sensitive changes, consult
   [Expo SDK 57](https://docs.expo.dev/versions/v57.0.0/) via a documentation tool or HTTP client.
   Do not use a web browser for this project. Subagents may use GPT-6 Luna High or below only.

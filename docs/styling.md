@@ -9,8 +9,9 @@ phone-first, preview-heavy, and calm until the user is adjusting calibration
 geometry. Use this file when adding or restyling app components.
 
 This guide is based on the current screens in `src/features/quick-panel`, the
-AniUI primitives in `src/components/ani-ui`, and the current flow screenshots under
-`flow/`.
+AniUI primitives in `src/components/ani-ui`, and the legacy captures on
+`Legacy UI · Screenshots & flows` in
+[qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig).
 
 ## Approved design authority and handoff
 
@@ -28,8 +29,8 @@ live variables, components, and exports via OpenPencil MCP and verify on device.
 
 ## Core direction
 
-- Keep the UI phone-first. The S25+ flow screenshots are the normal layout
-  baseline.
+- Keep the UI phone-first. The S25+ captures on `Legacy UI · Screenshots & flows`
+  are the legacy layout baseline.
 - Keep the background dark aubergine/black. The user-selected image and Quick
   Panel preview should carry the visual energy, not the chrome.
 - Use white text, zinc supporting text, and low-opacity borders for structure.
