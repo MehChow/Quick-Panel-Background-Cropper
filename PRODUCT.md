@@ -43,7 +43,9 @@ Unlike generic photo croppers or manual image editors that force users to measur
 - **Terminology:** Follow `GLOSSARY.md` consistently — distinguish `Panel`, `Control`, `Button`, `Button box`, `Identifier`, `Controls + Buttons` (never "Combined mode" or "Buttons + Controls"), `Working image`, and `Preview proxy`.
 
 The [Customize 3 proposal](design/ui-revamp-progress.md#customize-3) keeps
-the photo and identifiers in one editor. Wide Buttons can group the icon
+the preview and export action fixed across tabs. Identifiers opens separate
+Position and Appearance sheets. Change photo and Reset fit sit
+directly above Export PNGs. Wide Buttons can group the icon
 and label or place them at opposite edges with adjustable padding. The
 Appearance sheet offers Basic presets and Custom colors and opacity per
 part. One style applies across Buttons. Icons and labels scale with the

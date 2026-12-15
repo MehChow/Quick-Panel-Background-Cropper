@@ -33,5 +33,5 @@ Not intended for Samsung DeX, external displays, non-Samsung Android devices, or
 
 - [Privacy Policy](docs/index.html)
 - [Project & Developer Documentation](docs/README.md)
-- [Customize 3 design preview](design/ui-revamp-progress.md#customize-3) (proposed editor, icon and label sizing, and appearance sheet)
+- [Customize 3 design preview](design/ui-revamp-progress.md#customize-3) (fixed tabs, image actions, Position and Appearance sheets)
 - [Panel sizes, carousel corners and design components](design/ui-revamp-progress.md#panel-grid)

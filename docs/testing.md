@@ -8,7 +8,12 @@ and jest.setup.ts for shared native/environment mocks.
 
 For [Customize 3](../design/ui-revamp-progress.md#customize-3), compare
 A3 and A4 for identical icons and labels at different intensities.
-Check A6 at 6.12 px per label. Verify that any small-text findings are
+Check for equal 10 px gaps between the two compact actions and above
+Export PNGs in A1–A5, A7, F3–F4 and F6–F7.
+Compare A1 and A6 at 9.72 px per panel label. The A3 and B1 previews
+should match pixel for pixel. Check that the tab strip and export action
+stay put when Position or Appearance is unavailable.
+Verify that any small-text findings are
 confined to the scaled artwork. In C1,
 check that the tall and wide Buttons use equal glyphs and circles. Check
 B2–B7 for position restoration and long-label limits. C covers grid-dependent

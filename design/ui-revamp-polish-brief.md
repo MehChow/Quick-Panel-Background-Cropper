@@ -5,7 +5,7 @@
 For the current panel dimensions and carousel corner radii, see the later
 [panel grid update](ui-revamp-progress.md#panel-grid). It also covers
 the carousel studies. See [Customize 3](ui-revamp-progress.md#customize-3)
-for icon and label sizing in the later editor proposal.
+for fixed tabs, the Position sheet, action spacing and panel sizing in the later editor proposal.
 
 In OpenPencil, fix every issue listed below in `design/openpencil/qpbc-ui-revamp.fig` (`Page 1` only), so that:
 

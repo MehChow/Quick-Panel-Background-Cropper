@@ -67,12 +67,16 @@ separately from Buttons-only, while the identifier settings remain shared.
 ## Image import, preview and export
 
 The [Customize 3 mockups](../design/ui-revamp-progress.md#customize-3)
-propose Image and Identifiers tabs with a shared preview and export action.
-Both offers Together or Apart on wide Buttons. Apart replaces horizontal
+keep the preview, tabs and export action in place when switching between
+Image and Identifiers.
+The image editor groups Change photo and Reset fit directly above Export PNGs.
+Identifiers opens Position and Appearance as separate sheets. Position
+previews changes until Confirm. Cancel, Back or dismissal discards them.
+With Both selected, Position offers Together or Apart on wide Buttons. Apart replaces horizontal
 position with symmetric side padding. Vertical position remains independent.
 Icons and labels scale with the grid cell and stay the same size when
 image intensity changes. Long labels can shrink to fit on one line.
-None hides placement and Appearance. Controls only skips the tabs.
+Fixed layouts omit Position. None hides both rows. Controls only skips the tabs.
 
 In the proposed Appearance sheet, Basic offers presets and overall intensity.
 Custom edits Circle, Icon and Label colors and opacities independently.

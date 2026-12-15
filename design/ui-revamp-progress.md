@@ -145,12 +145,23 @@ guides use the same letters. The table below applies only to the new page.
 | Row | Scenarios to review |
 | --- | --- |
 | A1–A7 · Image | Start after C01. Compare all three targets, image intensity, hidden identifiers, the combined layout and placement help. Controls only skips Button tools. Export stays available from either tab. |
-| B1–B7 · Arrangement | Compare Together with Apart, minimum and increased padding, a long label and returning to the saved horizontal position. |
+| B1–B7 · Position | Open Position from B1. In B2–B7 compare Together with Apart, minimum and increased padding, a long label and returning to the saved horizontal position. |
 | C1–C7 · Grid | Test both arrangements alongside vertical position, Icon, None, single cells, tall Buttons and corner layouts. |
 | D1–D7 · Appearance | Open the sheet from Identifiers. Compare Basic Light and Dark, Custom Circle, Icon and Label, a transparent circle and mixed opacity on return to Basic. |
 | E1–E7 · Draft | Check valid and invalid HEX above the keyboard, reset options, unavailable preview, Icon only, Full preview and the editor after Confirm. |
 | F1–F7 · Recovery | Cover photo and preview preparation, replacement and failure, export progress, capture failure and a possible partial gallery save. Successful export continues to the existing Result and Good Lock handoff. |
 | G1–G7 · Saved settings | Reopen an existing color outside the preset palette. Switch to Custom, lower brightness to zero and cancel. Check Basic with Icon only and a padding reset that preserves vertical position. |
+
+**Stable tabs.** Compare A1 with A6 for Controls + Buttons and A3 with B1
+for Buttons only. Both tabs start at y = 480 in the 390 × 844 mockups.
+Keep the preview scale, crop, tab strip and Export PNGs fixed. Slide the
+underline and crossfade the tools over 200 ms, or switch immediately with
+reduced motion. Controls only (A2) keeps its untabbed editor.
+
+**Image actions.** In A1–A5, A7, F3–F4 and F6–F7, leave 10 px between
+Change photo and Reset fit and 10 px below them before Export PNGs.
+The compact actions start at y = 682. Export PNGs stays at y = 740
+with 48 px of bottom clearance.
 
 **Icon scale.** Use one rendered grid cell as the reference for every panel
 in a preview. The glyph frame measures 34% of a cell on each side. Scale
@@ -167,12 +178,18 @@ sample and Full preview from their respective grids.
 
 **Panel labels.** Set the font size to 18% of the rendered cell and line
 height to 1.2 times the font size. Apply the rule to Button and Media
-player labels inside the illustration. A6 uses 6.12 px text in 34 px cells.
+player labels inside the illustration. A1 and A6 use 9.72 px text in 54 px cells.
 A3 and A4 use 14.58 px in 81 px cells. Keep the editor typography unchanged.
 Reserve at least 8% of a cell between a Button icon circle and its label.
 Only B6’s “Screen rotation” needs single-line fitting, from 12.6 to 10.92 px.
 
-**Placement.** With Both selected, show Arrangement only for layouts containing
+**Position sheet.** Under Show on Buttons, the Position row summarizes the
+arrangement or available axes. Open it to preview placement changes live.
+Confirm applies the draft. Cancel, Back or dismissal restores the previous
+placement. Keep the Appearance draft separate. Omit Position when placement
+is fixed (C5, C7). None (C4) hides both rows.
+
+With Both selected, show Arrangement only for layouts containing
 wide, single-row Buttons. Together keeps the existing horizontal position.
 Apart replaces that slider with equal left and right padding. Scale it to the
 calibrated cell size and cap it per Button to protect the gap and label.
@@ -195,11 +212,10 @@ within the draft. Invalid HEX or a missing preview blocks Confirm. Confirm
 saves for all Buttons across both Button targets. Cancel, dismissal or Back
 from the sheet discards the draft. Close the keyboard or full preview first.
 
-**Review status.** The two Arrangement components sit below G. All 49 English
-frames were exported and checked at 390 × 844 with aligned captions and no
-top-level overlaps. The saved design has 142 panel labels across 40 frames.
-OpenPencil flagged 55 labels below 12 px, all within scaled panel artwork.
-The editor controls had no accessibility findings.
+**Review status.** The Position row and two Arrangement components sit below G.
+All 49 English frames were exported and checked at 390 × 844 with aligned
+captions and no top-level overlaps. All 44 tabbed editors share the same tab
+and export coordinates. Check the Position sheet in B2–B7, C1–C3, C6 and G7.
 These are static mockups. Hardware fit, long translations, interaction,
 migration and preview/export parity still need implementation tests.
 

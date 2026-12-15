@@ -11,8 +11,11 @@ Use `Page 1` for new designs. Its `QPBC revamp · Design system` supersedes
 
 The [Customize 3 proposal](../design/ui-revamp-progress.md#customize-3)
 is a requested exception. Open `Customize 3 · Layout & appearance` in the
-same file for its seven scenario rows and Arrangement components.
-Compare A3 and A4 with the compact A6 preview for icon and label scale.
+same file for its seven scenario rows and Position and Arrangement components.
+Compare the horizontal and vertical action gaps in A1 and F4 with
+the [Customize 3 spacing](styling.md#shared-layout).
+Compare A1 with A6 and A3 with B1 for fixed preview bounds and tab alignment.
+Open B2–B7 for the Position sheet.
 Check C1 for mixed spans and B6 for single-line label fitting.
 Keep [Customize 2](../design/ui-revamp-progress.md#customize-2) and the earlier
 [appearance exploration](../design/ui-revamp-progress.md#appearance-exploration)

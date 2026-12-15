@@ -51,7 +51,14 @@ carousel, use `0.45·s` for the corner radius of both the 4×2 Button box
 and the 2×2 Button, including the side cards and Help backdrop.
 
 For [Customize 3](../design/ui-revamp-progress.md#customize-3), use the
-390 × 844 English frames and the Arrangement components below row G.
+390 × 844 English frames and the Position and Arrangement components below row G.
+In both tabbed editors, place the 48 px tab strip at y = 480 and Export PNGs
+at y = 740. Preserve the preview bounds across tabs. In Identifiers, place
+the 48 px selector, Position and Appearance rows at y = 566, 624 and 682.
+Adapt to available height and allow the tools to scroll if needed.
+Keep the 166 × 48 Change photo and Reset fit actions 10 px apart and
+10 px above the 342 × 56 Export PNGs action.
+
 Size panel glyphs at `0.34·s` and scale their strokes proportionally.
 Button circles have diameter `0.595·s`. Use the same cell size across
 all spans within each preview. Set illustrated Button and Media player

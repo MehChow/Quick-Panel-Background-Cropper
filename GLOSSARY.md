@@ -69,7 +69,8 @@ HEX. In [Customize 2](design/ui-revamp-progress.md#customize-2), Style controls
 the neutral circle and label together. The [appearance exploration](design/ui-revamp-progress.md#appearance-exploration)
 calls these three parts Circle (background), Icon (glyph) and Text (label).
 
-In [Customize 3](design/ui-revamp-progress.md#customize-3), **Together** moves
+In [Customize 3](design/ui-revamp-progress.md#customize-3), **Position** is
+the sheet for previewing and confirming identifier placement. **Together** moves
 the icon and label as a pair. **Apart** places them at opposite ends of a
 wide Button. **Side padding** sets equal space at both edges within safe limits.
 The glyph, circle and label scale with one grid cell in either arrangement.
@@ -85,4 +86,5 @@ including its icon and label.
 appearance editor.
 
 **Export**: A square PNG background prepared for one panel and later applied
-with QuickStar.
+with QuickStar. In [Customize 3](design/ui-revamp-progress.md#customize-3),
+**Export PNGs** is the action below Change photo and Reset fit in the image editor.

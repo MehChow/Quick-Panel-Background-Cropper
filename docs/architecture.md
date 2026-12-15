@@ -80,6 +80,10 @@ the shared transform. Identifier metrics use the shared calibrated grid-cell
 reference and fit within visible Button bounds. Horizontal content measurements
 must match the current content mode before the overlay/capture becomes ready.
 
+In [Customize 3](../design/ui-revamp-progress.md#customize-3), Export PNGs
+uses the same export flow from either tab. Change photo and Reset fit
+remain separate editing actions.
+
 `customize/hooks/useSequentialExport.ts` connects Zustand and routing to the
 internal `useSequentialExportLifecycle.ts` hook. The lifecycle owns readiness,
 scheduling, capture and cleanup; it reports start/success/failure through
@@ -98,7 +102,9 @@ rendering. Repeated image surfaces currently use memory-disk caching.
 ## Appearance editing
 
 The [Customize 3 proposal](../design/ui-revamp-progress.md#customize-3)
-shares one sheet draft across Basic, Custom, HEX input and Full preview.
+preserves the preview bounds and transform across tab changes. Position
+previews a separate placement draft until Confirm. Appearance shares one
+draft across Basic, Custom, HEX input and Full preview.
 Retain hue and saturation at zero brightness. Initialize each part from
 the released shared opacity once. The released model still has one opacity.
 

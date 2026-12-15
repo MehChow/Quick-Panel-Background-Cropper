@@ -63,6 +63,11 @@ import through Result and QuickStar. Repeat entry using saved calibration.
   label fits on one line without touching the circle. Switch Together and
   Apart on a mixed grid. Reset padding and check both position values survive.
   Compare long labels at maximum padding in preview and exported PNGs.
+- [ ] Check that the gap between Change photo and Reset fit matches the
+  space above Export PNGs on all three targets.
+- [ ] Switch tabs in Buttons only and Controls + Buttons. Check the preview,
+  tabs and export action stay fixed. Try Position, cancel a change, then
+  confirm one. Repeat with large text, reduced motion and all three languages.
 - [ ] Reopen a saved color outside the palette. Switch Basic and Custom,
   hide only the circle, try invalid HEX and return from Full preview.
   Check Cancel leaves saved values intact and Confirm updates every Button.

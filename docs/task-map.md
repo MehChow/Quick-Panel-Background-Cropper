@@ -5,8 +5,9 @@ representative tests. Feature paths below are relative to
 `src/features/quick-panel`; test links resolve from this document.
 
 On the [Customize 3 page](../design/ui-revamp-progress.md#customize-3),
-A covers image editing, B–C cover arrangement and grid rules, D–E cover
+A covers image editing, B–C cover the Position sheet and grid rules, D–E cover
 the Appearance sheet, F covers recovery and G covers saved settings.
+Find the three image actions in A1–A5 and behind overlays in A7, F3–F4 and F6–F7.
 Compare A3, A4, A6 and C1 with the [icon and label sizing rules](../src/features/quick-panel/model/button-identifier-layout.ts).
 [Customize 2](../design/ui-revamp-progress.md#customize-2) remains on Page 1.
 Find the [panel components](../design/ui-revamp-progress.md#panel-grid)
