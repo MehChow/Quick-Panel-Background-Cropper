@@ -4,6 +4,16 @@ Start with the implementation owner for a change, then check its contracts and
 representative tests. Feature paths below are relative to
 `src/features/quick-panel`; test links resolve from this document.
 
+On the [Customize 3 page](../design/ui-revamp-progress.md#customize-3),
+A covers image editing, B–C cover arrangement and grid rules, D–E cover
+the Appearance sheet, F covers recovery and G covers saved settings.
+Compare A3, A4, A6 and C1 with the [icon and label sizing rules](../src/features/quick-panel/model/button-identifier-layout.ts).
+[Customize 2](../design/ui-revamp-progress.md#customize-2) remains on Page 1.
+Find the [panel components](../design/ui-revamp-progress.md#panel-grid)
+in Section 10 of the Page 1 design system. The Mode selection carousel
+uses these individual instances. Compare their corners with the front
+of `Quick Panel card`.
+
 | Common task | Implementation owner | Contracts and representative tests |
 | --- | --- | --- |
 | Change panel geometry, presets or ordering | `model/panel-geometry.ts`, `model/preset.ts`, `model/panel-ids.ts` | [Geometry and composition](architecture.md); [panel transform](../__tests__/panel-image-transform.test.ts), [Combined preset](../__tests__/combined-preset.test.ts), [export names](../__tests__/combined-export-names.test.ts) |

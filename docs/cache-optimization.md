@@ -17,6 +17,12 @@ QPBC follows an ownership-based cleanup policy:
   Customize screen finishes using them.
 - Preview proxies remain temporary and are deleted when Customize changes
   source or unmounts.
+- In [Customize 3](../design/ui-revamp-progress.md#customize-3), switching
+  tabs or opening the Appearance sheet keeps the source in use. Icons and
+  labels scale with the grid and need no new photo proxy. F3–F4
+  retain the current image and preview until replacement succeeds.
+  Scaling the illustrated grid or showing a different span does not change
+  which source and proxy the editor owns.
 - Export captures live in a dedicated `qpbc-exports` cache directory. They stay
   available long enough to render Result, then are deleted after Result
   unmounts. The copies already saved to the media library are unaffected.

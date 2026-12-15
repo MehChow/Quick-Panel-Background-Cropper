@@ -1,6 +1,16 @@
 # QPBC Dev screenshot references
 
-Use this workflow to review app UI changes on the paired Samsung Galaxy S25+. The older [flow images](screen-inventory.md) remain the approved references pending review. This workflow never promotes a baseline or writes to `flow/`.
+Use this workflow to review app UI changes on the paired Samsung Galaxy S25+. Keep the existing flow images as approved references pending review. This workflow never promotes a baseline or writes to `flow/`.
+
+The [Customize 3 frames](../design/ui-revamp-progress.md#customize-3)
+are design references on a separate page. A3 and A4 show the same
+identifier sizes at different image intensities. A6 shows the compact
+label scale. Rows D–E cover the proposed
+Appearance sheet and Full preview. Use existing [capture IDs](../screenshots/inventory.ts)
+for the released app. The new design rows have no device capture IDs.
+Use the [grid proportions](../design/ui-revamp-progress.md#panel-grid) for
+illustrations, including the corners on the center and side cards in
+Mode selection. Preserve the dimensions of device screenshots.
 
 ## Run a refresh
 

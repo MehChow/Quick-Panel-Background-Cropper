@@ -66,6 +66,19 @@ separately from Buttons-only, while the identifier settings remain shared.
 
 ## Image import, preview and export
 
+The [Customize 3 mockups](../design/ui-revamp-progress.md#customize-3)
+propose Image and Identifiers tabs with a shared preview and export action.
+Both offers Together or Apart on wide Buttons. Apart replaces horizontal
+position with symmetric side padding. Vertical position remains independent.
+Icons and labels scale with the grid cell and stay the same size when
+image intensity changes. Long labels can shrink to fit on one line.
+None hides placement and Appearance. Controls only skips the tabs.
+
+In the proposed Appearance sheet, Basic offers presets and overall intensity.
+Custom edits Circle, Icon and Label colors and opacities independently.
+Switching modes keeps the draft. Only Confirm saves across Buttons.
+These additions are design proposals. The released behavior is described above.
+
 All calibration and background selection use the same import pipeline. Images
 at or below a 2048-pixel long edge remain unchanged; larger inputs are decoded
 at bounded size and saved as a working source, JPEG at 90% or PNG to preserve
@@ -89,6 +102,11 @@ run; already-created gallery assets are not rolled back by the current API loop.
 Result shows successful exports and supports opening Good Lock for manual use.
 
 ## UI revamp boundary
+
+The [OpenPencil panel grid](../design/ui-revamp-progress.md#panel-grid)
+uses a 4×2 Button box and three 4×1 Controls for default illustrations.
+The Mode selection cards scale the corners with each cell so the eight
+circles stay clear of the edges. Users calibrate against their actual screenshot.
 
 Layout, visual tokens, and UI primitives can be redesigned. Preserve the four
 paths, validation, accessibility, localization, persistence, image composition,

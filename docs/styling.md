@@ -42,6 +42,27 @@ live variables, components, and exports via OpenPencil MCP and verify on device.
 
 ## Shared layout
 
+Use the [panel grid](../design/ui-revamp-progress.md#panel-grid) for all
+illustrated layouts, including miniatures. For cell size `s`, a `w × h`
+panel measures `w·s × h·s`. Center the eight equal circles at the centers
+of the 4×2 cells. Set the radius of each 4×1 Control to half its height.
+Reduce the common scale to fit smaller frames. In the Mode selection
+carousel, use `0.45·s` for the corner radius of both the 4×2 Button box
+and the 2×2 Button, including the side cards and Help backdrop.
+
+For [Customize 3](../design/ui-revamp-progress.md#customize-3), use the
+390 × 844 English frames and the Arrangement components below row G.
+Size panel glyphs at `0.34·s` and scale their strokes proportionally.
+Button circles have diameter `0.595·s`. Use the same cell size across
+all spans within each preview. Set illustrated Button and Media player
+labels to `0.18·s` with 1.2× line height. Fit long labels on one line
+without changing icon size. Keep the surrounding editor on its type scale.
+
+Keep both Arrangement cards the same size. Swap the horizontal slider for padding
+in place. Fit the calibrated preview as one unit. Let settings scroll on
+short screens while keeping the preview and footer accessible. In the
+Appearance sheet, keep Cancel and Confirm above the keyboard.
+
 Use `QuickPanelScreenShell` for normal app screens.
 
 - Outer screen: `SafeAreaView` with `style={{ flex: 1 }}`.

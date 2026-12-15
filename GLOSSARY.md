@@ -41,6 +41,11 @@ _Avoid_: Combined mode.
 **Grid**: The rows and columns dividing an Advanced outer area into alignment
 cells.
 
+**Panel span** means width × height in cells. In the
+[design examples](design/ui-revamp-progress.md#panel-grid), a 4×1 Control
+is four cells wide and one high. The 4×2 Button box is twice as tall.
+In the target carousel, its corner radius is 0.45 of one cell’s width.
+
 **Snap strength**: The Low, Balanced or Strong interaction preference for
 alignment attraction during panel adjustment.
 
@@ -58,6 +63,20 @@ _Avoid_: Export source.
 across the selected layout.
 
 **Image intensity**: The visibility of the image background on Buttons.
+
+**Icon color**: The glyph's hue, saturation and brightness, also editable as
+HEX. In [Customize 2](design/ui-revamp-progress.md#customize-2), Style controls
+the neutral circle and label together. The [appearance exploration](design/ui-revamp-progress.md#appearance-exploration)
+calls these three parts Circle (background), Icon (glyph) and Text (label).
+
+In [Customize 3](design/ui-revamp-progress.md#customize-3), **Together** moves
+the icon and label as a pair. **Apart** places them at opposite ends of a
+wide Button. **Side padding** sets equal space at both edges within safe limits.
+The glyph, circle and label scale with one grid cell in either arrangement.
+
+**Basic** groups the circle and label colors and sets overall identifier
+intensity. **Custom** edits color and opacity separately for Circle, Icon
+and Label. Both modes share the same Appearance draft across Buttons.
 
 **Identifier intensity**: The visibility of the complete identifier overlay,
 including its icon and label.

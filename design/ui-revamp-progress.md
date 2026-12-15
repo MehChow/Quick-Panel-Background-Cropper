@@ -1,6 +1,6 @@
 # QPBC UI Revamp Progress
 
-Tracking the full UI & UX revamp for Quick Panel Background Cropper in [qpbc-ui-revamp.fig](openpencil/qpbc-ui-revamp.fig) (`Page 1`), with `Legacy UI · Screenshots & flows` kept as a read-only behavior reference.
+Tracking the full UI & UX revamp for Quick Panel Background Cropper in [qpbc-ui-revamp.fig](openpencil/qpbc-ui-revamp.fig) (`Page 1` and [Customize 3](#customize-3)), with `Legacy UI · Screenshots & flows` kept as a read-only behavior reference.
 
 ## Product & UX Decisions Locked
 
@@ -12,10 +12,50 @@ Tracking the full UI & UX revamp for Quick Panel Background Cropper in [qpbc-ui-
 - **UX upgrade direction (1A / 2A / 3A):**
   - **Entry & Mode:** Polish `Landing` + `Mode selection` (responsive vertical auto-layout clearing `48dp` 3-button nav, looping flat scale/opacity carousel with high-contrast target highlight `#7E5BA8` + `#C6A8F4` stroke + dimmed `#5E5570` untargeted details, glossary-aligned target subtitles, quiet Option A `Saved layout` / `Needs setup` cue, **adaptive primary CTA** `"Choose image"` when calibrated vs. `"Start setup"` when uncalibrated, hug-contents `Help` toolbar action, and native Help bottom sheet with `"Best place to start"` badge on `Controls only` and bounded scroll slot).
   - **Calibration:** Full UX upgrade — compact step progress bar + dynamic step titles, `×` Close (exit flow) vs. footer `Back` (previous step), dual `48×48dp` `− / +` grid steppers (`1–8`), flat grouped Button catalog list with numbered selected chips, tappable panel progress strip during alignment, and native Bottom Sheets for tutorials & icon picker.
-  - **Customize & Appearance:** 2-tab docked control tray (`Image` | `Identifiers`) with labeled `"SHOW ON BUTTONS"` segments, top-toolbar `Change photo` + labeled `Help`, scoped `Reset fit` / `Export PNGs` footer, native Bottom Sheet for `Identifier appearance` (`O12`, glossary-aligned from legacy `Label appearance`) with 2-row sticky tile preview (`BUTTON 1 OF 3` + labeled `Full preview`), swatch-labeled `Light (#FFFFFF)` / `Dark (#666666)` neutral toggle, glyph-only color & brightness labeling, IME-docked keyboard-safe HEX editing, `"Appearance draft · Not saved yet"` full-layout preview (`O13`), plus numbered (`01`, `02`, …) QuickStar export tiles.
+  - **Customize & Appearance:** Review the new [Customize 3](#customize-3) page for the tabbed editor, adjustable placement and Appearance sheet. [Customize 2](#customize-2) remains on Page 1 for comparison.
 - **Non-negotiable contracts preserved:** Independent per-target calibration, required `1–8` grid, bounds & overlap validation, snapping & haptics, atomic gesture commits, shared working-image coordinate system, `1024×1024` PNGs in Good Lock order, transactional appearance editing, and synchronized `en` / `zh-TW` / `es` copy (see [product-behavior.md](../docs/product-behavior.md)).
 
 ---
+
+## Panel grid
+
+Read spans as **width × height**. Use one square cell size throughout each
+mockup. Multiply both dimensions by the same scale. Leave gaps outside the
+panel bounds. In Section 10 of the [design system](openpencil/design-system.png),
+`Panel grid · Reference sizes` (`780871575:1519`) uses 40 px cells.
+
+| Panel | Span | Reference dimensions |
+| --- | --- | --- |
+| Brightness, Volume, Media player | 4×1 | 160 × 40 px with semicircular ends |
+| Button box | 4×2 | 160 × 80 px with eight equal circles centered in four columns and two rows |
+| Individual Buttons | 1×1, 2×1, 3×1, 4×1, 1×2, 1×3, 1×4, 2×2, 2×3 | Use the matching span at the same scale as the Controls |
+
+The 13 components cover the examples in the file. Other spans follow the
+same multiplication rule. At a 32 px scale, a 2×3 Button is 64 × 96 px.
+Use the flat geometry before applying perspective.
+
+The flat Mode selection cards use Section 10 panel instances inside frames.
+The full `Quick Panel card` front and the 40 px reference use a corner radius
+of **0.45 × cell size** for the 4×2 Button box and the 2×2 Button. Resizing
+an instance can leave the reference radius at 18 px. Set the radius to
+11.7 px on the center card (26 px cells) and 9.45 px on the side cards
+(21 px cells). The saved status studies use 11.475 px for 25.5 px cells.
+
+Verified after reopening the file with OpenPencil’s reader. All 21 boxes
+and 21 square Buttons retain the scaled corners across the three targets,
+the Help backdrop and the status studies. Landing keeps its own artwork.
+
+The grid applies to Landing and dialog backdrops, the design system,
+target cards, Help, calibration diagrams, saved layouts, the editor and
+appearance previews, export progress and the carousel studies. The compact
+combined preview abbreviates Bluetooth to BT and uses Play and Output.
+C6 keeps the vertical slider above Appearance. Real screenshot calibration
+outlines follow the captured panels. Result thumbnails still show square PNGs.
+
+OpenPencil checks covered 70 flat Button boxes, 210 matching pill Controls
+and 61 calibrated layout illustrations. See [Customize 3](#customize-3) for
+the accessibility findings after scaling labels. The [Landing preview](openpencil/single-preview-landing.png)
+and board PNG were refreshed. The legacy gallery is read-only.
 
 ## Status Legend
 
@@ -96,6 +136,117 @@ All 7 remaining findings are inside non-interactive decorative Quick Panel illus
 
 ## Phase 3 — Customize & Identifier Appearance (`03`–`05`)
 
+### Customize 3
+
+Open **Customize 3 · Layout & appearance** in the [OpenPencil file](openpencil/qpbc-ui-revamp.fig).
+This feature proposal has its own page (`1650863448:7022`). The older Page 1
+guides use the same letters. The table below applies only to the new page.
+
+| Row | Scenarios to review |
+| --- | --- |
+| A1–A7 · Image | Start after C01. Compare all three targets, image intensity, hidden identifiers, the combined layout and placement help. Controls only skips Button tools. Export stays available from either tab. |
+| B1–B7 · Arrangement | Compare Together with Apart, minimum and increased padding, a long label and returning to the saved horizontal position. |
+| C1–C7 · Grid | Test both arrangements alongside vertical position, Icon, None, single cells, tall Buttons and corner layouts. |
+| D1–D7 · Appearance | Open the sheet from Identifiers. Compare Basic Light and Dark, Custom Circle, Icon and Label, a transparent circle and mixed opacity on return to Basic. |
+| E1–E7 · Draft | Check valid and invalid HEX above the keyboard, reset options, unavailable preview, Icon only, Full preview and the editor after Confirm. |
+| F1–F7 · Recovery | Cover photo and preview preparation, replacement and failure, export progress, capture failure and a possible partial gallery save. Successful export continues to the existing Result and Good Lock handoff. |
+| G1–G7 · Saved settings | Reopen an existing color outside the preset palette. Switch to Custom, lower brightness to zero and cancel. Check Basic with Icon only and a padding reset that preserves vertical position. |
+
+**Icon scale.** Use one rendered grid cell as the reference for every panel
+in a preview. The glyph frame measures 34% of a cell on each side. Scale
+the vector strokes with it. The Button circle diameter is 1.75 times the
+glyph size (59.5% of a cell), following the
+[identifier layout model](../src/features/quick-panel/model/button-identifier-layout.ts).
+Brightness, Volume and Media use the same glyph scale in these illustrations.
+
+A3 and A4 both use 81 px cells, 27.54 px glyphs and 48.195 px circles.
+Changing image intensity leaves the identifiers in place. Check C1 for
+equal icon sizes on wide and tall Buttons. In C7, a 158 px square spans
+two cells per side, so its icons use a 79 px cell. Size the Appearance
+sample and Full preview from their respective grids.
+
+**Panel labels.** Set the font size to 18% of the rendered cell and line
+height to 1.2 times the font size. Apply the rule to Button and Media
+player labels inside the illustration. A6 uses 6.12 px text in 34 px cells.
+A3 and A4 use 14.58 px in 81 px cells. Keep the editor typography unchanged.
+Reserve at least 8% of a cell between a Button icon circle and its label.
+Only B6’s “Screen rotation” needs single-line fitting, from 12.6 to 10.92 px.
+
+**Placement.** With Both selected, show Arrangement only for layouts containing
+wide, single-row Buttons. Together keeps the existing horizontal position.
+Apart replaces that slider with equal left and right padding. Scale it to the
+calibrated cell size and cap it per Button to protect the gap and label.
+The example 35% reset value represents part of the safe slider range. It is
+provisional and does not describe a Samsung measurement. Remember both values
+separately. Vertical position remains independent. Icon keeps applicable
+position controls. None hides positioning and Appearance without clearing them.
+
+**Appearance.** Basic offers a shared Light or Dark neutral, icon swatches
+and identifier intensity. Custom offers a wheel, brightness, HEX and opacity
+for each visible part. Switching modes preserves the draft. Mixed opacities
+remain until the user moves the Basic slider. A saved color outside the
+palette remains selectable. Start returning users in Together with their
+existing position, colors and intensity. Apply existing intensity to each
+part once, without an additional fade in Custom.
+
+**Save and exit.** Preview arrows change the example only. Full preview
+returns to the same draft. Reset affects the selected part or all parts
+within the draft. Invalid HEX or a missing preview blocks Confirm. Confirm
+saves for all Buttons across both Button targets. Cancel, dismissal or Back
+from the sheet discards the draft. Close the keyboard or full preview first.
+
+**Review status.** The two Arrangement components sit below G. All 49 English
+frames were exported and checked at 390 × 844 with aligned captions and no
+top-level overlaps. The saved design has 142 panel labels across 40 frames.
+OpenPencil flagged 55 labels below 12 px, all within scaled panel artwork.
+The editor controls had no accessibility findings.
+These are static mockups. Hardware fit, long translations, interaction,
+migration and preview/export parity still need implementation tests.
+
+### Customize 2
+
+On [Page 1](openpencil/qpbc-ui-revamp.fig), start at **Frame the photo**
+(`x=40, y=8606`), below Export. Four guides connect 22 frames. The letters
+identify design rows. Existing screenshot IDs stay unchanged.
+
+| Row | Scenarios | Behavior |
+| --- | --- | --- |
+| A1–A4 · Editor | C02–C03 | After Choose background (C01), pan or pinch directly on the panel slices. Change photo, Reset fit, Help (O07) and Export PNGs remain accessible. A2 omits Button tools. A3 shows Buttons only. A4 disables Appearance when identifiers are hidden. |
+| B1–B6 · Adjustments | C03–C06 | Intensity changes Button backgrounds only. Identifiers shows the position sliders supported by the layout. B3 shows both axes, B4 uses icons alone, B5 disables both sliders and B6 omits them for single cells. Done and Back return with completed adjustments intact. |
+| C1–C6 · Appearance | O12–O13 | Icon color provides hue, saturation, brightness and HEX. Style sets Light or Dark and identifier intensity. Cycle through Buttons or open Full preview and return to the same draft. Invalid HEX or a missing preview prevents confirmation. Confirm saves for all Buttons. Cancel and Back discard the draft after closing any full preview. |
+| D1–D6 · Progress and recovery | 05.09, 05.13, 02.05 | Prepare the photo and preview, retain the previous selection if replacement fails, then capture in order and continue to Result (R01). D6 applies only before gallery writes. Later save errors can leave files in the gallery. |
+
+OpenPencil MCP visual review covered all 22 frames. The accessibility preset
+returned no findings for the frames and guides. All screens use English at 390 × 844.
+These are static designs. Verify device gestures, large fonts,
+short screens and all localized states during implementation.
+
+### Appearance exploration
+
+On Page 1, **One editor, two modes** starts below D at `x=40, y=13006`.
+E and F show eight states of one proposed editor. Compare them with C1–C6.
+This exploration leaves the released workflow and storage unchanged.
+
+| Frames | What to try |
+| --- | --- |
+| E1 · Simple | Start with Light or Dark for circle and text, choose an icon color and set overall opacity. |
+| E2–E4 · Custom | Tap Circle, Icon or Text in the selector or preview. Only that part’s color and opacity change. Arrows change the preview example. Appearance still applies to all Buttons. |
+| E5 · Reset | The overflow menu resets one part or all parts in the current draft. |
+| F1–F2 · Color | The rainbow + opens hue, saturation, brightness and HEX in place of the swatches. Return to swatches without saving. Keep Confirm above the keyboard and follow C3 for invalid input. |
+| F3 · Transparent circle | At 0% circle opacity, the icon and text stay visible. |
+
+The proposed first visit opens Simple. Switching tabs previews each mode
+without erasing the other. Confirm remembers the active mode and its settings.
+Cancel discards unconfirmed edits. Full preview returns to the same part and
+draft. The eight static frames and both guides passed OpenPencil’s accessibility
+preset. Gestures, persistence and independent export rendering remain untested.
+
+### Earlier Phase 3 screens
+
+Keep Choose background and placement help. The following tray, sheet and
+preview entries document the first iteration. Use rows A–D above for the
+revised editor and export progress.
+
 | Screen / Overlay | Legacy Ref | Status | Notes |
 | --- | --- | :---: | --- |
 | Choose background / saved layout preview | `C01` (`05.09`) | `[x]` | Re-verified (`50402663:4725`): stacked `✓ Saved layout · Controls + Buttons`, 7-panel dark-mode saved-layout blueprint (4 Controls + 3 Buttons incl. `Data`), auto-optimize format note, `Recalibrate layout` Secondary CTA + `Choose image →` Primary CTA, `48dp` nav clearance |
@@ -108,6 +259,8 @@ All 7 remaining findings are inside non-interactive decorative Quick Panel illus
 ---
 
 ## Phase 4 — Export & Results (`03`–`05`)
+
+Use D5–D6 in [Customize 2](#customize-2) for capture and retry. Keep the original Result, gallery error and Good Lock handoff.
 
 | Screen / Overlay | Legacy Ref | Status | Notes |
 | --- | --- | :---: | --- |
@@ -130,7 +283,7 @@ All 7 remaining findings are inside non-interactive decorative Quick Panel illus
     - `Landing · Release announcement (O01)`: `"Large photos now optimize automatically (up to 2048px) so editing stays fast and smooth."` (single launch dialog suppressing `Update complete` when queued).
     - `App update (O15)`: Available (`"A newer version is ready on Google Play. Your saved layouts stay safe — the app will restart when the download finishes."`), Downloading (`"Keep the app open. It restarts automatically when the download finishes."`, `"Download progress"` / `"Installing…"` at 100%, honoring Reduce Motion), Failed (`"We couldn't finish the update right now — your saved layouts are safe. Check your connection and try again, or update later in Google Play."`, CTA `"Try again"`), Complete fallback (`"You're all set — Quick Panel Background Cropper is up to date."`).
   - **Phase 2 Calibration copy (`P2-F1`–`P2-F16`):** monotonic step counter (`"Step {{current}} of {{total}}"` / `"Step {{current}} of {{total}} · {{panelIndex}} of {{panelTotal}}"` during alignment), dynamic titles (`"Import screenshot"`, `"Confirm outer area"`, `"Select Controls"`, `"Select Buttons"`, `"Set snapping grid"`, `"Align {{panel}}"`, `"Review layout"`), `"Expanded"` / `"Collapsed"` badges, `"Open your full Quick Panel, take a screenshot, then import PNG, JPG, or WEBP."`, `"Choose screenshot"`, `"Getting your screenshot ready…"`, `"We couldn’t open that screenshot. Try another PNG, JPG, or WEBP from Gallery."`, `"CONTROLS IN OUTER AREA"`, `"Control areas in outer box"`, `"Selected · {{count}} (export order)"`, `"Drag chips to reorder · tap × to remove"`, `"Tap Buttons below to add them, or search to create a custom Button."`, duplicate Button feedback (`"“{{label}}” is already in your list. Each Button can only be added once."` + `"Tap “{{label}}” above or its chip to remove it, or type a new name for a custom Button."`), `"Preset (32)"` / `"Generic (28)"`, `"Showing {{visible}} of {{total}}"` / `"Scroll for more"`, `"Add “{{label}}”"`, `"GRID SIZE · 1–8 COLUMNS & ROWS"`, panel-named overlap (`"{{panel}} overlaps {{other}}. Move it clear of completed boxes."`) and out-of-bounds (`"{{panel}} extends outside the outer area. Tap Fix {{panel}} or the red box to realign it."` + `"Fix {{panel}}"` CTA), `"Stay"` / `"Leave"` (under `"Leave calibration?"`), and updated tutorial sheet copy (`O03`, `O04`, `O05`, `O06`).
-  - **Phase 3 Customize copy (`P3-F1`–`P3-F15`):** `"Saved layout · {{target}}"`, `"Choose background"`, `"Pick one photo to frame across your calibrated layout."`, `"PNG, JPG, or WEBP · large photos optimize automatically."`, `"Recalibrate layout"`, `"Choose image"`, `"Change photo"`, `"Help"`, `"Drag to pan · pinch to zoom"`, `"Image"` / `"Identifiers"` docked tray tabs, `"BUTTON IMAGE INTENSITY"`, `"SHOW ON BUTTONS"` (`"Both"` / `"Icon"` / `"None"`), `"HORIZONTAL POSITION"` / `"VERTICAL POSITION"` (disabled `"Hidden"` when `None`), `"Identifier appearance"` (disabled subtitle `"Select Both or Icon to customize"`), `"Reset fit"`, `"Export PNGs"`, `"Why image movement has limits"` (`"1024 × 1024 SQUARE EXPORT"`, `"Hidden top area"`, `"Visible panel slice"`, `"Hidden bottom area"`, `"Pinch to zoom in first to unlock more vertical and horizontal room."`), `"Draft changes apply to all Buttons only when you tap Confirm."`, `"BUTTON {{index}} OF {{total}} · {{label}}"`, `"Full preview"`, `"NEUTRAL CIRCLE & LABEL"` (`"Light"` `#FFFFFF` / `"Dark"` `#666666`), `"ICON GLYPH COLOR"`, `"Brightness"` / `"Intensity"`, `"GLYPH BRIGHTNESS (ICON ONLY)"` / `"IDENTIFIER INTENSITY"`, `"GLYPH HEX COLOR"`, `"6-digit HEX (0–9, A–F) · tints icon glyph only"`, `"Appearance draft · Not saved yet"`, `"{{theme}} · {{hex}} · {{intensity}}% · Tap Confirm"`, and `"Return to editor"`.
+  - **Phase 3 Customize copy:** Use [Customize 2](#customize-2) for current labels and adjustment states. Keep the original C01 and O07 copy.
   - **Phase 4 Export copy (`P4-F1`–`P4-F10`):** `"Framing locked while exporting"`, `"Capturing {{panel}}…"` (`"{{current}} of {{total}}"`), `"Preparing 1024×1024 PNGs in QuickStar order — saving to Gallery once all {{total}} are ready."`, `"Reset fit"` (disabled), `"Exporting…"`, `"Exported successfully"`, `"Apply each PNG in QuickStar in numbered order (01 → {{total}})."`, `"Saved {{count}} PNGs to Quick Panel Exports."`, `"Control · 1024px"` / `"Button · 1024px"`, scroll cue (`"{{nextItems}}"`), `"Open Good Lock"`, `"Back home"`, `"Couldn’t save exports"` (`"Allow Gallery access to save your PNGs to Quick Panel Exports. Your layout and framing stay safe, with no partial exports saved."`, `"Close"` / `"Try again"`), and `"Good Lock can’t be opened"` (`"Good Lock may not be installed or available in your region. Install it in Galaxy Store, or apply your numbered PNGs manually from Gallery → Quick Panel Exports."`, `"Close"` / `"Galaxy Store"`).
 - [ ] Run `npm run verify` and manual acceptance on device (S25+, short-phone, `font_scale=1.3`, dark mode)
 
@@ -143,7 +296,7 @@ All 7 remaining findings are inside non-interactive decorative Quick Panel illus
 | `F1` | P1 | Calibration progress bar + dynamic step title | Phase 2 | `[x]` |
 | `F2` | P1 | Mode selection target subtitles + `Saved layout · ready` pill | Phase 1 | `[x]` |
 | `F3` | P1 | Dual `− / +` grid steppers (`1–8`) + toolbar Help | Phase 2 | `[x]` |
-| `F4` | P1 | Customize 2-tab docked tray + native `Label appearance` bottom sheet | Phase 3 | `[x]` |
+| `F4` | P1 | [Customize 2](#customize-2) replaces the docked tray and appearance sheet with focused views | Phase 3 | [x] |
 | `F5` | P1 | Top-left `×` Close (exit flow) vs. footer `Back` (previous step) | Phase 2 | `[x]` |
 | `F6` | P2 | Flat grouped Button list, numbered chips, Bottom Sheet icon picker | Phase 2 | `[x]` |
 | `F7` | P2 | Numbered `01`, `02`, `03`… QuickStar export tiles | Phase 4 | `[x]` |

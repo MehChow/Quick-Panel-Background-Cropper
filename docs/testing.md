@@ -6,6 +6,23 @@ and jest.setup.ts for shared native/environment mocks.
 
 ## Routine checks
 
+For [Customize 3](../design/ui-revamp-progress.md#customize-3), compare
+A3 and A4 for identical icons and labels at different intensities.
+Check A6 at 6.12 px per label. Verify that any small-text findings are
+confined to the scaled artwork. In C1,
+check that the tall and wide Buttons use equal glyphs and circles. Check
+B2–B7 for position restoration and long-label limits. C covers grid-dependent
+controls. D–E cover mixed opacity, HEX validation and draft recovery.
+F separates capture and gallery errors. Use G to test existing settings,
+zero brightness and cancellation once the proposal is implemented.
+
+For [grid illustrations](../design/ui-revamp-progress.md#panel-grid),
+compare unprojected bounds. Check that the three pill Controls have equal
+width, height and radius. Confirm the Button box has twice their height
+and equal center spacing along both axes. Verify mixed Button spans against
+the same cell size. For Mode selection, divide the 4×2 and 2×2 corner
+radii by the cell size after reopening the file. Both should give 0.45.
+
 For visual review on the paired S25+, follow the [screenshot runbook](screenshot-reference.md).
 Use `npm run screenshots:test` for the host-side checks without a phone.
 

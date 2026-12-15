@@ -50,6 +50,23 @@ import through Result and QuickStar. Repeat entry using saved calibration.
 
 ## Images and appearance
 
+- [ ] Check the [panel illustrations](../design/ui-revamp-progress.md#panel-grid)
+  at compact and large sizes. Compare the three 4×1 pills and count eight
+  evenly spaced circles in the double-height box. On all three targets,
+  check that the outer circles have even clearance as each card moves
+  from the center to the side. Check calibrated previews separately
+  against the imported screenshot.
+
+- [ ] For [Customize 3](../design/ui-revamp-progress.md#customize-3) once
+  implemented, check Controls only skips Button tools. Adjust image intensity
+  and verify that icons and labels stay in place. Check that B6’s longest
+  label fits on one line without touching the circle. Switch Together and
+  Apart on a mixed grid. Reset padding and check both position values survive.
+  Compare long labels at maximum padding in preview and exported PNGs.
+- [ ] Reopen a saved color outside the palette. Switch Basic and Custom,
+  hide only the circle, try invalid HEX and return from Full preview.
+  Check Cancel leaves saved values intact and Confirm updates every Button.
+
 - [ ] Small, large, rotated/mirrored and transparent inputs render correctly;
   large images use silent working-source preparation in every path.
 - [ ] Cancel, failure, rapid repeated import and navigation preserve the prior

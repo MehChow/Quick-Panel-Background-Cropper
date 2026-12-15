@@ -61,7 +61,7 @@ terminal's `JAVA_TOOL_OPTIONS` too; the runner does not change system settings.
   - asks whether to increment or retry the current Android `versionCode`
   - uses `APP_VARIANT=release`
   - uses `google-services/google-services-open.json`
-  - keeps the intentional Landing build-version label visible
+  - keeps the build-version label visible below the main action on [Landing](../design/openpencil/single-preview-landing.png)
   - runs tests, lint, TypeScript, prebuild, signing, Gradle, and upload-key
     certificate verification
   - asks whether to upload the verified AAB to Play Internal testing through

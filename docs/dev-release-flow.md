@@ -210,7 +210,7 @@ It must run from a clean `release/<version>` or `hotfix/<version>` branch. It:
    Play build.
 5. Runs Jest, lint, and TypeScript.
 6. Updates `app.json` and keeps the intentional build-version label visible on
-   the Landing screen.
+   the Landing screen below the [panel preview](../design/openpencil/single-preview-landing.png).
 7. Runs Expo Android prebuild with `APP_VARIANT=release`.
 8. Reapplies upload-key signing and builds the release AAB.
 9. Verifies the finished AAB uses the expected upload-certificate SHA1.

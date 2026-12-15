@@ -38,6 +38,11 @@ editing displays a viewport cropped to the outer rectangle. Convert between
 local display and stored coordinates at the canvas boundary. Borders and
 decorative insets must not change the stored coordinate surface.
 
+The [mockup grid](../design/ui-revamp-progress.md#panel-grid) describes
+illustrations, including the scaled corners in Mode selection. Real
+preview and export geometry comes from calibrated rectangles, including
+any differences in aspect ratio or spacing.
+
 Default scales the preset panels from the preset union into the calibrated
 outer rectangle. Advanced starts from preset-derived or restored geometry.
 Disabled Controls retain their rectangles; validation and export consider only
@@ -91,6 +96,17 @@ identifier component boundaries separate so appearance changes can reuse image
 rendering. Repeated image surfaces currently use memory-disk caching.
 
 ## Appearance editing
+
+The [Customize 3 proposal](../design/ui-revamp-progress.md#customize-3)
+shares one sheet draft across Basic, Custom, HEX input and Full preview.
+Retain hue and saturation at zero brightness. Initialize each part from
+the released shared opacity once. The released model still has one opacity.
+
+Size the glyph, circle and label from the rendered reference cell. Keep
+Together position independent of Apart padding. Derive the safe inset
+from the cell size, measured label width, icon circle and minimum gap
+in the shared layout model. Preview and export must use the same
+placement rules.
 
 One modal owns the appearance draft. Focused and full-layout image previews
 are mutually exclusive. Keep the picker mounted but hidden from display, touch

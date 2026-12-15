@@ -11,6 +11,7 @@ The app has a reusable startup announcement dialog. It uses the existing AniUI `
 - one primary acknowledgement action.
 
 The dialog is mounted globally from `src/app/_layout.tsx`, so it is not tied to the landing screen or any individual route.
+The OpenPencil example shows the announcement over the dimmed [Landing preview](../design/ui-revamp-progress.md#panel-grid).
 
 Acknowledgement is stored separately from calibration and preferences. Showing an announcement must never clear MMKV or modify calibration data.
 
