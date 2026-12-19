@@ -3,8 +3,8 @@
 Use this workflow to review app UI changes on the paired Samsung Galaxy S25+. Keep the existing flow images as approved references pending review. This workflow never promotes a baseline or writes to `flow/`.
 
 The [Customize 3 frames](../design/ui-revamp-progress.md#customize-3)
-are design references on a separate page. Use A1 for the equal gaps
-between the three image actions. A3 and A4 show the same
+are design references on a separate page. Use A1 for the secondary button
+contrast and equal gaps between the three image actions. A3 and A4 show the same
 identifier sizes at different image intensities. Compare A1 with A6 and
 A3 with B1 for stable previews across tabs. B2 and C1 show the Position
 sheet with one and two sliders. Rows D–E cover the proposed

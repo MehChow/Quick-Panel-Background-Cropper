@@ -158,7 +158,12 @@ Keep the preview scale, crop, tab strip and Export PNGs fixed. Slide the
 underline and crossfade the tools over 200 ms, or switch immediately with
 reduced motion. Controls only (A2) keeps its untabbed editor.
 
-**Image actions.** In A1–A5, A7, F3–F4 and F6–F7, leave 10 px between
+**Image actions.** Change photo and Reset fit use the text-only Compact
+Secondary action. The approved fill is `ActionSecondary` (`#332C40`) with a
+1 px `ActionSecondaryBorder` (`#534861`) and the original Ink label.
+Large and Compact share these colors in Default and Focused states.
+Focused retains its ring. Pressed and Disabled keep their existing colors.
+In A1–A5, A7, F3–F4 and F6–F7, leave 10 px between
 Change photo and Reset fit and 10 px below them before Export PNGs.
 The compact actions start at y = 682. Export PNGs stays at y = 740
 with 48 px of bottom clearance.

@@ -56,7 +56,10 @@ In both tabbed editors, place the 48 px tab strip at y = 480 and Export PNGs
 at y = 740. Preserve the preview bounds across tabs. In Identifiers, place
 the 48 px selector, Position and Appearance rows at y = 566, 624 and 682.
 Adapt to available height and allow the tools to scroll if needed.
-Keep the 166 × 48 Change photo and Reset fit actions 10 px apart and
+Use the shared Secondary action for Change photo and Reset fit, with text only.
+Default and Focused use `ActionSecondary` (`#332C40`), a 1 px
+`ActionSecondaryBorder` (`#534861`) and `Ink` labels. Keep the focus ring.
+Keep the 166 × 48 actions 10 px apart and
 10 px above the 342 × 56 Export PNGs action.
 
 Size panel glyphs at `0.34·s` and scale their strokes proportionally.

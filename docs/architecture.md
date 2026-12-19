@@ -82,7 +82,7 @@ must match the current content mode before the overlay/capture becomes ready.
 
 In [Customize 3](../design/ui-revamp-progress.md#customize-3), Export PNGs
 uses the same export flow from either tab. Change photo and Reset fit
-remain separate editing actions.
+are separate editing actions that share the [secondary button style](styling.md#shared-layout).
 
 `customize/hooks/useSequentialExport.ts` connects Zustand and routing to the
 internal `useSequentialExportLifecycle.ts` hook. The lifecycle owns readiness,

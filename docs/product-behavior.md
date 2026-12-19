@@ -69,7 +69,8 @@ separately from Buttons-only, while the identifier settings remain shared.
 The [Customize 3 mockups](../design/ui-revamp-progress.md#customize-3)
 keep the preview, tabs and export action in place when switching between
 Image and Identifiers.
-The image editor groups Change photo and Reset fit directly above Export PNGs.
+The image editor places two text-only secondary actions, Change photo and
+Reset fit, directly above the primary Export PNGs button.
 Identifiers opens Position and Appearance as separate sheets. Position
 previews changes until Confirm. Cancel, Back or dismissal discards them.
 With Both selected, Position offers Together or Apart on wide Buttons. Apart replaces horizontal

@@ -63,7 +63,9 @@ import through Result and QuickStar. Repeat entry using saved calibration.
   label fits on one line without touching the circle. Switch Together and
   Apart on a mixed grid. Reset padding and check both position values survive.
   Compare long labels at maximum padding in preview and exported PNGs.
-- [ ] Check that the gap between Change photo and Reset fit matches the
+- [ ] Check that Change photo and Reset fit are distinguishable from the
+  background and that Export PNGs remains the most prominent action.
+  Check that the gap between the two secondary actions matches the
   space above Export PNGs on all three targets.
 - [ ] Switch tabs in Buttons only and Controls + Buttons. Check the preview,
   tabs and export action stay fixed. Try Position, cancel a change, then

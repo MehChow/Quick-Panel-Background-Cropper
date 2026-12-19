@@ -71,6 +71,7 @@ Existing components (22). Each is a separate `COMPONENT`, with no variants or st
 
 Variable collections:
 - `QPBC Revamp` has one mode. It holds the color, spacing, type and radius tokens.
+- Secondary actions use `ActionSecondary` (`#332C40`) and `ActionSecondaryBorder` (`#534861`) for Default and Focused. The `Secondary` token is for text.
 - `Quick Panel targets` has the modes `Controls + Buttons`, `Controls only`, `Buttons only` and `Neutral`. They drive which regions of the Quick Panel diagrams are highlighted.
 
 Key colors: Canvas `#14141A`, CanvasEnd `#251A31`, Ink `#F6F0FC`, Secondary `#CFCAD2`, Muted `#A59DAF`, Highlight `#D5BDF7`, Action `#F7F4F0`, OnAction `#2E1C45`, Surface `#1B1822`, SurfaceElevated `#252030`, SurfaceActive `#332B45`, Border `#342C44`, BorderStrong `#51446A`, Scrim `#0A0810`, Success `#7AD4A8` on `#172E25`, Warning `#F0C37A` on `#302619`, Error `#F28B9A` on `#381C26`, Calibration Control `#C88BFF`, Button `#6EB5FF`, Completed `#F59E56`, Outer `#6EE7A8`, Overlap `#FF6B81`. Size tokens: ControlHeight 48, ActionHeight 56, ActionRadius 16, RadiusSmall 10, RadiusLarge 24, RadiusSheet 28, RadiusFull 999.
