@@ -23,7 +23,7 @@ Unlike generic photo croppers or manual image editors that force users to measur
 
 ## Operating Context
 
-- **Target devices & OS:** Released Android app (`com.meh_chow.quickpanelbackgroundcropper`) built for Samsung phones running Android 16+ / One UI 8.5+ (mainly Galaxy S, A, and Z series) in portrait orientation with a dark-mode-only UI revamp.
+- **Target devices & OS:** Released Android app (`com.meh_chow.quickpanelbackgroundcropper`) built for Samsung phones running Android 16+ / One UI 8.5+ (mainly Galaxy S, A, and Z series) in portrait orientation.
 - **Companion workflow:** Users capture a fully expanded Quick Panel screenshot to calibrate, pick and position one wallpaper locally offline, export PNGs to `Quick Panel Exports` in the device gallery, and open Good Lock (or apply the numbered exports manually when Good Lock is unavailable in their region).
 - **Explicitly out of scope:** DeX and external displays, older or other One UI versions, automatic enumeration of system Quick Settings Buttons (restricted by Android), multiple saved layout profiles per target, Galaxy Z Fold/Flip multi-posture layouts, and the deferred My Icons proposal.
 
@@ -34,6 +34,11 @@ Unlike generic photo croppers or manual image editors that force users to measur
   - **Buttons only:** one or more manually chosen built-in (32 labels) or custom Buttons (with preset or 28 generic icons).
   - **Controls + Buttons** (unified naming): requires at least one Control and one Button sharing one calibrated outer area, grid, coordinate system, and image transform.
   - Each target persists calibration independently. Preserve existing storage keys and compatibility parsers to migrate returning users safely, and warn before any newly necessary reset.
+  - The [Dark theme calibration header](design/ui-revamp-progress.md#calibration-target) keeps the chosen target above the step count from screenshot import through review.
+    The [Back arrow](design/ui-revamp-progress.md#calibration-navigation) stays visible from import through Select Controls.
+  - **Peek** on Select Controls opens the [Dark S7 preview](design/ui-revamp-progress.md#outer-area-preview) over the unchanged S6 layout. The rounded screenshot shows the user’s green outline. Individual Control positions are determined during alignment.
+  - [Select Buttons](design/ui-revamp-progress.md#button-selection) places **Peek** next to search. Chips follow selection order, which determines export order. Drag reordering is unavailable.
+- **Layout** across both themes follows [vertical centering](docs/styling.md#shared-layout). Center content in the space between fixed elements and allow scrolling when it no longer fits.
 - **Calibration rules:** Required per-target snapping grid (`1–8` columns/rows), guided Control alignment order (`Button box`, `Brightness`, `Volume`, `Media player`), selection-order Buttons, bounds and overlap validation (temporary overlap allowed while dragging; Next and Save reject overlap with visible completed boxes), global `Low` / `Balanced` / `Strong` snap strength (no snapping Off mode), haptics, and atomic gesture commits before advancing steps.
 - **Image composition & export:** Local-only processing. Imported images above a `2048px` long edge are silently optimized into the **working image**, which defines the shared coordinate system for preview and export. A `1080px` **preview proxy** may accelerate display but is never used for export. Exports produce `1024×1024` PNGs from centered square source areas sequentially (with capture-failure cleanup so no partial results reach the gallery), ordered as enabled Controls in Good Lock order followed by Buttons in selection order. Preserve URI-based cache ownership.
 - **Button identifiers & appearance:** Buttons-only and Controls + Buttons share `Both` / `Icon` / `None` visibility, positioning, glyph color/brightness, identifier intensity, and `Light` / `Dark` neutral background theme. Appearance edits are transactional (`Confirm` persists; `Cancel`, backdrop dismissal, and Android Back discard). Button image intensity defaults to `78%` and persists separately for Buttons-only vs. Controls + Buttons.
@@ -42,9 +47,12 @@ Unlike generic photo croppers or manual image editors that force users to measur
 - **Entry & Mode selection (UI revamp):** Mode selection adapts its primary CTA to calibration state (`Choose image` when the selected target has a `Saved layout`; `Start setup` when it `Needs setup`), and the Mode Help sheet highlights `Controls only` as `"Best place to start"` for first-time customizers.
 - **Terminology:** Follow `GLOSSARY.md` consistently — distinguish `Panel`, `Control`, `Button`, `Button box`, `Identifier`, `Controls + Buttons` (never "Combined mode" or "Buttons + Controls"), `Working image`, and `Preview proxy`.
 
-The [Customize 3 proposal](design/ui-revamp-progress.md#customize-3) keeps
-the preview and export action fixed across tabs. Identifiers opens separate
-Position and Appearance sheets. Two text-only buttons for Change photo
+The [Customize 3 design](design/ui-revamp-progress.md#customize-3) keeps
+the preview and export action fixed across tabs. The Identifiers tab
+uses the same symbol as the selected choice under Show on Buttons so
+users can see their setting while framing the photo. The theme highlight outlines
+the selected choice. The outlined Position and Appearance rows each open
+a separate sheet. Two text-only buttons for Change photo
 and Reset fit sit directly above the primary Export PNGs button.
 Wide Buttons can group the icon
 and label or place them at opposite edges with adjustable padding. The
@@ -61,7 +69,7 @@ target carousel, its corners scale with the cells on both center and side cards.
 
 - **Name:** Quick Panel Background Cropper (QPBC).
 - **Voice and tone:** Warm and encouraging — a friendly coaching tone throughout calibration, customization, and export, paired with clear plain-language instructions and reassuring recovery on errors.
-- **Design authority:** The UI revamp in `design/openpencil/qpbc-ui-revamp.fig` (`Page 1`) and locked UX decisions in `design/ui-revamp-progress.md` govern the revamp (including dark-mode-only UI and the 3-target looping mode carousel). `Legacy UI · Screenshots & flows` is a read-only behavior reference.
+- **Design authority.** The [OpenPencil file](design/openpencil/qpbc-ui-revamp.fig) pairs Dark theme with [Caramel cream](design/ui-revamp-progress.md#light-theme). Both use the three-target carousel and the same Customize 3 editor. Each gallery has its own Foundation and Components pages. Keep Legacy UI read-only.
 - **Brand assets:** App icon and monochrome themed icon at `assets/images/appicon.png` and `assets/images/appicon_themed.png`.
 
 ## Evidence on Hand
@@ -81,7 +89,7 @@ target carousel, its corners scale with the cells on both center and side cards.
 
 ## Accessibility & Inclusion
 
-- **Touch targets & legibility:** Minimum `48×48dp` touch targets with adequate spacing, contrast-safe dark-mode-only surfaces, and resilient layouts on short portrait phones and Android system `font_scale=1.3` (`sp` text scaling).
+- **Touch targets & legibility:** Minimum `48×48dp` touch targets with adequate spacing, contrast-safe surfaces, and resilient layouts on short portrait phones and Android system `font_scale=1.3` (`sp` text scaling).
 - **Motion sensitivity:** Honor Android Reduce Motion / Remove animations (e.g., disable pulsing/waving helper icon cues and decorative motion when reduced motion is enabled).
 - **Non-color cues:** Always pair status and calibration error colors (overlap, out-of-bounds) with icons, dashed outlines, and panel-named messages rather than color alone.
 - **Language inclusion:** Full parity across English (`en`), Traditional Chinese (`zh-TW`), and Spanish (`es`), designing layouts to absorb Spanish text expansion and Traditional Chinese wrapping.

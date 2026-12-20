@@ -8,7 +8,7 @@ Use these maintained references for current behavior. Release metadata lives in
 - [Task map](task-map.md): common changes, implementation owners and regression tests.
 - [Architecture](architecture.md): geometry, rendering, gestures, persistence and compatibility.
 - [Styling](styling.md): legacy AniUI baseline (retained for responsive bounds until Phase 5 migration completes).
-- [UI revamp workflow](ui-revamp-workflow.md) and [UI revamp progress](../design/ui-revamp-progress.md): OpenPencil design authority (`Page 1`), locked UX decisions, and screen coverage tracker.
+- [UI revamp workflow](ui-revamp-workflow.md) and [screen index](../design/ui-revamp-progress.md) cover Dark theme, Light theme, both design systems and the shared Customize 3 flows.
 - [Screenshot references](screenshot-reference.md) covers the QPBC Dev capture library, device journeys and offline visual comparisons.
 - [Testing](testing.md): automated checks and test boundaries.
 - [Manual acceptance](production-manual-test-checklist.md): current device regression checklist.

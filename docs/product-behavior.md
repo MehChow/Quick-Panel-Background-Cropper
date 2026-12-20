@@ -30,6 +30,31 @@ geometry but do not participate in validation or export. Combined requires at
 least one Control and one Button. Each of the four paths stores calibration
 independently.
 
+The [Dark theme calibration header](../design/ui-revamp-progress.md#calibration-target)
+shows the selected target above the step count throughout calibration.
+The target stays the same while selecting Controls or Buttons, aligning
+individual panels, reviewing the layout and recalibrating.
+The [Back arrow](../design/ui-revamp-progress.md#calibration-navigation)
+stays at the top left from import through Select Controls.
+
+In Dark S6, **Peek** opens the [outer area preview](../design/ui-revamp-progress.md#outer-area-preview).
+The centered Controls section stays in place behind the dimming layer,
+including the heading, Peek button, switches and explanatory note.
+The preview centers a rounded screenshot with the green outline just outside
+the rectangle the user drew in S4.
+Individual Control positions are still unknown. Tapping anywhere or pressing
+Android Back dismisses the preview and preserves the current selections.
+
+On import, the screenshot stays at full brightness on the left. While loading, the
+status message replaces the instruction on the right and a spinner replaces
+the disabled Choose screenshot label. If import fails, the right column explains
+the error and suggests another screenshot from Gallery. Choose screenshot
+becomes available again.
+
+The [Dark S5 tutorial](../design/ui-revamp-progress.md#outer-area-tutorial)
+shows how to fit the crop box to the outermost panel edges without
+leaving gaps or clipping panels.
+
 Advanced grids are required, with independent per-target row/column counts
 between 1 and 8. Grid counts are edited in the dedicated grid step. Panel move
 and resize support snapping and haptics, constrained to the outer area. Global
@@ -48,9 +73,16 @@ icon IDs are defined in `src/features/quick-panel/model/button-labels.ts`.
 Selection order determines calibration and export order; at least one Button
 is required for either Button-containing target.
 
+In [Dark Q1–Q5](../design/ui-revamp-progress.md#button-selection), **Peek**
+beside search shows the confirmed outer area. Select a catalog row to add
+its Button. Selected rows show a checkmark. Tap a selected row or its chip’s
+× to remove it. Chips stay in selection order and cannot be dragged.
+
 Buttons-only and Combined share identifier settings: Both / Icon / None,
 horizontal and vertical position, glyph color, identifier intensity, and
-Light / Dark neutral background theme. None removes identifiers and disables
+a Light or Dark neutral for identifiers. This setting is independent of the
+[app theme](../design/ui-revamp-progress.md#light-theme).
+None removes identifiers and disables
 their appearance and position controls. Icon preserves safe dynamic horizontal
 positioning without the text. Exact grid spans determine applicable layouts
 and position controls; see the shared identifier-layout model.
@@ -66,9 +98,12 @@ separately from Buttons-only, while the identifier settings remain shared.
 
 ## Image import, preview and export
 
-The [Customize 3 mockups](../design/ui-revamp-progress.md#customize-3)
+The [Customize 3 mockups](../design/ui-revamp-progress.md#customize-3) in both themes
 keep the preview, tabs and export action in place when switching between
-Image and Identifiers.
+Image and Identifiers. The Identifiers tab repeats the symbol of the
+selected option under Show on Buttons. Tap that tab to see the three
+labeled choices. The theme highlight follows the selection. The shaded rows
+below it open the available settings.
 The image editor places two text-only secondary actions, Change photo and
 Reset fit, directly above the primary Export PNGs button.
 Identifiers opens Position and Appearance as separate sheets. Position
@@ -79,10 +114,10 @@ Icons and labels scale with the grid cell and stay the same size when
 image intensity changes. Long labels can shrink to fit on one line.
 Fixed layouts omit Position. None hides both rows. Controls only skips the tabs.
 
-In the proposed Appearance sheet, Basic offers presets and overall intensity.
+In the revamp’s Appearance sheet, Basic offers presets and overall intensity.
 Custom edits Circle, Icon and Label colors and opacities independently.
 Switching modes keeps the draft. Only Confirm saves across Buttons.
-These additions are design proposals. The released behavior is described above.
+These are the approved design references. The released behavior is described above.
 
 All calibration and background selection use the same import pipeline. Images
 at or below a 2048-pixel long edge remain unchanged; larger inputs are decoded

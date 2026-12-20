@@ -34,12 +34,35 @@ import through Result and QuickStar. Repeat entry using saved calibration.
 - [ ] Controls: disable missing panels; edit only enabled panels in guided order.
 - [ ] Buttons: search localized/canonical labels, choose built-in and custom
   labels, use both preset and generic icon tabs, and preserve selection order.
+- [ ] In [Dark Q1–Q5](../design/ui-revamp-progress.md#button-selection), open
+  Peek beside search. Check that only selected rows have checkmarks and
+  that removing a chip preserves the order of the remaining Buttons.
+  Check the empty, duplicate and custom Button paths with the keyboard open.
 - [ ] Combined: require a Control and Button, edit Controls then Buttons, and
   maintain one continuous background across both families.
 - [ ] Each path retains independent calibration and Advanced grid counts.
 - [ ] Reimport/recalibrate, back navigation and leave confirmation work.
+- [ ] In the [Dark theme revamp](../design/ui-revamp-progress.md#calibration-target),
+  follow each target from mode selection through review and recalibration.
+  Verify the name above the counter, including during panel alignment.
+- [ ] Check the top-left Back arrow from import through Select Controls.
+- [ ] Check that the Dark S6 Controls section sits midway between header and
+  footer. Tap **Peek** and verify that the full section stays in place behind S7.
+- [ ] Check that S7 matches S4 in screenshot size and
+  that the green outline clears the bottom row. Tap the image, tap outside it and try Android Back
+  on separate visits. Each should return to S6 with selections intact.
+- [ ] On import, check that the screenshot stays at full
+  brightness and the disabled button shows a spinner while loading. Verify
+  that a failed import replaces the instructions with the error and retry
+  guidance. Choose screenshot should work again without moving.
 
 ## Calibration and gestures
+
+- [ ] In [Get the best crop](../design/ui-revamp-progress.md#outer-area-tutorial)
+  (Dark S5), verify the green box fits exactly and the dashed red box clips the panels.
+
+- [ ] In the Dark theme revamp, check the [title gap](styling.md#shared-layout)
+  at each step. Verify that keyboard and overlap states leave actions reachable.
 
 - [ ] Grid axes accept 1 through 8, including single-row/column layouts.
 - [ ] Low/Balanced/Strong snapping and haptics work at different canvas sizes.
@@ -58,7 +81,8 @@ import through Result and QuickStar. Repeat entry using saved calibration.
   against the imported screenshot.
 
 - [ ] For [Customize 3](../design/ui-revamp-progress.md#customize-3) once
-  implemented, check Controls only skips Button tools. Adjust image intensity
+  implemented, repeat these checks in Dark theme and Light theme.
+  Check Controls only skips Button tools. Adjust image intensity
   and verify that icons and labels stay in place. Check that B6’s longest
   label fits on one line without touching the circle. Switch Together and
   Apart on a mixed grid. Reset padding and check both position values survive.
@@ -67,6 +91,14 @@ import through Result and QuickStar. Repeat entry using saved calibration.
   background and that Export PNGs remains the most prominent action.
   Check that the gap between the two secondary actions matches the
   space above Export PNGs on all three targets.
+- [ ] Check that Position and Appearance stand out from the background.
+  Verify that the theme highlight follows the selected mode, arrangement
+  and preset. Check that the same identifier draft gives identical PNGs
+  in both themes. In the mixed example D7, neither preset should look selected.
+- [ ] Select Both, Icon and None in turn. Check that the Identifiers tab
+  icon matches the selected symbol before and after returning to Image.
+  Verify that the screen reader announces the mode and changing image
+  intensity leaves it intact.
 - [ ] Switch tabs in Buttons only and Controls + Buttons. Check the preview,
   tabs and export action stay fixed. Try Position, cancel a change, then
   confirm one. Repeat with large text, reduced motion and all three languages.

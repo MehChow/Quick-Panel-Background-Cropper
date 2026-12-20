@@ -34,7 +34,7 @@ Controls and Buttons. Release metadata lives in `app.json`.
   React.memo outside src/components/ani-ui.
 - Use expo-image for raster images. Reuse current AniUI primitives for routine
   maintenance; the explicitly requested UI-library revamp may replace them.
-- Use consistent padding and responsive layouts aligned with `QPBC revamp · Design system`
+- Use consistent padding and responsive layouts aligned with each theme’s Foundation and Components pages
   (and legacy responsive bounds in docs/styling.md until migrated).
 
 ## Task references
@@ -48,8 +48,8 @@ plans, handoffs and `docs/backlog` proposals are outside approved scope.
 - Check [product behavior](docs/product-behavior.md) for user flows and
   [architecture](docs/architecture.md) for geometry, image composition and persistence.
 - For UI revamp design, implementation or review, follow the [OpenPencil MCP workflow](docs/ui-revamp-workflow.md)
-  and [locked UX decisions](design/ui-revamp-progress.md). Design on `Page 1` and keep
-  the legacy gallery read-only. Verify responsive layouts and all three languages.
+  and [locked UX decisions](design/ui-revamp-progress.md). Design on `Dark theme` and
+  `Light theme`. Keep the legacy gallery read-only. Verify responsive layouts and all three languages.
 - Whenever a screen, overlay, flow, or component is added, renamed, removed, or
   changed in `qpbc-ui-revamp.fig` or app code, update every Markdown file that
   references it in the same task (such as `design/ui-revamp-progress.md`,

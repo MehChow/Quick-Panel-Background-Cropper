@@ -4,15 +4,36 @@ Start with the implementation owner for a change, then check its contracts and
 representative tests. Feature paths below are relative to
 `src/features/quick-panel`; test links resolve from this document.
 
-On the [Customize 3 page](../design/ui-revamp-progress.md#customize-3),
+Use the [screen index](../design/ui-revamp-progress.md) for Dark theme and
+Light theme. Each has its own Foundation and Components pages.
+See [calibration spacing](../design/ui-revamp-progress.md#calibration-spacing)
+for the Back header in Dark S1–S7 and Close in Q and R.
+Both variants in Components · Dark use the [Target property](../design/ui-revamp-progress.md#calibration-target)
+of `Navigation / Calibration header`. Match the selected card in T1–T3.
+See [shared layout](styling.md#shared-layout) for the screenshot, centered text,
+S2 button spinner and S3 retry prompt.
+S4 opens [Get the best crop](../design/ui-revamp-progress.md#outer-area-tutorial)
+in Dark theme S5. The examples live in the bottom sheet content slot.
+**Peek** in S6 opens the [Dark S7 outer area preview](../design/ui-revamp-progress.md#outer-area-preview)
+using the [same image size and outer bounds](styling.md#shared-layout) as S4.
+Use S6 as the reference for vertical centering and the full S7 backdrop.
+
+[Dark Q1–Q5](../design/ui-revamp-progress.md#button-selection) use the
+`Control / Search input`, `Chip / Selected button` and `Control / Button catalog row`
+examples in Components · Dark. Q2 shows the focused search state.
+
+In [Customize 3](../design/ui-revamp-progress.md#customize-3) on either gallery,
 A covers image editing, B–C cover the Position sheet and grid rules, D–E cover
 the Appearance sheet, F covers recovery and G covers saved settings.
-Find the three image actions in A1–A5 and behind overlays in A7, F3–F4 and F6–F7.
-The Page 1 Action set owns the [secondary button colors](styling.md#shared-layout).
-Compare A3, A4, A6 and C1 with the [icon and label sizing rules](../src/features/quick-panel/model/button-identifier-layout.ts).
-[Customize 2](../design/ui-revamp-progress.md#customize-2) remains on Page 1.
+Find the three image actions in A1–A6 and behind overlays in A8, F3–F4 and F6–F7.
+Each theme’s Action set owns the [secondary button colors](styling.md#shared-layout).
+See A3 (Both), A5 (Icon) and A6 (None) for the Identifiers tab icon and A7, C5 and C4 for its
+matching Show on Buttons choices. Find the selector, Position row and
+Arrangement components on the matching Components page. Section 10
+uses a Position instance. Appearance and Light or Dark are individual frames that share the [configuration colors](styling.md#shared-layout).
+Compare A3–A5, A7 and C1 with the [icon and label sizing rules](../src/features/quick-panel/model/button-identifier-layout.ts).
 Find the [panel components](../design/ui-revamp-progress.md#panel-grid)
-in Section 10 of the Page 1 design system. The Mode selection carousel
+in Section 10 of each Components page. The Mode selection carousel
 uses these individual instances. Compare their corners with the front
 of `Quick Panel card`.
 

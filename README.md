@@ -33,5 +33,6 @@ Not intended for Samsung DeX, external displays, non-Samsung Android devices, or
 
 - [Privacy Policy](docs/index.html)
 - [Project & Developer Documentation](docs/README.md)
-- [Customize 3 design preview](design/ui-revamp-progress.md#customize-3) (fixed tabs, secondary buttons, Export PNGs, Position and Appearance sheets)
+- [Dark and Caramel cream design galleries](design/ui-revamp-progress.md) with Foundation and Components pages for each theme
+- [Customize 3 design preview](design/ui-revamp-progress.md#customize-3) (tab icons, identifier choices, configuration rows, secondary buttons, Export PNGs, Position and Appearance sheets)
 - [Panel sizes, carousel corners and design components](design/ui-revamp-progress.md#panel-grid)

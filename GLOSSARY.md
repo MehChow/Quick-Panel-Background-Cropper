@@ -15,6 +15,9 @@ _Avoid_: Button when referring to this family.
 label and icon.
 _Avoid_: Control when referring to this family.
 
+**Selected Button chip**: A [selected Button](design/ui-revamp-progress.md#button-selection)
+shown with its icon, label and ×. Chips appear in selection order.
+
 **Button box**: The Control containing the Quick Settings tile area, distinct
 from any individual Button.
 
@@ -28,12 +31,19 @@ _Avoid_: Label when referring to the entire overlay.
 expanded Quick Panel screenshot.
 
 **Outer area**: The screenshot rectangle enclosing the panels being calibrated.
+In Dark S6, **Peek** shows the [outer area preview](design/ui-revamp-progress.md#outer-area-preview)
+over the dimmed Select Controls screen. The green stroke sits just outside
+the rectangle. For a close fit, see
+[Get the best crop](design/ui-revamp-progress.md#outer-area-tutorial).
 
 **Default**: The customization path that derives Control geometry from a preset
 and one calibrated outer area.
 
 **Advanced target**: The chosen panel families for individual calibration:
 Controls only, Buttons only or Controls + Buttons.
+The [Dark theme calibration header](design/ui-revamp-progress.md#calibration-target)
+repeats the selected target name verbatim throughout setup, both beside
+the Back arrow in S1–S7 and beside Close in rows Q and R.
 
 **Combined**: The Advanced Controls + Buttons target.
 _Avoid_: Combined mode.
@@ -65,15 +75,20 @@ across the selected layout.
 **Image intensity**: The visibility of the image background on Buttons.
 
 **Icon color**: The glyph's hue, saturation and brightness, also editable as
-HEX. In [Customize 2](design/ui-revamp-progress.md#customize-2), Style controls
-the neutral circle and label together. The [appearance exploration](design/ui-revamp-progress.md#appearance-exploration)
-calls these three parts Circle (background), Icon (glyph) and Text (label).
+HEX. Basic and Custom share one appearance draft.
 
-In [Customize 3](design/ui-revamp-progress.md#customize-3), **Position** is
-the sheet for previewing and confirming identifier placement. **Together** moves
+In [Customize 3](design/ui-revamp-progress.md#customize-3), **Show on Buttons**
+offers **Both** (icon and label), **Icon** (icon only) and **None** (photo
+only). The theme highlight outlines the selection. The Identifiers tab repeats
+its symbol. The **Position** and **Appearance** rows open separate sheets.
+Use **Position** to preview and confirm identifier placement. **Together** moves
 the icon and label as a pair. **Apart** places them at opposite ends of a
 wide Button. **Side padding** sets equal space at both edges within safe limits.
 The glyph, circle and label scale with one grid cell in either arrangement.
+
+**App theme** refers to the colors of the app interface. The
+[Caramel cream palette](design/ui-revamp-progress.md#light-theme) keeps these
+separate from the Light and Dark identifier colors in Appearance.
 
 **Basic** groups the circle and label colors and sets overall identifier
 intensity. **Custom** edits color and opacity separately for Circle, Icon

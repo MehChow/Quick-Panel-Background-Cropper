@@ -83,6 +83,10 @@ must match the current content mode before the overlay/capture becomes ready.
 In [Customize 3](../design/ui-revamp-progress.md#customize-3), Export PNGs
 uses the same export flow from either tab. Change photo and Reset fit
 are separate editing actions that share the [secondary button style](styling.md#shared-layout).
+The Identifiers tab icon and the Show on Buttons outline reflect the same
+content mode as the preview. The tab, selector and configuration rows stay
+outside the capture surface. Both app themes use the same image transform
+and identifier colors. The UI palette stays outside exported PNGs.
 
 `customize/hooks/useSequentialExport.ts` connects Zustand and routing to the
 internal `useSequentialExportLifecycle.ts` hook. The lifecycle owns readiness,
@@ -101,7 +105,7 @@ rendering. Repeated image surfaces currently use memory-disk caching.
 
 ## Appearance editing
 
-The [Customize 3 proposal](../design/ui-revamp-progress.md#customize-3)
+The [Customize 3 design](../design/ui-revamp-progress.md#customize-3)
 preserves the preview bounds and transform across tab changes. Position
 previews a separate placement draft until Confirm. Appearance shares one
 draft across Basic, Custom, HEX input and Full preview.

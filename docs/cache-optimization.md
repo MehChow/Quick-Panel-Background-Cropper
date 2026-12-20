@@ -18,8 +18,11 @@ QPBC follows an ownership-based cleanup policy:
 - Preview proxies remain temporary and are deleted when Customize changes
   source or unmounts.
 - In [Customize 3](../design/ui-revamp-progress.md#customize-3), switching
-  tabs or previewing Position or Appearance keeps the source in use. Icons and
-  labels scale with the grid and need no new photo proxy. After Change
+  tabs or previewing Position or Appearance keeps the source in use.
+  The Identifiers tab icon and selection outline use the same setting.
+  Neither requires a new preview. Switching the app palette also leaves
+  the working image and its proxy unchanged. Icons and labels scale with the grid
+  and need no new photo proxy. After Change
   photo (F3–F4), retain the current image and preview until replacement succeeds.
   Scaling the illustrated grid or showing a different span does not change
   which source and proxy the editor owns.

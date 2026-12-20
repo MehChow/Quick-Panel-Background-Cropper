@@ -3,11 +3,16 @@
 Use this workflow to review app UI changes on the paired Samsung Galaxy S25+. Keep the existing flow images as approved references pending review. This workflow never promotes a baseline or writes to `flow/`.
 
 The [Customize 3 frames](../design/ui-revamp-progress.md#customize-3)
-are design references on a separate page. Use A1 for the secondary button
-contrast and equal gaps between the three image actions. A3 and A4 show the same
-identifier sizes at different image intensities. Compare A1 with A6 and
-A3 with B1 for stable previews across tabs. B2 and C1 show the Position
-sheet with one and two sliders. Rows D–E cover the proposed
+use matching A–G rows in Dark theme and Light theme. Use A1 for the secondary button
+contrast and equal gaps between the three image actions.
+A3 and A4 keep the star with label lines
+and the same identifier sizes at different image intensities. A5 shows
+centered icons and the single star from C5. A6 pairs a photo-only
+preview with the crossed-out eye from C4. Compare A1 with A7 and
+A3 with B1 for stable previews across tabs. Use A7 for row contrast,
+B2 and B3 for Arrangement outlines and D1, D2 and D7 for preset outlines.
+B2 and C1 show the Position
+sheet with one and two sliders. Rows D–E cover the
 Appearance sheet and Full preview. Use existing [capture IDs](../screenshots/inventory.ts)
 for the released app. The new design rows have no device capture IDs.
 Use the [grid proportions](../design/ui-revamp-progress.md#panel-grid) for
@@ -74,6 +79,20 @@ Open `.screenshot-results/<run>/<locale>/index.html` offline. Search by screen n
 - `coverage.json` lists missing or failed captures, IDs outside the selection, removed scenarios, identical groups and per-image metrics. `diff/` keeps full-resolution heatmaps. An identical frame needs no heatmap. Blue marks a difference of 1–12 in the largest RGB channel. Coral marks a difference above 12. `exact` counts every differing pixel. `changed` counts coral pixels, with inclusive bounding coordinates in `bounds`. `withinOnePixel` counts coral pixels where both colors match a neighbor in the opposite image within the same tolerance. This secondary measure never removes a difference.
 - The validator checks the current inventory, every rendered ID and unique token, locale, route, store step, requested seeds, image hash, missing files, gallery data and JavaScript syntax. Use `--partial` for subsets. Use `--repeat` only for two independent runs of the same source and selection. It checks separate tokens and exact transform equality and lists differences in `validation.json`. For a UI change, omit `--repeat` and inspect the comparison manually. Validation does not approve visual changes.
 - Look at changed and subtle frames. Android spinners, the pulsing export skeleton, text cursor, image decoding and one-pixel layout rounding can vary. Check duplicate groups too. Recalibrate ends at the same import UI, some target-specific screens share the same view, four Controls results can fit without scrolling, and some disabled actions change behavior without changing color. A matching screenshot alone does not prove behavior.
+
+For the [Dark theme calibration design](../design/ui-revamp-progress.md#calibration-target),
+compare the target above the counter with mode selection at each step.
+Check it again on re-entry and after changing targets.
+Compare the top-left arrow in S4 and S6 with S1 and with the dimmed
+headers in S5 and S7. Check the eye icon and **Peek** label in Dark S6.
+Compare the heading, toggle rows and note with their dimmed counterparts
+in S7. Check for movement when the preview appears.
+In Dark S7, compare the rounded screenshot and green
+outline with S4, especially below Nearby devices and Modes. Check for any added labels, panel boxes or dialog chrome.
+
+For [Dark Q1–Q5](../design/ui-revamp-progress.md#button-selection), compare
+the search and Peek row, chip order and catalog checks across states. Include
+the Q2 keyboard and the dimmed background of the Q5 icon picker.
 
 ## Coverage and boundaries
 

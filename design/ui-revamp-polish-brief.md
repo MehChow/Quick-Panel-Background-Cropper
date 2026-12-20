@@ -1,13 +1,17 @@
 # Brief: Polish the QPBC revamp design system and Phase 1 screens
 
+## Scope of this earlier brief
+
+This brief records the first dark design pass. Use the
+[current screen index](ui-revamp-progress.md) for the two galleries and
+the [Customize 3 rows](ui-revamp-progress.md#customize-3) for editor behavior.
+Foundation holds sections 01–05 and Components holds the reusable examples
+and sections 06–10. Each theme has its own pair. The component inventory
+and tasks below describe the starting point of the earlier pass.
+
 ## Goal
 
-For the current panel dimensions and carousel corner radii, see the later
-[panel grid update](ui-revamp-progress.md#panel-grid). It also covers
-the carousel studies. See [Customize 3](ui-revamp-progress.md#customize-3)
-for fixed tabs, the Position sheet, action spacing and panel sizing in the later editor proposal.
-
-In OpenPencil, fix every issue listed below in `design/openpencil/qpbc-ui-revamp.fig` (`Page 1` only), so that:
+In OpenPencil, fix every issue listed below in `design/openpencil/qpbc-ui-revamp.fig` (dark gallery and its design system), so that:
 
 - the design system is a complete, stateful component library;
 - every Phase 1 screen is built from instances of it.
@@ -28,7 +32,7 @@ Read these in order, before you edit anything:
 
 ## Decisions already made by the user (do not revisit)
 
-- **Dark mode only.** Do not add a light mode or a second variable mode.
+- This pass covers Dark theme. [Caramel cream](ui-revamp-progress.md#light-theme) has its own gallery and design system.
 - **Keep the violet / plum theme.** You may adjust individual colors to fix the issues below. The charcoal-to-plum canvas, tonal plum surfaces, ivory primary CTA and lavender highlight stay.
 - **The Mode selection carousel is final.** Keep the one-at-a-time looping carousel with side peeks, page dots and previous/next controls. Do not turn it into a list or a grid. You may change its arrows, tap areas and vertical spacing, as described below.
 - All other locked decisions in `design/ui-revamp-progress.md` still apply. In particular: three targets only, Controls only preselected, the unified "Controls + Buttons" label, and no "Default" mode.
@@ -36,7 +40,7 @@ Read these in order, before you edit anything:
 ## Hard constraints
 
 - Work only through the **OpenPencil MCP** server, in the document already open in the OpenPencil app. Call `list_documents` first and use the `id` of the `qpbc-ui-revamp` tab. Pass `document_id` and `page_id` explicitly on every call.
-- Edit **`Page 1` only**. Do not edit these pages: `Legacy UI · Screenshots & flows`, `Carousel perspective components`, `Mode selection header explorations` and `Mode selection status explorations`. You may read them and use their components as instances.
+- Use **Dark theme**, **Foundation · Dark** and **Components · Dark** for this pass. Do not edit these pages: `Legacy UI · Screenshots & flows`, `Carousel perspective components`, `Mode selection header explorations` and `Mode selection status explorations`. You may read them and use their components as instances.
 - Do not edit application code under `src/`. This is a design-only task.
 - Do not use a web browser. Do not start subagents.
 - Do not `undo` changes made by the user. Use `undo` only for your own steps.
@@ -48,11 +52,12 @@ Read these in order, before you edit anything:
 
 The IDs below may have changed. Before you rely on one, confirm it by name with `get_page_tree` (use `depth` or `root_id` to keep output small) or `find_nodes`.
 
-`Page 1` id: `912032460:1098`
+`Dark theme` id: `912032460:1098`
 
 | Frame (390×844 unless noted) | ID |
 |---|---|
-| `QPBC revamp · Design system` (3436×1140 board) | `912032460:1693` |
+| `Foundation · Dark` (1440×1648) | `912032460:1693` |
+| `Components · Dark` (3732×2376) | `1328288152:1` |
 | `Landing · Single preview` | `912032460:1119` |
 | `Mode selection · Controls only` | `912032460:2043` |
 | `Mode selection · Buttons only` | `912032460:5256` |
@@ -72,6 +77,7 @@ Existing components (22). Each is a separate `COMPONENT`, with no variants or st
 Variable collections:
 - `QPBC Revamp` has one mode. It holds the color, spacing, type and radius tokens.
 - Secondary actions use `ActionSecondary` (`#332C40`) and `ActionSecondaryBorder` (`#534861`) for Default and Focused. The `Secondary` token is for text.
+- Customize 3 uses `ConfigurationRow` and `ConfigurationBorder` for tappable settings. They match the secondary action colors but can change independently. Reserve `Highlight` for the selected outline in choice groups.
 - `Quick Panel targets` has the modes `Controls + Buttons`, `Controls only`, `Buttons only` and `Neutral`. They drive which regions of the Quick Panel diagrams are highlighted.
 
 Key colors: Canvas `#14141A`, CanvasEnd `#251A31`, Ink `#F6F0FC`, Secondary `#CFCAD2`, Muted `#A59DAF`, Highlight `#D5BDF7`, Action `#F7F4F0`, OnAction `#2E1C45`, Surface `#1B1822`, SurfaceElevated `#252030`, SurfaceActive `#332B45`, Border `#342C44`, BorderStrong `#51446A`, Scrim `#0A0810`, Success `#7AD4A8` on `#172E25`, Warning `#F0C37A` on `#302619`, Error `#F28B9A` on `#381C26`, Calibration Control `#C88BFF`, Button `#6EB5FF`, Completed `#F59E56`, Outer `#6EE7A8`, Overlap `#FF6B81`. Size tokens: ControlHeight 48, ActionHeight 56, ActionRadius 16, RadiusSmall 10, RadiusLarge 24, RadiusSheet 28, RadiusFull 999.
@@ -96,7 +102,7 @@ Turn the components into component sets with variants, with properties exposed t
 - **`Control / Toggle row`**: `State` = On | Off; also a Disabled state, or a boolean for it.
 - **`Control / Segmented bar`**: `Selected` = 1 | 2 | 3, with the three option labels kept as text properties.
 - **`Control / Stepper`**: `Limit` = None | Minimum | Maximum. At Minimum (value 1) the − button shows disabled; at Maximum (value 8) the + button does.
-- **`Chip / Selected button`**: `State` = Default | Pressed. Make it 48 tall (see issue 4). The second example chip on the board ("Bluetooth") must be an instance.
+- **`Chip / Selected button`**: `State` = Default | Pressed. Make it 48 tall (see issue 4). The second example chip on the board ("Bluetooth") must be an instance. Follow [Dark Q1–Q5](ui-revamp-progress.md#button-selection) for the icon, label and ×.
 - **`Navigation / Quiet toolbar`**: keep `Show Help`. Resize it as described in issue 4.
 
 Pressed and focused states need tokens. Add them to `QPBC Revamp` and bind them. Suggested values: `ActionPressed` ≈ `#E4DCEC`; `SurfacePressed` ≈ `#2C2539` (between SurfaceElevated and SurfaceActive); `ErrorSurfacePressed` ≈ `#45212E`; `Focus` as an alias of `Highlight`, used as a 2px ring offset 2px. Every color on these components must be bound to a variable.
@@ -166,17 +172,17 @@ On all three Mode selection screens, the empty gap between the page dots and `Co
 
 Do the steps in this order. Run each step's verification before starting the next.
 
-1. **Inspect.** Run `list_documents`, then `get_page_tree` (depth 1) on `Page 1`. Export the board and all 10 screens with `export_image` as "before" references, and keep their node IDs.
+1. **Inspect.** Run `list_documents`, then `get_page_tree` (depth 1) on the three dark pages. Export both boards and all 10 screens with `export_image` as "before" references, and keep their node IDs.
 2. **Tokens.** Make the color changes (issue 5), add the state tokens (issue 2) and fix the hygiene items (issue 9). Verify with `list_variables` and a board export.
 3. **Components.** Build the variant sets (issues 2 and 4), then `Surface / Dialog` and the refactored `Surface / Bottom sheet` (issue 3). Verify each with `get_node` or `get_jsx` (check the properties and variants), with `export_image` of the board sections, and with `lint` (accessibility preset) on the board.
 4. **Screens.** Rebuild the 10 screens from instances (issue 1) and apply issues 4, 6, 7, 8 and 10. Verify with `get_page_tree` using `node_types: ["INSTANCE"]`, `export_image` of each screen next to its "before" export, and `diff_pixels`. Any change must be one of the intended fixes.
-5. **Board copy.** Update the board text to describe the new system: the variant sets and their states, the Dialog component, the new tokens, the Overlap rule, the 48dp rule and dark only. Update the `Usage and coverage` text if anything in it is now stale.
+5. **Board copy.** Update the board text to describe the new system: the variant sets and their states, the Dialog component, the new tokens, the Overlap rule, the 48dp rule and the dark palette. Update the `Usage and coverage` text if anything in it is now stale.
 6. **Final checks.** See [Completion criteria](#completion-criteria).
-7. **Static previews.** Regenerate `design/openpencil/design-system.png` (the board) and `design/openpencil/single-preview-landing.png` (the Landing screen). `export_image` writes to a path only if `OPENPENCIL_MCP_ROOT` allows it. If it doesn't, run the app-mode CLI: `openpencil export --node <id> -s 2 -o <path>`. If neither works, report it; do not work around it.
+7. **Static previews.** Regenerate `design/openpencil/design-system.png` and `design/openpencil/foundation-dark.png` (the dark boards) and `design/openpencil/single-preview-landing.png` (the Landing screen). `export_image` writes to a path only if `OPENPENCIL_MCP_ROOT` allows it. If it doesn't, run the app-mode CLI: `openpencil export --node <id> -s 2 -o <path>`. If neither works, report it; do not work around it.
 8. **Tracker.** Update `design/ui-revamp-progress.md`:
    - add a "Phase 0/1 polish" entry listing what changed;
    - mark the relevant Phase 0 and Phase 1 items as verified again;
-   - record the new locked decisions: dark only; the carousel is final; Overlap = Error + dashed outline + icon; the Downloading dialog has no dismiss button, and why; the new Control color;
+   - record the new locked decisions: the carousel is final; Overlap = Error + dashed outline + icon; the Downloading dialog has no dismiss button, and why; the new Control color;
    - list the accepted lint false positives;
    - add the Phase 5 localization note.
 
@@ -191,7 +197,7 @@ All of these must be true:
 - [ ] No old standalone component that the sets replace is still in use. Any unused ones have been removed.
 - [ ] Every interactive element on the screens and components is at least 48×48 (the decorative mockups are excluded).
 - [ ] `Calibration / Overlap` is an alias of `Error` and has the dashed and icon cue on the board. `Calibration / Control` is clearly distinct from `Highlight`.
-- [ ] `lint` with the `accessibility` preset on `Page 1` reports no errors except the accepted false positives on the decorative mockups. `lint` with the `no-hardcoded-colors` rule reports 0 findings.
+- [ ] `lint` with the `accessibility` preset on `Dark theme` reports no errors except the accepted false positives on the decorative mockups. `lint` with the `no-hardcoded-colors` rule reports 0 findings.
 - [ ] All 10 screens and the board have been exported and visually checked against the "before" exports. Text doesn't overflow, nothing overlaps or is clipped, the spacing on the three Mode selection screens matches, and the violet theme is unchanged in character.
 - [ ] The copy changes in issue 8 are applied, and the Downloading dialog still has no dismiss button.
 - [ ] The document is saved (`save_document`), and the two static PNG previews have been regenerated, or the failure to regenerate them is reported.

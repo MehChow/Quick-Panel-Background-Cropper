@@ -16,10 +16,15 @@ AniUI primitives in `src/components/ani-ui`, and the legacy captures on
 ## Approved design authority and handoff
 
 The sections below document the legacy implementation baseline. Approved UI
-revamp design work follows `QPBC revamp · Design system` on `Page 1` of
+revamp work uses the Foundation and Components pages for each theme in
 [qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig) (via OpenPencil
 MCP) and the locked UX decisions and phase tracker in
 [ui-revamp-progress.md](../design/ui-revamp-progress.md).
+
+The [Caramel cream palette](../design/ui-revamp-progress.md#light-theme)
+pairs a warm `#FFFCF5` to `#FBEEDC` canvas with `#352219` text, `#733A1A`
+primary actions and `#F9E3C8` selected rows. Its colors apply to the app UI.
+The photo and identifier settings still determine the exported artwork.
 
 These sources govern visual migration; [product behavior](product-behavior.md)
 and [architecture](architecture.md) remain the behavioral contracts (noting
@@ -42,6 +47,65 @@ live variables, components, and exports via OpenPencil MCP and verify on device.
 
 ## Shared layout
 
+Across the app, center each content group vertically in the space available
+to it. Measure after safe areas, the keyboard, fixed headers and footers.
+Split spare height equally above and below the group, keeping its internal
+spacing intact. Recalculate when text wraps or the viewport changes. When
+content no longer fits, start it at the top and allow scrolling so the first
+and last items stay reachable. Opening an overlay keeps the underlying
+layout and scroll position unchanged.
+
+For [all Dark theme calibration screens](../design/ui-revamp-progress.md#calibration-spacing),
+add 8 px of `SpaceSmall` top padding to `Step copy` on each header instance.
+This brings the gap between the progress track and title to 18 px.
+Keep the top bar and progress track in place.
+
+Dark S1–S7 use the same 22 px `lucide:arrow-left` in a 48 × 48 px
+Back trigger. Keep the arrow in place when Help appears in S4 and S5.
+
+In Dark S6, use **Peek** with a 16 px eye icon, a 6 px gap and 12 px
+side padding. Keep the 48 px height and let the width fit the label.
+Center the whole Controls section between the header and footer. At 390 × 844,
+the available region spans y = 200–748. The 335 px section spans
+y = 306.5–641.5 in S6 and behind the S7 scrim.
+
+In [Dark S7](../design/ui-revamp-progress.md#outer-area-preview), center the full
+screenshot directly over the scrim. At 390 × 844, match the 233 × 504 px
+image and 24 px `RadiusLarge` corners in S4. In S4, S5 and S7 the example
+bounds start at (10, 73) within the image and measure 213 × 395 px. Draw
+the 2.5 px `Calibration / Outer` stroke outside the rectangle. Scale the
+image and bounds together on smaller screens.
+Omit the card, text, buttons, handles and masks.
+
+In [Dark Q1–Q5](../design/ui-revamp-progress.md#button-selection), keep search
+and Peek on one 48 px row with a 12 px gap. At 390 px wide, allocate 252 px
+to search and 78 px to Peek. Let search fill the remaining width as the label
+changes. Use 14 px between sections and wrap 48 px chips with 8 px gaps.
+Use 56 px catalog rows with a trailing checkmark only on selected rows.
+
+Center the [selected target](../design/ui-revamp-progress.md#calibration-target)
+(`Highlight`, 15/20 semibold) 2 px above the step count (`Muted`, 12/16
+semibold). Reserve equal space at both ends of the toolbar. Use 48 px
+per side without Help and match the measured Help width when present
+(74 px in English). The toolbar has a 48 px minimum height. Let it grow
+when the name or counter wraps. Keep each panel count together where possible.
+
+On import, place the 144 × 312 px screenshot
+at the left margin. Leave 20 px before the 178 px right column. Center the
+instruction or loading message (16/22, semibold) without an icon.
+At 390 × 844 the row spans y = 314–626, leaving 114 px above and below.
+S2 keeps the example at full opacity. Center a 24 px `Highlight` spinner
+in the disabled 56 px action in place of its label.
+S3 centers the error (`Error`, 16/22 semibold) and retry guidance
+(`Secondary`, 15/20) as one block, with 8 px between them. Leave the
+background clear. At 320 px wide, scale the full screenshot to 96 × 208 px,
+leaving 156 px for text. Allow natural wrapping for larger type.
+
+In [Dark S5](../design/ui-revamp-progress.md#outer-area-tutorial), the title
+and instruction each fit one line at 390 px in English. Both pairs of panels span 105 × 78 px. Align the green rectangle with
+those bounds and draw its stroke outside. Inset the red dashed rectangle
+5 px on every side and center the alert in the resulting 95 × 68 px box.
+
 Use the [panel grid](../design/ui-revamp-progress.md#panel-grid) for all
 illustrated layouts, including miniatures. For cell size `s`, a `w × h`
 panel measures `w·s × h·s`. Center the eight equal circles at the centers
@@ -51,16 +115,31 @@ carousel, use `0.45·s` for the corner radius of both the 4×2 Button box
 and the 2×2 Button, including the side cards and Help backdrop.
 
 For [Customize 3](../design/ui-revamp-progress.md#customize-3), use the
-390 × 844 English frames and the Position and Arrangement components below row G.
+390 × 844 English frames and the matching Components page.
 In both tabbed editors, place the 48 px tab strip at y = 480 and Export PNGs
 at y = 740. Preserve the preview bounds across tabs. In Identifiers, place
 the 48 px selector, Position and Appearance rows at y = 566, 624 and 682.
 Adapt to available height and allow the tools to scroll if needed.
 Use the shared Secondary action for Change photo and Reset fit, with text only.
-Default and Focused use `ActionSecondary` (`#332C40`), a 1 px
-`ActionSecondaryBorder` (`#534861`) and `Ink` labels. Keep the focus ring.
+Default and Focused use `ActionSecondary`, a 1 px
+`ActionSecondaryBorder` and `Ink` labels. See the [theme values](../design/ui-revamp-progress.md#light-theme). Keep the focus ring.
 Keep the 166 × 48 actions 10 px apart and
 10 px above the 342 × 56 Export PNGs action.
+
+Use `ConfigurationRow` and a 1 px inside `ConfigurationBorder`
+for Position and Appearance. Keep the selector and unselected
+cards on `SurfaceElevated`. Use `ConfigurationBorder` around Show on Buttons
+and on unselected Arrangement and Light or Dark cards. Keep the 1.4 px
+Arrangement outline and 1 px outlines elsewhere. Selected options use
+`SurfaceActive` with a `Highlight` outline. Leave both presets
+unselected in D7. Keep the configuration tokens separate from action colors.
+
+Center each tab’s icon and label with a 6 px gap. Reserve a 22 × 18 px
+icon slot so the Identifiers label stays still across modes. Repeat the
+mode symbols beside the 13 px labels in Show on Buttons. At narrow widths,
+give the longer tab more room and stack symbols above all three choices
+if needed. Keep each tab a single touch target. Announce the selected
+mode with Identifiers and treat its icon as decorative.
 
 Size panel glyphs at `0.34·s` and scale their strokes proportionally.
 Button circles have diameter `0.595·s`. Use the same cell size across

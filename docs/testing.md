@@ -6,12 +6,38 @@ and jest.setup.ts for shared native/environment mocks.
 
 ## Routine checks
 
+Compare each design row in Dark theme and Light theme. In Dark S1–S7,
+check that the Back arrow stays aligned as Help appears and disappears.
+Check [vertical centering](styling.md#shared-layout) at short and tall heights
+and with larger text in all three languages. Verify scrolling when space runs out.
+Open S7 with **Peek** in S6. Compare the header, Controls section and footer
+before dimming. All three should match S6. Compare the four edges of the outline with S4 as fractions of the
+screenshot width and height. The inside edge of the stroke should touch
+the bottom of the last row. Changing Control selections must leave it intact.
+Verify that the same photo, crop and identifier settings produce matching
+exported artwork.
+In Dark theme S1–S7, Q1–Q7 and R1–R8, measure the [title gap](styling.md#shared-layout)
+from the bottom of the progress track. Check that the 18 px gap leaves
+the footer and calibration overlays aligned. Check all three target names
+with and without Help at narrow widths in English, Traditional Chinese and
+Spanish. The alignment counter must keep its panel count when wrapping.
+In [Dark Q1–Q5](../design/ui-revamp-progress.md#button-selection), check the
+search row at 320 and 390 px in all three languages. Verify that Peek stays
+beside search, chips wrap in selection order and Q2 clears the keyboard.
+Compare Q1 and Q3 for selected and unselected row endings.
 For [Customize 3](../design/ui-revamp-progress.md#customize-3), compare
-A3 and A4 for identical icons and labels at different intensities.
+A3 and A4 for identical icons, labels and tab symbols at different intensities.
+Match A3 to Both in A7, A5 to Icon in C5 and A6 to None in C4.
+Check that A5 has three centered icons, no labels and the same crop as A3.
+Check all three mode labels at narrow widths in English, Traditional Chinese and Spanish.
+Check the [configuration colors](styling.md#shared-layout) in A7, including
+both row outlines. Follow the selected outline from Both to Icon to None.
+Compare B2 and B3 for Arrangement and D1 and D2 for Light and Dark. Check
+that both D7 presets keep the unselected border.
 In A1, check that both secondary actions use `ActionSecondary` and
 `ActionSecondaryBorder`. Check for equal 10 px gaps between them and above
-Export PNGs in A1–A5, A7, F3–F4 and F6–F7.
-Compare A1 and A6 at 9.72 px per panel label. The A3 and B1 previews
+Export PNGs in A1–A6, A8, F3–F4 and F6–F7.
+Compare A1 and A7 at 9.72 px per panel label. The A3 and B1 previews
 should match pixel for pixel. Check that the tab strip and export action
 stay put when Position or Appearance is unavailable.
 Verify that any small-text findings are
@@ -20,7 +46,7 @@ check that the tall and wide Buttons use equal glyphs and circles. Check
 B2–B7 for position restoration and long-label limits. C covers grid-dependent
 controls. D–E cover mixed opacity, HEX validation and draft recovery.
 F separates capture and gallery errors. Use G to test existing settings,
-zero brightness and cancellation once the proposal is implemented.
+zero brightness and cancellation once the revamp is implemented.
 
 For [grid illustrations](../design/ui-revamp-progress.md#panel-grid),
 compare unprojected bounds. Check that the three pill Controls have equal
