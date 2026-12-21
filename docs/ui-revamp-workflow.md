@@ -12,10 +12,11 @@ their board exports. Use the matching Foundation page for tokens and
 Components page for reusable controls. Retain the responsive bounds in
 [styling](styling.md) until implementation.
 
-[Customize 3](../design/ui-revamp-progress.md#customize-3) supplies rows A–G
-in each theme. Start at P1 for Choose background and use X1–X2 for the
-result and Good Lock fallback. The editor components are at the bottom
-of each Components page.
+[Customize 3](../design/ui-revamp-progress.md#customize-3) supplies screens A–G
+in each theme (organized by target mode and Normal Flow / Error UIs on
+`Dark theme`, and as rows A–G on `Light theme`). Start at P1 for Choose
+background and use X1–X2 for the result and Good Lock fallback. The editor
+components are at the bottom of each Components page.
 Compare A3, A5 and A6 at 78% intensity with the symbols in A7, C5 and C4.
 Check the secondary button colors in A1 and the horizontal and vertical
 action gaps in A1 and F4 against the [Customize 3 styles](styling.md#shared-layout).
@@ -38,22 +39,49 @@ Check the [18 px title gap](../design/ui-revamp-progress.md#calibration-spacing)
 throughout Dark theme rows S, Q and R, including dimmed screens behind
 overlays. Check R3 with the overlap notice.
 
-Compare [Dark Q1–Q5](../design/ui-revamp-progress.md#button-selection) with
-the chip and catalog examples in Components · Dark. Check Peek beside search,
-the keyboard and custom Add action in Q2, the empty list in Q3, duplicate
-feedback in Q4 and the selection behind Q5. Keep the stepper controls in Q6–Q7.
+Compare [Dark Q1–Q5](../design/ui-revamp-progress.md#button-selection) (including
+`Q1b` with four blue built-in chips and an amber Shazam chip) with the built-in/custom chip and
+catalog examples in Components · Dark. Check Peek beside search, the keyboard
+and single-line custom Add action in Q2, the empty list in Q3, duplicate
+feedback in Q4, and the peeking icon grid with animated bottom scroll fade and
+scroll icon in Q5. Compare [Dark Q6 and Q7](../design/ui-revamp-progress.md#snapping-grid)
+before dimming. Check `1 - 8` in the header and Help text.
+The preview behind Help must match Q6 and use the S7 crop. In the sheet,
+verify that the guides pass through the centers of the spaces on both crops.
+Count four columns across and eight rows down.
+Align the middle divider dot with the − and + icons.
+Compare the circular steppers with Section 07 of Components · Dark and
+verify 4 columns, 8 rows and 21 interior dots at evenly spaced intersections.
 
 Check the [selected target](../design/ui-revamp-progress.md#calibration-target)
-against T3 from S1 through R8. Compare the [Back arrow](../design/ui-revamp-progress.md#calibration-navigation)
-in Dark S1–S7 with and without Help. Check Close in Q and R.
-Verify the panel count under the target on R1–R3 and check the headers
-behind sheets and dialogs.
+against T3 from S1 through R8. In Dark theme `2. Choose target` (T1–T4), verify
+that T1–T3 keep only the 1-line header note (`"Cards show panels — any layout works."`),
+target name and status cue (`Soft shadow beneath the carousel` aligned under the
+center card), and that T4 (`Compare targets`) holds the 1-line per-target
+summaries, separate-layout note, `48 dp` bottom clearance and aligned T1 backdrop.
+Compare the [Back arrow](../design/ui-revamp-progress.md#calibration-navigation)
+in Dark S1–S7, Q1–Q7 (including Q1b) and R1–R8 with and without Help.
+In [Dark Step 6](../design/ui-revamp-progress.md#panel-alignment), compare R1,
+R1b and R2 at 1, 2 and 9 of 9. Check the count below the crop. Compare
+the orange labels and fills with legacy `combined-adjust-brightness` and
+`combined-adjust-mobile-data`. Verify that both sides of the Controls and
+the right and bottom edges of Mobile Data coincide with the green guide. Check
+the handle centers in the Help diagram too. Compare the slider with legacy `combined-adjust-buttonBox`,
+`combined-snap-low` and `combined-snap-strong`. Check Bluetooth overlap
+at 6 of 9 in R3. Compare R4 and R8 with R1b before dimming. Check that
+R4 places Got it directly below the examples. In [Dark review](../design/ui-revamp-progress.md#layout-review),
+compare R5 with R2. Keep the crop, dots and all nine panel bounds identical.
+Check that Shazam spans two rows and Mobile Data uses the completed orange
+style without handles. R5 has no green status card.
+Match R7’s backdrop to R5 before dimming. Compare the two sunset examples
+with R4’s card spacing. Only the lower-right crop should shift in Offset.
 
-On import, center the text on the right. The screenshot on the left should match
+On import, center the text on the right. The screenshot on the left — and its
+floating `Soft shadow beneath the screenshot` in Dark theme — should match
 across S1–S3. Verify that
 the only spinner in S2 replaces the button label. In S3 the error and
 retry prompt replace the instruction in the same column. Compare S1 and
-S3 for identical header, screenshot and button positions.
+S3 for identical header, screenshot, shadow and button positions.
 
 In [S5](../design/ui-revamp-progress.md#outer-area-tutorial), check both
 examples under “Get the best crop” against the same panel bounds. The green box touches all four outer edges.
@@ -64,9 +92,9 @@ Measure the gaps around each content group at different heights. Compare
 the entire Dark S6 layout with the background of S7 before dimming,
 including **Peek** and the note below the toggles.
 Compare [Dark S7](../design/ui-revamp-progress.md#outer-area-preview) with S4.
-Match the screenshot size and corner radius. Check that the bottom stroke
-clears both panels in the last row. Check that the preview
-contains just those two layers, with no resize handles or Control annotations.
+Check that the preview shows only the content inside S4’s selection and
+its green outline. Keep both bottom panels intact and omit resize handles
+and Control annotations.
 
 Create designs in the same file. Reuse existing variables and components and
 extend the design system for reusable additions.

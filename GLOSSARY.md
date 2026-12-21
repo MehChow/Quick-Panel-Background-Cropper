@@ -16,7 +16,8 @@ label and icon.
 _Avoid_: Control when referring to this family.
 
 **Selected Button chip**: A [selected Button](design/ui-revamp-progress.md#button-selection)
-shown with its icon, label and ×. Chips appear in selection order.
+shown with its icon, label and ×. Chips appear in selection order. Q1b shows four built-in Buttons
+and one custom Button, Shazam, outside the Button box.
 
 **Button box**: The Control containing the Quick Settings tile area, distinct
 from any individual Button.
@@ -32,8 +33,10 @@ expanded Quick Panel screenshot.
 
 **Outer area**: The screenshot rectangle enclosing the panels being calibrated.
 In Dark S6, **Peek** shows the [outer area preview](design/ui-revamp-progress.md#outer-area-preview)
-over the dimmed Select Controls screen. The green stroke sits just outside
-the rectangle. For a close fit, see
+over the dimmed Select Controls screen. The preview contains only the
+selected area and its green outline. [Dark Step 6](design/ui-revamp-progress.md#panel-alignment)
+uses the same crop for panel alignment and [Dark R5](design/ui-revamp-progress.md#layout-review)
+retains it for review. The green boundary marks the outermost snap positions. For a close fit, see
 [Get the best crop](design/ui-revamp-progress.md#outer-area-tutorial).
 
 **Default**: The customization path that derives Control geometry from a preset
@@ -42,14 +45,17 @@ and one calibrated outer area.
 **Advanced target**: The chosen panel families for individual calibration:
 Controls only, Buttons only or Controls + Buttons.
 The [Dark theme calibration header](design/ui-revamp-progress.md#calibration-target)
-repeats the selected target name verbatim throughout setup, both beside
-the Back arrow in S1–S7 and beside Close in rows Q and R.
+repeats the selected target name beside the Back arrow in all seven steps.
 
 **Combined**: The Advanced Controls + Buttons target.
 _Avoid_: Combined mode.
 
 **Grid**: The rows and columns dividing an Advanced outer area into alignment
-cells.
+cells. [Dark Q6](design/ui-revamp-progress.md#snapping-grid) labels the two
+counts **Columns** and **Rows** and shows their range as `1 - 8`.
+Q7 counts columns across and rows down using a small Button as a guide.
+The 4 × 8 example divides the same crop as Peek
+into 32 cells with 21 interior intersections.
 
 **Panel span** means width × height in cells. In the
 [design examples](design/ui-revamp-progress.md#panel-grid), a 4×1 Control
@@ -57,7 +63,8 @@ is four cells wide and one high. The 4×2 Button box is twice as tall.
 In the target carousel, its corner radius is 0.45 of one cell’s width.
 
 **Snap strength**: The Low, Balanced or Strong interaction preference for
-alignment attraction during panel adjustment.
+alignment attraction during panel adjustment. The [Dark Step 6 slider](design/ui-revamp-progress.md#panel-alignment)
+shows the current setting with a ring thumb and bold label.
 
 ## Image composition
 

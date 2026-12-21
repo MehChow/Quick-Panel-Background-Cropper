@@ -6,25 +6,47 @@ and jest.setup.ts for shared native/environment mocks.
 
 ## Routine checks
 
-Compare each design row in Dark theme and Light theme. In Dark S1–S7,
-check that the Back arrow stays aligned as Help appears and disappears.
+Compare matching screen codes in Dark theme and Light theme. Across all seven
+Dark theme calibration steps, check that the Back arrow stays aligned as Help
+appears and disappears. Include error states and dimmed headers.
 Check [vertical centering](styling.md#shared-layout) at short and tall heights
 and with larger text in all three languages. Verify scrolling when space runs out.
 Open S7 with **Peek** in S6. Compare the header, Controls section and footer
-before dimming. All three should match S6. Compare the four edges of the outline with S4 as fractions of the
-screenshot width and height. The inside edge of the stroke should touch
-the bottom of the last row. Changing Control selections must leave it intact.
+before dimming. All three should match S6. Compare all four crop edges with the
+selection in S4. Verify that the last row is intact and no screenshot pixels
+appear outside the outline. Changing Control selections must leave it intact.
 Verify that the same photo, crop and identifier settings produce matching
 exported artwork.
 In Dark theme S1–S7, Q1–Q7 and R1–R8, measure the [title gap](styling.md#shared-layout)
 from the bottom of the progress track. Check that the 18 px gap leaves
 the footer and calibration overlays aligned. Check all three target names
 with and without Help at narrow widths in English, Traditional Chinese and
-Spanish. The alignment counter must keep its panel count when wrapping.
+Spanish. Keep the Dark alignment count below the crop when the title wraps.
 In [Dark Q1–Q5](../design/ui-revamp-progress.md#button-selection), check the
 search row at 320 and 390 px in all three languages. Verify that Peek stays
 beside search, chips wrap in selection order and Q2 clears the keyboard.
 Compare Q1 and Q3 for selected and unselected row endings.
+For [Dark Q6](../design/ui-revamp-progress.md#snapping-grid), check both labels
+at 320, 390 and 430 px in all three languages. Verify four 34 px circles inside 48 × 48 dp targets,
+independent limits at 1 and 8, and matching preview geometry behind Q7.
+Check that `1 - 8` stays together in the English instruction and Help text.
+In Q7, check the four column guides and eight row guides against the same
+crop. Wi-Fi spans columns 1 and 2. The Button box spans rows 2 and 3.
+Match the crop to S7 and check that the 4 × 8 example has seven rows of
+three dots inside the outline.
+The five divider dots should stay centered between the two steppers at each width.
+For [Dark Step 6](../design/ui-revamp-progress.md#panel-alignment), compare R1,
+R1b and R2. Check one active box and zero, one and eight labeled orange
+rectangles respectively. Verify identical coordinates for the snapped outer
+sides, handle centers and green guide. Preserve the interior gaps. Check R3
+for five confirmed rectangles, a dashed error and disabled Next. Check that
+R4 has only the diagram row between the introduction and Got it. Verify slider stops, label emphasis and thumb alignment at
+Low, Balanced and Strong. Verify that Shazam uses the music icon in Q5 and
+spans two rows in R2 and [R5](../design/ui-revamp-progress.md#layout-review).
+Confirm that R5 retains R2’s crop and shows nine completed panels without
+handles or a status card. In R7, compare the two sunset examples. Only the
+lower-right image in Offset moves down 18 px at 390 × 844.
+Check longer names and larger text in all three languages.
 For [Customize 3](../design/ui-revamp-progress.md#customize-3), compare
 A3 and A4 for identical icons, labels and tab symbols at different intensities.
 Match A3 to Both in A7, A5 to Icon in C5 and A6 to None in C4.

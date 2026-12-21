@@ -45,11 +45,11 @@ import through Result and QuickStar. Repeat entry using saved calibration.
 - [ ] In the [Dark theme revamp](../design/ui-revamp-progress.md#calibration-target),
   follow each target from mode selection through review and recalibration.
   Verify the name above the counter, including during panel alignment.
-- [ ] Check the top-left Back arrow from import through Select Controls.
+- [ ] Check the top-left Back arrow from import through layout review.
 - [ ] Check that the Dark S6 Controls section sits midway between header and
   footer. Tap **Peek** and verify that the full section stays in place behind S7.
-- [ ] Check that S7 matches S4 in screenshot size and
-  that the green outline clears the bottom row. Tap the image, tap outside it and try Android Back
+- [ ] Check that S7 shows only S4’s selected area and green outline.
+  Verify that both bottom panels are fully visible. Tap the image, tap outside it and try Android Back
   on separate visits. Each should return to S6 with selections intact.
 - [ ] On import, check that the screenshot stays at full
   brightness and the disabled button shows a spinner while loading. Verify
@@ -65,6 +65,24 @@ import through Result and QuickStar. Repeat entry using saved calibration.
   at each step. Verify that keyboard and overlap states leave actions reachable.
 
 - [ ] Grid axes accept 1 through 8, including single-row/column layouts.
+      For the [Dark Q6 design](../design/ui-revamp-progress.md#snapping-grid),
+      match the crop to S7 and check that Q6 and Q7 both show `1 - 8`.
+      Check Q7’s numbered guides against Wi-Fi in columns 1 and 2 and
+      the Button box in rows 2 and 3.
+      Check that each circular control responds across its full 48 × 48 dp target
+      and that only Rows + is disabled at 4 columns and 8 rows.
+- [ ] In [Dark Step 6](../design/ui-revamp-progress.md#panel-alignment), select
+      the four S6 Controls and five Q1b Buttons, including custom Shazam.
+      Verify zero, one and eight confirmed
+      orange boxes at panels 1, 2 and 9. Check that outer handle centers
+      land on the green boundary. Trigger and clear an overlap. Earlier
+      boxes must stay visible. Check the slider thumb and label at all three stops.
+- [ ] Advance to [Dark R5](../design/ui-revamp-progress.md#layout-review).
+      Check that the same crop shows nine orange boxes with no handles or
+      green status card.
+- [ ] Open Step 7 Help. Compare the continuous and broken horizons. Tap
+      **Got it** and verify that the layout is unchanged. Tap **Back** below
+      the layout to return to alignment.
 - [ ] Low/Balanced/Strong snapping and haptics work at different canvas sizes.
 - [ ] Move/resize stays within the outer area; completed boxes stay fixed.
 - [ ] Overlap may occur during editing but blocks Next/save as appropriate.

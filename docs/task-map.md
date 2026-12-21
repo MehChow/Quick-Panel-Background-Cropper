@@ -6,8 +6,8 @@ representative tests. Feature paths below are relative to
 
 Use the [screen index](../design/ui-revamp-progress.md) for Dark theme and
 Light theme. Each has its own Foundation and Components pages.
-See [calibration spacing](../design/ui-revamp-progress.md#calibration-spacing)
-for the Back header in Dark S1–S7 and Close in Q and R.
+See [calibration navigation](../design/ui-revamp-progress.md#calibration-navigation)
+for the Back header in all seven Dark theme steps.
 Both variants in Components · Dark use the [Target property](../design/ui-revamp-progress.md#calibration-target)
 of `Navigation / Calibration header`. Match the selected card in T1–T3.
 See [shared layout](styling.md#shared-layout) for the screenshot, centered text,
@@ -15,12 +15,33 @@ S2 button spinner and S3 retry prompt.
 S4 opens [Get the best crop](../design/ui-revamp-progress.md#outer-area-tutorial)
 in Dark theme S5. The examples live in the bottom sheet content slot.
 **Peek** in S6 opens the [Dark S7 outer area preview](../design/ui-revamp-progress.md#outer-area-preview)
-using the [same image size and outer bounds](styling.md#shared-layout) as S4.
+cropped to the [bounds confirmed in S4](styling.md#shared-layout).
 Use S6 as the reference for vertical centering and the full S7 backdrop.
 
 [Dark Q1–Q5](../design/ui-revamp-progress.md#button-selection) use the
 `Control / Search input`, `Chip / Selected button` and `Control / Button catalog row`
-examples in Components · Dark. Q2 shows the focused search state.
+examples in Components · Dark. Q2 searches for Shazam. Q5 selects Music for
+the custom chip in Q1b alongside four built-in Buttons.
+[Dark Q6 and Q7](../design/ui-revamp-progress.md#snapping-grid) use
+the circular − and + controls from `Control / Compact stepper` in Section 07
+of Components · Dark and the standard `Action / Footer pair` from Section 06.
+The grid fills the S7 crop. The header and Help sheet both show `1 - 8`.
+Q7’s content slot shows two copies of the same crop with numbered guides.
+Columns uses `Limit=None` at 4 and Rows uses `Limit=Maximum` at 8.
+
+For [Dark Step 6](../design/ui-revamp-progress.md#panel-alignment), compare R1, R1b
+and R2 for confirmed boxes over the Q6 crop. R2 ends on Mobile Data, panel 9 of 9. Check outer edges against
+[createSnapAxis](../src/features/quick-panel/calibration/advanced/advanced-snap-axis.ts)
+and confirmed labels against
+[AdvancedPanelBox](../src/features/quick-panel/calibration/advanced/components/AdvancedPanelBox.tsx).
+Compare the slider with
+[AdvancedSnapSensitivityControl](../src/features/quick-panel/calibration/advanced/components/AdvancedSnapSensitivityControl.tsx).
+R3 covers overlap. R4 and R8 use the
+second panel behind their overlays.
+Compare [Dark R5](../design/ui-revamp-progress.md#layout-review) with R2 for
+the same crop and the change from active to confirmed Mobile Data.
+[Dark R7](../design/openpencil/review-help-dark.png) is the design for
+[PanelReviewHelpSheet](../src/features/quick-panel/shared/PanelReviewHelpSheet.tsx).
 
 In [Customize 3](../design/ui-revamp-progress.md#customize-3) on either gallery,
 A covers image editing, B–C cover the Position sheet and grid rules, D–E cover

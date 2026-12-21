@@ -3,7 +3,8 @@
 Use this workflow to review app UI changes on the paired Samsung Galaxy S25+. Keep the existing flow images as approved references pending review. This workflow never promotes a baseline or writes to `flow/`.
 
 The [Customize 3 frames](../design/ui-revamp-progress.md#customize-3)
-use matching A–G rows in Dark theme and Light theme. Use A1 for the secondary button
+use matching A–G codes in Dark theme (grouped under Normal Flow / Error UIs by
+target mode) and Light theme (rows A–G). Use A1 for the secondary button
 contrast and equal gaps between the three image actions.
 A3 and A4 keep the star with label lines
 and the same identifier sizes at different image intensities. A5 shows
@@ -18,6 +19,11 @@ for the released app. The new design rows have no device capture IDs.
 Use the [grid proportions](../design/ui-revamp-progress.md#panel-grid) for
 illustrations, including the corners on the center and side cards in
 Mode selection. Preserve the dimensions of device screenshots.
+
+Use the [Dark Q6 and Q7 exports](../design/ui-revamp-progress.md#snapping-grid)
+to compare the `1 - 8` text, 4 × 8 grid over the S7 crop, five-dot divider
+and Help backdrop. Check the four orange column guides and eight blue
+row guides on the two Q7 crops.
 
 ## Run a refresh
 
@@ -83,16 +89,30 @@ Open `.screenshot-results/<run>/<locale>/index.html` offline. Search by screen n
 For the [Dark theme calibration design](../design/ui-revamp-progress.md#calibration-target),
 compare the target above the counter with mode selection at each step.
 Check it again on re-entry and after changing targets.
-Compare the top-left arrow in S4 and S6 with S1 and with the dimmed
-headers in S5 and S7. Check the eye icon and **Peek** label in Dark S6.
+Compare the top-left arrow against S1 across rows S, Q and R. Include
+Q1b, error states and dimmed headers behind sheets and dialogs. Check the eye icon and **Peek** label in Dark S6.
 Compare the heading, toggle rows and note with their dimmed counterparts
 in S7. Check for movement when the preview appears.
-In Dark S7, compare the rounded screenshot and green
-outline with S4, especially below Nearby devices and Modes. Check for any added labels, panel boxes or dialog chrome.
+In Dark S7, check that the green outline frames only S4’s selected content.
+Verify the lower edges of Shazam and Mobile Data. Check for any added labels, panel boxes or dialog chrome.
 
 For [Dark Q1–Q5](../design/ui-revamp-progress.md#button-selection), compare
 the search and Peek row, chip order and catalog checks across states. Include
-the Q2 keyboard and the dimmed background of the Q5 icon picker.
+the Q2 keyboard and the dimmed background of the Q5 icon picker. Check
+that the music icon selected for Shazam matches its amber chip in Q1b.
+
+In [Dark Step 6](../design/ui-revamp-progress.md#panel-alignment), compare
+Button box, Brightness and Mobile Data at 1, 2 and 9 of 9. Count zero, one and
+eight confirmed orange rectangles respectively. Compare their labels and
+tints with `combined-adjust-brightness` and `combined-adjust-mobile-data`.
+Check that snapped outer sides lie on the green boundary. Check the count below the image and the three-stop slider
+against legacy `combined-adjust-buttonBox`. Match the green outline to Q6.
+Compare [R4](../design/openpencil/alignment-help-dark.png) with R1b behind the sheet.
+In [Dark Step 7](../design/ui-revamp-progress.md#layout-review), match R5 to R2’s crop.
+Check all nine orange boxes, including Mobile Data without handles.
+Check the right edge of Media player in R6. In [R7](../design/openpencil/review-help-dark.png),
+compare the horizon across the two lower panels in each example. Only Offset
+should show a jump.
 
 ## Coverage and boundaries
 

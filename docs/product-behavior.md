@@ -35,13 +35,13 @@ shows the selected target above the step count throughout calibration.
 The target stays the same while selecting Controls or Buttons, aligning
 individual panels, reviewing the layout and recalibrating.
 The [Back arrow](../design/ui-revamp-progress.md#calibration-navigation)
-stays at the top left from import through Select Controls.
+stays at the top left from import through layout review.
 
 In Dark S6, **Peek** opens the [outer area preview](../design/ui-revamp-progress.md#outer-area-preview).
 The centered Controls section stays in place behind the dimming layer,
 including the heading, Peek button, switches and explanatory note.
-The preview centers a rounded screenshot with the green outline just outside
-the rectangle the user drew in S4.
+The preview shows only the green rectangle drawn in S4 and the screenshot
+content inside it.
 Individual Control positions are still unknown. Tapping anywhere or pressing
 Android Back dismisses the preview and preserves the current selections.
 
@@ -56,14 +56,29 @@ shows how to fit the crop box to the outermost panel edges without
 leaving gaps or clipping panels.
 
 Advanced grids are required, with independent per-target row/column counts
-between 1 and 8. Grid counts are edited in the dedicated grid step. Panel move
-and resize support snapping and haptics, constrained to the outer area. Global
+between 1 and 8. Grid counts are edited in the dedicated grid step.
+The [Dark Q6 design](../design/ui-revamp-progress.md#snapping-grid) exposes
+both counts together. The grid covers the same crop as Peek.
+In the 4 × 8 example only Rows + is disabled.
+Help opens Q7 over the same grid. It uses small Buttons to count spaces
+across and down (1 - 8 each). The two examples show how Wi-Fi spans two
+columns and the Button box spans two rows.
+
+In [Dark Step 6](../design/ui-revamp-progress.md#panel-alignment), Back and
+Next move through the selected panels one at a time. Show the active box on
+the confirmed crop and the panel count below it. Keep earlier panels visible
+as fixed, labeled orange rectangles. Only the active panel has resize handles.
+The outermost snap positions coincide with the green boundary. Leave gaps
+only around interior grid lines. Use the three-stop snap strength slider.
+
+Panel move and resize support snapping and haptics, constrained to the outer area. Global
 Low / Balanced / Strong snap strength affects interaction only. There is no
 snapping Off mode.
 
 Active Controls are purple, active Buttons blue, and completed boxes orange.
-Editing may temporarily overlap completed boxes; Next and final save reject
-overlap with visible completed boxes. Pending gestures must commit before Next.
+While editing, panels may overlap temporarily. Next checks earlier panels in
+the sequence. Final save checks all selected panels. Pending gestures must
+commit before Next.
 
 ## Buttons and identifiers
 
@@ -73,10 +88,17 @@ icon IDs are defined in `src/features/quick-panel/model/button-labels.ts`.
 Selection order determines calibration and export order; at least one Button
 is required for either Button-containing target.
 
-In [Dark Q1–Q5](../design/ui-revamp-progress.md#button-selection), **Peek**
-beside search shows the confirmed outer area. Select a catalog row to add
-its Button. Selected rows show a checkmark. Tap a selected row or its chip’s
-× to remove it. Chips stay in selection order and cannot be dragged.
+In [Dark Q1–Q5](../design/ui-revamp-progress.md#button-selection) (including
+`Q1b`), **Peek** beside search shows the confirmed outer area. Select a catalog
+row to add its Button. Selected rows show a checkmark. Tap a selected row or its
+chip’s × to remove it. Chips stay in selection order, cannot be dragged, and use
+distinct colors for built-in (blue) vs. custom (amber) Buttons. In the gallery,
+Q1b shows Wi-Fi, Bluetooth, custom Shazam, Quick Share and Mobile Data.
+Together with the four S6 Controls, they give nine panels for alignment and
+[review](../design/ui-revamp-progress.md#layout-review). Dark R5 keeps the R2
+crop and shows all nine panels in orange once Mobile Data is confirmed.
+R7 Help shows how a misplaced crop breaks the horizon across panels.
+**Got it** returns to review. Use **Back** below the layout to revisit alignment.
 
 Buttons-only and Combined share identifier settings: Both / Icon / None,
 horizontal and vertical position, glyph color, identifier intensity, and
@@ -147,6 +169,10 @@ The [OpenPencil panel grid](../design/ui-revamp-progress.md#panel-grid)
 uses a 4×2 Button box and three 4×1 Controls for default illustrations.
 The Mode selection cards scale the corners with each cell so the eight
 circles stay clear of the edges. Users calibrate against their actual screenshot.
+In Dark theme `2. Choose target` (T1–T3), the header subtitle clarifies that the
+cards show panel types rather than fixed layouts (`"Cards show panels — any layout works."`)
+while moving per-target panel descriptions into the `Compare targets` Help sheet (T4)
+to keep the main carousel concise and avoid duplicate copy.
 
 Layout, visual tokens, and UI primitives can be redesigned. Preserve the four
 paths, validation, accessibility, localization, persistence, image composition,
