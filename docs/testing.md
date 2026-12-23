@@ -44,8 +44,9 @@ R4 has only the diagram row between the introduction and Got it. Verify slider s
 Low, Balanced and Strong. Verify that Shazam uses the music icon in Q5 and
 spans two rows in R2 and [R5](../design/ui-revamp-progress.md#layout-review).
 Confirm that R5 retains R2’s crop and shows nine completed panels without
-handles or a status card. In R7, compare the two sunset examples. Only the
-lower-right image in Offset moves down 18 px at 390 × 844.
+handles or a status card. In R7, check that the six dots stay fixed across both
+diagrams. At 390 × 844, the middle box moves up 6 px in Too high and its
+top edge crosses the upper three dots.
 Check longer names and larger text in all three languages.
 For [Customize 3](../design/ui-revamp-progress.md#customize-3), compare
 A3 and A4 for identical icons, labels and tab symbols at different intensities.

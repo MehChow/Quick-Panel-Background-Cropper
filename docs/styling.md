@@ -135,7 +135,9 @@ In [Dark R5](../design/ui-revamp-progress.md#layout-review), center the R2 crop
 between the instructions and footer. At 390 × 844, the 406 px crop has 71 px
 above and below it. Use the completed style for all nine panels.
 
-Dark R7 uses R4’s comparison cards with 141 × 106 px sunset examples.
+Dark R7 uses R4’s comparison cards with 141 × 106 px diagrams.
+Center the 6 px dots in the 12 px gaps between orange box outlines.
+In Too high, shift only the middle box up 6 px and use a dashed red outline.
 The 202 px row sits 20 px above Got it. Keep 48 px below the button.
 At 390 × 844 the sheet is 456 px tall.
 
@@ -191,10 +193,22 @@ with 1-line row summaries, a `"Recommended"` badge, a quiet separate-layout
 note, `48 dp` bottom clearance, and a dimmed backdrop aligned to T1). Light
 theme T1–T4 remain unchanged.
 
+For [Dark P1 (Choose background)](../design/ui-revamp-progress.md#choose-background),
+use the same centered `Customize` + active target header (`y = 44..92`) and
+anchored `56 px` primary footer CTA (`y = 740..796`, `48 dp` nav clearance) as
+`A1`. Align the `180 × 184` `SurfaceElevated` (`32 px` radius) photo icon tile
+to `F1`'s exact position (`x = 105, y = 246`), followed by the centered `Choose
+background` title (`y = 466`) and the `48 dp` touch-safe inline `"Layout
+calibrated. Wanna recalibrate?"` link row (underlined `Highlight`, `y = 504`).
+
 For [Customize 3](../design/ui-revamp-progress.md#customize-3), use the
 390 × 844 English frames and the matching Components page.
 In both tabbed editors, place the 48 px tab strip at y = 480 and Export PNGs
-at y = 740. Preserve the preview bounds across tabs. In Identifiers, place
+at y = 740. Preserve the preview bounds across tabs. On `Dark theme`, omit the
+`"Drag to pan · Pinch to zoom"` gesture hint on all Image screens (`A1`–`A6`,
+`A8`, `F3`–`F4`, `F6`–`F7`), centering `Button image intensity` at `y = 571`
+between the tab strip (`y = 528`) and compact actions (`y = 682`), and
+centering the untabbed `A2` preview at `y = 171`. In Identifiers, place
 the 48 px selector, Position and Appearance rows at y = 566, 624 and 682.
 Adapt to available height and allow the tools to scroll if needed.
 Use the shared Secondary action for Change photo and Reset fit, with text only.
@@ -204,7 +218,10 @@ Keep the 166 × 48 actions 10 px apart and
 10 px above the 342 × 56 Export PNGs action.
 
 Use `ConfigurationRow` and a 1 px inside `ConfigurationBorder`
-for Position and Appearance. Keep the selector and unselected
+for Position and Appearance. Keep Appearance color swatches right-aligned
+against the trailing chevron regardless of whether three (`Both`: Circle, Icon,
+Label) or two (`Icon`: Circle, Icon — e.g. Dark `C3`, `C5`, `C6`, `E5`, `G6`)
+swatches are visible. Keep the selector and unselected
 cards on `SurfaceElevated`. Use `ConfigurationBorder` around Show on Buttons
 and on unselected Arrangement and Light or Dark cards. Keep the 1.4 px
 Arrangement outline and 1 px outlines elsewhere. Selected options use

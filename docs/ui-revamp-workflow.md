@@ -13,9 +13,13 @@ Components page for reusable controls. Retain the responsive bounds in
 [styling](styling.md) until implementation.
 
 [Customize 3](../design/ui-revamp-progress.md#customize-3) supplies screens A–G
-in each theme (organized by target mode and Normal Flow / Error UIs on
-`Dark theme`, and as rows A–G on `Light theme`). Start at P1 for Choose
-background and use X1–X2 for the result and Good Lock fallback. The editor
+in each theme (organized on `Dark theme` under Normal Flow / Error UIs with a
+shared `Shared · Choose background` entry sub-group for `P1`, `F1`, and `F2`
+ahead of the three target-mode sub-groups, and as rows A–G on `Light theme`).
+Start at [Dark P1](../design/ui-revamp-progress.md#choose-background) for Choose
+background (matching `A1`/`F1`'s centered mode header, `F1`'s photo icon tile,
+and the inline legacy-style recalibrate link) and use X1–X2 for the result and
+Good Lock fallback. The editor
 components are at the bottom of each Components page.
 Compare A3, A5 and A6 at 78% intensity with the symbols in A7, C5 and C4.
 Check the secondary button colors in A1 and the horizontal and vertical
@@ -73,8 +77,9 @@ R4 places Got it directly below the examples. In [Dark review](../design/ui-reva
 compare R5 with R2. Keep the crop, dots and all nine panel bounds identical.
 Check that Shazam spans two rows and Mobile Data uses the completed orange
 style without handles. R5 has no green status card.
-Match R7’s backdrop to R5 before dimming. Compare the two sunset examples
-with R4’s card spacing. Only the lower-right crop should shift in Offset.
+Match R7’s backdrop to R5 before dimming. Keep R4’s card spacing.
+Check that both diagrams use the same six grid dots. In Aligned, the dots
+sit midway between boxes. In Too high, the dashed middle box crosses the top row.
 
 On import, center the text on the right. The screenshot on the left — and its
 floating `Soft shadow beneath the screenshot` in Dark theme — should match

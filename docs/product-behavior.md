@@ -97,7 +97,8 @@ Q1b shows Wi-Fi, Bluetooth, custom Shazam, Quick Share and Mobile Data.
 Together with the four S6 Controls, they give nine panels for alignment and
 [review](../design/ui-revamp-progress.md#layout-review). Dark R5 keeps the R2
 crop and shows all nine panels in orange once Mobile Data is confirmed.
-R7 Help shows how a misplaced crop breaks the horizon across panels.
+R7 Help shows how to check that grid dots are fully visible and centered
+between orange panel boxes. It illustrates how to correct a box that sits too high.
 **Got it** returns to review. Use **Back** below the layout to revisit alignment.
 
 Buttons-only and Combined share identifier settings: Both / Icon / None,
@@ -136,7 +137,10 @@ Icons and labels scale with the grid cell and stay the same size when
 image intensity changes. Long labels can shrink to fit on one line.
 Fixed layouts omit Position. None hides both rows. Controls only skips the tabs.
 
-In the revamp’s Appearance sheet, Basic offers presets and overall intensity.
+In the revamp’s Appearance row on Identifiers, circular swatches preview the
+active colors from left to right — Circle (icon background), Icon (glyph), and
+Label (text) in Both, or Circle and Icon right-aligned in Icon-only mode.
+In the Appearance sheet, Basic offers presets and overall intensity.
 Custom edits Circle, Icon and Label colors and opacities independently.
 Switching modes keeps the draft. Only Confirm saves across Buttons.
 These are the approved design references. The released behavior is described above.

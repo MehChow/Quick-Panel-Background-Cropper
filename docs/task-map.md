@@ -40,7 +40,7 @@ R3 covers overlap. R4 and R8 use the
 second panel behind their overlays.
 Compare [Dark R5](../design/ui-revamp-progress.md#layout-review) with R2 for
 the same crop and the change from active to confirmed Mobile Data.
-[Dark R7](../design/openpencil/review-help-dark.png) is the design for
+[Dark R7](../design/openpencil/review-help-dark.png) shows the grid dot spacing examples for
 [PanelReviewHelpSheet](../src/features/quick-panel/shared/PanelReviewHelpSheet.tsx).
 
 In [Customize 3](../design/ui-revamp-progress.md#customize-3) on either gallery,

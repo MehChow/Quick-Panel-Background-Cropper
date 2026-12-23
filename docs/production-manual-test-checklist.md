@@ -80,7 +80,8 @@ import through Result and QuickStar. Repeat entry using saved calibration.
 - [ ] Advance to [Dark R5](../design/ui-revamp-progress.md#layout-review).
       Check that the same crop shows nine orange boxes with no handles or
       green status card.
-- [ ] Open Step 7 Help. Compare the continuous and broken horizons. Tap
+- [ ] Open Step 7 Help. Check that Aligned shows two centered rows of dots
+      and Too high shows the middle box crossing the upper dots. Tap
       **Got it** and verify that the layout is unchanged. Tap **Back** below
       the layout to return to alignment.
 - [ ] Low/Balanced/Strong snapping and haptics work at different canvas sizes.

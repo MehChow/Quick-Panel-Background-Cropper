@@ -7,15 +7,16 @@ gallery read-only.
 
 | Gallery | Foundation | Components | Screen previews |
 | --- | --- | --- | --- |
-| Dark theme | [Foundation · Dark](openpencil/foundation-dark.png) | [Components · Dark](openpencil/design-system.png) | [Landing](openpencil/single-preview-landing.png) · [Import screenshot](openpencil/import-dark.png) · [Customize](openpencil/customize-dark.png) |
+| Dark theme | [Foundation · Dark](openpencil/foundation-dark.png) | [Components · Dark](openpencil/design-system.png) | [Landing](openpencil/single-preview-landing.png) · [Import screenshot](openpencil/import-dark.png) · [Choose background](openpencil/choose-background-dark.png) · [Customize](openpencil/customize-dark.png) |
 | Light theme | [Foundation · Light](openpencil/foundation-light.png) | [Components · Light](openpencil/components-light.png) | [Landing](openpencil/landing-light.png) · [Customize](openpencil/caramel-cream.png) |
 
 `Dark theme` organizes its 87 screens into two outer sections — **Normal Flow**
 (75 screens) and **Error UIs** (12 screens) — each divided into 5 groups:
 **1. Launch and updates**, **2. Choose target** (Normal Flow only),
 **3. Calibration** (7 step sub-groups in Normal Flow; steps 1, 4, 6 and 7 in
-Error UIs), **4. Customization** (3 target-mode sub-groups: `Controls only`,
-`Buttons only`, `Controls + Buttons`), and **5. Export & Result**. `Light theme`
+Error UIs), **4. Customization** (a shared `Shared · Choose background` entry
+sub-group holding `P1`, `F1`, and `F2`, followed by 3 target-mode sub-groups:
+`Controls only`, `Buttons only`, `Controls + Buttons`), and **5. Export & Result**. `Light theme`
 uses the 14 row guides. Both galleries share the same caption codes (`L1`–`X2`,
 `P1`, `A1`–`G7`, plus `Q1b` and `R1b` on `Dark theme`) to locate mockups. Legacy capture IDs remain unchanged.
 
@@ -329,9 +330,10 @@ behind the scrim. R4 goes directly from the Aligned and Avoid examples to
 All four Controls and five Buttons have orange labels, outlines and tints.
 Mobile Data has no handles. The crop sits between the instructions and Back / Confirm without a status card.
 [R6](openpencil/review-bounds-dark.png) shows Media player crossing the right edge of the green guide.
-[R7 Help](openpencil/review-help-dark.png) opens **Why alignment matters** over
-the dimmed R5 screen. Aligned and Offset show the same sunset across three
-panels. Only the lower-right crop shifts in Offset, breaking the horizon.
+[R7 Help](openpencil/review-help-dark.png) opens **How to check your layout** over
+the dimmed R5 screen. In **Aligned**, all six grid dots are fully visible
+and centered in the gaps between orange boxes. In **Too high**, the middle
+box crosses the top row of dots. The caption explains how to fix it.
 Close Help with **Got it**, then use **Back** below the layout to adjust a box.
 Light theme keeps its earlier examples.
 
@@ -349,12 +351,29 @@ Light theme keeps its earlier examples.
 | Align Controls (guided order) | `A06`–`A09` (`05.05`) | `[x]` | [R1 Button box and R1b Brightness](#panel-alignment) (`2045712299:3472`, `50402663:4135`) |
 | Align Buttons (selection order) | `A10` (`05.06`) | `[x]` | [R2 Mobile Data and R3 Bluetooth overlap](#panel-alignment) (`50402663:4201`, `50402663:4273`) |
 | Alignment help sheet | `O05` (`05.07`) | `[x]` | `50402663:4349`: `48dp`-cleared `Surface / Bottom sheet` with [Aligned and Avoid diagrams followed by Got it](openpencil/alignment-help-dark.png) |
-| Review layout & validation + tutorial sheet | `A11`, `O06` (`05.08`) | `[x]` | `50402663:4396` (`Step 7 of 7` 100% bar, [all nine panels](#layout-review) in orange on the R2 crop in Dark theme), `50402663:4457` (Out-of-bounds error naming `Media player` with 1-tap `"Fix Media player"` CTA + tappable red box), `50402663:4512` (`O06` [sunset comparison](#layout-review) in Dark theme) |
+| Review layout & validation + tutorial sheet | `A11`, `O06` (`05.08`) | `[x]` | `50402663:4396` (`Step 7 of 7` 100% bar, [all nine panels](#layout-review) in orange on the R2 crop in Dark theme), `50402663:4457` (Out-of-bounds error naming `Media player` with 1-tap `"Fix Media player"` CTA + tappable red box), `50402663:4512` (`O06` [grid dot spacing](#layout-review) in Dark theme) |
 | Leave calibration confirmation | `O11` (`05.04`) | `[x]` | `50402663:4553`: `Surface / Dialog` (`Tone=Error`, bold `700` title, `Stay` Secondary + `Leave` Destructive for `es`/`1.3x` headroom) shown on exit after the outer step (`F5`) |
 
 ---
 
 ## Phase 3 — Customize & Identifier Appearance (`03`–`05`)
+
+### Choose background
+
+On `Dark theme`, [P1 (`Image · Choose background (C01)`)](openpencil/choose-background-dark.png)
+sits in the shared **`Shared · Choose background`** sub-group at the top of
+`4. Customization` alongside `F1` (`Prepare photo`) and `F2` (`Prepare preview`),
+serving as the entry step before all three target-mode editors (`Controls only`,
+`Buttons only`, and `Controls + Buttons`).
+
+Dark `P1` uses the same centered `Customize` / `Controls + Buttons` header as
+`F1`, `F2`, and `A1` (with `Back` on the left and `Help` on the right), anchors
+the single primary `Choose image` CTA at the bottom (`y = 740`, `48 dp` nav
+clearance), places the `180 × 184` `SurfaceElevated` photo icon tile at the exact
+same coordinates as `F1` (`x = 105, y = 246`), and pairs it with only the
+`Choose background` title and the inline legacy-style `"Layout calibrated. Wanna
+recalibrate?"` underlined link (`Highlight`, `48 dp` touch-safe row). `Light theme`
+retains its earlier `P1` blueprint until synced.
 
 ### Customize 3
 
@@ -401,7 +420,11 @@ Focused retains its ring. Pressed and Disabled keep their existing colors.
 In A1–A6, A8, F3–F4 and F6–F7, leave 10 px between
 Change photo and Reset fit and 10 px below them before Export PNGs.
 The compact actions start at y = 682. Export PNGs stays at y = 740
-with 48 px of bottom clearance.
+with 48 px of bottom clearance. On `Dark theme`, omit the inline
+`"Drag to pan · Pinch to zoom"` gesture hint text across all Customize image
+screens (`A1`–`A6`, `A8`, `F3`–`F4`, `F6`–`F7`) and vertically center the
+remaining `Button image intensity` slider (`y = 571`) or untabbed `A2` preview
+(`y = 171`).
 
 **Icon scale.** Use one rendered grid cell as the reference for every panel
 in a preview. The glyph frame measures 34% of a cell on each side. Scale
@@ -413,8 +436,10 @@ Brightness, Volume and Media use the same glyph scale in these illustrations.
 A3–A5 use 81 px cells, 27.54 px glyphs and 48.195 px circles.
 Changing image intensity leaves the identifiers in place. Check C1 for
 equal icon sizes on wide and tall Buttons. In C7, a 158 px square spans
-two cells per side, so its icons use a 79 px cell. Size the Appearance
-sample and Full preview from their respective grids.
+two cells per side, so its icons use a 79 px cell; on `Dark theme`, each
+multi-row corner tile places the icon at the top-left and the label at the
+bottom-right (`alignSelf: "flex-end"` in `button-identifier-content.ts`). Size
+the Appearance sample and Full preview from their respective grids.
 
 **Panel labels.** Set the font size to 18% of the rendered cell and line
 height to 1.2 times the font size. Apply the rule to Button and Media
@@ -438,7 +463,11 @@ provisional and does not describe a Samsung measurement. Remember both values
 separately. Vertical position remains independent. Icon keeps applicable
 position controls. None hides positioning and Appearance without clearing them.
 
-**Appearance.** Basic offers a shared Light or Dark neutral, icon swatches
+**Appearance.** On the Identifiers tab, the Appearance row previews the active
+part colors as circular swatches from left to right — **Circle** (icon
+background), **Icon** (glyph), and **Label** (text) in `Both`, or **Circle**
+and **Icon** in `Icon`-only mode — right-aligned against the trailing chevron.
+Basic offers a shared Light or Dark neutral, icon swatches
 and identifier intensity. Custom offers a wheel, brightness, HEX and opacity
 for each visible part. Switching modes preserves the draft. Mixed opacities
 remain until the user moves the Basic slider. A saved color outside the
@@ -526,7 +555,7 @@ migration and preview/export parity still need implementation tests.
 | --- | :---: | --- | :---: |
 | `P2-F1` | P1 | Proportional 7-segment `Progress track` (`1/7`–`7/7`), monotonic step numbering, and centered `Step counter` in `Navigation / Calibration header` | `[x]` |
 | `P2-F2` | P1 | `"Add “Shazam”"` CTA, live preview chip, `Preset (32)` / `Generic (28)` tabs, and count/scroll cue on `O10 Choose Button icon` | `[x]` |
-| `P2-F3` | P1 | Tokenized vector Good vs. Avoid diagrams on `O03` and `O05`, [column and row diagrams](#snapping-grid) on Dark `O04` and [Aligned and Offset crops](#layout-review) on Dark `O06` | `[x]` |
+| `P2-F3` | P1 | Tokenized vector Good vs. Avoid diagrams on `O03` and `O05`, [column and row diagrams](#snapping-grid) on Dark `O04` and [Aligned and Too high examples](#layout-review) on Dark `O06` | `[x]` |
 | `P2-F4` | P1 | `48dp` 3-button Android nav clearance (`y=796` / `pb=ControlHeight`) across all 22 screens & 5 sheets + hug-contents `BodySize` `Help` trigger | `[x]` |
 | `P2-F5` | P1 | Spanish/`font_scale=1.3`-safe `"Leave"` destructive CTA on `O11 Leave confirmation` | `[x]` |
 | `P2-F6` | P1 | Direct 1-tap `"Fix Media player"` CTA & tappable canvas jump on `A11 Review layout · Out of bounds` | `[x]` |

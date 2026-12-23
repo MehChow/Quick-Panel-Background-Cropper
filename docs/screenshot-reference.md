@@ -111,8 +111,8 @@ Compare [R4](../design/openpencil/alignment-help-dark.png) with R1b behind the s
 In [Dark Step 7](../design/ui-revamp-progress.md#layout-review), match R5 to R2’s crop.
 Check all nine orange boxes, including Mobile Data without handles.
 Check the right edge of Media player in R6. In [R7](../design/openpencil/review-help-dark.png),
-compare the horizon across the two lower panels in each example. Only Offset
-should show a jump.
+check that both rows of dots are centered in the gaps in Aligned.
+The dashed box in Too high should cross the top row of dots.
 
 ## Coverage and boundaries
 
