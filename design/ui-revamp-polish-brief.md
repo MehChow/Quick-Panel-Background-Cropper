@@ -8,6 +8,8 @@ the [Customize 3 rows](ui-revamp-progress.md#customize-3) for editor behavior.
 Foundation holds sections 01–05 and Components holds the reusable examples
 and sections 06–10. Each theme has its own pair. The component inventory
 and tasks below describe the starting point of the earlier pass.
+The current [Foundation · Dark](openpencil/foundation-dark.png) board
+is 1440 × 1734 and includes the mixed opacity swatch in section 05.
 
 ## Goal
 

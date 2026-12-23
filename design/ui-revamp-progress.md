@@ -18,14 +18,14 @@ Error UIs), **4. Customization** (a shared `Shared · Choose background` entry
 sub-group holding `P1`, `F1`, and `F2`, followed by 3 target-mode sub-groups:
 `Controls only`, `Buttons only`, `Controls + Buttons`), and **5. Export & Result**. `Light theme`
 uses the 14 row guides. Both galleries share the same caption codes (`L1`–`X2`,
-`P1`, `A1`–`G7`, plus `Q1b` and `R1b` on `Dark theme`) to locate mockups. Legacy capture IDs remain unchanged.
+`P1`, `A1`–`G7`, plus `Q1b`, `R1b` and `D7b` on `Dark theme`; Dark omits `E3`) to locate mockups. Legacy capture IDs remain unchanged.
 
 | Rows | Screens | Coverage |
 | --- | ---: | --- |
 | L1–L6, T1–T4 | 10 | Landing, release and update dialogs, target carousel and Help |
 | S1–S7, Q1–Q7 (incl. Dark `Q1b`), R1–R8 (incl. Dark `R1b`) | 24 Dark / 22 Light | Import, bounds, Controls, Buttons, snapping, alignment and review |
 | P1 | 1 | Choose background (C01), including recalibration |
-| [A1–G7](#customize-3) | 50 | Customize 3, including placement help, drafts, export and recovery |
+| [A1–G7](#customize-3) | 50 Dark / 50 Light | Customize 3, including placement help, drafts, export and recovery |
 | X1–X2 | 2 | Results and Good Lock unavailable |
 
 ## Product & UX Decisions Locked
@@ -116,7 +116,9 @@ Section 10 on each Components page contains the panel grid. The
 ## Phase 0 — Foundations and components
 
 Each Foundation page covers color, typography, spacing, interaction states,
-feedback and calibration roles. Each Components page includes component
+feedback and calibration roles. Section 05 of [Foundation · Dark](openpencil/foundation-dark.png)
+shows the `Appearance / Mixed opacity` swatch alongside D7’s three percentages.
+Each Components page includes component
 variants, the panel grid and Customize 3 controls. Section 10 shows the linked Position row and
 explains when to hide both settings. Each gallery
 uses its own component library. The dark screen IDs below locate the same
@@ -150,13 +152,10 @@ scenarios as the corresponding captions on Light theme.
 
 ### Design verification
 
-OpenPencil exports cover 170 screens. Both themes preserve matching caption
-codes, text, 390 × 844 screen dimensions and image sources (`Dark theme` is
-reorganized into the `Normal Flow` and `Error UIs` outer sections; `Light theme`
-keeps the 14-row grid). The accessibility preset reports no contrast or touch
-target findings on the six pages.
-Each gallery has 56 small label findings inside scaled preview artwork.
-The four design system pages have no accessibility findings.
+The earlier 170-screen review covered caption codes, 390 × 844 dimensions
+and image sources. It found no contrast or touch target issues and flagged
+56 small labels inside scaled artwork per gallery. The current gallery counts
+are listed above.
 
 ---
 
@@ -386,10 +385,10 @@ D–E for Appearance and F5–F7 for export progress and failures.
 | A1–A8 · Image | Start after C01. Compare all three targets, image intensity, Both, Icon and None, the combined layout and placement help. Controls only skips Button tools. Export stays available from either tab. |
 | B1–B7 · Position | Open Position from B1. In B2–B7 compare Together with Apart, minimum and increased padding, a long label and returning to the saved horizontal position. |
 | C1–C7 · Grid | Test both arrangements alongside vertical position, Icon, None, single cells, tall Buttons and corner layouts. |
-| D1–D7 · Appearance | Open the sheet from Identifiers. Compare Basic Light and Dark, Custom Circle, Icon and Label, a transparent circle and mixed opacity on return to Basic. |
-| E1–E7 · Draft | Check valid and invalid HEX above the keyboard, reset options, unavailable preview, Icon only, Full preview and the editor after Confirm. |
+| D1–D7 · Appearance | Open the sheet from Identifiers. Compare Light and Dark in Quick, edit Circle, Icon and Label in Parts, then check a transparent circle and mixed opacity on return to Quick. Dark D7b shows the shared value after matching. |
+| E1–E7 · Draft | Check valid and invalid HEX above the keyboard, unavailable preview, Icon only, Full preview and the editor after Confirm. Dark omits E3/E3b because Restore defaults directly resets the current page’s draft settings. |
 | F1–F7 · Recovery | Cover photo and preview preparation, replacement and failure, export progress, capture failure and a possible partial gallery save. Successful export continues to the existing Result and Good Lock handoff. |
-| G1–G7 · Saved settings | Reopen an existing color outside the preset palette. Switch to Custom, lower brightness to zero and cancel. Check Basic with Icon only and a padding reset that preserves vertical position. |
+| G1–G7 · Saved settings | Reopen an exact saved icon color. Switch to Parts, lower brightness to zero and cancel. Check Quick with Icon only and a padding reset that preserves vertical position. |
 
 **Stable tabs.** Compare A1 with A7 for Controls + Buttons and A3 with B1
 for Buttons only. Both tabs start at y = 480 in the 390 × 844 mockups.
@@ -441,7 +440,9 @@ multi-row corner tile places the icon at the top-left and the label at the
 bottom-right (`alignSelf: "flex-end"` in `button-identifier-content.ts`). Size
 the Appearance sample and Full preview from their respective grids.
 
-**Panel labels.** Set the font size to 18% of the rendered cell and line
+**Panel labels.** In Dark theme, keep all panel text shadow-free, including
+the live Appearance sample and the Button export tile in Components · Dark.
+The order badge keeps its own shadow. Set the font size to 18% of the rendered cell and line
 height to 1.2 times the font size. Apply the rule to Button and Media
 player labels inside the illustration. A1 and A7 use 9.72 px text in 54 px cells.
 A3 and A4 use 14.58 px in 81 px cells. Keep the editor typography unchanged.
@@ -453,6 +454,11 @@ arrangement or available axes. Open it to preview placement changes live.
 Confirm applies the draft. Cancel, Back or dismissal restores the previous
 placement. Keep the Appearance draft separate. Omit Position when placement
 is fixed (C5, C7). None (C4) hides both rows.
+
+In Dark theme, [B2](openpencil/position-dark.png) and
+[C1](openpencil/position-two-sliders-dark.png) show the same equal-width
+Cancel and Confirm buttons as Appearance. Each is 165 × 56 px with a 12 px
+gap in the 390 px reference, regardless of the number of sliders.
 
 With Both selected, show Arrangement only for layouts containing
 wide, single-row Buttons. Together keeps the existing horizontal position.
@@ -467,25 +473,57 @@ position controls. None hides positioning and Appearance without clearing them.
 part colors as circular swatches from left to right — **Circle** (icon
 background), **Icon** (glyph), and **Label** (text) in `Both`, or **Circle**
 and **Icon** in `Icon`-only mode — right-aligned against the trailing chevron.
-Basic offers a shared Light or Dark neutral, icon swatches
-and identifier intensity. Custom offers a wheel, brightness, HEX and opacity
-for each visible part. Switching modes preserves the draft. Mixed opacities
-remain until the user moves the Basic slider. A saved color outside the
-palette remains selectable. Start returning users in Together with their
-existing position, colors and intensity. Apply existing intensity to each
-part once, without an additional fade in Custom.
+The Dark sheet calls its tabs **Quick** and **Parts**. Light theme retains
+**Basic** and **Custom**. In Quick, choose Light or Dark, set the icon color
+and adjust shared opacity. In Parts, edit the color and opacity of each
+visible part. Switching modes preserves the draft. Mixed opacities
+remain until the user moves the Quick slider. Keep the exact saved
+color when reopening the sheet. Start returning users in Together with their
+existing position, colors and opacity. Apply the saved opacity to each
+part once, without an additional fade in Parts.
+
+**Dark Appearance sheet.** The header shows **Appearance**, **All Buttons**
+and **Full preview**. Dots track the example below the sample.
+[D1 · Quick](openpencil/appearance-basic-dark.png) edits the icon with the
+wheel and brightness slider. The color code is read-only. Light and Dark
+still affect the circle and label together. **Opacity for all parts** controls
+the circle, icon and visible label.
+[D3 · Parts](openpencil/appearance-custom-dark.png) keeps the same picker
+position, adds editable HEX and names the slider **Circle opacity**,
+**Icon opacity** or **Label opacity** to match the selection.
+G2 preserves the saved color on the wheel. G4 retains hue at zero brightness.
+
+**Matching opacity.** [Dark D7](openpencil/appearance-mixed-dark.png) shows
+**Opacity by part** with gray names and cream-orange values for Circle **82%**,
+Icon **100%** and Label **95%**. **Match opacity**
+opens a slider at the icon’s value. The readout stays **Mixed** until the
+user adjusts the slider. **Back** returns to the three values unchanged.
+[Dark D7b](openpencil/appearance-matched-dark.png), directly below D7, shows
+all three at 70% after adjustment. **Undo** brings back the previous individual
+values. Only **Confirm** saves. See `Appearance · Opacity` on Components · Dark
+for all three states. Button image intensity remains a separate photo setting.
+
+The Dark sheet splits Cancel and Confirm equally after the 12 px gap,
+including during HEX entry.
+
+**Restore defaults** sits above Cancel and Confirm, including during HEX
+entry. Tapping it directly restores the current page’s draft settings without
+opening a separate review step: **Quick** restores all visible parts and
+**Parts** restores the selected part, using [70% opacity](../src/features/quick-panel/model/button-customize-settings.ts)
+with the [default dark neutral and white icon](../src/features/quick-panel/model/button-identifier-color.ts).
+Only **Confirm** saves; **Cancel** discards the draft. See `Appearance · Color and defaults` on Components · Dark.
 
 **Save and exit.** Preview arrows change the example only. Full preview
-returns to the same draft. Reset affects the selected part or all parts
-within the draft. Invalid HEX or a missing preview blocks Confirm. Confirm
+returns to the same draft. Restore defaults updates the current page’s settings
+directly within the draft. Invalid HEX or a missing preview blocks Confirm. Confirm
 saves for all Buttons across both Button targets. Cancel, dismissal or Back
 from the sheet discards the draft. Close the keyboard or full preview first.
 
 **Review status.** The Position row, two Arrangement components, tab labels
 and Show on Buttons variants sit at the bottom of each Components page.
-All 50 English frames were exported and checked at 390 × 844 with aligned
-captions and no top-level overlaps. All 45 tabbed editors share the same tab
-and export coordinates. Check the Position sheet in B2–B7, C1–C3, C6 and G7.
+All 50 Dark and 50 Light English frames use a 390 × 844 viewport.
+D7b is specific to Dark (Dark omits E3/E3b; Light retains its earlier E3 reset sheet). The underlying editor keeps its tab and export
+coordinates as sheets change. Check the Position sheet in B2–B7, C1–C3, C6 and G7.
 These are static mockups. Hardware fit, long translations, interaction,
 migration and preview/export parity still need implementation tests.
 

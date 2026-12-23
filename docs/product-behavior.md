@@ -131,6 +131,7 @@ The image editor places two text-only secondary actions, Change photo and
 Reset fit, directly above the primary Export PNGs button.
 Identifiers opens Position and Appearance as separate sheets. Position
 previews changes until Confirm. Cancel, Back or dismissal discards them.
+In Dark theme, both sheets give Cancel and Confirm equal width.
 With Both selected, Position offers Together or Apart on wide Buttons. Apart replaces horizontal
 position with symmetric side padding. Vertical position remains independent.
 Icons and labels scale with the grid cell and stay the same size when
@@ -140,8 +141,19 @@ Fixed layouts omit Position. None hides both rows. Controls only skips the tabs.
 In the revamp’s Appearance row on Identifiers, circular swatches preview the
 active colors from left to right — Circle (icon background), Icon (glyph), and
 Label (text) in Both, or Circle and Icon right-aligned in Icon-only mode.
-In the Appearance sheet, Basic offers presets and overall intensity.
-Custom edits Circle, Icon and Label colors and opacities independently.
+In Dark Appearance, both tabs use a wheel and brightness slider for color.
+**Quick** offers Light and Dark neutrals, icon color and shared opacity.
+In **Parts**, users edit Circle, Icon and Label independently. The selected
+part has a HEX field and its own opacity slider.
+When values differ, Quick shows a cream-orange percentage beside each
+visible part’s name. Match opacity opens the shared slider without changing
+the preview. Back exits matching.
+Adjusting the slider sets one value for all shown parts. Undo restores the
+previous opacities without changing colors or the background photo.
+Full preview opens from the header. Restore defaults directly restores the
+current page’s settings within the draft — all visible parts in Quick, or the
+selected part in Parts — without an intermediate review screen.
+Both footer actions have equal width in the editor, including during HEX entry.
 Switching modes keeps the draft. Only Confirm saves across Buttons.
 These are the approved design references. The released behavior is described above.
 
@@ -171,6 +183,7 @@ Result shows successful exports and supports opening Good Lock for manual use.
 
 The [OpenPencil panel grid](../design/ui-revamp-progress.md#panel-grid)
 uses a 4×2 Button box and three 4×1 Controls for default illustrations.
+Dark theme mockups show panel labels without text shadows.
 The Mode selection cards scale the corners with each cell so the eight
 circles stay clear of the edges. Users calibrate against their actual screenshot.
 In Dark theme `2. Choose target` (T1–T3), the header subtitle clarifies that the

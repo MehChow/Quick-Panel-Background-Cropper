@@ -107,8 +107,22 @@ rendering. Repeated image surfaces currently use memory-disk caching.
 
 The [Customize 3 design](../design/ui-revamp-progress.md#customize-3)
 preserves the preview bounds and transform across tab changes. Position
-previews a separate placement draft until Confirm. Appearance shares one
-draft across Basic, Custom, HEX input and Full preview.
+previews a separate placement draft. Its paired footer actions discard
+the draft on Cancel and apply it on Confirm. Appearance shares one
+draft across Quick, Parts, HEX input and Full preview.
+In Dark Appearance, the wheel and brightness slider share the exact icon
+color across modes. Reopen saved colors without rounding to a palette.
+In the Dark sheet’s Quick tab, derive the mixed state from the visible parts.
+The mixed opacity color belongs to the sheet. Display percentages at full
+text opacity and keep the preview and export colors independent of it.
+Match opacity positions the thumb at the icon’s value without writing to the draft.
+On the first adjustment, remember the previous opacities and apply the new
+value to the visible parts. Undo restores those values only. Preserve hidden
+label settings in Icon mode. Confirm persists the draft as usual.
+
+Restore defaults directly resets the current page’s colors and opacity within
+the draft — all visible parts in Quick, or the selected part in Parts — without
+persisting until Confirm. Preserve position, image intensity and the working transform.
 Retain hue and saturation at zero brightness. Initialize each part from
 the released shared opacity once. The released model still has one opacity.
 

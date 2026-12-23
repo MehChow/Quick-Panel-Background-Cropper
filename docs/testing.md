@@ -50,6 +50,8 @@ top edge crosses the upper three dots.
 Check longer names and larger text in all three languages.
 For [Customize 3](../design/ui-revamp-progress.md#customize-3), compare
 A3 and A4 for identical icons, labels and tab symbols at different intensities.
+In Dark theme, check that panel text stays shadow-free in both previews,
+behind sheets and in the export tile example.
 Match A3 to Both in A7, A5 to Icon in C5 and A6 to None in C4.
 Check that A5 has three centered icons, no labels and the same crop as A3.
 Check all three mode labels at narrow widths in English, Traditional Chinese and Spanish.
@@ -66,8 +68,21 @@ stay put when Position or Appearance is unavailable.
 Verify that any small-text findings are
 confined to the scaled artwork. In C1,
 check that the tall and wide Buttons use equal glyphs and circles. Check
-B2–B7 for position restoration and long-label limits. C covers grid-dependent
+B2–B7 for position restoration and long-label limits. Verify equal button
+widths and centered labels in all 11 Dark Position footers, including
+C1–C3, C6 and G7. C covers grid-dependent
 controls. D–E cover mixed opacity, HEX validation and draft recovery.
+In Dark D1–D7, check that Quick and Parts stay centered and that switching
+tabs retains the exact icon color. In D7, check Circle 82%, Icon 100% and Label 95%.
+Check contrast for the gray names and cream-orange percentages. Match opacity
+and Back must preserve all three. Set 70% in D7b, then Undo and verify the
+original values. Test keyboard and accessibility adjustments as well as drag.
+Check that the photo, colors and hidden label remain unchanged. Check that the active dot follows the preview arrows. Verify
+that Restore defaults directly restores all visible parts in Quick or the selected part in Parts without saving until Confirm.
+At 320–430 px, check the header, wheel and footer
+in English, Traditional Chinese and Spanish at larger text sizes, including
+E1–E2 with the keyboard. Both footer buttons must keep equal widths and
+show their complete labels.
 F separates capture and gallery errors. Use G to test existing settings,
 zero brightness and cancellation once the revamp is implemented.
 

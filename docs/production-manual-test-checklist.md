@@ -121,7 +121,7 @@ import through Result and QuickStar. Repeat entry using saved calibration.
 - [ ] Switch tabs in Buttons only and Controls + Buttons. Check the preview,
   tabs and export action stay fixed. Try Position, cancel a change, then
   confirm one. Repeat with large text, reduced motion and all three languages.
-- [ ] Reopen a saved color outside the palette. Switch Basic and Custom,
+- [ ] Reopen a saved color such as `#13767F`. Switch between Quick and Parts,
   hide only the circle, try invalid HEX and return from Full preview.
   Check Cancel leaves saved values intact and Confirm updates every Button.
 
@@ -134,6 +134,18 @@ import through Result and QuickStar. Repeat entry using saved calibration.
   and multi-cell Buttons. None disables irrelevant appearance controls.
 - [ ] Buttons-only and Combined share identifiers but keep separate intensity.
 - [ ] Appearance Confirm persists; Cancel/backdrop/Back discards the draft.
+- [ ] In the Dark Appearance sheet, open Quick and adjust the icon with the wheel and brightness slider.
+  Check the same color in Parts and the part name on each opacity slider.
+- [ ] Return to Quick with different opacities. Verify that each gray part name
+  stays next to its cream-orange percentage. Check Match opacity and Back
+  without adjusting the slider. Match all parts at 70%, then Undo and verify
+  each original value. Check that only Confirm saves the result.
+- [ ] Check equal button widths and complete labels in Dark Position with one
+  and two sliders and in Dark Appearance while editing and entering HEX.
+- [ ] Tap Restore defaults in Quick and in Parts. Verify that Quick directly
+  restores all visible parts in the draft and Parts directly restores only the
+  selected part. Verify Cancel discards the draft and Confirm saves only the
+  intended appearance changes.
 - [ ] Full-layout preview returns to the same hue/brightness/alpha and tab,
   including hue at zero brightness. Android Back first closes full preview.
 - [ ] Picker dragging does not accidentally scroll the modal.

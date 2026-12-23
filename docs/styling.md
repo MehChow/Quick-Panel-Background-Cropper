@@ -203,6 +203,8 @@ calibrated. Wanna recalibrate?"` link row (underlined `Highlight`, `y = 504`).
 
 For [Customize 3](../design/ui-revamp-progress.md#customize-3), use the
 390 × 844 English frames and the matching Components page.
+In Dark theme, render panel text without shadows at every scale, including
+in Appearance samples and export tiles.
 In both tabbed editors, place the 48 px tab strip at y = 480 and Export PNGs
 at y = 740. Preserve the preview bounds across tabs. On `Dark theme`, omit the
 `"Drag to pan · Pinch to zoom"` gesture hint on all Image screens (`A1`–`A6`,
@@ -245,6 +247,32 @@ Keep both Arrangement cards the same size. Swap the horizontal slider for paddin
 in place. Fit the calibrated preview as one unit. Let settings scroll on
 short screens while keeping the preview and footer accessible. In the
 Appearance sheet, keep Cancel and Confirm above the keyboard.
+
+In Dark Appearance, place Full preview in the header and center the dots below
+the sample. In the 390 × 844 reference, the sheet starts
+at y = 96. Keep the 156 px wheel and brightness slider aligned across modes.
+Center Quick and Parts in equal-width tabs. Place the opacity label 23 px
+below the picker. In Quick, use Opacity for all parts. In Parts, name the
+selected part. For different values, use the 80 px
+Opacity by part group in D7 with a 48 px Match opacity target. Use `Muted`
+for the names and `Appearance / Mixed opacity` (cream-orange, `#FFDAA8`)
+only for the three semibold percentages. See the swatch and example in
+[Foundation · Dark, section 05](../design/openpencil/foundation-dark.png).
+Keep `Highlight` on Match opacity and
+the shared slider value in D7b. Wrap pairs together and stack the action
+on narrow screens or with larger type. Keep the preview and footer fixed
+through the change to D7b. Announce the separate values before matching.
+Stack picker columns and translated header actions as needed.
+Let the controls scroll.
+Keep Restore defaults above the footer, including during HEX entry. Allow
+it to wrap to two lines in Spanish at narrow widths or larger text sizes.
+Keep the part name in the
+opacity slider’s accessible label and announce the preview number and color.
+
+In Dark Position and Appearance, split the footer equally after the 12 px gap. With
+24 px side margins at 390 px, each button is 165 × 56 px. For longer labels,
+reduce horizontal padding or wrap the text and grow both buttons to the same
+height. Keep both labels centered.
 
 Use `QuickPanelScreenShell` for normal app screens.
 

@@ -52,7 +52,17 @@ See A3 (Both), A5 (Icon) and A6 (None) for the Identifiers tab icon and A7, C5 a
 matching Show on Buttons choices. Find the selector, Position row and
 Arrangement components on the matching Components page. Section 10
 uses a Position instance. Appearance and Light or Dark are individual frames that share the [configuration colors](styling.md#shared-layout).
+Find the shared wheel and actions in `Appearance · Color and defaults`
+on Components · Dark. Compare D1 (Quick) and D3 (Parts) for the wheel and slider layout
+and G2–G4 for saved hue and brightness. Find D7b
+below D7. The `Appearance / Opacity by part` component in
+`Appearance · Opacity` on Components · Dark uses `Muted` for D7’s labels
+and `Appearance / Mixed opacity` for the percentages. Find the swatch in
+[Foundation · Dark, section 05](../design/openpencil/foundation-dark.png). Compare
+the paired footer actions in B2, C1, D1 and E1 against the [equal width rule](styling.md#shared-layout).
 Compare A3–A5, A7 and C1 with the [icon and label sizing rules](../src/features/quick-panel/model/button-identifier-layout.ts).
+For shadow-free Dark panel labels, check the text layers in Customize 3
+and the Button export example in Components · Dark.
 Find the [panel components](../design/ui-revamp-progress.md#panel-grid)
 in Section 10 of each Components page. The Mode selection carousel
 uses these individual instances. Compare their corners with the front

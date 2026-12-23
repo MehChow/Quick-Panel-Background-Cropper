@@ -56,16 +56,22 @@ the preview and export action fixed across tabs. The Identifiers tab
 uses the same symbol as the selected choice under Show on Buttons so
 users can see their setting while framing the photo. The theme highlight outlines
 the selected choice. The outlined Position and Appearance rows each open
-a separate sheet. Two text-only buttons for Change photo
+a separate sheet. In Dark theme, both sheets give Cancel and Confirm equal
+width. Two text-only buttons for Change photo
 and Reset fit sit directly above the primary Export PNGs button.
 Wide Buttons can group the icon
 and label or place them at opposite edges with adjustable padding. The
-Appearance sheet offers Basic presets and Custom colors and opacity per
-part. One style applies across Buttons. Icons and labels scale with the
+Dark Appearance sheet lets users set the icon color with a wheel and
+brightness slider in **Quick**. In **Parts**, users can enter HEX values and
+adjust color and opacity separately for each part. When opacities differ,
+Quick shows each percentage in cream-orange and offers Match opacity. Users can undo the match before confirming.
+Restore defaults directly resets the current page’s settings in
+the draft (all visible parts in Quick, or the selected part in Parts). One style applies across Buttons. Icons and labels scale with the
 grid cell across wide, tall and square Buttons. Long labels fit on one line.
 
 The [panel illustrations](design/ui-revamp-progress.md#panel-grid) use
-square cells. Brightness, Volume and Media player share a 4×1 pill shape.
+square cells. Dark theme illustrations use flat, shadow-free panel text.
+Brightness, Volume and Media player share a 4×1 pill shape.
 The 4×2 Button box shows eight circles in two evenly spaced rows. In the
 target carousel, its corners scale with the cells on both center and side cards.
 

@@ -19,6 +19,9 @@ QPBC follows an ownership-based cleanup policy:
   source or unmounts.
 - In [Customize 3](../design/ui-revamp-progress.md#customize-3), switching
   tabs or previewing Position or Appearance keeps the source in use.
+  Both Cancel and Confirm return to the editor with the same photo proxy.
+  In Dark Appearance, Quick and Parts reuse that proxy for color, opacity and
+  direct Restore defaults adjustments.
   The Identifiers tab icon and selection outline use the same setting.
   Neither requires a new preview. Switching the app palette also leaves
   the working image and its proxy unchanged. Icons and labels scale with the grid

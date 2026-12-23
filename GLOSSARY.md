@@ -82,13 +82,14 @@ across the selected layout.
 **Image intensity**: The visibility of the image background on Buttons.
 
 **Icon color**: The glyph's hue, saturation and brightness, also editable as
-HEX. Basic and Custom share one appearance draft.
+HEX. Quick and Parts share one appearance draft.
 
 In [Customize 3](design/ui-revamp-progress.md#customize-3), **Show on Buttons**
 offers **Both** (icon and label), **Icon** (icon only) and **None** (photo
 only). The theme highlight outlines the selection. The Identifiers tab repeats
 its symbol. The **Position** and **Appearance** rows open separate sheets.
-Use **Position** to preview and confirm identifier placement. **Together** moves
+Use **Position** to preview identifier placement. The Dark sheet pairs
+**Cancel** and **Confirm** in equal-width buttons. **Together** moves
 the icon and label as a pair. **Apart** places them at opposite ends of a
 wide Button. **Side padding** sets equal space at both edges within safe limits.
 The glyph, circle and label scale with one grid cell in either arrangement.
@@ -96,13 +97,28 @@ The glyph, circle and label scale with one grid cell in either arrangement.
 **App theme** refers to the colors of the app interface. The
 [Caramel cream palette](design/ui-revamp-progress.md#light-theme) keeps these
 separate from the Light and Dark identifier colors in Appearance.
+In Dark theme mockups, both identifier presets use shadow-free labels.
 
-**Basic** groups the circle and label colors and sets overall identifier
-intensity. **Custom** edits color and opacity separately for Circle, Icon
-and Label. Both modes share the same Appearance draft across Buttons.
+The Dark Appearance sheet has two tabs. **Quick** groups the circle and
+label colors and adjusts opacity for all visible parts. **Parts** lets users
+edit color and opacity separately for Circle, Icon and Label. Both modes share the same Appearance draft across Buttons.
 
-**Identifier intensity**: The visibility of the complete identifier overlay,
-including its icon and label.
+In Dark theme, the **Color wheel** sets hue and saturation. **Brightness**
+controls the value of that color. The wheel edits the icon in Quick and
+the selected part in Parts. The single color sample shows the current value.
+
+**Restore defaults** directly restores the original colors and opacity in the
+draft for the current page — all visible parts in Quick, or the selected part
+in Parts. Only **Confirm** saves the draft.
+
+**Opacity** controls how visible an identifier part is. The Dark Appearance
+sheet uses **Opacity for all parts** in Quick and names the selected part in
+Parts. **Opacity by part** pairs gray part names with cream-orange percentages
+in the Dark sheet. **Match opacity** opens a
+shared slider and **Undo** restores the previous values.
+
+**Identifier intensity** is the released name for the shared opacity of
+the complete identifier overlay. **Image intensity** adjusts the photo.
 
 **Appearance draft**: Unconfirmed identifier appearance changes inside the
 appearance editor.
