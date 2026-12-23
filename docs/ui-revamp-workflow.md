@@ -26,22 +26,27 @@ Check the secondary button colors in A1 and the horizontal and vertical
 action gaps in A1 and F4 against the [Customize 3 styles](styling.md#shared-layout).
 Check the Position and Appearance fills and borders in A7. Compare the
 selected and unselected outlines in A7, C5 and C4, B2 and B3, and D1 and D2.
-Check Quick in Dark D1 and Parts in D3–D5. Verify the selected tab underline
+Check Quick in Dark D1 (with editable HEX and checkerboard opacity track) and
+Parts in D3–D6 (with live color swatches in the part selector and hidden-part
+feedback at 0% in D6). Verify the selected tab underline
 and the corresponding opacity label.
-Check Full preview in the header and Restore defaults above the actions,
-including in E1–E2. Check equal footer widths and the 12 px gap in the
-editor and keyboard states.
+Check Full preview in the header, fixed preview bounds for multi-row Buttons in
+E5b, and Restore defaults above the actions, including in E1–E2. Check equal
+footer widths and the 12 px gap in the editor and keyboard states.
 In Dark Appearance, Restore defaults directly restores the current page’s
 draft settings (all parts in Quick; the selected part in Parts) without an
-intermediate review screen (Dark omits E3 and E3b).
-Compare the full-width part selectors in D3–D5 and E5.
-D7 shows both presets unselected. Compare its gray part names and
+intermediate review screen (Dark omits E3 and E3b) and swaps in place to
+`Appearance / Defaults restored` with **Undo** (Dark D7c).
+Compare the full-width part selectors with swatches in D3–D6 and E5.
+D7 shows both presets unselected with the **Custom in Parts** swatch cue on the
+header row. Compare its gray part names and
 cream-orange percentages with the Appearance example in section 05 of
 [Foundation · Dark](../design/openpencil/foundation-dark.png).
 Match opacity and the slider values in D3–D5
 retain the lavender highlight.
-Check Match opacity, the pending slider and Undo in `Appearance · Opacity`
-on Components · Dark. D7b below D7 shows all three parts at 70%. Check the frames behind sheets as well.
+Check Match opacity, the checkerboard pending slider and Undo in `Appearance · Opacity`
+on Components · Dark. D7b below D7 shows all three parts at 70%, beside D7c
+(Defaults restored with Undo) and E5b (2×2 multi-row preview). Check the frames behind sheets as well.
 Compare A1 with A7 and A3 with B1 for fixed preview bounds and tab alignment.
 Check the 50/50 Cancel and Confirm split across Dark Position sheets
 B2–B7, C1–C3, C6 and G7. Compare the Position example in Section 10

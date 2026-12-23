@@ -141,10 +141,16 @@ Fixed layouts omit Position. None hides both rows. Controls only skips the tabs.
 In the revamp’s Appearance row on Identifiers, circular swatches preview the
 active colors from left to right — Circle (icon background), Icon (glyph), and
 Label (text) in Both, or Circle and Icon right-aligned in Icon-only mode.
-In Dark Appearance, both tabs use a wheel and brightness slider for color.
-**Quick** offers Light and Dark neutrals, icon color and shared opacity.
-In **Parts**, users edit Circle, Icon and Label independently. The selected
-part has a HEX field and its own opacity slider.
+In Dark Appearance, both tabs keep fixed preview bounds (including multi-row
+Buttons in E5b) and use a wheel, brightness slider, editable HEX field and
+checkerboard-backed opacity track.
+**Quick** offers Light and Dark neutrals, icon color (tapping the HEX field
+opens HEX entry directly) and shared opacity. When Parts sets custom circle or
+label colors, Quick shows a **Custom in Parts** swatch cue beside Circle and
+label so both unselected presets are explained.
+In **Parts**, users edit Circle, Icon and Label independently from a swatch-badged
+selector. The selected part has a HEX field and its own opacity slider; at 0%
+opacity, color controls dim with an inline hidden-part hint.
 When values differ, Quick shows a cream-orange percentage beside each
 visible part’s name. Match opacity opens the shared slider without changing
 the preview. Back exits matching.
@@ -152,7 +158,9 @@ Adjusting the slider sets one value for all shown parts. Undo restores the
 previous opacities without changing colors or the background photo.
 Full preview opens from the header. Restore defaults directly restores the
 current page’s settings within the draft — all visible parts in Quick, or the
-selected part in Parts — without an intermediate review screen.
+selected part in Parts — without an intermediate review screen, and offers an
+inline **Undo** (`Defaults restored · Undo`) in place so accidental resets can
+be reversed without cancelling the rest of the draft.
 Both footer actions have equal width in the editor, including during HEX entry.
 Switching modes keeps the draft. Only Confirm saves across Buttons.
 These are the approved design references. The released behavior is described above.

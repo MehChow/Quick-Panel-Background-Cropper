@@ -61,12 +61,16 @@ width. Two text-only buttons for Change photo
 and Reset fit sit directly above the primary Export PNGs button.
 Wide Buttons can group the icon
 and label or place them at opposite edges with adjustable padding. The
-Dark Appearance sheet lets users set the icon color with a wheel and
-brightness slider in **Quick**. In **Parts**, users can enter HEX values and
-adjust color and opacity separately for each part. When opacities differ,
-Quick shows each percentage in cream-orange and offers Match opacity. Users can undo the match before confirming.
-Restore defaults directly resets the current page’s settings in
-the draft (all visible parts in Quick, or the selected part in Parts). One style applies across Buttons. Icons and labels scale with the
+Dark Appearance sheet lets users set the icon color with a wheel, editable HEX
+field and brightness slider in **Quick**, keeping fixed preview bounds even for
+multi-row Buttons. In **Parts**, users can inspect part swatches, enter HEX
+values and adjust color and checkerboard-backed opacity separately for each part
+(with hidden-part guidance at 0%). When custom part colors or differing
+opacities exist, Quick shows a **Custom in Parts** swatch cue beside Circle and
+label, displays each opacity percentage in cream-orange and offers Match opacity
+with Undo. Restore defaults directly resets the current page’s settings in
+the draft (all visible parts in Quick, or the selected part in Parts) with
+in-place Undo before confirming. One style applies across Buttons. Icons and labels scale with the
 grid cell across wide, tall and square Buttons. Long labels fit on one line.
 
 The [panel illustrations](design/ui-revamp-progress.md#panel-grid) use

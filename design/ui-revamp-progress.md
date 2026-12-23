@@ -1,7 +1,7 @@
 # QPBC UI Revamp Progress
 
 Open [qpbc-ui-revamp.fig](openpencil/qpbc-ui-revamp.fig) in OpenPencil.
-`Dark theme` has 87 English screens and `Light theme` has 85 English screens at
+`Dark theme` has 89 English screens and `Light theme` has 85 English screens at
 390 × 844, each with its own Foundation and Components pages. Keep the Legacy UI
 gallery read-only.
 
@@ -10,22 +10,22 @@ gallery read-only.
 | Dark theme | [Foundation · Dark](openpencil/foundation-dark.png) | [Components · Dark](openpencil/design-system.png) | [Landing](openpencil/single-preview-landing.png) · [Import screenshot](openpencil/import-dark.png) · [Choose background](openpencil/choose-background-dark.png) · [Customize](openpencil/customize-dark.png) |
 | Light theme | [Foundation · Light](openpencil/foundation-light.png) | [Components · Light](openpencil/components-light.png) | [Landing](openpencil/landing-light.png) · [Customize](openpencil/caramel-cream.png) |
 
-`Dark theme` organizes its 87 screens into two outer sections — **Normal Flow**
-(75 screens) and **Error UIs** (12 screens) — each divided into 5 groups:
+`Dark theme` organizes its 89 screens into two outer sections — **Normal Flow**
+(77 screens) and **Error UIs** (12 screens) — each divided into 5 groups:
 **1. Launch and updates**, **2. Choose target** (Normal Flow only),
 **3. Calibration** (7 step sub-groups in Normal Flow; steps 1, 4, 6 and 7 in
 Error UIs), **4. Customization** (a shared `Shared · Choose background` entry
 sub-group holding `P1`, `F1`, and `F2`, followed by 3 target-mode sub-groups:
 `Controls only`, `Buttons only`, `Controls + Buttons`), and **5. Export & Result**. `Light theme`
 uses the 14 row guides. Both galleries share the same caption codes (`L1`–`X2`,
-`P1`, `A1`–`G7`, plus `Q1b`, `R1b` and `D7b` on `Dark theme`; Dark omits `E3`) to locate mockups. Legacy capture IDs remain unchanged.
+`P1`, `A1`–`G7`, plus `Q1b`, `R1b`, `E5b`, `D7c` and `D7b` on `Dark theme`; Dark omits `E3`) to locate mockups. Legacy capture IDs remain unchanged.
 
 | Rows | Screens | Coverage |
 | --- | ---: | --- |
 | L1–L6, T1–T4 | 10 | Landing, release and update dialogs, target carousel and Help |
 | S1–S7, Q1–Q7 (incl. Dark `Q1b`), R1–R8 (incl. Dark `R1b`) | 24 Dark / 22 Light | Import, bounds, Controls, Buttons, snapping, alignment and review |
 | P1 | 1 | Choose background (C01), including recalibration |
-| [A1–G7](#customize-3) | 50 Dark / 50 Light | Customize 3, including placement help, drafts, export and recovery |
+| [A1–G7](#customize-3) | 52 Dark / 50 Light | Customize 3, including placement help, drafts, export and recovery |
 | X1–X2 | 2 | Results and Good Lock unavailable |
 
 ## Product & UX Decisions Locked
@@ -385,8 +385,8 @@ D–E for Appearance and F5–F7 for export progress and failures.
 | A1–A8 · Image | Start after C01. Compare all three targets, image intensity, Both, Icon and None, the combined layout and placement help. Controls only skips Button tools. Export stays available from either tab. |
 | B1–B7 · Position | Open Position from B1. In B2–B7 compare Together with Apart, minimum and increased padding, a long label and returning to the saved horizontal position. |
 | C1–C7 · Grid | Test both arrangements alongside vertical position, Icon, None, single cells, tall Buttons and corner layouts. |
-| D1–D7 · Appearance | Open the sheet from Identifiers. Compare Light and Dark in Quick, edit Circle, Icon and Label in Parts, then check a transparent circle and mixed opacity on return to Quick. Dark D7b shows the shared value after matching. |
-| E1–E7 · Draft | Check valid and invalid HEX above the keyboard, unavailable preview, Icon only, Full preview and the editor after Confirm. Dark omits E3/E3b because Restore defaults directly resets the current page’s draft settings. |
+| D1–D7 · Appearance | Open the sheet from Identifiers. Compare Light and Dark in Quick (including editable HEX and checkerboard opacity tracks), edit Circle, Icon and Label with part color swatches in Parts, then check a 0% hidden circle (D6) and custom/mixed states on return to Quick (D7). Dark D7b shows the shared value after matching and Dark D7c shows inline Undo after Restore defaults. |
+| E1–E7 · Draft | Check valid and invalid HEX above the keyboard, unavailable preview, Icon only, multi-row fixed preview bounds (Dark E5b), Full preview and the editor after Confirm. Dark omits E3/E3b because Restore defaults directly resets the current page’s draft settings with in-place Undo (Dark D7c). |
 | F1–F7 · Recovery | Cover photo and preview preparation, replacement and failure, export progress, capture failure and a possible partial gallery save. Successful export continues to the existing Result and Good Lock handoff. |
 | G1–G7 · Saved settings | Reopen an exact saved icon color. Switch to Parts, lower brightness to zero and cancel. Check Quick with Icon only and a padding reset that preserves vertical position. |
 
@@ -483,21 +483,33 @@ existing position, colors and opacity. Apply the saved opacity to each
 part once, without an additional fade in Parts.
 
 **Dark Appearance sheet.** The header shows **Appearance**, **All Buttons**
-and **Full preview**. Dots track the example below the sample.
+and **Full preview**. Dots track the example below the sample inside a fixed
+preview stage so multi-row Buttons ([E5b](openpencil/appearance-multirow-dark.png))
+never shift the tabs or color picker.
 [D1 · Quick](openpencil/appearance-basic-dark.png) edits the icon with the
-wheel and brightness slider. The color code is read-only. Light and Dark
-still affect the circle and label together. **Opacity for all parts** controls
-the circle, icon and visible label.
+wheel, brightness slider and an interactive HEX field (`SurfaceElevated` +
+`BorderStrong` + `lucide:pencil`) so users can tap to type a HEX code directly
+from Quick. Light and Dark still affect the circle and label together.
+**Opacity for all parts** uses a checkerboard-backed transparency gradient track
+controlling the circle, icon and visible label.
 [D3 · Parts](openpencil/appearance-custom-dark.png) keeps the same picker
-position, adds editable HEX and names the slider **Circle opacity**,
-**Icon opacity** or **Label opacity** to match the selection.
+position, shows `12 × 12` live color swatches in the Circle / Icon / Label
+selector (and Circle / Icon in E5), adds editable HEX and names the
+checkerboard opacity slider **Circle opacity**, **Icon opacity** or
+**Label opacity** to match the selection. At 0% opacity
+([D6](openpencil/appearance-transparent-dark.png)), Circle shows a checkerboard
+swatch, `"0% · Hidden"` readout, dimmed color controls (`45%`) and an inline
+`"Circle hidden — raise opacity to preview color"` hint.
 G2 preserves the saved color on the wheel. G4 retains hue at zero brightness.
 
-**Matching opacity.** [Dark D7](openpencil/appearance-mixed-dark.png) shows
-**Opacity by part** with gray names and cream-orange values for Circle **82%**,
-Icon **100%** and Label **95%**. **Match opacity**
-opens a slider at the icon’s value. The readout stays **Mixed** until the
-user adjusts the slider. **Back** returns to the three values unchanged.
+**Matching opacity and custom colors.** [Dark D7](openpencil/appearance-mixed-dark.png)
+adds a right-aligned **Custom in Parts** cue with live Circle and Label swatches
+on the **Circle and label** header row (carried into D7b) to explain why neither
+Light nor Dark is selected. Below the picker, **Opacity by part** shows gray
+names and cream-orange values for Circle **82%**, Icon **100%** and Label **95%**.
+**Match opacity** opens a checkerboard-backed slider at the icon’s value. The
+readout stays **Mixed** until the user adjusts the slider. **Back** returns to
+the three values unchanged.
 [Dark D7b](openpencil/appearance-matched-dark.png), directly below D7, shows
 all three at 70% after adjustment. **Undo** brings back the previous individual
 values. Only **Confirm** saves. See `Appearance · Opacity` on Components · Dark
@@ -508,21 +520,24 @@ including during HEX entry.
 
 **Restore defaults** sits above Cancel and Confirm, including during HEX
 entry. Tapping it directly restores the current page’s draft settings without
-opening a separate review step: **Quick** restores all visible parts and
+opening a separate review step — **Quick** restores all visible parts and
 **Parts** restores the selected part, using [70% opacity](../src/features/quick-panel/model/button-customize-settings.ts)
-with the [default dark neutral and white icon](../src/features/quick-panel/model/button-identifier-color.ts).
-Only **Confirm** saves; **Cancel** discards the draft. See `Appearance · Color and defaults` on Components · Dark.
+with the [default dark neutral and white icon](../src/features/quick-panel/model/button-identifier-color.ts)
+— and swaps in place to `Appearance / Defaults restored` (`"Defaults restored · ↩ Undo"`,
+[Dark D7c](openpencil/appearance-restored-dark.png)) so an accidental tap can be
+undone without discarding the rest of the draft. Only **Confirm** saves;
+**Cancel** discards the draft. See `Appearance · Color and defaults` on Components · Dark.
 
 **Save and exit.** Preview arrows change the example only. Full preview
 returns to the same draft. Restore defaults updates the current page’s settings
-directly within the draft. Invalid HEX or a missing preview blocks Confirm. Confirm
+directly within the draft with in-place Undo. Invalid HEX or a missing preview blocks Confirm. Confirm
 saves for all Buttons across both Button targets. Cancel, dismissal or Back
 from the sheet discards the draft. Close the keyboard or full preview first.
 
 **Review status.** The Position row, two Arrangement components, tab labels
 and Show on Buttons variants sit at the bottom of each Components page.
-All 50 Dark and 50 Light English frames use a 390 × 844 viewport.
-D7b is specific to Dark (Dark omits E3/E3b; Light retains its earlier E3 reset sheet). The underlying editor keeps its tab and export
+All 52 Dark and 50 Light English frames use a 390 × 844 viewport.
+D7b, D7c and E5b are specific to Dark (Dark omits E3/E3b; Light retains its earlier E3 reset sheet). The underlying editor keeps its tab and export
 coordinates as sheets change. Check the Position sheet in B2–B7, C1–C3, C6 and G7.
 These are static mockups. Hardware fit, long translations, interaction,
 migration and preview/export parity still need implementation tests.

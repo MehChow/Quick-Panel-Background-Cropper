@@ -4,7 +4,7 @@ Use this workflow to review app UI changes on the paired Samsung Galaxy S25+. Ke
 
 The [Customize 3 frames](../design/ui-revamp-progress.md#customize-3)
 use matching A–G codes in Dark theme (grouped under Normal Flow / Error UIs by
-target mode) and Light theme (rows A–G), with D7b only in Dark (Dark omits E3/E3b because Restore defaults directly resets the current page’s draft settings). Use A1 for the secondary button
+target mode) and Light theme (rows A–G), with D7b, D7c and E5b only in Dark (Dark omits E3/E3b because Restore defaults directly resets the current page’s draft settings with in-place Undo). Use A1 for the secondary button
 contrast and equal gaps between the three image actions.
 A3 and A4 keep the star with label lines
 and the same identifier sizes at different image intensities. A5 shows
@@ -16,12 +16,16 @@ Compare [Dark B2](../design/openpencil/position-dark.png) with
 [Dark C1](../design/openpencil/position-two-sliders-dark.png) for equal footer
 buttons with one and two Position sliders. Rows D–E cover the
 Appearance sheet and Full preview. Compare [Quick (Dark)](../design/openpencil/appearance-basic-dark.png)
-and [Parts (Dark)](../design/openpencil/appearance-custom-dark.png) for the
-shared and individual opacity labels below the wheel. Compare
+and [Parts (Dark)](../design/openpencil/appearance-custom-dark.png) for editable
+HEX, part selector swatches and checkerboard opacity sliders below the wheel.
+Compare [D6](../design/openpencil/appearance-transparent-dark.png) for 0% hidden-part
+feedback, [E5b](../design/openpencil/appearance-multirow-dark.png) for fixed
+multi-row preview bounds, [D7c](../design/openpencil/appearance-restored-dark.png)
+for inline Restore defaults Undo, and
 [D7](../design/openpencil/appearance-mixed-dark.png) with
-[D7b](../design/openpencil/appearance-matched-dark.png) for the change from three
-cream-orange values to one lavender slider value with Undo. Check the same 50/50 footer split in all
-four examples. Use existing [capture IDs](../screenshots/inventory.ts)
+[D7b](../design/openpencil/appearance-matched-dark.png) for the Custom in Parts
+header cue and the change from three cream-orange values to one lavender slider
+value with Undo. Check the same 50/50 footer split across all examples. Use existing [capture IDs](../screenshots/inventory.ts)
 for the released app. The new design rows have no device capture IDs.
 Use the [grid proportions](../design/ui-revamp-progress.md#panel-grid) for
 illustrations, including the corners on the center and side cards in

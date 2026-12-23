@@ -72,13 +72,18 @@ B2–B7 for position restoration and long-label limits. Verify equal button
 widths and centered labels in all 11 Dark Position footers, including
 C1–C3, C6 and G7. C covers grid-dependent
 controls. D–E cover mixed opacity, HEX validation and draft recovery.
-In Dark D1–D7, check that Quick and Parts stay centered and that switching
-tabs retains the exact icon color. In D7, check Circle 82%, Icon 100% and Label 95%.
+In Dark D1–D7, check that Quick and Parts stay centered, Quick HEX opens HEX
+entry, Parts segments display live part color swatches, opacity sliders render
+the checkerboard transparency track, and switching tabs retains the exact icon
+color. In D6, check the dimmed color picker, `"0% · Hidden"` readout and inline
+hidden-part hint. In E5b, verify a 2×2 Button fits fixed preview bounds without
+shifting the tabs or wheel. In D7 and D7b, check the **Custom in Parts** swatch
+cue on the Circle and label header row, plus Circle 82%, Icon 100% and Label 95%.
 Check contrast for the gray names and cream-orange percentages. Match opacity
 and Back must preserve all three. Set 70% in D7b, then Undo and verify the
 original values. Test keyboard and accessibility adjustments as well as drag.
 Check that the photo, colors and hidden label remain unchanged. Check that the active dot follows the preview arrows. Verify
-that Restore defaults directly restores all visible parts in Quick or the selected part in Parts without saving until Confirm.
+that Restore defaults directly restores all visible parts in Quick or the selected part in Parts, offers inline Undo in place (D7c) and does not save until Confirm.
 At 320–430 px, check the header, wheel and footer
 in English, Traditional Chinese and Spanish at larger text sizes, including
 E1–E2 with the keyboard. Both footer buttons must keep equal widths and

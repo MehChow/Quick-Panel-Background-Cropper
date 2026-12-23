@@ -121,7 +121,8 @@ value to the visible parts. Undo restores those values only. Preserve hidden
 label settings in Icon mode. Confirm persists the draft as usual.
 
 Restore defaults directly resets the current page’s colors and opacity within
-the draft — all visible parts in Quick, or the selected part in Parts — without
+the draft — all visible parts in Quick, or the selected part in Parts — and
+snapshots the pre-reset draft values so in-place Undo restores them, without
 persisting until Confirm. Preserve position, image intensity and the working transform.
 Retain hue and saturation at zero brightness. Initialize each part from
 the released shared opacity once. The released model still has one opacity.

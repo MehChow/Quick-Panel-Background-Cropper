@@ -249,10 +249,21 @@ short screens while keeping the preview and footer accessible. In the
 Appearance sheet, keep Cancel and Confirm above the keyboard.
 
 In Dark Appearance, place Full preview in the header and center the dots below
-the sample. In the 390 × 844 reference, the sheet starts
-at y = 96. Keep the 156 px wheel and brightness slider aligned across modes.
-Center Quick and Parts in equal-width tabs. Place the opacity label 23 px
-below the picker. In Quick, use Opacity for all parts. In Parts, name the
+the sample inside a fixed preview stage (y = 180–257) so multi-row Buttons
+(E5b) keep the tabs at y = 278 and the 156 px color wheel at y = 432. In the
+390 × 844 reference, the sheet starts at y = 96. Keep the wheel, editable HEX
+field (`162 × 48` `SurfaceElevated` + `BorderStrong` + `lucide:pencil` in Quick;
+`162 × 56` with `HEX` prefix in Parts) and brightness slider aligned across modes.
+Center Quick and Parts in equal-width tabs. Show `12 × 12` live part swatches
+before Circle, Icon and Label in the Parts selector (checkerboard swatch at 0%
+in D6). In D6, dim the color picker to 45% opacity, show `"0% · Hidden"` in
+`Muted` and place `"Circle hidden — raise opacity to preview color"` with
+`lucide:eye-off` in the gap above the picker (y = 409). On D7 and D7b, place
+live Circle and Label swatches beside `"Custom in Parts"` right-aligned on the
+Circle and label header row (y = 338). Place the opacity label 23 px
+below the picker and render all opacity tracks at 8 px height (`rounded = 4`)
+with a dark checkerboard pattern beneath a transparent-to-`Highlight` gradient.
+In Quick, use Opacity for all parts. In Parts, name the
 selected part. For different values, use the 80 px
 Opacity by part group in D7 with a 48 px Match opacity target. Use `Muted`
 for the names and `Appearance / Mixed opacity` (cream-orange, `#FFDAA8`)
@@ -264,7 +275,9 @@ on narrow screens or with larger type. Keep the preview and footer fixed
 through the change to D7b. Announce the separate values before matching.
 Stack picker columns and translated header actions as needed.
 Let the controls scroll.
-Keep Restore defaults above the footer, including during HEX entry. Allow
+Keep Restore defaults above the footer, including during HEX entry; after a tap,
+swap it in place to `Appearance / Defaults restored` (`"Defaults restored · ↩ Undo"`,
+48 px tall, Dark D7c) without shifting the footer. Allow
 it to wrap to two lines in Spanish at narrow widths or larger text sizes.
 Keep the part name in the
 opacity slider’s accessible label and announce the preview number and color.

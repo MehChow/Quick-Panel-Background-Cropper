@@ -109,7 +109,8 @@ the selected part in Parts. The single color sample shows the current value.
 
 **Restore defaults** directly restores the original colors and opacity in the
 draft for the current page — all visible parts in Quick, or the selected part
-in Parts. Only **Confirm** saves the draft.
+in Parts — and offers in-place **Undo** (`Defaults restored · Undo`). Only
+**Confirm** saves the draft.
 
 **Opacity** controls how visible an identifier part is. The Dark Appearance
 sheet uses **Opacity for all parts** in Quick and names the selected part in

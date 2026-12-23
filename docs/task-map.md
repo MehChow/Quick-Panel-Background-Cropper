@@ -52,12 +52,16 @@ See A3 (Both), A5 (Icon) and A6 (None) for the Identifiers tab icon and A7, C5 a
 matching Show on Buttons choices. Find the selector, Position row and
 Arrangement components on the matching Components page. Section 10
 uses a Position instance. Appearance and Light or Dark are individual frames that share the [configuration colors](styling.md#shared-layout).
-Find the shared wheel and actions in `Appearance · Color and defaults`
-on Components · Dark. Compare D1 (Quick) and D3 (Parts) for the wheel and slider layout
-and G2–G4 for saved hue and brightness. Find D7b
-below D7. The `Appearance / Opacity by part` component in
+Find the shared wheel, Restore defaults and Defaults restored (Undo) actions in
+`Appearance · Color and defaults` on Components · Dark. Compare D1 (Quick, with
+editable HEX and checkerboard opacity track) and D3–D6 (Parts, with part color
+swatches and D6’s 0% hidden-part cue) for the wheel and slider layout,
+and G2–G4 for saved hue and brightness. Find E5b (2×2 multi-row preview), D7c
+(Defaults restored with inline Undo) and D7b (matched opacity) on the draft row
+below D5–D7. The `Appearance / Opacity by part` component in
 `Appearance · Opacity` on Components · Dark uses `Muted` for D7’s labels
-and `Appearance / Mixed opacity` for the percentages. Find the swatch in
+and `Appearance / Mixed opacity` for the percentages, and uses checkerboard
+tracks on the pending and matched sliders. Find the swatch in
 [Foundation · Dark, section 05](../design/openpencil/foundation-dark.png). Compare
 the paired footer actions in B2, C1, D1 and E1 against the [equal width rule](styling.md#shared-layout).
 Compare A3–A5, A7 and C1 with the [icon and label sizing rules](../src/features/quick-panel/model/button-identifier-layout.ts).
