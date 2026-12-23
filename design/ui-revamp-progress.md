@@ -328,7 +328,7 @@ behind the scrim. R4 goes directly from the Aligned and Avoid examples to
 [R5](openpencil/review-layout-dark.png) reuses the [R2 crop](openpencil/alignment-dark.png) and grid.
 All four Controls and five Buttons have orange labels, outlines and tints.
 Mobile Data has no handles. The crop sits between the instructions and Back / Confirm without a status card.
-[R6](openpencil/review-bounds-dark.png) shows Media player crossing the right edge of the green guide.
+[R6](openpencil/review-bounds-dark.png) reuses the same confirmed outer-area crop (green guide area only), 21 grid dots and eight completed orange panels as R5, with Media player in the dashed error style crossing the right edge of the green guide.
 [R7 Help](openpencil/review-help-dark.png) opens **How to check your layout** over
 the dimmed R5 screen. In **Aligned**, all six grid dots are fully visible
 and centered in the gaps between orange boxes. In **Too high**, the middle
@@ -350,7 +350,7 @@ Light theme keeps its earlier examples.
 | Align Controls (guided order) | `A06`–`A09` (`05.05`) | `[x]` | [R1 Button box and R1b Brightness](#panel-alignment) (`2045712299:3472`, `50402663:4135`) |
 | Align Buttons (selection order) | `A10` (`05.06`) | `[x]` | [R2 Mobile Data and R3 Bluetooth overlap](#panel-alignment) (`50402663:4201`, `50402663:4273`) |
 | Alignment help sheet | `O05` (`05.07`) | `[x]` | `50402663:4349`: `48dp`-cleared `Surface / Bottom sheet` with [Aligned and Avoid diagrams followed by Got it](openpencil/alignment-help-dark.png) |
-| Review layout & validation + tutorial sheet | `A11`, `O06` (`05.08`) | `[x]` | `50402663:4396` (`Step 7 of 7` 100% bar, [all nine panels](#layout-review) in orange on the R2 crop in Dark theme), `50402663:4457` (Out-of-bounds error naming `Media player` with 1-tap `"Fix Media player"` CTA + tappable red box), `50402663:4512` (`O06` [grid dot spacing](#layout-review) in Dark theme) |
+| Review layout & validation + tutorial sheet | `A11`, `O06` (`05.08`) | `[x]` | `50402663:4396` (`Step 7 of 7` 100% bar, [all nine panels](#layout-review) in orange on the R2 crop in Dark theme), `50402663:4457` (Out-of-bounds error on the R5 confirmed outer-area crop naming `Media player` with 1-tap `"Fix Media player"` CTA + tappable dashed red box), `50402663:4512` (`O06` [grid dot spacing](#layout-review) in Dark theme) |
 | Leave calibration confirmation | `O11` (`05.04`) | `[x]` | `50402663:4553`: `Surface / Dialog` (`Tone=Error`, bold `700` title, `Stay` Secondary + `Leave` Destructive for `es`/`1.3x` headroom) shown on exit after the outer step (`F5`) |
 
 ---
@@ -387,7 +387,7 @@ D–E for Appearance and F5–F7 for export progress and failures.
 | C1–C7 · Grid | Test both arrangements alongside vertical position, Icon, None, single cells, tall Buttons and corner layouts. |
 | D1–D7 · Appearance | Open the sheet from Identifiers. Compare Light and Dark in Quick (including editable HEX and checkerboard opacity tracks), edit Circle, Icon and Label with part color swatches in Parts, then check a 0% hidden circle (D6) and custom/mixed states on return to Quick (D7). Dark D7b shows the shared value after matching and Dark D7c shows inline Undo after Restore defaults. |
 | E1–E7 · Draft | Check valid and invalid HEX above the keyboard, unavailable preview, Icon only, multi-row fixed preview bounds (Dark E5b), Full preview and the editor after Confirm. Dark omits E3/E3b because Restore defaults directly resets the current page’s draft settings with in-place Undo (Dark D7c). |
-| F1–F7 · Recovery | Cover photo and preview preparation, replacement and failure, export progress, capture failure and a possible partial gallery save. Successful export continues to the existing Result and Good Lock handoff. |
+| F1–F7 · Recovery | Cover photo and preview preparation, replacement and failure (in Dark [F4](openpencil/replacement-failed-dark.png), a `Surface / Dialog` `Tone=Error` card with `lucide:image-off` in an `ErrorSurface` well, `"Couldn’t replace photo"`, reassurance that the current photo and edits are unchanged, and 50/50 `"Keep current"` / `"Try another"` actions), export progress, capture failure and a possible partial gallery save. Successful export continues to the existing Result and Good Lock handoff. |
 | G1–G7 · Saved settings | Reopen an exact saved icon color. Switch to Parts, lower brightness to zero and cancel. Check Quick with Icon only and a padding reset that preserves vertical position. |
 
 **Stable tabs.** Compare A1 with A7 for Controls + Buttons and A3 with B1
@@ -546,11 +546,11 @@ migration and preview/export parity still need implementation tests.
 
 | Frame | Behavior |
 | --- | --- |
-| F5 | Show progress while creating PNGs. Keep the app open. |
+| F5 | Show progress while creating PNGs. Keep the app open. In Dark theme, `Wi-Fi` and `Bluetooth` use consistent `11 px` horizontal insets in the preview (synced to `F6` and `F7` dimmed backdrops). |
 | F6 | Capture stopped before any gallery writes. Keep edits and offer retry. |
 | F7 | A gallery write failed. Warn that some files may already be saved. |
-| X1 (R01) | Show the numbered 1024 × 1024 PNGs in QuickStar order and offer Open Good Lock or Back home. |
-| X2 | If Good Lock cannot open, offer Galaxy Store and explain manual application from Gallery. |
+| X1 (R01) | Show the numbered 1024 × 1024 PNGs in QuickStar order and offer Open Good Lock or Back home. In Dark theme, frame the gallery with a subtle radial violet glow, pair a concentric plum-lavender check emblem above the centered `Exported successfully` title (no subtitle, no green card), use frameless `RadiusLarge` (`24 px`) shadowed photo tiles with dark translucent pill order badges (`01`, `02`, …) and panel-name-only labels (no `1024px` sub-label, synced to `Export / Numbered tile` on `Components · Dark`), peek row 3 (`05`, `06`) under a seamless bottom scroll fade (no bottom arrow pill), and size both `Open Good Lock` and `Back home` to `ActionHeight` (`56 px`, `ActionSize` `16 px`). |
+| X2 | If Good Lock cannot open, offer Galaxy Store and explain manual application from Gallery. In Dark theme, the dimmed backdrop stays synced to the updated `X1`. |
 
 ## Phase 5 — Implementation & Device QA (Post-Design)
 
@@ -565,7 +565,7 @@ migration and preview/export parity still need implementation tests.
     - `Landing · Release announcement (O01)`: `"Large photos now optimize automatically (up to 2048px) so editing stays fast and smooth."` (single launch dialog suppressing `Update complete` when queued).
     - `App update (O15)`: Available (`"A newer version is ready on Google Play. Your saved layouts stay safe — the app will restart when the download finishes."`), Downloading (`"Keep the app open. It restarts automatically when the download finishes."`, `"Download progress"` / `"Installing…"` at 100%, honoring Reduce Motion), Failed (`"We couldn't finish the update right now — your saved layouts are safe. Check your connection and try again, or update later in Google Play."`, CTA `"Try again"`), Complete fallback (`"You're all set — Quick Panel Background Cropper is up to date."`).
   - **Phase 2 Calibration copy (`P2-F1`–`P2-F16`):** monotonic step counter (`"Step {{current}} of {{total}}"` / `"Panel {{panelIndex}} of {{panelTotal}}"` below the crop in Dark Step 6, combined step and panel count in Light), dynamic titles (`"Import screenshot"`, `"Confirm outer area"`, `"Select Controls"`, `"Select Buttons"`, `"Set snapping grid"`, `"Align {{panel}}"`, `"Review layout"`), `"Expanded"` / `"Collapsed"` badges (Light theme only), `"Expand the Quick Panel, then take a screenshot."`, `"Choose screenshot"`, `"Getting your screenshot ready…"`, `"We couldn’t open that screenshot."` and `"Try another one from Gallery."` (Dark), `"We couldn’t open that screenshot. Try another PNG, JPG, or WEBP from Gallery."` (Light), `"CONTROLS IN OUTER AREA"`, `"Control areas in outer box"` (Light only), `"Search or add…"` and `"Peek"` (Dark), `"Tap Buttons below to add them, or search to create a custom Button."`, duplicate Button feedback (`"“{{label}}” is already in your list. Each Button can only be added once."` + `"Use a different name for a custom Button."` in Dark), `"Preset (32)"` / `"Generic (28)"`, `"Showing {{visible}} of {{total}}"` / `"Scroll for more"`, `"Add “{{label}}”"`, [grid range in the Dark Q6 instruction](#snapping-grid), “Drag the box or resize it from the corners.” in [Dark Step 6](#panel-alignment), panel-named overlap (`"{{panel}} overlaps {{other}}. Move it clear of completed boxes."`) and out-of-bounds (`"{{panel}} extends outside the outer area. Tap Fix {{panel}} or the red box to realign it."` + `"Fix {{panel}}"` CTA), `"Stay"` / `"Leave"` (under `"Leave calibration?"`), and updated tutorial sheet copy (`O03`, `O04`, `O05`, `O06`).
-  - Use [Customize 3](#customize-3) for editor labels and placement help. Translate F5–F7 and X1–X2 separately to distinguish capture, partial saves and Good Lock availability.
+  - Use [Customize 3](#customize-3) for editor labels and placement help. In Dark [F4](openpencil/replacement-failed-dark.png), localize `"Couldn’t replace photo"`, `"We couldn’t open the new photo. Your current photo and edits are unchanged. Try another image from Gallery."`, `"Keep current"`, and `"Try another"` so replacement failure clearly distinguishes the failed new image from the retained current photo. Translate F5–F7 and X1–X2 separately to distinguish capture, partial saves and Good Lock availability.
 - [ ] Run `npm run verify` and manual acceptance on device (S25+, short-phone, `font_scale=1.3`, both themes)
 
 ---

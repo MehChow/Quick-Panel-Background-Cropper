@@ -19,11 +19,21 @@ ahead of the three target-mode sub-groups, and as rows A–G on `Light theme`).
 Start at [Dark P1](../design/ui-revamp-progress.md#choose-background) for Choose
 background (matching `A1`/`F1`'s centered mode header, `F1`'s photo icon tile,
 and the inline legacy-style recalibrate link) and use X1–X2 for the result and
-Good Lock fallback. The editor
+Good Lock fallback (in Dark theme, `F5`–`F7` keep consistent `11 px` `Wi-Fi` and
+`Bluetooth` insets, while `X1` and `X2`'s dimmed backdrop use a radial violet
+glow, concentric lavender-plum check emblem above a centered title without a
+subtitle or green card, frameless `RadiusLarge` (`24 px`) shadowed tiles with
+pill order badges and panel-name-only labels, a peeking 3rd row beneath a
+seamless bottom scroll fade instead of the arrow pill, and equal-height `56 px`
+footer CTAs). The editor
 components are at the bottom of each Components page.
 Compare A3, A5 and A6 at 78% intensity with the symbols in A7, C5 and C4.
 Check the secondary button colors in A1 and the horizontal and vertical
 action gaps in A1 and F4 against the [Customize 3 styles](styling.md#shared-layout).
+In Dark [F4](../design/openpencil/replacement-failed-dark.png), verify the
+centered `Surface / Dialog` (`Tone=Error`) layout (`342 px` wide, `ErrorSurface`
+icon well with `lucide:image-off`, `"Couldn’t replace photo"` copy, and 50/50
+`"Keep current"` / `"Try another"` actions).
 Check the Position and Appearance fills and borders in A7. Compare the
 selected and unselected outlines in A7, C5 and C4, B2 and B3, and D1 and D2.
 Check Quick in Dark D1 (with editable HEX and checkerboard opacity track) and
@@ -100,6 +110,9 @@ R4 places Got it directly below the examples. In [Dark review](../design/ui-reva
 compare R5 with R2. Keep the crop, dots and all nine panel bounds identical.
 Check that Shazam spans two rows and Mobile Data uses the completed orange
 style without handles. R5 has no green status card.
+Compare R6 with R5: keep the same confirmed outer-area crop (green guide area
+only), 21 grid dots and eight completed orange panels, with the dashed Media
+player box extending past the right edge of the green guide.
 Match R7’s backdrop to R5 before dimming. Keep R4’s card spacing.
 Check that both diagrams use the same six grid dots. In Aligned, the dots
 sit midway between boxes. In Too high, the dashed middle box crosses the top row.

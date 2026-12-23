@@ -119,9 +119,9 @@ tints with `combined-adjust-brightness` and `combined-adjust-mobile-data`.
 Check that snapped outer sides lie on the green boundary. Check the count below the image and the three-stop slider
 against legacy `combined-adjust-buttonBox`. Match the green outline to Q6.
 Compare [R4](../design/openpencil/alignment-help-dark.png) with R1b behind the sheet.
-In [Dark Step 7](../design/ui-revamp-progress.md#layout-review), match R5 to R2’s crop.
-Check all nine orange boxes, including Mobile Data without handles.
-Check the right edge of Media player in R6. In [R7](../design/openpencil/review-help-dark.png),
+In [Dark Step 7](../design/ui-revamp-progress.md#layout-review), match R5 and R6 to R2’s confirmed outer-area crop (green guide area only).
+Check all nine orange boxes in R5, including Mobile Data without handles.
+In [R6](../design/openpencil/review-bounds-dark.png), check that the eight valid boxes match R5 while the dashed Media player box extends past the right edge of the green guide. In [R7](../design/openpencil/review-help-dark.png),
 check that both rows of dots are centered in the gaps in Aligned.
 The dashed box in Too high should cross the top row of dots.
 
