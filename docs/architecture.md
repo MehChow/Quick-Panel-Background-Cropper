@@ -39,7 +39,8 @@ local display and stored coordinates at the canvas boundary. Borders and
 decorative insets must not change the stored coordinate surface.
 
 The [mockup grid](../design/ui-revamp-progress.md#panel-grid) describes
-illustrations, including the scaled corners in Mode selection. Real
+illustrations, including the scaled corners in Mode selection. Each theme’s
+carousel shares one card design and one fixed photo crop across targets. Real
 preview and export geometry comes from calibrated rectangles, including
 any differences in aspect ratio or spacing.
 
@@ -110,9 +111,10 @@ preserves the preview bounds and transform across tab changes. Position
 previews a separate placement draft. Its paired footer actions discard
 the draft on Cancel and apply it on Confirm. Appearance shares one
 draft across Quick, Parts, HEX input and Full preview.
-In Dark Appearance, the wheel and brightness slider share the exact icon
-color across modes. Reopen saved colors without rounding to a palette.
-In the Dark sheet’s Quick tab, derive the mixed state from the visible parts.
+In Appearance, bind the wheel, shared HEX field and brightness slider
+to the icon in Quick and the selected part in Parts. Swatch outlines belong
+only to the selector and leave the exact draft color unchanged. Reopen saved colors without rounding to a palette.
+In the sheet’s Quick tab, derive the mixed state from the visible parts.
 The mixed opacity color belongs to the sheet. Display percentages at full
 text opacity and keep the preview and export colors independent of it.
 Match opacity positions the thumb at the icon’s value without writing to the draft.

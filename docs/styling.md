@@ -55,42 +55,45 @@ content no longer fits, start it at the top and allow scrolling so the first
 and last items stay reachable. Opening an overlay keeps the underlying
 layout and scroll position unchanged.
 
-For [all Dark theme calibration screens](../design/ui-revamp-progress.md#calibration-spacing),
+For [all calibration screens](../design/ui-revamp-progress.md#calibration-spacing),
 add 8 px of `SpaceSmall` top padding to `Step copy` on each header instance.
 This brings the gap between the progress track and title to 18 px.
 Keep the top bar and progress track in place.
 
-All seven Dark theme calibration steps use a 22 px `lucide:arrow-left` in a
+All seven calibration steps use a 22 px `lucide:arrow-left` in a
 48 × 48 px Back trigger. Keep the arrow in place with or without Help.
 
-In Dark S6, use **Peek** with a 16 px eye icon, a 6 px gap and 12 px
+In S6, use **Peek** with a 16 px eye icon, a 6 px gap and 12 px
 side padding. Keep the 48 px height and let the width fit the label.
 Center the whole Controls section between the header and footer. At 390 × 844,
 the available region spans y = 200–748. The 317 px section spans
 y = 315.5–632.5 in S6 and behind the S7 scrim.
 
-In [Dark S7](../design/ui-revamp-progress.md#outer-area-preview), center the
+In [S7](../design/ui-revamp-progress.md#outer-area-preview), center the
 confirmed crop over the scrim. S4 and S5 show a 233 × 504 px screenshot
 with a 213 × 395 px selection at (10, 73). Clip S7 and Q6 to that selection
 with `RadiusSmall` corners. Preserve its aspect ratio and draw the green
 `Calibration / Outer` stroke outside the crop. At 390 × 844, S7 fits the
 crop and its 2.5 px stroke into 504 px of height. Omit handles and labels.
 
-In [Dark Q1–Q5](../design/ui-revamp-progress.md#button-selection), keep search
+In [Q1–Q5](../design/ui-revamp-progress.md#button-selection), keep search
 and Peek on one 48 px row with a 12 px gap. At 390 px wide, allocate 252 px
 to search and 78 px to Peek. Let search fill the remaining width as the label
 changes. In Normal Flow (`Q1`, `Q1b`, `Q2`, `Q5`), let the `Button selection`
 area fill the center region between header and footer (`16 px` `SpaceMedium`
 outer and inner gaps), wrap compact `32 px` tall `Chip / Selected button` pills
 (`8 px` horizontal padding, `5 px` inner gap, `MicroSize` `12 px` label,
-`13 px` `×`, `48 dp` expanded hit target) with `8 px` gaps, and color-code chips
-by source: cool sky blue (`Chip / Built-in surface` `#18293D`, `border`
-`#3A6496`, `accent` `#7CC0FF`, `pressed` `#213752`) for built-in Buttons and
-warm amber (`Chip / Custom surface` `#302518`, `border` `#755730`, `accent`
-`#F0C37A`, `pressed` `#3F301F`) for custom Buttons. Apply flex (`grow: 1`,
+`13 px` `×`, independent `48 dp` hit target) with `8 px` horizontal gaps,
+`8 px` vertical container padding, and `24 px` vertical row gaps (`56 dp`
+wrapped row pitch so wrapped rows keep an `8 dp` buffer between hit areas), and
+color-code chips by source: cool sky blue (`Chip / Built-in surface` `#18293D`,
+`border` `#3A6496`, `accent` `#7CC0FF`, `pressed` `#213752`) for built-in
+Buttons and warm amber (`Chip / Custom surface` `#302518`, `border` `#755730`,
+`accent` `#F0C37A`, `pressed` `#3F301F`) for custom Buttons. Apply flex (`grow: 1`,
 `overflow: hidden`) to the `Catalog list` below so it fills the remaining height
-with as many `56 px` rows as fit (7 full rows in `Q1`, 6 full rows with a soft
-`28 px` bottom scroll fade in `Q1b` at 390 × 844), with a trailing checkmark
+with as many `56 px` rows as fit (7 full rows in `Q1`, 5 full rows plus a
+peeking 6th row under a soft `28 px` bottom scroll fade in `Q1b` at 390 × 844),
+with a trailing checkmark
 only on selected rows. At 390 px, `Q1b` shows Wi-Fi, Bluetooth and the amber
 Shazam chip on the first row, then Quick Share and Mobile Data on the second. In `Q2` and behind `Q5`, render `"Add “{{label}}”"` as a
 single-line `56 px` row with no subtext. In `Q5` (`Choose Button icon` sheet),
@@ -105,7 +108,7 @@ so the shadow eases out gradually at the end of the list instead of disappearing
 abruptly. Error screens (`Q3`, `Q4`) keep their existing `14 px` vertical
 spacing while sharing the compact built-in/custom chip component.
 
-In [Dark Q6 and Q7](../design/ui-revamp-progress.md#snapping-grid), give Columns
+In [Q6 and Q7](../design/ui-revamp-progress.md#snapping-grid), give Columns
 and Rows equal widths. Use `1 - 8` with spaces around the hyphen in the
 instruction and Help text. In the 12 px gap, center five decorative `Highlight` dots
 vertically on the − and + icons. Space the centers 8 px apart. From the middle
@@ -118,7 +121,7 @@ the 2 px green stroke. Scale the dot positions with the crop.
 In the 4 × 8 example, place dot centers at each interior quarter of the
 green rectangle’s width and each interior eighth of its height.
 
-In [Dark Step 6](../design/ui-revamp-progress.md#panel-alignment), keep the
+In [Step 6](../design/ui-revamp-progress.md#panel-alignment), keep the
 step count in the toolbar. Center the panel count (13/18 semibold, Secondary)
 12 px below the image. At 390 × 844, the 213:395 crop is 406 px tall, or
 340 px with the overlap notice. Center the 2 px green stroke on the crop
@@ -131,11 +134,11 @@ For longer labels such as Spanish “Datos móviles”, reduce horizontal paddin
 to 3 px per side in the alignment and review captions when needed. Keep the
 full name visible without moving the panel edges.
 
-In [Dark R5](../design/ui-revamp-progress.md#layout-review), center the R2 crop
+In [R5](../design/ui-revamp-progress.md#layout-review), center the R2 crop
 between the instructions and footer. At 390 × 844, the 406 px crop has 71 px
 above and below it. Use the completed style for all nine panels.
 
-Dark R7 uses R4’s comparison cards with 141 × 106 px diagrams.
+R7 uses R4’s comparison cards with 141 × 106 px diagrams.
 Center the 6 px dots in the 12 px gaps between orange box outlines.
 In Too high, shift only the middle box up 6 px and use a dashed red outline.
 The 202 px row sits 20 px above Got it. Keep 48 px below the button.
@@ -144,7 +147,7 @@ At 390 × 844 the sheet is 456 px tall.
 In R4, the 220 px diagram row fills the sheet content slot. Leave 20 px before
 Got it and 48 px below it. The sheet is 474 px tall at 390 × 844.
 
-Use the legacy three-stop layout with the Dark `Control / Slider` surface.
+Use the legacy three-stop layout with the theme’s `Control / Slider` surface.
 At 342 × 90, inset the 6 px track 16 px per side. Use `Highlight` for the fill
 and 2 px thumb ring, `BorderStrong` for the remaining track, and 8 px dots
 for stops beyond the thumb. Set Low, Balanced and Strong below the track
@@ -163,7 +166,7 @@ at the left margin. Leave 20 px before the 178 px right column. Center the
 instruction or loading message (16/22, semibold) without an icon.
 At 390 × 844 the row spans y = 314–626, leaving 114 px above and below, with
 a 176 × 34 px soft radial shadow (`Soft shadow beneath the screenshot`)
-centered beneath the screenshot at (8, 626) in Dark S1–S3 so it floats above
+centered beneath the screenshot at (8, 626) in S1–S3 so it floats above
 the canvas like the carousel card in T1–T3.
 S2 keeps the example at full opacity. Center a 24 px dark-grey (`Canvas` at
 72% opacity) spinner in the disabled 56 px action in place of its label.
@@ -172,7 +175,7 @@ S3 centers the error (`Error`, 16/22 semibold) and retry guidance
 background clear. At 320 px wide, scale the full screenshot to 96 × 208 px,
 leaving 156 px for text. Allow natural wrapping for larger type.
 
-In [Dark S5](../design/ui-revamp-progress.md#outer-area-tutorial), the title
+In [S5](../design/ui-revamp-progress.md#outer-area-tutorial), the title
 and instruction each fit one line at 390 px in English. Both pairs of panels span 105 × 78 px. Align the green rectangle with
 those bounds and draw its stroke outside. Inset the red dashed rectangle
 5 px on every side and center the alert in the resulting 95 × 68 px box.
@@ -183,17 +186,25 @@ panel measures `w·s × h·s`. Center the eight equal circles at the centers
 of the 4×2 cells. Set the radius of each 4×1 Control to half its height.
 Reduce the common scale to fit smaller frames. In the Mode selection
 carousel, use `0.45·s` for the corner radius of both the 4×2 Button box
-and the 2×2 Button, including the side cards and Help backdrop. In Dark
-theme T1–T3, keep the screen lightweight: use the 1-line `Explanatory line`
+and the 2×2 Button, including the side cards and Help backdrop. In both themes on T1–T3, keep the screen lightweight: use the 1-line `Explanatory line`
 under `"Choose your target"` for the flexible-layout reminder, show only the
 target name and calibration status cue (`8 px` `SpaceSmall` gap) below the
 carousel, keep the carousel shadow aligned beneath the center card, and move
 per-target breakdowns into the redesigned `Compare targets` Help sheet (T4,
 with 1-line row summaries, a `"Recommended"` badge, a quiet separate-layout
-note, `48 dp` bottom clearance, and a dimmed backdrop aligned to T1). Light
-theme T1–T4 remain unchanged.
+note, `48 dp` bottom clearance, and a dimmed backdrop aligned to T1).
 
-For [Dark P1 (Choose background)](../design/ui-revamp-progress.md#choose-background),
+Each theme’s [Quick Panel card](../design/ui-revamp-progress.md#panel-grid)
+supplies all three cards on each target screen and the Help backdrop.
+Light uses cream details, caramel outlines and the Light `Control / Track` color.
+Scale its front uniformly for 26 px center cells and 21 px side cells.
+Keep the 140 × 248 and 104 × 208 outer frames. The master uses the
+sea photo from Customize A1 at 94% opacity. Align the sun and horizon
+inside Media player and let the water continue into the lower Buttons. Keep the crop fixed
+when switching targets. Dim inactive details and use the panel background
+to cover inactive areas. The 34 × 62 Mini keeps its solid fill for legibility.
+
+For [P1 (Choose background)](../design/ui-revamp-progress.md#choose-background),
 use the same centered `Customize` + active target header (`y = 44..92`) and
 anchored `56 px` primary footer CTA (`y = 740..796`, `48 dp` nav clearance) as
 `A1`. Align the `180 × 184` `SurfaceElevated` (`32 px` radius) photo icon tile
@@ -203,10 +214,10 @@ calibrated. Wanna recalibrate?"` link row (underlined `Highlight`, `y = 504`).
 
 For [Customize 3](../design/ui-revamp-progress.md#customize-3), use the
 390 × 844 English frames and the matching Components page.
-In Dark theme, render panel text without shadows at every scale, including
+In both themes, render panel text without shadows at every scale, including
 in Appearance samples and export tiles.
 In both tabbed editors, place the 48 px tab strip at y = 480 and Export PNGs
-at y = 740. Preserve the preview bounds across tabs. On `Dark theme`, omit the
+at y = 740. Preserve the preview bounds across tabs. In both themes, omit the
 `"Drag to pan · Pinch to zoom"` gesture hint on all Image screens (`A1`–`A6`,
 `A8`, `F3`–`F4`, `F6`–`F7`), centering `Button image intensity` at `y = 571`
 between the tab strip (`y = 528`) and compact actions (`y = 682`), and
@@ -222,7 +233,7 @@ Keep the 166 × 48 actions 10 px apart and
 Use `ConfigurationRow` and a 1 px inside `ConfigurationBorder`
 for Position and Appearance. Keep Appearance color swatches right-aligned
 against the trailing chevron regardless of whether three (`Both`: Circle, Icon,
-Label) or two (`Icon`: Circle, Icon — e.g. Dark `C3`, `C5`, `C6`, `E5`, `G6`)
+Label) or two (`Icon`: Circle, Icon — e.g. `C3`, `C5`, `C6`, `E5`, `G6`)
 swatches are visible. Keep the selector and unselected
 cards on `SurfaceElevated`. Use `ConfigurationBorder` around Show on Buttons
 and on unselected Arrangement and Light or Dark cards. Keep the 1.4 px
@@ -248,41 +259,53 @@ in place. Fit the calibrated preview as one unit. Let settings scroll on
 short screens while keeping the preview and footer accessible. In the
 Appearance sheet, keep Cancel and Confirm above the keyboard.
 
-In Dark Appearance, place Full preview in the header and center the dots below
-the sample inside a fixed preview stage (y = 180–257) so multi-row Buttons
-(E5b) keep the tabs at y = 278 and the 156 px color wheel at y = 432. In the
-390 × 844 reference, the sheet starts at y = 96. Keep the wheel, editable HEX
-field (`162 × 48` `SurfaceElevated` + `BorderStrong` + `lucide:pencil` in Quick;
-`162 × 56` with `HEX` prefix in Parts) and brightness slider aligned across modes.
-Center Quick and Parts in equal-width tabs. Show `12 × 12` live part swatches
-before Circle, Icon and Label in the Parts selector (checkerboard swatch at 0%
-in D6). In D6, dim the color picker to 45% opacity, show `"0% · Hidden"` in
+In the 390 × 844 Appearance reference, start the picker sheet at y = 72
+with Full preview in the header. Center each sample in a clipped 342 × 96 px
+stage at (24, 158). E5b uses a 96 px square with an 11.43 px label. The dots
+start at y = 264, 10 px below the stage. Keep the tabs at y = 278 and the
+156 px wheel at y = 432. Use the same Light and Dark components throughout
+Quick. Inside each card, place the circle at x = 20, semibold label at x = 52
+and selected check frame at x = 122. Reserve the check space in both states.
+If either label has less than 8 px clearance, compact both cards together.
+Use an 8 px leading inset, 6 px circle-to-label gap and 4 px trailing inset
+for the 32 px check frame. Stack the cards if larger type still needs space.
+
+Both tabs use `Appearance / HEX input` at (204, 460), 162 × 48 px with
+`SurfaceElevated`, `BorderStrong`, an unbound example color sample (independent
+of interface theme tokens), the value and `lucide:pencil`.
+Label it Icon color in Quick and name the selected part’s color in Parts.
+Keep the separate full-width keyboard editor in E1–E2.
+Center Quick and Parts in equal-width tabs. Show 12 × 12 px live part swatches
+before Circle, Icon and Label. Give dark fills such as `#2E1C45` and black
+a 1.5 px inside `Secondary` stroke. At 0% in D6, show the checkerboard,
+dim the color picker to 45% opacity, display `"0% · Hidden"` in
 `Muted` and place `"Circle hidden — raise opacity to preview color"` with
 `lucide:eye-off` in the gap above the picker (y = 409). On D7 and D7b, place
 live Circle and Label swatches beside `"Custom in Parts"` right-aligned on the
 Circle and label header row (y = 338). Place the opacity label 23 px
 below the picker and render all opacity tracks at 8 px height (`rounded = 4`)
-with a dark checkerboard pattern beneath a transparent-to-`Highlight` gradient.
+with a theme-specific checkerboard pattern beneath a transparent-to-`Highlight` gradient.
 In Quick, use Opacity for all parts. In Parts, name the
 selected part. For different values, use the 80 px
 Opacity by part group in D7 with a 48 px Match opacity target. Use `Muted`
-for the names and `Appearance / Mixed opacity` (cream-orange, `#FFDAA8`)
+for the names and `Appearance / Mixed opacity` (`#FFDAA8` in Dark, `#A64700` in Light)
 only for the three semibold percentages. See the swatch and example in
 [Foundation · Dark, section 05](../design/openpencil/foundation-dark.png).
 Keep `Highlight` on Match opacity and
 the shared slider value in D7b. Wrap pairs together and stack the action
 on narrow screens or with larger type. Keep the preview and footer fixed
 through the change to D7b. Announce the separate values before matching.
-Stack picker columns and translated header actions as needed.
+Stack the picker columns when less than 342 px is available. Allow longer
+translated header actions to move to their own row.
 Let the controls scroll.
 Keep Restore defaults above the footer, including during HEX entry; after a tap,
 swap it in place to `Appearance / Defaults restored` (`"Defaults restored · ↩ Undo"`,
-48 px tall, Dark D7c) without shifting the footer. Allow
+48 px tall, D7c) without shifting the footer. Allow
 it to wrap to two lines in Spanish at narrow widths or larger text sizes.
 Keep the part name in the
 opacity slider’s accessible label and announce the preview number and color.
 
-In Dark Position and Appearance, split the footer equally after the 12 px gap. With
+In Position and Appearance, split the footer equally after the 12 px gap. With
 24 px side margins at 390 px, each button is 165 × 56 px. For longer labels,
 reduce horizontal padding or wrap the text and grow both buttons to the same
 height. Keep both labels centered.
@@ -426,7 +449,7 @@ These colors are functional, not decorative.
 - Active Controls: purple. Active Buttons: blue. Completed panels: orange.
 - Advanced outer/grid confirmation: green outline.
 - Snap/grid dots: low-opacity white.
-- In Dark Q7, use two equal cards with the same Quick Panel crop. Center four
+- In Q7, use two equal cards with the same Quick Panel crop. Center four
   orange vertical guides and eight blue horizontal guides on the grid spaces
   in their respective cards. Number columns across the top and rows down the left.
 - Supported panel overlays should stay translucent so the screenshot/image is

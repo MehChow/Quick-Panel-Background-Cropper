@@ -33,6 +33,6 @@ Not intended for Samsung DeX, external displays, non-Samsung Android devices, or
 
 - [Privacy Policy](docs/index.html)
 - [Project & Developer Documentation](docs/README.md)
-- [Dark and Caramel cream design galleries](design/ui-revamp-progress.md) with Foundation and Components pages for each theme
-- [Customize 3 design preview](design/ui-revamp-progress.md#customize-3) (tab icons, identifier choices, configuration rows, secondary buttons, Export PNGs, [Dark Position sheet](design/openpencil/position-dark.png), and the Quick and Parts tabs in Dark Appearance with a color wheel and [mixed opacity preview](design/openpencil/appearance-mixed-dark.png))
-- [Panel sizes, carousel corners and design components](design/ui-revamp-progress.md#panel-grid)
+- [Dark and Caramel cream design galleries](design/ui-revamp-progress.md) with 89 screens, Foundation and Components per theme
+- [Customize 3 design preview](design/ui-revamp-progress.md#customize-3) (tab icons, identifier choices, configuration rows, secondary buttons, Export PNGs, [Position sheet](design/openpencil/position-dark.png), and the Appearance tabs in both themes with a shared [HEX field](design/openpencil/appearance-custom-dark.png) and [mixed opacity preview](design/openpencil/appearance-mixed-dark.png))
+- [Panel sizes, Dark and Light target previews and carousel corners](design/ui-revamp-progress.md#panel-grid)

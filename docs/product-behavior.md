@@ -30,14 +30,14 @@ geometry but do not participate in validation or export. Combined requires at
 least one Control and one Button. Each of the four paths stores calibration
 independently.
 
-The [Dark theme calibration header](../design/ui-revamp-progress.md#calibration-target)
+The [shared calibration header](../design/ui-revamp-progress.md#calibration-target)
 shows the selected target above the step count throughout calibration.
 The target stays the same while selecting Controls or Buttons, aligning
 individual panels, reviewing the layout and recalibrating.
 The [Back arrow](../design/ui-revamp-progress.md#calibration-navigation)
 stays at the top left from import through layout review.
 
-In Dark S6, **Peek** opens the [outer area preview](../design/ui-revamp-progress.md#outer-area-preview).
+In S6, **Peek** opens the [outer area preview](../design/ui-revamp-progress.md#outer-area-preview).
 The centered Controls section stays in place behind the dimming layer,
 including the heading, Peek button, switches and explanatory note.
 The preview shows only the green rectangle drawn in S4 and the screenshot
@@ -51,20 +51,20 @@ the disabled Choose screenshot label. If import fails, the right column explains
 the error and suggests another screenshot from Gallery. Choose screenshot
 becomes available again.
 
-The [Dark S5 tutorial](../design/ui-revamp-progress.md#outer-area-tutorial)
+The [S5 tutorial](../design/ui-revamp-progress.md#outer-area-tutorial)
 shows how to fit the crop box to the outermost panel edges without
 leaving gaps or clipping panels.
 
 Advanced grids are required, with independent per-target row/column counts
 between 1 and 8. Grid counts are edited in the dedicated grid step.
-The [Dark Q6 design](../design/ui-revamp-progress.md#snapping-grid) exposes
+The [Q6 design](../design/ui-revamp-progress.md#snapping-grid) exposes
 both counts together. The grid covers the same crop as Peek.
 In the 4 × 8 example only Rows + is disabled.
 Help opens Q7 over the same grid. It uses small Buttons to count spaces
 across and down (1 - 8 each). The two examples show how Wi-Fi spans two
 columns and the Button box spans two rows.
 
-In [Dark Step 6](../design/ui-revamp-progress.md#panel-alignment), Back and
+In [Step 6](../design/ui-revamp-progress.md#panel-alignment), Back and
 Next move through the selected panels one at a time. Show the active box on
 the confirmed crop and the panel count below it. Keep earlier panels visible
 as fixed, labeled orange rectangles. Only the active panel has resize handles.
@@ -88,14 +88,14 @@ icon IDs are defined in `src/features/quick-panel/model/button-labels.ts`.
 Selection order determines calibration and export order; at least one Button
 is required for either Button-containing target.
 
-In [Dark Q1–Q5](../design/ui-revamp-progress.md#button-selection) (including
+In [Q1–Q5](../design/ui-revamp-progress.md#button-selection) (including
 `Q1b`), **Peek** beside search shows the confirmed outer area. Select a catalog
 row to add its Button. Selected rows show a checkmark. Tap a selected row or its
 chip’s × to remove it. Chips stay in selection order, cannot be dragged, and use
 distinct colors for built-in (blue) vs. custom (amber) Buttons. In the gallery,
 Q1b shows Wi-Fi, Bluetooth, custom Shazam, Quick Share and Mobile Data.
 Together with the four S6 Controls, they give nine panels for alignment and
-[review](../design/ui-revamp-progress.md#layout-review). Dark R5 keeps the R2
+[review](../design/ui-revamp-progress.md#layout-review). R5 keeps the R2
 crop and shows all nine panels in orange once Mobile Data is confirmed.
 R7 Help shows how to check that grid dots are fully visible and centered
 between orange panel boxes. It illustrates how to correct a box that sits too high.
@@ -131,7 +131,7 @@ The image editor places two text-only secondary actions, Change photo and
 Reset fit, directly above the primary Export PNGs button.
 Identifiers opens Position and Appearance as separate sheets. Position
 previews changes until Confirm. Cancel, Back or dismissal discards them.
-In Dark theme, both sheets give Cancel and Confirm equal width.
+In both themes, both sheets give Cancel and Confirm equal width.
 With Both selected, Position offers Together or Apart on wide Buttons. Apart replaces horizontal
 position with symmetric side padding. Vertical position remains independent.
 Icons and labels scale with the grid cell and stay the same size when
@@ -141,17 +141,19 @@ Fixed layouts omit Position. None hides both rows. Controls only skips the tabs.
 In the revamp’s Appearance row on Identifiers, circular swatches preview the
 active colors from left to right — Circle (icon background), Icon (glyph), and
 Label (text) in Both, or Circle and Icon right-aligned in Icon-only mode.
-In Dark Appearance, both tabs keep fixed preview bounds (including multi-row
-Buttons in E5b) and use a wheel, brightness slider, editable HEX field and
-checkerboard-backed opacity track.
+In Appearance, both tabs keep fixed preview bounds (including multi-row
+Buttons in E5b). Both tabs use the same wheel, brightness slider, pencil-marked
+HEX field and checkerboard-backed opacity track. Switching tabs keeps the
+field in place and updates its label to identify the color being edited.
 **Quick** offers Light and Dark neutrals, icon color (tapping the HEX field
 opens HEX entry directly) and shared opacity. When Parts sets custom circle or
 label colors, Quick shows a **Custom in Parts** swatch cue beside Circle and
 label so both unselected presets are explained.
 In **Parts**, users edit Circle, Icon and Label independently from a swatch-badged
-selector. The selected part has a HEX field and its own opacity slider; at 0%
-opacity, color controls dim with an inline hidden-part hint.
-When values differ, Quick shows a cream-orange percentage beside each
+selector. Dark colors have a stronger outline on either segment background.
+Each part has its own opacity slider. At 0% opacity, color controls dim
+with an inline hidden-part hint.
+When values differ, Quick shows a percentage in the theme’s mixed opacity color beside each
 visible part’s name. Match opacity opens the shared slider without changing
 the preview. Back exits matching.
 Adjusting the slider sets one value for all shown parts. Undo restores the
@@ -191,10 +193,11 @@ Result shows successful exports and supports opening Good Lock for manual use.
 
 The [OpenPencil panel grid](../design/ui-revamp-progress.md#panel-grid)
 uses a 4×2 Button box and three 4×1 Controls for default illustrations.
-Dark theme mockups show panel labels without text shadows.
+Both galleries show panel labels without text shadows.
 The Mode selection cards scale the corners with each cell so the eight
-circles stay clear of the edges. Users calibrate against their actual screenshot.
-In Dark theme `2. Choose target` (T1–T3), the header subtitle clarifies that the
+circles stay clear of the edges. In both themes, T1–T4 show the sunset on the panels
+included in each target. Users calibrate against their actual screenshot.
+In each gallery’s `2. Choose target` (T1–T3), the header subtitle clarifies that the
 cards show panel types rather than fixed layouts (`"Cards show panels — any layout works."`)
 while moving per-target panel descriptions into the `Compare targets` Help sheet (T4)
 to keep the main carousel concise and avoid duplicate copy.

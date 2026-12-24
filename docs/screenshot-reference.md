@@ -3,8 +3,9 @@
 Use this workflow to review app UI changes on the paired Samsung Galaxy S25+. Keep the existing flow images as approved references pending review. This workflow never promotes a baseline or writes to `flow/`.
 
 The [Customize 3 frames](../design/ui-revamp-progress.md#customize-3)
-use matching A–G codes in Dark theme (grouped under Normal Flow / Error UIs by
-target mode) and Light theme (rows A–G), with D7b, D7c and E5b only in Dark (Dark omits E3/E3b because Restore defaults directly resets the current page’s draft settings with in-place Undo). Use A1 for the secondary button
+use matching A–G codes under Normal Flow and Error UIs in both themes.
+D7b, D7c and E5b are in Buttons only. Restore defaults uses inline Undo
+instead of E3 or E3b. Use A1 for the secondary button
 contrast and equal gaps between the three image actions.
 A3 and A4 keep the star with label lines
 and the same identifier sizes at different image intensities. A5 shows
@@ -16,22 +17,24 @@ Compare [Dark B2](../design/openpencil/position-dark.png) with
 [Dark C1](../design/openpencil/position-two-sliders-dark.png) for equal footer
 buttons with one and two Position sliders. Rows D–E cover the
 Appearance sheet and Full preview. Compare [Quick (Dark)](../design/openpencil/appearance-basic-dark.png)
-and [Parts (Dark)](../design/openpencil/appearance-custom-dark.png) for editable
-HEX, part selector swatches and checkerboard opacity sliders below the wheel.
+and [Parts (Dark)](../design/openpencil/appearance-custom-dark.png) for matching
+48 px pencil fields, outlined dark swatches and checkerboard opacity tracks.
 Compare [D6](../design/openpencil/appearance-transparent-dark.png) for 0% hidden-part
-feedback, [E5b](../design/openpencil/appearance-multirow-dark.png) for fixed
-multi-row preview bounds, [D7c](../design/openpencil/appearance-restored-dark.png)
-for inline Restore defaults Undo, and
+feedback, [E5b](../design/openpencil/appearance-multirow-dark.png) for the
+96 px tile and 10 px gap above the dots, [D7c](../design/openpencil/appearance-restored-dark.png)
+for D2’s preset cards with inline Restore defaults Undo, and
 [D7](../design/openpencil/appearance-mixed-dark.png) with
 [D7b](../design/openpencil/appearance-matched-dark.png) for the Custom in Parts
-header cue and the change from three cream-orange values to one lavender slider
+header cue and the change from three mixed percentages to one highlighted slider
 value with Undo. Check the same 50/50 footer split across all examples. Use existing [capture IDs](../screenshots/inventory.ts)
 for the released app. The new design rows have no device capture IDs.
 Use the [grid proportions](../design/ui-revamp-progress.md#panel-grid) for
 illustrations, including the corners on the center and side cards in
-Mode selection. Preserve the dimensions of device screenshots.
+Mode selection. Compare the [Dark and Light target examples](../design/ui-revamp-progress.md#panel-grid)
+with the sunset on selected panels, including the dimmed Help backdrop.
+Preserve the dimensions of device screenshots.
 
-Use the [Dark Q6 and Q7 exports](../design/ui-revamp-progress.md#snapping-grid)
+Use the [Q6 and Q7 exports](../design/ui-revamp-progress.md#snapping-grid)
 to compare the `1 - 8` text, 4 × 8 grid over the S7 crop, five-dot divider
 and Help backdrop. Check the four orange column guides and eight blue
 row guides on the two Q7 crops.
@@ -97,29 +100,29 @@ Open `.screenshot-results/<run>/<locale>/index.html` offline. Search by screen n
 - The validator checks the current inventory, every rendered ID and unique token, locale, route, store step, requested seeds, image hash, missing files, gallery data and JavaScript syntax. Use `--partial` for subsets. Use `--repeat` only for two independent runs of the same source and selection. It checks separate tokens and exact transform equality and lists differences in `validation.json`. For a UI change, omit `--repeat` and inspect the comparison manually. Validation does not approve visual changes.
 - Look at changed and subtle frames. Android spinners, the pulsing export skeleton, text cursor, image decoding and one-pixel layout rounding can vary. Check duplicate groups too. Recalibrate ends at the same import UI, some target-specific screens share the same view, four Controls results can fit without scrolling, and some disabled actions change behavior without changing color. A matching screenshot alone does not prove behavior.
 
-For the [Dark theme calibration design](../design/ui-revamp-progress.md#calibration-target),
+For the [calibration design in both themes](../design/ui-revamp-progress.md#calibration-target),
 compare the target above the counter with mode selection at each step.
 Check it again on re-entry and after changing targets.
 Compare the top-left arrow against S1 across rows S, Q and R. Include
-Q1b, error states and dimmed headers behind sheets and dialogs. Check the eye icon and **Peek** label in Dark S6.
+Q1b, error states and dimmed headers behind sheets and dialogs. Check the eye icon and **Peek** label in S6.
 Compare the heading, toggle rows and note with their dimmed counterparts
 in S7. Check for movement when the preview appears.
-In Dark S7, check that the green outline frames only S4’s selected content.
+In S7, check that the green outline frames only S4’s selected content.
 Verify the lower edges of Shazam and Mobile Data. Check for any added labels, panel boxes or dialog chrome.
 
-For [Dark Q1–Q5](../design/ui-revamp-progress.md#button-selection), compare
+For [Q1–Q5](../design/ui-revamp-progress.md#button-selection), compare
 the search and Peek row, chip order and catalog checks across states. Include
 the Q2 keyboard and the dimmed background of the Q5 icon picker. Check
 that the music icon selected for Shazam matches its amber chip in Q1b.
 
-In [Dark Step 6](../design/ui-revamp-progress.md#panel-alignment), compare
+In [Step 6](../design/ui-revamp-progress.md#panel-alignment), compare
 Button box, Brightness and Mobile Data at 1, 2 and 9 of 9. Count zero, one and
 eight confirmed orange rectangles respectively. Compare their labels and
 tints with `combined-adjust-brightness` and `combined-adjust-mobile-data`.
 Check that snapped outer sides lie on the green boundary. Check the count below the image and the three-stop slider
 against legacy `combined-adjust-buttonBox`. Match the green outline to Q6.
 Compare [R4](../design/openpencil/alignment-help-dark.png) with R1b behind the sheet.
-In [Dark Step 7](../design/ui-revamp-progress.md#layout-review), match R5 and R6 to R2’s confirmed outer-area crop (green guide area only).
+In [Step 7](../design/ui-revamp-progress.md#layout-review), match R5 and R6 to R2’s confirmed outer-area crop (green guide area only).
 Check all nine orange boxes in R5, including Mobile Data without handles.
 In [R6](../design/openpencil/review-bounds-dark.png), check that the eight valid boxes match R5 while the dashed Media player box extends past the right edge of the green guide. In [R7](../design/openpencil/review-help-dark.png),
 check that both rows of dots are centered in the gaps in Aligned.

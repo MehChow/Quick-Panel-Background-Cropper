@@ -5,31 +5,31 @@ representative tests. Feature paths below are relative to
 `src/features/quick-panel`; test links resolve from this document.
 
 Use the [screen index](../design/ui-revamp-progress.md) for Dark theme and
-Light theme. Each has its own Foundation and Components pages.
+Light theme. Each has 89 screens and its own Foundation and Components pages.
 See [calibration navigation](../design/ui-revamp-progress.md#calibration-navigation)
-for the Back header in all seven Dark theme steps.
-Both variants in Components · Dark use the [Target property](../design/ui-revamp-progress.md#calibration-target)
+for the Back header in all seven steps.
+Both variants in each component library use the [Target property](../design/ui-revamp-progress.md#calibration-target)
 of `Navigation / Calibration header`. Match the selected card in T1–T3.
 See [shared layout](styling.md#shared-layout) for the screenshot, centered text,
 S2 button spinner and S3 retry prompt.
 S4 opens [Get the best crop](../design/ui-revamp-progress.md#outer-area-tutorial)
-in Dark theme S5. The examples live in the bottom sheet content slot.
-**Peek** in S6 opens the [Dark S7 outer area preview](../design/ui-revamp-progress.md#outer-area-preview)
+on S5 in both themes. The examples live in the bottom sheet content slot.
+**Peek** in S6 opens the [S7 outer area preview](../design/ui-revamp-progress.md#outer-area-preview)
 cropped to the [bounds confirmed in S4](styling.md#shared-layout).
 Use S6 as the reference for vertical centering and the full S7 backdrop.
 
-[Dark Q1–Q5](../design/ui-revamp-progress.md#button-selection) use the
+[Q1–Q5](../design/ui-revamp-progress.md#button-selection) use the
 `Control / Search input`, `Chip / Selected button` and `Control / Button catalog row`
-examples in Components · Dark. Q2 searches for Shazam. Q5 selects Music for
+examples in each component library. Q2 searches for Shazam. Q5 selects Music for
 the custom chip in Q1b alongside four built-in Buttons.
-[Dark Q6 and Q7](../design/ui-revamp-progress.md#snapping-grid) use
+[Q6 and Q7](../design/ui-revamp-progress.md#snapping-grid) use
 the circular − and + controls from `Control / Compact stepper` in Section 07
-of Components · Dark and the standard `Action / Footer pair` from Section 06.
-The grid fills the S7 crop. The header and Help sheet both show `1 - 8`.
+of each Components page and the standard `Action / Footer pair` from Section 06.
+The grid fills the S7 crop. The header and Help sheet both show the range from 1 to 8.
 Q7’s content slot shows two copies of the same crop with numbered guides.
 Columns uses `Limit=None` at 4 and Rows uses `Limit=Maximum` at 8.
 
-For [Dark Step 6](../design/ui-revamp-progress.md#panel-alignment), compare R1, R1b
+For [Step 6](../design/ui-revamp-progress.md#panel-alignment), compare R1, R1b
 and R2 for confirmed boxes over the Q6 crop. R2 ends on Mobile Data, panel 9 of 9. Check outer edges against
 [createSnapAxis](../src/features/quick-panel/calibration/advanced/advanced-snap-axis.ts)
 and confirmed labels against
@@ -38,7 +38,7 @@ Compare the slider with
 [AdvancedSnapSensitivityControl](../src/features/quick-panel/calibration/advanced/components/AdvancedSnapSensitivityControl.tsx).
 R3 covers overlap. R4 and R8 use the
 second panel behind their overlays.
-Compare [Dark R5](../design/ui-revamp-progress.md#layout-review) with R2 for
+Compare [R5](../design/ui-revamp-progress.md#layout-review) with R2 for
 the same crop and the change from active to confirmed Mobile Data.
 [Dark R7](../design/openpencil/review-help-dark.png) shows the grid dot spacing examples for
 [PanelReviewHelpSheet](../src/features/quick-panel/shared/PanelReviewHelpSheet.tsx).
@@ -51,26 +51,31 @@ Each theme’s Action set owns the [secondary button colors](styling.md#shared-l
 See A3 (Both), A5 (Icon) and A6 (None) for the Identifiers tab icon and A7, C5 and C4 for its
 matching Show on Buttons choices. Find the selector, Position row and
 Arrangement components on the matching Components page. Section 10
-uses a Position instance. Appearance and Light or Dark are individual frames that share the [configuration colors](styling.md#shared-layout).
+uses a Position instance. The Appearance row and preset cards share the
+[configuration colors](styling.md#shared-layout). On each Components page,
+`Appearance · Presets and HEX` contains the Light and Dark card states,
+the shared picker field and a part selector example.
 Find the shared wheel, Restore defaults and Defaults restored (Undo) actions in
-`Appearance · Color and defaults` on Components · Dark. Compare D1 (Quick, with
+`Appearance · Color and defaults` on each Components page. Compare D1 (Quick, with
 editable HEX and checkerboard opacity track) and D3–D6 (Parts, with part color
 swatches and D6’s 0% hidden-part cue) for the wheel and slider layout,
-and G2–G4 for saved hue and brightness. Find E5b (2×2 multi-row preview), D7c
+and G2–G4 for saved hue and brightness. Find E5b (96 px square preview), D7c
 (Defaults restored with inline Undo) and D7b (matched opacity) on the draft row
 below D5–D7. The `Appearance / Opacity by part` component in
-`Appearance · Opacity` on Components · Dark uses `Muted` for D7’s labels
+`Appearance · Opacity` on each Components page uses `Muted` for D7’s labels
 and `Appearance / Mixed opacity` for the percentages, and uses checkerboard
 tracks on the pending and matched sliders. Find the swatch in
 [Foundation · Dark, section 05](../design/openpencil/foundation-dark.png). Compare
 the paired footer actions in B2, C1, D1 and E1 against the [equal width rule](styling.md#shared-layout).
 Compare A3–A5, A7 and C1 with the [icon and label sizing rules](../src/features/quick-panel/model/button-identifier-layout.ts).
-For shadow-free Dark panel labels, check the text layers in Customize 3
-and the Button export example in Components · Dark.
+For shadow-free panel labels, check the text layers in Customize 3
+and the Button export example in each component library.
 Find the [panel components](../design/ui-revamp-progress.md#panel-grid)
-in Section 10 of each Components page. The Mode selection carousel
-uses these individual instances. Compare their corners with the front
-of `Quick Panel card`.
+in Section 10 of each Components page. Edit `Quick Panel card` on the matching
+Components page to update all 12 T1–T4 carousel cards for that theme.
+Both masters use the sea photo from Customize A1. Inspect `Control / Photo cover`
+and `Button / Photo cover` in `Quick Panel targets` for Dark or
+`Quick Panel targets · Light` for Light.
 
 | Common task | Implementation owner | Contracts and representative tests |
 | --- | --- | --- |

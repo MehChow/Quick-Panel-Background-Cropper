@@ -6,8 +6,8 @@ and jest.setup.ts for shared native/environment mocks.
 
 ## Routine checks
 
-Compare matching screen codes in Dark theme and Light theme. Across all seven
-Dark theme calibration steps, check that the Back arrow stays aligned as Help
+Compare all 89 matching codes in Dark theme and Light theme. Across all seven
+calibration steps, check that the Back arrow stays aligned as Help
 appears and disappears. Include error states and dimmed headers.
 Check [vertical centering](styling.md#shared-layout) at short and tall heights
 and with larger text in all three languages. Verify scrolling when space runs out.
@@ -17,16 +17,20 @@ selection in S4. Verify that the last row is intact and no screenshot pixels
 appear outside the outline. Changing Control selections must leave it intact.
 Verify that the same photo, crop and identifier settings produce matching
 exported artwork.
-In Dark theme S1–S7, Q1–Q7 and R1–R8, measure the [title gap](styling.md#shared-layout)
+In both themes on S1–S7, Q1–Q7 and R1–R8, measure the [title gap](styling.md#shared-layout)
 from the bottom of the progress track. Check that the 18 px gap leaves
 the footer and calibration overlays aligned. Check all three target names
 with and without Help at narrow widths in English, Traditional Chinese and
-Spanish. Keep the Dark alignment count below the crop when the title wraps.
-In [Dark Q1–Q5](../design/ui-revamp-progress.md#button-selection), check the
+Spanish. At 320 px and 1.3× text, check that “Controles + Botones” and
+“Empezar a personalizar” can wrap or use additional width. In an OpenPencil
+text measurement they needed 179 and 233 px respectively, exceeding the
+176 and 204 px available with fixed side reservations. Verify on device.
+Keep the alignment count below the crop when the title wraps.
+In [Q1–Q5](../design/ui-revamp-progress.md#button-selection), check the
 search row at 320 and 390 px in all three languages. Verify that Peek stays
 beside search, chips wrap in selection order and Q2 clears the keyboard.
 Compare Q1 and Q3 for selected and unselected row endings.
-For [Dark Q6](../design/ui-revamp-progress.md#snapping-grid), check both labels
+For [Q6](../design/ui-revamp-progress.md#snapping-grid), check both labels
 at 320, 390 and 430 px in all three languages. Verify four 34 px circles inside 48 × 48 dp targets,
 independent limits at 1 and 8, and matching preview geometry behind Q7.
 Check that `1 - 8` stays together in the English instruction and Help text.
@@ -35,7 +39,7 @@ crop. Wi-Fi spans columns 1 and 2. The Button box spans rows 2 and 3.
 Match the crop to S7 and check that the 4 × 8 example has seven rows of
 three dots inside the outline.
 The five divider dots should stay centered between the two steppers at each width.
-For [Dark Step 6](../design/ui-revamp-progress.md#panel-alignment), compare R1,
+For [Step 6](../design/ui-revamp-progress.md#panel-alignment), compare R1,
 R1b and R2. Check one active box and zero, one and eight labeled orange
 rectangles respectively. Verify identical coordinates for the snapped outer
 sides, handle centers and green guide. Preserve the interior gaps. Check R3
@@ -50,7 +54,7 @@ top edge crosses the upper three dots.
 Check longer names and larger text in all three languages.
 For [Customize 3](../design/ui-revamp-progress.md#customize-3), compare
 A3 and A4 for identical icons, labels and tab symbols at different intensities.
-In Dark theme, check that panel text stays shadow-free in both previews,
+In both themes, check that panel text stays shadow-free in both previews,
 behind sheets and in the export tile example.
 Match A3 to Both in A7, A5 to Icon in C5 and A6 to None in C4.
 Check that A5 has three centered icons, no labels and the same crop as A3.
@@ -69,17 +73,19 @@ Verify that any small-text findings are
 confined to the scaled artwork. In C1,
 check that the tall and wide Buttons use equal glyphs and circles. Check
 B2–B7 for position restoration and long-label limits. Verify equal button
-widths and centered labels in all 11 Dark Position footers, including
+widths and centered labels in all 11 Position footers, including
 C1–C3, C6 and G7. C covers grid-dependent
 controls. D–E cover mixed opacity, HEX validation and draft recovery.
-In Dark D1–D7, check that Quick and Parts stay centered, Quick HEX opens HEX
-entry, Parts segments display live part color swatches, opacity sliders render
+In D1–D7, check that Quick and Parts stay centered and that the same
+48 px pencil field opens HEX entry from either tab. Compare D2 and D7c for
+identical preset geometry and label weight. Check that the dark Icon swatch
+stays visible in D3 and D4 and black stays visible in G4. Verify sliders render
 the checkerboard transparency track, and switching tabs retains the exact icon
 color. In D6, check the dimmed color picker, `"0% · Hidden"` readout and inline
-hidden-part hint. In E5b, verify a 2×2 Button fits fixed preview bounds without
-shifting the tabs or wheel. In D7 and D7b, check the **Custom in Parts** swatch
+hidden-part hint. In E5b, verify the 2×2 Button fills the 96 px stage with 10 px
+above the dots and the tabs and wheel stay fixed. In D7 and D7b, check the **Custom in Parts** swatch
 cue on the Circle and label header row, plus Circle 82%, Icon 100% and Label 95%.
-Check contrast for the gray names and cream-orange percentages. Match opacity
+Check contrast for the muted names and mixed opacity percentages. Match opacity
 and Back must preserve all three. Set 70% in D7b, then Undo and verify the
 original values. Test keyboard and accessibility adjustments as well as drag.
 Check that the photo, colors and hidden label remain unchanged. Check that the active dot follows the preview arrows. Verify
@@ -97,6 +103,9 @@ width, height and radius. Confirm the Button box has twice their height
 and equal center spacing along both axes. Verify mixed Button spans against
 the same cell size. For Mode selection, divide the 4×2 and 2×2 corner
 radii by the cell size after reopening the file. Both should give 0.45.
+On a copy, change each theme’s `Quick Panel card` image in turn. Verify
+that all 12 T1–T4 cards in that theme update and the other theme stays unchanged. The photo should appear on four Controls, five Buttons or all
+nine panels according to the target. Compare the Help backdrop with T1.
 
 For visual review on the paired S25+, follow the [screenshot runbook](screenshot-reference.md).
 Use `npm run screenshots:test` for the host-side checks without a phone.

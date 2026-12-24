@@ -10,6 +10,10 @@ and sections 06–10. Each theme has its own pair. The component inventory
 and tasks below describe the starting point of the earlier pass.
 The current [Foundation · Dark](openpencil/foundation-dark.png) board
 is 1440 × 1734 and includes the mixed opacity swatch in section 05.
+The [Dark](openpencil/quick-panel-card-dark.png) and
+[Light](openpencil/quick-panel-card-light.png) Quick Panel cards each
+supply the center and side cards on their theme’s T1–T4 screens. Selected panels show
+the sunset from Customize A1. The Mini in Help keeps its solid highlights.
 
 ## Goal
 

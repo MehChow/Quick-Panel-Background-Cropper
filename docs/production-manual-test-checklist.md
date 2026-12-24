@@ -34,7 +34,7 @@ import through Result and QuickStar. Repeat entry using saved calibration.
 - [ ] Controls: disable missing panels; edit only enabled panels in guided order.
 - [ ] Buttons: search localized/canonical labels, choose built-in and custom
   labels, use both preset and generic icon tabs, and preserve selection order.
-- [ ] In [Dark Q1–Q5](../design/ui-revamp-progress.md#button-selection), open
+- [ ] In [Q1–Q5](../design/ui-revamp-progress.md#button-selection), open
   Peek beside search. Check that only selected rows have checkmarks and
   that removing a chip preserves the order of the remaining Buttons.
   Check the empty, duplicate and custom Button paths with the keyboard open.
@@ -42,11 +42,13 @@ import through Result and QuickStar. Repeat entry using saved calibration.
   maintain one continuous background across both families.
 - [ ] Each path retains independent calibration and Advanced grid counts.
 - [ ] Reimport/recalibrate, back navigation and leave confirmation work.
-- [ ] In the [Dark theme revamp](../design/ui-revamp-progress.md#calibration-target),
+- [ ] In [both themes](../design/ui-revamp-progress.md#calibration-target),
   follow each target from mode selection through review and recalibration.
   Verify the name above the counter, including during panel alignment.
+- [ ] In both revamp themes, check that only selected panels show the sunset
+  on center and side cards. Open Help and compare its backdrop with T1.
 - [ ] Check the top-left Back arrow from import through layout review.
-- [ ] Check that the Dark S6 Controls section sits midway between header and
+- [ ] Check that the S6 Controls section sits midway between header and
   footer. Tap **Peek** and verify that the full section stays in place behind S7.
 - [ ] Check that S7 shows only S4’s selected area and green outline.
   Verify that both bottom panels are fully visible. Tap the image, tap outside it and try Android Back
@@ -59,25 +61,25 @@ import through Result and QuickStar. Repeat entry using saved calibration.
 ## Calibration and gestures
 
 - [ ] In [Get the best crop](../design/ui-revamp-progress.md#outer-area-tutorial)
-  (Dark S5), verify the green box fits exactly and the dashed red box clips the panels.
+  (S5), verify the green box fits exactly and the dashed red box clips the panels.
 
-- [ ] In the Dark theme revamp, check the [title gap](styling.md#shared-layout)
+- [ ] In both themes, check the [title gap](styling.md#shared-layout)
   at each step. Verify that keyboard and overlap states leave actions reachable.
 
 - [ ] Grid axes accept 1 through 8, including single-row/column layouts.
-      For the [Dark Q6 design](../design/ui-revamp-progress.md#snapping-grid),
+      For the [Q6 design](../design/ui-revamp-progress.md#snapping-grid),
       match the crop to S7 and check that Q6 and Q7 both show `1 - 8`.
       Check Q7’s numbered guides against Wi-Fi in columns 1 and 2 and
       the Button box in rows 2 and 3.
       Check that each circular control responds across its full 48 × 48 dp target
       and that only Rows + is disabled at 4 columns and 8 rows.
-- [ ] In [Dark Step 6](../design/ui-revamp-progress.md#panel-alignment), select
+- [ ] In [Step 6](../design/ui-revamp-progress.md#panel-alignment), select
       the four S6 Controls and five Q1b Buttons, including custom Shazam.
       Verify zero, one and eight confirmed
       orange boxes at panels 1, 2 and 9. Check that outer handle centers
       land on the green boundary. Trigger and clear an overlap. Earlier
       boxes must stay visible. Check the slider thumb and label at all three stops.
-- [ ] Advance to [Dark R5](../design/ui-revamp-progress.md#layout-review).
+- [ ] Advance to [R5](../design/ui-revamp-progress.md#layout-review).
       Check that the same crop shows nine orange boxes with no handles or
       green status card.
 - [ ] Open Step 7 Help. Check that Aligned shows two centered rows of dots
@@ -134,21 +136,23 @@ import through Result and QuickStar. Repeat entry using saved calibration.
   and multi-cell Buttons. None disables irrelevant appearance controls.
 - [ ] Buttons-only and Combined share identifiers but keep separate intensity.
 - [ ] Appearance Confirm persists; Cancel/backdrop/Back discards the draft.
-- [ ] In the Dark Appearance sheet, open Quick and adjust the icon with the wheel,
-  editable HEX field and brightness slider. Check the same color and part color
-  swatches in Parts, the checkerboard track and part name on each opacity slider,
-  fixed preview bounds on multi-row Buttons, and hidden-part feedback at 0% opacity.
+- [ ] In the Appearance sheet, open Quick and adjust the icon with the wheel,
+  editable HEX field and brightness slider. Switch to Parts and verify that the
+  pencil field stays put and the icon color is unchanged. Check dark swatches
+  on both segment backgrounds, the checkerboard track, part names and 0% feedback.
+  Verify multi-row labels are readable and the tile clears the preview dots.
 - [ ] Return to Quick with custom part colors and different opacities. Verify
-  the **Custom in Parts** swatch cue beside Circle and label, and that each gray
-  part name stays next to its cream-orange percentage. Check Match opacity and Back
+  the **Custom in Parts** swatch cue beside Circle and label, and that each muted
+  part name stays next to its highlighted percentage. Check Match opacity and Back
   without adjusting the slider. Match all parts at 70%, then Undo and verify
   each original value. Check that only Confirm saves the result.
-- [ ] Check equal button widths and complete labels in Dark Position with one
-  and two sliders and in Dark Appearance while editing and entering HEX.
+- [ ] Check equal button widths and complete labels in Position with one
+  and two sliders and in Appearance while editing and entering HEX.
 - [ ] Tap Restore defaults in Quick and in Parts. Verify that Quick directly
   restores all visible parts in the draft and Parts directly restores only the
   selected part, swapping in place to `"Defaults restored · Undo"` so an
-  accidental reset can be undone. Verify Cancel discards the draft and Confirm
+  accidental reset can be undone. Check that the preset circles, labels and
+  check mark keep their positions and label weights. Verify Cancel discards the draft and Confirm
   saves only the intended appearance changes.
 - [ ] Full-layout preview returns to the same hue/brightness/alpha and tab,
   including hue at zero brightness. Android Back first closes full preview.

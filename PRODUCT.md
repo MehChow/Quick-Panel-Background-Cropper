@@ -34,13 +34,13 @@ Unlike generic photo croppers or manual image editors that force users to measur
   - **Buttons only:** one or more manually chosen built-in (32 labels) or custom Buttons (with preset or 28 generic icons).
   - **Controls + Buttons** (unified naming): requires at least one Control and one Button sharing one calibrated outer area, grid, coordinate system, and image transform.
   - Each target persists calibration independently. Preserve existing storage keys and compatibility parsers to migrate returning users safely, and warn before any newly necessary reset.
-  - The [Dark theme calibration header](design/ui-revamp-progress.md#calibration-target) keeps the chosen target above the step count from screenshot import through review.
+  - The [shared calibration header](design/ui-revamp-progress.md#calibration-target) keeps the chosen target above the step count from screenshot import through review.
     The [Back arrow](design/ui-revamp-progress.md#calibration-navigation) stays visible from import through layout review.
-  - **Peek** on Select Controls opens the [Dark S7 preview](design/ui-revamp-progress.md#outer-area-preview) over the unchanged S6 layout. The preview shows only the green outline and the area inside it. Individual Control positions are determined during alignment.
+  - **Peek** on Select Controls opens the [S7 preview](design/ui-revamp-progress.md#outer-area-preview) over the unchanged S6 layout. The preview shows only the green outline and the area inside it. Individual Control positions are determined during alignment.
   - [Select Buttons](design/ui-revamp-progress.md#button-selection) places **Peek** next to search. Chips follow selection order, which determines export order. Drag reordering is unavailable.
-  - [Set snapping grid](design/ui-revamp-progress.md#snapping-grid) in Dark theme shows 4 columns and 8 rows over the same crop as Peek. Help uses numbered examples to count spaces across and down (1 - 8 each). Each count has separate − and + controls above Back and Next.
-  - [Dark Step 6](design/ui-revamp-progress.md#panel-alignment) keeps confirmed panels visible in orange while the current panel is adjusted. Outer edges snap directly to the green boundary. The count sits below the crop. A three-stop slider sets snap strength. The example uses four Controls and five standalone Buttons, including Shazam as a custom label.
-  - [Dark Step 7](design/ui-revamp-progress.md#layout-review) keeps the alignment crop and shows all nine panels in orange for review.
+  - [Set snapping grid](design/ui-revamp-progress.md#snapping-grid) in both themes shows 4 columns and 8 rows over the same crop as Peek. Help uses numbered examples to count spaces across and down (1 - 8 each). Each count has separate − and + controls above Back and Next.
+  - [Step 6](design/ui-revamp-progress.md#panel-alignment) keeps confirmed panels visible in orange while the current panel is adjusted. Outer edges snap directly to the green boundary. The count sits below the crop. A three-stop slider sets snap strength. The example uses four Controls and five standalone Buttons, including Shazam as a custom label.
+  - [Step 7](design/ui-revamp-progress.md#layout-review) keeps the alignment crop and shows all nine panels in orange for review.
     Help shows how to check that grid dots are fully visible and centered between orange panel boxes.
 - **Layout** across both themes follows [vertical centering](docs/styling.md#shared-layout). Center content in the space between fixed elements and allow scrolling when it no longer fits.
 - **Calibration rules:** Required per-target snapping grid (`1–8` columns/rows), guided Control alignment order (`Button box`, `Brightness`, `Volume`, `Media player`), selection-order Buttons, bounds and overlap validation (temporary overlap allowed while dragging; Next checks earlier panels and Save checks all selected panels for overlap), global `Low` / `Balanced` / `Strong` snap strength (no snapping Off mode), haptics, and atomic gesture commits before advancing steps.
@@ -48,7 +48,7 @@ Unlike generic photo croppers or manual image editors that force users to measur
 - **Button identifiers & appearance:** Buttons-only and Controls + Buttons share `Both` / `Icon` / `None` visibility, positioning, glyph color/brightness, identifier intensity, and `Light` / `Dark` neutral background theme. Appearance edits are transactional (`Confirm` persists; `Cancel`, backdrop dismissal, and Android Back discard). Button image intensity defaults to `78%` and persists separately for Buttons-only vs. Controls + Buttons.
 - **Localization:** English (`en`), Traditional Chinese (`zh-TW`), and Spanish (`es`) copy must stay synchronized. Language resolves from the device locale with English fallback (no in-app switcher).
 - **In-app updates:** The Play in-app update downloading state intentionally omits a dismiss button because Play restarts the app automatically on download completion; copy instructs users to keep the app open. In the UI revamp, when a release announcement (`What's new`) is queued for the newly installed version, `Update complete` is suppressed so users see one launch dialog instead of two sequential confirmations (`Update complete` remains as the warm fallback when no release notes exist).
-- **Entry & Mode selection (UI revamp):** Mode selection adapts its primary CTA to calibration state (`Choose image` when the selected target has a `Saved layout`; `Start setup` when it `Needs setup`). In Dark theme T1–T3, the header subtitle concisely notes that cards show panel types rather than fixed layouts (`"Cards show panels — any layout works."`) while per-target summaries live in the redesigned `Compare targets` Help sheet (T4), which highlights `Controls only` as `"Recommended"` and notes that each target saves its own layout separately.
+- **Entry & Mode selection (UI revamp):** Mode selection adapts its primary CTA to calibration state (`Choose image` when the selected target has a `Saved layout`; `Start setup` when it `Needs setup`). In both themes on T1–T3, the header subtitle concisely notes that cards show panel types rather than fixed layouts (`"Cards show panels — any layout works."`) while per-target summaries live in the redesigned `Compare targets` Help sheet (T4), which highlights `Controls only` as `"Recommended"` and notes that each target saves its own layout separately.
 - **Terminology:** Follow `GLOSSARY.md` consistently — distinguish `Panel`, `Control`, `Button`, `Button box`, `Identifier`, `Controls + Buttons` (never "Combined mode" or "Buttons + Controls"), `Working image`, and `Preview proxy`.
 
 The [Customize 3 design](design/ui-revamp-progress.md#customize-3) keeps
@@ -56,34 +56,36 @@ the preview and export action fixed across tabs. The Identifiers tab
 uses the same symbol as the selected choice under Show on Buttons so
 users can see their setting while framing the photo. The theme highlight outlines
 the selected choice. The outlined Position and Appearance rows each open
-a separate sheet. In Dark theme, both sheets give Cancel and Confirm equal
+a separate sheet. In both themes, both sheets give Cancel and Confirm equal
 width. Two text-only buttons for Change photo
 and Reset fit sit directly above the primary Export PNGs button.
 Wide Buttons can group the icon
 and label or place them at opposite edges with adjustable padding. The
-Dark Appearance sheet lets users set the icon color with a wheel, editable HEX
-field and brightness slider in **Quick**, keeping fixed preview bounds even for
-multi-row Buttons. In **Parts**, users can inspect part swatches, enter HEX
-values and adjust color and checkerboard-backed opacity separately for each part
+Appearance sheet lets users set the icon color with a wheel, editable HEX
+field and brightness slider in **Quick**. The same field stays in place in
+**Parts**, where users can inspect outlined color swatches and adjust color
+and checkerboard-backed opacity separately for each part
 (with hidden-part guidance at 0%). When custom part colors or differing
 opacities exist, Quick shows a **Custom in Parts** swatch cue beside Circle and
-label, displays each opacity percentage in cream-orange and offers Match opacity
+label, uses the theme’s mixed opacity color for each percentage and offers Match opacity
 with Undo. Restore defaults directly resets the current page’s settings in
 the draft (all visible parts in Quick, or the selected part in Parts) with
-in-place Undo before confirming. One style applies across Buttons. Icons and labels scale with the
+in-place Undo before confirming. The fixed preview fits multi-row Buttons above the dots.
+One style applies across Buttons. Icons and labels scale with the
 grid cell across wide, tall and square Buttons. Long labels fit on one line.
 
 The [panel illustrations](design/ui-revamp-progress.md#panel-grid) use
-square cells. Dark theme illustrations use flat, shadow-free panel text.
+square cells. Both galleries’ illustrations use flat, shadow-free panel text.
 Brightness, Volume and Media player share a 4×1 pill shape.
 The 4×2 Button box shows eight circles in two evenly spaced rows. In the
 target carousel, its corners scale with the cells on both center and side cards.
+Both themes use the same sea photo to show which panels each target includes.
 
 ## Brand Commitments
 
 - **Name:** Quick Panel Background Cropper (QPBC).
 - **Voice and tone:** Warm and encouraging — a friendly coaching tone throughout calibration, customization, and export, paired with clear plain-language instructions and reassuring recovery on errors.
-- **Design authority.** The [OpenPencil file](design/openpencil/qpbc-ui-revamp.fig) pairs Dark theme with [Caramel cream](design/ui-revamp-progress.md#light-theme). Both use the three-target carousel and the same Customize 3 editor. Each gallery has its own Foundation and Components pages. Keep Legacy UI read-only.
+- **Design authority.** The [OpenPencil file](design/openpencil/qpbc-ui-revamp.fig) pairs Dark theme with [Caramel cream](design/ui-revamp-progress.md#light-theme). Both contain 89 screens with the three-target carousel and the same Customize 3 editor. Each gallery has its own Foundation and Components pages. Keep Legacy UI read-only.
 - **Brand assets:** App icon and monochrome themed icon at `assets/images/appicon.png` and `assets/images/appicon_themed.png`.
 
 ## Evidence on Hand

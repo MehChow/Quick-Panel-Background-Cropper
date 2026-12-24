@@ -32,10 +32,10 @@ _Avoid_: Label when referring to the entire overlay.
 expanded Quick Panel screenshot.
 
 **Outer area**: The screenshot rectangle enclosing the panels being calibrated.
-In Dark S6, **Peek** shows the [outer area preview](design/ui-revamp-progress.md#outer-area-preview)
+In S6, **Peek** shows the [outer area preview](design/ui-revamp-progress.md#outer-area-preview)
 over the dimmed Select Controls screen. The preview contains only the
-selected area and its green outline. [Dark Step 6](design/ui-revamp-progress.md#panel-alignment)
-uses the same crop for panel alignment and [Dark R5](design/ui-revamp-progress.md#layout-review)
+selected area and its green outline. [Step 6](design/ui-revamp-progress.md#panel-alignment)
+uses the same crop for panel alignment and [R5](design/ui-revamp-progress.md#layout-review)
 retains it for review. The green boundary marks the outermost snap positions. For a close fit, see
 [Get the best crop](design/ui-revamp-progress.md#outer-area-tutorial).
 
@@ -44,14 +44,14 @@ and one calibrated outer area.
 
 **Advanced target**: The chosen panel families for individual calibration:
 Controls only, Buttons only or Controls + Buttons.
-The [Dark theme calibration header](design/ui-revamp-progress.md#calibration-target)
+The [shared calibration header](design/ui-revamp-progress.md#calibration-target)
 repeats the selected target name beside the Back arrow in all seven steps.
 
 **Combined**: The Advanced Controls + Buttons target.
 _Avoid_: Combined mode.
 
 **Grid**: The rows and columns dividing an Advanced outer area into alignment
-cells. [Dark Q6](design/ui-revamp-progress.md#snapping-grid) labels the two
+cells. [Q6](design/ui-revamp-progress.md#snapping-grid) labels the two
 counts **Columns** and **Rows** and shows their range as `1 - 8`.
 Q7 counts columns across and rows down using a small Button as a guide.
 The 4 × 8 example divides the same crop as Peek
@@ -61,9 +61,11 @@ into 32 cells with 21 interior intersections.
 [design examples](design/ui-revamp-progress.md#panel-grid), a 4×1 Control
 is four cells wide and one high. The 4×2 Button box is twice as tall.
 In the target carousel, its corner radius is 0.45 of one cell’s width.
+In both themes, the card shows the sunset across the whole Button box when Controls
+are included.
 
 **Snap strength**: The Low, Balanced or Strong interaction preference for
-alignment attraction during panel adjustment. The [Dark Step 6 slider](design/ui-revamp-progress.md#panel-alignment)
+alignment attraction during panel adjustment. The [Step 6 slider](design/ui-revamp-progress.md#panel-alignment)
 shows the current setting with a ring thumb and bold label.
 
 ## Image composition
@@ -88,7 +90,7 @@ In [Customize 3](design/ui-revamp-progress.md#customize-3), **Show on Buttons**
 offers **Both** (icon and label), **Icon** (icon only) and **None** (photo
 only). The theme highlight outlines the selection. The Identifiers tab repeats
 its symbol. The **Position** and **Appearance** rows open separate sheets.
-Use **Position** to preview identifier placement. The Dark sheet pairs
+Use **Position** to preview identifier placement. The sheet pairs
 **Cancel** and **Confirm** in equal-width buttons. **Together** moves
 the icon and label as a pair. **Apart** places them at opposite ends of a
 wide Button. **Side padding** sets equal space at both edges within safe limits.
@@ -97,25 +99,26 @@ The glyph, circle and label scale with one grid cell in either arrangement.
 **App theme** refers to the colors of the app interface. The
 [Caramel cream palette](design/ui-revamp-progress.md#light-theme) keeps these
 separate from the Light and Dark identifier colors in Appearance.
-In Dark theme mockups, both identifier presets use shadow-free labels.
+The two identifier presets use shadow-free labels in both galleries.
 
-The Dark Appearance sheet has two tabs. **Quick** groups the circle and
+The Appearance sheet has two tabs. **Quick** groups the circle and
 label colors and adjusts opacity for all visible parts. **Parts** lets users
 edit color and opacity separately for Circle, Icon and Label. Both modes share the same Appearance draft across Buttons.
 
-In Dark theme, the **Color wheel** sets hue and saturation. **Brightness**
+In both themes, the **Color wheel** sets hue and saturation. **Brightness**
 controls the value of that color. The wheel edits the icon in Quick and
-the selected part in Parts. The single color sample shows the current value.
+the selected part in Parts. Both tabs use the same **HEX field**, identified
+by a color sample, six-digit value and pencil icon.
 
 **Restore defaults** directly restores the original colors and opacity in the
 draft for the current page — all visible parts in Quick, or the selected part
 in Parts — and offers in-place **Undo** (`Defaults restored · Undo`). Only
 **Confirm** saves the draft.
 
-**Opacity** controls how visible an identifier part is. The Dark Appearance
+**Opacity** controls how visible an identifier part is. The Appearance
 sheet uses **Opacity for all parts** in Quick and names the selected part in
-Parts. **Opacity by part** pairs gray part names with cream-orange percentages
-in the Dark sheet. **Match opacity** opens a
+Parts. **Opacity by part** pairs muted part names with highlighted percentages
+(`#FFDAA8` in Dark and `#A64700` in Light). **Match opacity** opens a
 shared slider and **Undo** restores the previous values.
 
 **Identifier intensity** is the released name for the shared opacity of

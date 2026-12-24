@@ -1,31 +1,32 @@
 # QPBC UI Revamp Progress
 
 Open [qpbc-ui-revamp.fig](openpencil/qpbc-ui-revamp.fig) in OpenPencil.
-`Dark theme` has 89 English screens and `Light theme` has 85 English screens at
-390 × 844, each with its own Foundation and Components pages. Keep the Legacy UI
+`Dark theme` and `Light theme` each have 89 English screens at
+390 × 844 and their own Foundation and Components pages. Keep the Legacy UI
 gallery read-only.
 
 | Gallery | Foundation | Components | Screen previews |
 | --- | --- | --- | --- |
 | Dark theme | [Foundation · Dark](openpencil/foundation-dark.png) | [Components · Dark](openpencil/design-system.png) | [Landing](openpencil/single-preview-landing.png) · [Import screenshot](openpencil/import-dark.png) · [Choose background](openpencil/choose-background-dark.png) · [Customize](openpencil/customize-dark.png) |
-| Light theme | [Foundation · Light](openpencil/foundation-light.png) | [Components · Light](openpencil/components-light.png) | [Landing](openpencil/landing-light.png) · [Customize](openpencil/caramel-cream.png) |
+| Light theme | [Foundation · Light](openpencil/foundation-light.png) | [Components · Light](openpencil/components-light.png) | [Landing](openpencil/landing-light.png) · [Alignment](openpencil/alignment-light.png) · [Customize](openpencil/caramel-cream.png) · [Mixed opacity](openpencil/appearance-mixed-light.png) |
 
-`Dark theme` organizes its 89 screens into two outer sections — **Normal Flow**
-(77 screens) and **Error UIs** (12 screens) — each divided into 5 groups:
+Each gallery organizes its 89 screens into two outer sections — **Normal Flow**
+(77 screens) and **Error UIs** (12 screens) — with the following groups.
 **1. Launch and updates**, **2. Choose target** (Normal Flow only),
 **3. Calibration** (7 step sub-groups in Normal Flow; steps 1, 4, 6 and 7 in
 Error UIs), **4. Customization** (a shared `Shared · Choose background` entry
 sub-group holding `P1`, `F1`, and `F2`, followed by 3 target-mode sub-groups:
-`Controls only`, `Buttons only`, `Controls + Buttons`), and **5. Export & Result**. `Light theme`
-uses the 14 row guides. Both galleries share the same caption codes (`L1`–`X2`,
-`P1`, `A1`–`G7`, plus `Q1b`, `R1b`, `E5b`, `D7c` and `D7b` on `Dark theme`; Dark omits `E3`) to locate mockups. Legacy capture IDs remain unchanged.
+`Controls only`, `Buttons only`, `Controls + Buttons`), and **5. Export & Result**.
+Use the same captions in both themes, including Q1b, R1b, D7b, D7c and E5b.
+Restore defaults uses inline Undo, so neither gallery has E3 or E3b.
+Legacy capture IDs remain unchanged.
 
-| Rows | Screens | Coverage |
+| Codes | Screens per theme | Coverage |
 | --- | ---: | --- |
 | L1–L6, T1–T4 | 10 | Landing, release and update dialogs, target carousel and Help |
-| S1–S7, Q1–Q7 (incl. Dark `Q1b`), R1–R8 (incl. Dark `R1b`) | 24 Dark / 22 Light | Import, bounds, Controls, Buttons, snapping, alignment and review |
+| S1–S7, Q1–Q7 (incl. `Q1b`), R1–R8 (incl. `R1b`) | 24 | Import, bounds, Controls, Buttons, snapping, alignment and review |
 | P1 | 1 | Choose background (C01), including recalibration |
-| [A1–G7](#customize-3) | 52 Dark / 50 Light | Customize 3, including placement help, drafts, export and recovery |
+| [A1–G7](#customize-3) | 52 | Customize 3, including placement help, drafts, export and recovery |
 | X1–X2 | 2 | Results and Good Lock unavailable |
 
 ## Product & UX Decisions Locked
@@ -33,7 +34,7 @@ uses the 14 row guides. Both galleries share the same caption codes (`L1`–`X2`
 - **Vertical centering** applies across the app in both themes. Center each
   content group in its available height. Keep headers, footers and overlays
   anchored. Follow [shared layout](../docs/styling.md#shared-layout) when
-  content needs to scroll. [Dark S6 and S7](#outer-area-preview) show the rule.
+  content needs to scroll. [S6 and S7](#outer-area-preview) show the rule.
 
 - **Target model:** Deprecating legacy **Default** mode in favor of the 3 explicit targets only: **Buttons only**, **Controls only** (default preselection), and **Controls + Buttons** (unified naming across UI, tokens, and docs).
 - **Design system.** Both themes share type, spacing and geometry. See the [light palette](#light-theme). The dark palette uses a charcoal-to-plum canvas (`#14141A` → `#251A31`), tonal plum surfaces, warm ivory primary CTA (`#F7F4F0` / `#2E1C45`, dimmed at `45%` opacity with no border when disabled), lavender highlight (`#D5BDF7`), interaction state tokens (`ActionPressed` `#E4DCEC`, `SurfacePressed` `#2C2539`, `ErrorSurfacePressed` `#45212E`, `Focus` → `Highlight` 2px ring offset 2px), and functional calibration geometry colors.
@@ -42,7 +43,7 @@ uses the 14 row guides. Both galleries share the same caption codes (`L1`–`X2`
 - **App update Downloading dialog (no dismiss button) & post-update handoff:** `App update · Downloading 50% (O15)` intentionally omits any dismiss button because Play in-app update restarts the app automatically when the download finishes (`usePlayUpdate.ts`), so allowing users to continue editing would cause an unexpected mid-edit restart. Copy explicitly instructs users to keep the app open. **Revamp behavior override:** when an update completes and a `Release announcement (O01)` exists for the newly installed version, suppress `App update · Complete (O15)` so users see one launch dialog (`What's new` with version badge) instead of two sequential `"Got it"` gates; show `Update complete` only as a fallback when no release notes are queued.
 - **UX upgrade direction (1A / 2A / 3A):**
   - **Entry & Mode:** Polish `Landing` + `Mode selection` (responsive vertical auto-layout clearing `48dp` 3-button nav, looping flat scale/opacity carousel with dark target highlight `#7E5BA8` + `#C6A8F4` stroke + dimmed `#5E5570` untargeted details, glossary-aligned target subtitles, quiet Option A `Saved layout` / `Needs setup` cue, **adaptive primary CTA** `"Choose image"` when calibrated vs. `"Start setup"` when uncalibrated, hug-contents `Help` toolbar action, and native Help bottom sheet with `"Best place to start"` badge on `Controls only` and bounded scroll slot).
-  - **Calibration:** Compact step progress bar and dynamic step titles, [Dark theme Back arrow](#calibration-navigation), dual `48×48dp` `− / +` grid steppers (`1–8`), [Button selection](#button-selection) with chips in selection order, [Dark Step 6 panel alignment](#panel-alignment), and native Bottom Sheets for tutorials & icon picker.
+  - **Calibration:** Compact step progress bar and dynamic step titles, [Back arrow](#calibration-navigation), dual `48×48dp` `− / +` grid steppers (`1–8`), [Button selection](#button-selection) with chips in selection order, [Step 6 panel alignment](#panel-alignment), and native Bottom Sheets for tutorials & icon picker.
   - [Customize 3](#customize-3) governs both galleries, including the Image and Identifiers tabs and the Position and Appearance sheets.
 - **Non-negotiable contracts preserved:** Independent per-target calibration, required `1–8` grid, bounds & overlap validation, snapping & haptics, atomic gesture commits, shared working-image coordinate system, `1024×1024` PNGs in Good Lock order, transactional appearance editing, and synchronized `en` / `zh-TW` / `es` copy (see [product-behavior.md](../docs/product-behavior.md)).
 
@@ -62,6 +63,7 @@ and `Quick Panel targets · Light` on Light theme. Dark theme uses
 | Primary action and label | #F7F4F0 / #2E1C45 | #733A1A / #FFFBF2 |
 | Selected surface and highlight | #332B45 / #D5BDF7 | #F9E3C8 / #904A17 |
 | Secondary action or configuration row and border | #332C40 / #534861 | #FFFAF0 / #D6B38F |
+| Mixed opacity | #FFDAA8 | #A64700 |
 | Selected target and outline | #7E5BA8 / #C6A8F4 | #B96729 / #A05119 |
 
 The caramel primary and cream label have 8.7:1 contrast. Keep identifier
@@ -85,7 +87,11 @@ The 13 components cover the examples in the file. Other spans follow the
 same multiplication rule. At a 32 px scale, a 2×3 Button is 64 × 96 px.
 Use the flat geometry before applying perspective.
 
-The flat Mode selection cards use Section 10 panel instances inside frames.
+In both themes, T1–T4 use one linked `Quick Panel card` inside each carousel frame.
+The frame controls placement, border and dimming. The instance sets the
+target mode and scales the front with the master’s constraints. Each theme
+has its own master on its Components page.
+
 The full `Quick Panel card` front and the 40 px reference use a corner radius
 of **0.45 × cell size** for the 4×2 Button box and the 2×2 Button. Resizing
 an instance can leave the reference radius at 18 px. Set the radius to
@@ -93,7 +99,23 @@ an instance can leave the reference radius at 18 px. Set the radius to
 (21 px cells). The saved status studies use 11.475 px for 25.5 px cells.
 
 The three target screens and Help backdrop use the same dimensions in both
-galleries. The older carousel studies remain separate. Landing keeps its own artwork.
+galleries. The older carousel studies remain separate.
+
+The [Dark](openpencil/quick-panel-card-dark.png) and
+[Light](openpencil/quick-panel-card-light.png) cards use the same continuous
+crop of the sunset over the sea from Customize A1.
+The sun and horizon sit in the Media player panel. The large example shows
+Controls + Buttons. The three linked examples reveal the image on four Controls,
+five Buttons or all nine panels. Neutral hides the image. Each master supplies
+12 carousel cards, including both side cards and the dimmed T1 backdrop in Help.
+The Mini diagrams in the Help rows keep their solid highlights.
+
+| Choose target | Dark | Light |
+| --- | --- | --- |
+| T1 · Controls only | [Dark T1](openpencil/choose-target-controls-dark.png) | [Light T1](openpencil/choose-target-controls-light.png) |
+| T2 · Buttons only | [Dark T2](openpencil/choose-target-buttons-dark.png) | [Light T2](openpencil/choose-target-buttons-light.png) |
+| T3 · Controls + Buttons | [Dark T3](openpencil/choose-target-combined-dark.png) | [Light T3](openpencil/choose-target-combined-light.png) |
+| T4 · Help | [Dark T4](openpencil/choose-target-help-dark.png) | [Light T4](openpencil/choose-target-help-light.png) |
 
 The grid applies to Landing and dialog backdrops, the design system,
 target cards, Help, calibration diagrams, saved layouts, the editor and
@@ -116,7 +138,8 @@ Section 10 on each Components page contains the panel grid. The
 ## Phase 0 — Foundations and components
 
 Each Foundation page covers color, typography, spacing, interaction states,
-feedback and calibration roles. Section 05 of [Foundation · Dark](openpencil/foundation-dark.png)
+feedback and calibration roles. Section 05 in [Dark](openpencil/foundation-dark.png)
+and [Light](openpencil/foundation-light.png)
 shows the `Appearance / Mixed opacity` swatch alongside D7’s three percentages.
 Each Components page includes component
 variants, the panel grid and Customize 3 controls. Section 10 shows the linked Position row and
@@ -138,7 +161,7 @@ scenarios as the corresponding captions on Light theme.
   - **Tokens:** Updated `Calibration / Control` (`#C88BFF` → `#A879FF`), aliased `Calibration / Overlap` (`#FF6B81` → `Error` `#F28B9A`) with 2px dashed outline + `lucide:alert-circle` board rule, added `ActionPressed` (`#E4DCEC`), `SurfacePressed` (`#2C2539`), `ErrorSurfacePressed` (`#45212E`), and `Focus` (`→ Highlight`), bound all 7 previously hardcoded colors (`lint_fix` → 0 remaining), and aligned Foundations/Surfaces swatch radii from `14px` → `16px` (`ActionRadius`).
   - **Components:** Converted `Action`, `Control / Toggle row`, `Control / Segmented bar`, `Control / Stepper`, and `Chip / Selected button` (48dp tall, Bluetooth board example as instance) into stateful `ComponentSet`s; composed `Action / Footer pair` from nested Compact `Action` instances; created `Status / Calibration cue` set, `Quick Panel card / Mini` (`34×62`), and 4-tone `Surface / Dialog` set (`Neutral | Highlight | Error | Success`) with icon swap and `Content`/`Actions` slots; refactored `Surface / Bottom sheet` to full-width `390px` with top `RadiusSheet` corners, `Content` slot, and nested Large Primary `Action`; expanded `Navigation / Quiet toolbar` to `48dp` (`Back` `48×48dp`, `Help` `70×48dp`); removed all superseded standalone components; updated board copy and regenerated `design-system.png` and `single-preview-landing.png`.
   - **Screens:** Rebuilt all 10 Phase 1 screens from live component instances; upgraded `Previous choice` / `Next choice` to `48×48dp` with `lucide:chevron-left` / `lucide:chevron-right`; rebalanced Mode selection vertical rhythm identically across all 3 target screens (verified with `diff_pixels`); upgraded dimmed backgrounds on all 5 dialogs (faithful preview + live `Action`, caption, and build metadata instances) and Help sheet (cloned Controls only carousel); replaced Help sheet row icons with `Quick Panel card / Mini` instances bound to `Quick Panel targets` modes; updated `App update · Downloading 50%` and `App update · Complete` copy.
-- [x] **Phase 2–4 design system expansion (2026-12-14):** Added Section **`10  Workflow primitives`** (`50402663:2549`, now on Components · Dark): `Navigation / Calibration header` (`Exit=Close | Back`, `Step`, `Title`, `Subtitle`, `Show help` — solves `F1`/`F5`), `Control / Segmented bar · 2-up` (`Selected=1 | 2`), `Navigation / Alignment panel pill` (`ActiveControl | ActiveButton | Completed | Pending | Overlap`), `Control / Button catalog row` (`Selected=False | True`, 56dp flat hairline list — `F6`), [Dark selection examples](#button-selection) using `Chip / Selected button` (`Default | Pressed`, 48dp), `Export / Numbered tile` (`01`, `02`, … QuickStar preview tile — `F7`), plus 10 catalog swap icons (`Icon / Mobile data`, `Quick Share`, `Music`, `Flashlight`, `Flight mode`, `Hotspot`, `NFC`, `Location`, `Sun`, `Volume`). 0 accessibility errors and 0 hardcoded colors.
+- [x] **Phase 2–4 design system expansion (2026-12-14):** Added Section **`10  Workflow primitives`** (`50402663:2549`, now on Components · Dark): `Navigation / Calibration header` (`Exit=Close | Back`, `Step`, `Title`, `Subtitle`, `Show help` — solves `F1`/`F5`), `Control / Segmented bar · 2-up` (`Selected=1 | 2`), `Navigation / Alignment panel pill` (`ActiveControl | ActiveButton | Completed | Pending | Overlap`), `Control / Button catalog row` (`Selected=False | True`, 56dp flat hairline list — `F6`), [selection examples](#button-selection) using `Chip / Selected button` (`Default | Pressed`, 48dp), `Export / Numbered tile` (`01`, `02`, … QuickStar preview tile — `F7`), plus 10 catalog swap icons (`Icon / Mobile data`, `Quick Share`, `Music`, `Flashlight`, `Flight mode`, `Hotspot`, `NFC`, `Location`, `Sun`, `Volume`). 0 accessibility errors and 0 hardcoded colors.
 - [x] **Phase 1 `$impeccable critique` pass (`P1-F1`–`P1-F13`, 2026-12-14):**
   - **Tokens:** Raised Quick Panel target figure-ground contrast — updated `Quick Panel / Target highlight` (`#664E82` → `#7E5BA8`) and `Quick Panel / Panel background` (`#3A3446` → `#2C2638`), added `Quick Panel / Detail active` (`#EFE7FC`), `Quick Panel / Detail inactive` (`#5E5570`), `Quick Panel / Target stroke` (`#C6A8F4`), and `SubheadSize` (`20`) in `QPBC Revamp`, plus mode-bound `Control / Detail`, `Button / Detail`, `Control / Stroke`, and `Button / Stroke` in `Quick Panel targets`.
   - **Components:** Rebuilt `Navigation / Quiet toolbar` (`1280387785:1702`) with horizontal auto-layout and hug-contents `Help` (`BodySize 15`, `px=8`, `gap=6`, `overflow="visible"`) so Spanish `"Ayuda"` and `font_scale=1.3` never clip; reduced `Action` Compact padding (`px=20` → `px=12`, `py=12`) for `Dialog actions` localization headroom (vertical-stack fallback spec'd for `font_scale >= 1.2` / `360dp`); unified Primary CTA and `Surface / Bottom sheet` title weights to `700`; bound `Quick Panel card / Mini` (`50402663:1611`) to the new mode-bound detail & stroke tokens.
@@ -146,16 +169,24 @@ scenarios as the corresponding captions on Light theme.
 
 - [x] **Phase 2 `$impeccable critique` pass (`P2-F1`–`P2-F16`, 2026-12-14):**
   - **Shared components:** Upgraded `Navigation / Calibration header` (`50402663:2595`) with a 7-segment proportional `Progress track` (`1/7`–`7/7`), hug-contents `Help trigger` (`BodySize 15`, `px=8`), centered `Step counter` (`grow=1`, symmetric `pr=48` when `Help` is hidden), and `700` bold titles; bound `Surface / Bottom sheet` (`1765598499:443`) `paddingBottom` to `ControlHeight` (`48dp` 3-button nav clearance); replaced the off-center `eye` pill in `Control / Search input` (`1765598499:393`) with a centered `48×48dp` `Clear trigger` (`lucide:x`) and `BodySize` placeholder; unified `Control / Stepper` (`50402663:624`) `Value` weight to `700` (`ActionSize`) and `Surface / Dialog` (`50402663:843`) titles to `700`; see [Button selection](#button-selection) for current chip behavior.
-  - **Screens (`A01`–`A11` & `O03`–`O11`):** Aligned all 22 frames to `Screen content` `y=48..796` (`48dp` bottom nav clearance), monotonic `Step 1 of 7`–`Step 7 of 7` numbering, restored `Android system icons`, and bound `Android clock` to `CaptionSize`; updated `A01` copy to One UI 8.5-accurate coaching (`"Choose screenshot"`, single full-opacity `"Getting your screenshot ready…"`, warm Gallery failure copy with retained capture guidance); rebuilt `O03`, `O04`, and `O05` coaching illustrations as crisp tokenized vector diagrams and tinted `O06` outer stroke green (`#6EE7A8`); upgraded `A03` to flat hairline rows with distinct Control icons (`layout-grid`, `sun`, `volume-2`, `music`) and `"CONTROLS IN OUTER AREA"`; added `O09` (see the current [Dark S7 preview](#outer-area-preview)); docked the `A04 Search & keyboard` footer above the keyboard (see [Dark Q1–Q5](#button-selection)); upgraded `O10` CTA to `"Add “Shazam”"` with live preview chip and `Preset (32)` / `Generic (28)` count/scroll cue; added the [grid range and gap-aligned dots](#snapping-grid) on `A05`; added Step 6 sub-progress (see [current Dark alignment](#panel-alignment)), canvas snapping dots, preserved corner handles + `SNAP STRENGTH` label + completed `Media player` on `A10 Overlap`; matched `A11` to the [selected panels](#layout-review), 1-tap `"Fix Media player"` recovery on `A11 Out of bounds`, and Spanish/1.3×-safe `"Leave"` CTA on `O11`; regenerated `design-system.png`. Re-verified (`$impeccable critique` Run 2 → **38/40 Excellent**): `0` accessibility lint errors, `0` hardcoded-color/unbound-text/hidden-layer/parent-overflow findings across all 22 frames.
+  - **Screens (`A01`–`A11` & `O03`–`O11`):** Aligned all 22 frames to `Screen content` `y=48..796` (`48dp` bottom nav clearance), monotonic `Step 1 of 7`–`Step 7 of 7` numbering, restored `Android system icons`, and bound `Android clock` to `CaptionSize`; updated `A01` copy to One UI 8.5-accurate coaching (`"Choose screenshot"`, single full-opacity `"Getting your screenshot ready…"`, warm Gallery failure copy with retained capture guidance); rebuilt `O03`, `O04`, and `O05` coaching illustrations as crisp tokenized vector diagrams and tinted `O06` outer stroke green (`#6EE7A8`); upgraded `A03` to flat hairline rows with distinct Control icons (`layout-grid`, `sun`, `volume-2`, `music`) and `"CONTROLS IN OUTER AREA"`; added `O09` (see the current [S7 preview](#outer-area-preview)); docked the `A04 Search & keyboard` footer above the keyboard (see [Q1–Q5](#button-selection)); upgraded `O10` CTA to `"Add “Shazam”"` with live preview chip and `Preset (32)` / `Generic (28)` count/scroll cue; added the [grid range and gap-aligned dots](#snapping-grid) on `A05`; added Step 6 sub-progress (see [current Dark alignment](#panel-alignment)), canvas snapping dots, preserved corner handles + `SNAP STRENGTH` label + completed `Media player` on `A10 Overlap`; matched `A11` to the [selected panels](#layout-review), 1-tap `"Fix Media player"` recovery on `A11 Out of bounds`, and Spanish/1.3×-safe `"Leave"` CTA on `O11`; regenerated `design-system.png`. Re-verified (`$impeccable critique` Run 2 → **38/40 Excellent**): `0` accessibility lint errors, `0` hardcoded-color/unbound-text/hidden-layer/parent-overflow findings across all 22 frames.
 
 </details>
 
 ### Design verification
 
-The earlier 170-screen review covered caption codes, 390 × 844 dimensions
-and image sources. It found no contrast or touch target issues and flagged
-56 small labels inside scaled artwork per gallery. The current gallery counts
-are listed above.
+Both saved galleries have 89 caption codes and 654 linked instances each.
+In each theme T1–T4 use 12 linked cards in place of 108 individual panels. Each library has 134 components and 16 sets.
+Accessibility lint flags 49 small labels within scaled panel artwork per gallery.
+It reports no contrast or touch target issues. See [testing](../docs/testing.md)
+for narrow-screen localization checks.
+
+**Copy differences to resolve during implementation.** Both galleries follow
+the verified Dark frames. T1–T3 show “Continue”, T4 says “Which target should I
+choose?”, S1 and S3 say “Choose from album”, and Q7 says “How to set the grid”.
+R8 uses “Leave calibration” for the destructive action.
+The implementation notes retain the proposed adaptive action labels,
+“Compare targets”, “Choose screenshot”, “How to count your grid” and “Leave”.
 
 ---
 
@@ -164,10 +195,10 @@ are listed above.
 | Screen / Overlay | Legacy Ref | Status | Notes |
 | --- | --- | :---: | --- |
 | Landing · Single preview | `S01` (`01.01`) | `[x]` | Re-verified: responsive `flex="col"` stack clearing 48dp nav, warm subtitle (`"Turn one photo into seamless Good Lock QuickStar panels."`), 4 leftover hidden `Shared violet aurora` layers deleted, `Action` / `Caption / Highlight` / `Metadata / Build` instances |
-| Mode selection · Controls only (default / saved) | `S02`/`S03` (`01.01`–`01.02`) | `[x]` | Re-verified: responsive `flex="col"` stack, hug-contents `Help` toolbar, Dark header note (`"Cards show panels — any layout works."`), high-contrast mode-bound carousel, target title + `Saved layout` cue (per-target details moved to `T4` in Dark), adaptive `"Choose image"` CTA, tokenized chrome & dots |
-| Mode selection · Buttons only | `S02`/`S03` (`01.02`) | `[x]` | Re-verified: responsive `flex="col"` stack, hug-contents `Help` toolbar, Dark header note (`"Cards show panels — any layout works."`), high-contrast mode-bound carousel, target title + `Needs setup` cue (per-target details moved to `T4` in Dark), adaptive `"Start setup"` CTA, tokenized chrome & dots |
-| Mode selection · Controls + Buttons | `S02`/`S03` (`01.02`) | `[x]` | Re-verified: responsive `flex="col"` stack, hug-contents `Help` toolbar, Dark header note (`"Cards show panels — any layout works."`), high-contrast mode-bound carousel, target title + `Needs setup` cue (per-target details moved to `T4` in Dark), adaptive `"Start setup"` CTA, tokenized chrome & dots |
-| Mode help bottom sheet | `O02` (`01.02`) | `[x]` | Re-verified: 390px `Surface / Bottom sheet` (scrollable `Content` contract at `font_scale=1.3` / short phones), Dark dimmed backdrop aligned to T1, redesigned Dark `"Compare targets"` sheet with layout-flexibility intro, 1-line scannable rows with `Quick Panel card / Mini` diagrams, `"Recommended"` badge on `Controls only`, separate-layout footer note, restored status bar icons |
+| Mode selection · Controls only (default / saved) | `S02`/`S03` (`01.01`–`01.02`) | `[x]` | Responsive `flex="col"` stack, hug-contents `Help` toolbar, header note (`"Cards show panels — any layout works."`), high-contrast mode-bound carousel, target title + `Saved layout` cue (per-target details moved to `T4`), `Continue` CTA for the saved layout, tokenized chrome & dots |
+| Mode selection · Buttons only | `S02`/`S03` (`01.02`) | `[x]` | Responsive `flex="col"` stack, hug-contents `Help` toolbar, header note (`"Cards show panels — any layout works."`), high-contrast mode-bound carousel, target title + `Needs setup` cue (per-target details moved to `T4`), `Continue` CTA for setup, tokenized chrome & dots |
+| Mode selection · Controls + Buttons | `S02`/`S03` (`01.02`) | `[x]` | Responsive `flex="col"` stack, hug-contents `Help` toolbar, header note (`"Cards show panels — any layout works."`), high-contrast mode-bound carousel, target title + `Needs setup` cue (per-target details moved to `T4`), `Continue` CTA for setup, tokenized chrome & dots |
+| Mode help bottom sheet | `O02` (`01.02`) | `[x]` | Re-verified: 390px `Surface / Bottom sheet` (scrollable `Content` contract at `font_scale=1.3` / short phones), dimmed backdrop aligned to T1, `"Which target should I choose?"` sheet with a calibration reminder, 1-line scannable rows with `Quick Panel card / Mini` diagrams, `"Recommended"` badge on `Controls only`, separate-layout footer note, restored status bar icons |
 | Release announcement dialog | `O01` (`01.01`) | `[x]` | Re-verified: `Surface / Dialog` (`Tone=Highlight`, `v1.7.5` badge, `Icon / Sparkles`, `BodySize` user-benefit changelog slot with scroll contract), suppresses `Update complete` on launch when queued, restored status bar icons |
 | App update dialogs (Available, Downloading 50%, Failed, Complete) | `O15` (`01.03`) | `[x]` | Re-verified: `Surface / Dialog` instances (`Highlight`/`Error`/`Success`), `px=12`/`py=12` `Action / Footer pair` with vertical-stack fallback, `SurfaceActive`+`BorderStrong` progress track & `"Download progress"` on Downloading (intentionally no dismiss button), warm recovery + `"Try again"` on Failed, warm fallback copy on Complete, restored status bar icons |
 
@@ -177,34 +208,32 @@ are listed above.
 
 ### Calibration navigation
 
-All seven Dark theme steps use the `Exit=Back` variant of `Navigation / Calibration header`.
+All seven steps in both themes use the `Exit=Back` variant of `Navigation / Calibration header`.
 Keep the same top-left arrow from [import](openpencil/import-dark.png) through
 layout review, including error states and dimmed headers behind overlays.
-Footer actions, leave confirmation and Light theme are unchanged.
 
 ### Calibration spacing
 
-All 24 Dark theme screens in S1–S7, Q1–Q7 (including Q1b) and R1–R8 (including R1b) use
+All 24 screens per theme in S1–S7, Q1–Q7 (including Q1b) and R1–R8 (including R1b) use
 the [same step padding](../docs/styling.md#shared-layout) for an 18 px gap
 between the progress track and title, including behind overlays.
-Light theme retains its existing spacing.
 
 ### Calibration target
 
-All 24 Dark theme calibration screens show the selected target above the
+All 24 calibration screens per theme show the selected target above the
 step count, from [import](openpencil/import-dark.png) through
 [alignment](openpencil/alignment-dark.png) and review. The name stays the
 same when choosing individual panels, retrying or recalibrating.
 Use the read-only localized name from T1–T3. Both Back and Close variants
 of `Navigation / Calibration header` share the `Target` text property.
 The gallery follows **Controls + Buttons**. Other paths use **Controls only**
-or **Buttons only**. Light theme keeps its existing step counter.
+or **Buttons only**.
 
 ### Import header
 
-Dark calibration uses one 738 × 1600 Quick Panel screenshot from import through review.
+Calibration uses one 738 × 1600 Quick Panel screenshot from import through review.
 The example includes a double-height Shazam tile for a custom Button.
-Dark S1–S3 center the example vertically between the header and footer.
+S1–S3 center the example vertically between the header and footer.
 Keep the expanded screenshot at full brightness on the left, with a soft radial
 shadow (`Soft shadow beneath the screenshot`) centered directly below it so it
 floats above the canvas like the carousel card in T1–T3, and center the text on
@@ -213,8 +242,8 @@ S1 shows “Expand the Quick Panel, then take a screenshot.”
 [Loading (S2)](openpencil/import-loading-dark.png) shows the preparation
 message there and replaces the disabled button label with a spinner.
 [Import failed (S3)](openpencil/import-error-dark.png) uses the same text
-column for the error and Gallery retry prompt. Choose screenshot is enabled
-again. Light theme retains both examples, badges and the separate error notice.
+column for the error and Gallery retry prompt. Choose from album is enabled
+again.
 
 ### Outer area tutorial
 
@@ -237,7 +266,6 @@ Center the [confirmed crop](../docs/styling.md#shared-layout) over the dimmed
 selection screen. Show only the green outline and the content inside it.
 Keep Shazam and Mobile Data fully visible along the bottom edge. Individual Control positions are unknown until alignment.
 Tap anywhere or press Android Back to return to S6 with selections intact.
-Light S7 retains its earlier design.
 
 ### Button selection
 
@@ -246,17 +274,18 @@ search. Reuse the [outer area preview](#outer-area-preview). In Normal Flow
 (`Q1`, `Q1b`, `Q2`, `Q5`), let `Button selection` fill the center area between the
 calibration header and footer (`16 px` gaps) and apply flex to `Catalog list`
 below so it shows as many rows as fit in the remaining area (7 full rows in `Q1`,
-6 full rows with a soft bottom scroll fade in [Q1b](openpencil/select-buttons-5-dark.png)).
+5 full rows plus a peeking 6th row under a soft bottom scroll fade in [Q1b](openpencil/select-buttons-5-dark.png)).
 Follow the [row dimensions](../docs/styling.md#shared-layout).
 
 Selection order determines export order. Dragging cannot reorder Buttons.
-Use the compact `32 px` `Chip / Selected button` (`48 dp` hit target) for each
+Use the compact `32 px` `Chip / Selected button` inside an independent `48 dp`
+hit target (`8 px` vertical container padding, `24 px` row gap → `56 dp` wrapped
+row pitch with an `8 dp` touch buffer so wrapped rows never overlap) for each
 selection, with its own icon, label and ×, color-coded by source so users can
 distinguish built-in vs. custom Buttons at a glance: cool sky blue
 (`Chip / Built-in *`) for built-in Buttons and warm amber (`Chip / Custom *`)
 for custom Buttons. Omit counts, number badges, grips and instruction captions.
-Only selected catalog rows show a trailing checkmark. The Light gallery still
-shows the earlier design.
+Only selected catalog rows show a trailing checkmark.
 
 - [Q1b](openpencil/select-buttons-5-dark.png) shows Wi-Fi, Bluetooth, Shazam, Quick Share and Mobile Data in selection order. Q1 and Q4 show the first three. Shazam uses the amber custom chip and music icon. Q1b checks Mobile Data in the catalog.
 - [Q2](openpencil/button-search-dark.png) keeps the single-line custom `"Add “Shazam”"` row (no subtext) and the footer above the keyboard.
@@ -266,31 +295,28 @@ shows the earlier design.
 
 ### Snapping grid
 
-In Dark theme → Normal Flow → Calibration → Step 5, [Q6](openpencil/snapping-grid-dark.png)
+In each gallery → Normal Flow → Calibration → Step 5, [Q6](openpencil/snapping-grid-dark.png)
 puts **Columns** and **Rows** side by side. The instruction shows `1 - 8` once.
 Each label sits above a linked `Control / Compact stepper` in Section 07 of
-Components · Dark. Keep the value bold and the − and + targets 48 × 48 dp.
+each Components page. Keep the value bold and the − and + targets 48 × 48 dp.
 Disable − at 1 and + at 8 independently for each axis.
 
-The two settings share a 68 px row at 390 × 844. Five lavender dots separate
+The two settings share a 68 px row at 390 × 844. Five `Highlight` dots separate
 them, fading toward the ends and echoing the grid preview. Only the − and + icons have circular backgrounds. Leave 16 px before
 the standard Back and Next buttons. Center the same crop as S7
 in the grid stage. The green outline encloses the entire grid.
 [Q7](openpencil/grid-help-dark.png) dims the same layout behind Help, including
-the 4-column, 8-row example. The “How to count your grid” sheet says
-“Use a small Button as your guide. Count how many fit across and down (1 - 8 each).”
+the 4-column, 8-row example. The sheet says “Choose column and row counts (1–8) so the grid dots land in the gaps around both Controls and Buttons.”
 Both examples use the confirmed Quick Panel crop. Four numbered orange lines
 show how Wi-Fi spans columns 1 and 2. Eight numbered blue lines show how the
 Button box spans rows 2 and 3. The lines pass through the centers of the spaces.
 
 In the Q6 preview, three interior column boundaries cross seven interior row boundaries,
 giving 21 evenly spaced dots. Only the Rows + button is disabled.
-Light theme retains
-the stacked controls and separate range caption.
 
 ### Panel alignment
 
-Dark Step 6 keeps one panel editable at a time. The header reads **Step 6 of 7**.
+Step 6 keeps one panel editable at a time. The header reads **Step 6 of 7**.
 The title names the current panel. Center its count below the crop.
 The example follows the four [S6 Controls](openpencil/select-controls-dark.png)
 in guided order, then the five [Q1b Buttons](openpencil/select-buttons-5-dark.png)
@@ -314,7 +340,7 @@ Only the active rectangle has handles. Snap its outer sides and handle
 centers directly onto the green boundary. Keep gaps at interior lines only.
 
 The [snap strength slider](../docs/styling.md#shared-layout) follows the legacy
-three-stop control. Use the Dark theme track, a lavender ring around the thumb,
+three-stop control. Use the theme track, a `Highlight` ring around the thumb,
 and Low, Balanced and Strong labels below. The examples show Balanced.
 
 [R3](openpencil/alignment-overlap-dark.png) shows Bluetooth (6 of 9) overlapping
@@ -334,24 +360,23 @@ the dimmed R5 screen. In **Aligned**, all six grid dots are fully visible
 and centered in the gaps between orange boxes. In **Too high**, the middle
 box crosses the top row of dots. The caption explains how to fix it.
 Close Help with **Got it**, then use **Back** below the layout to adjust a box.
-Light theme keeps its earlier examples.
 
 ### Calibration screens
 
 
 | Screen / Overlay | Legacy Ref | Status | Notes |
 | --- | --- | :---: | --- |
-| Import expanded screenshot + failed/loading states | `A01` (`05.01`) | `[x]` | 3 frames (`50402663:2733` Default, `50402663:2780` Loading, `50402663:2830` Failed): `Step 1 of 7` (`1/7` bar), One UI 8.5-accurate capture guidance, `"Choose screenshot"`, single full-opacity `"Getting your screenshot ready…"`, warm Gallery recovery, `48dp` nav clearance |
+| Import expanded screenshot + failed/loading states | `A01` (`05.01`) | `[x]` | 3 frames (`50402663:2733` Default, `50402663:2780` Loading, `50402663:2830` Failed): `Step 1 of 7` (`1/7` bar), One UI 8.5-accurate capture guidance, `"Choose from album"`, single full-opacity `"Getting your screenshot ready…"`, warm Gallery recovery, `48dp` nav clearance |
 | Confirm outer area + tutorial sheet | `A02`, `O03` (`05.01`) | `[x]` | `50402663:2881` (`Step 2 of 7`, `Calibration / Outer` bounds + `Re-import` / `Next`) & `50402663:2927` (`O03`, `48dp`-cleared `Surface / Bottom sheet` with tokenized Good vs. Avoid vector edge diagrams) |
-| Select Controls + area preview | `A03`, `O09` (`05.02`) | `[x]` | `50402663:2978` (`Step 3 of 7`, flat hairline grouped list with distinct `layout-grid`/`sun`/`volume-2`/`music` icons, `"CONTROLS IN OUTER AREA"`, eye icon with `Peek` in Dark and `Preview` in Light) & `50402663:3066` ([Dark S7 outer area preview](#outer-area-preview)) |
-| Select Buttons + five selections, search & keyboard states | `A04` (`05.02`–`05.03`) | `[x]` | 5 frames (`50402663:3267` Default 2 built-in and 1 custom, `2045712299:1039` `Q1b` 4 built-in Buttons and Shazam, `50402663:3421` Search & keyboard with single-line `"Add “Shazam”"`, `50402663:3588` Empty error, `50402663:3692` Duplicate feedback with `×` clear): [Dark search and Peek row, color-coded chips and flexed catalog](#button-selection) |
+| Select Controls + area preview | `A03`, `O09` (`05.02`) | `[x]` | `50402663:2978` (`Step 3 of 7`, flat hairline grouped list with distinct `layout-grid`/`sun`/`volume-2`/`music` icons, `"CONTROLS IN OUTER AREA"`, eye icon with `Peek` in both themes) & `50402663:3066` ([S7 outer area preview](#outer-area-preview)) |
+| Select Buttons + five selections, search & keyboard states | `A04` (`05.02`–`05.03`) | `[x]` | 5 frames (`50402663:3267` Default 2 built-in and 1 custom, `2045712299:1039` `Q1b` 4 built-in Buttons and Shazam, `50402663:3421` Search & keyboard with single-line `"Add “Shazam”"`, `50402663:3588` Empty error, `50402663:3692` Duplicate feedback with `×` clear): [Search and Peek row, color-coded chips and flexed catalog](#button-selection) |
 | Choose Button icon sheet | `O10` (`05.03`) | `[x]` | `50402663:3789`: `48dp`-cleared `Surface / Bottom sheet` with `Preset (32)` / `Generic (28)` tabs, `SHOWING 12 OF 28` + `lucide:chevrons-up-down` scroll icon (no Preview card or `"Scroll for more"` text), 48dp Lucide grid peeking a 4th row under a smoothly animated bottom fade gradient, `"Add “Shazam”"` CTA |
-| Set snapping grid (`1–8`) + tutorial sheet | `A05`, `O04` (`05.04`) | `[x]` | `50402663:3856` ([Dark Q6](#snapping-grid), paired compact steppers and gap-aligned dots) & `50402663:3929` (`O04`, [Dark column and row examples](#snapping-grid)) |
+| Set snapping grid (`1–8`) + tutorial sheet | `A05`, `O04` (`05.04`) | `[x]` | `50402663:3856` ([Q6](#snapping-grid), paired compact steppers and gap-aligned dots) & `50402663:3929` (`O04`, [column and row examples](#snapping-grid)) |
 | Align Controls (guided order) | `A06`–`A09` (`05.05`) | `[x]` | [R1 Button box and R1b Brightness](#panel-alignment) (`2045712299:3472`, `50402663:4135`) |
 | Align Buttons (selection order) | `A10` (`05.06`) | `[x]` | [R2 Mobile Data and R3 Bluetooth overlap](#panel-alignment) (`50402663:4201`, `50402663:4273`) |
 | Alignment help sheet | `O05` (`05.07`) | `[x]` | `50402663:4349`: `48dp`-cleared `Surface / Bottom sheet` with [Aligned and Avoid diagrams followed by Got it](openpencil/alignment-help-dark.png) |
-| Review layout & validation + tutorial sheet | `A11`, `O06` (`05.08`) | `[x]` | `50402663:4396` (`Step 7 of 7` 100% bar, [all nine panels](#layout-review) in orange on the R2 crop in Dark theme), `50402663:4457` (Out-of-bounds error on the R5 confirmed outer-area crop naming `Media player` with 1-tap `"Fix Media player"` CTA + tappable dashed red box), `50402663:4512` (`O06` [grid dot spacing](#layout-review) in Dark theme) |
-| Leave calibration confirmation | `O11` (`05.04`) | `[x]` | `50402663:4553`: `Surface / Dialog` (`Tone=Error`, bold `700` title, `Stay` Secondary + `Leave` Destructive for `es`/`1.3x` headroom) shown on exit after the outer step (`F5`) |
+| Review layout & validation + tutorial sheet | `A11`, `O06` (`05.08`) | `[x]` | `50402663:4396` (`Step 7 of 7` 100% bar, [all nine panels](#layout-review) in orange on the R2 crop in both themes), `50402663:4457` (Out-of-bounds error on the R5 confirmed outer-area crop naming `Media player` with 1-tap `"Fix Media player"` CTA + tappable dashed red box), `50402663:4512` (`O06` [grid dot spacing](#layout-review) in Dark theme) |
+| Leave calibration confirmation | `O11` (`05.04`) | `[x]` | `50402663:4553`: `Surface / Dialog` (`Tone=Error`, bold `700` title, `Stay` Secondary + `Leave calibration` Destructive) shown on exit after the outer step (`F5`) |
 
 ---
 
@@ -359,20 +384,19 @@ Light theme keeps its earlier examples.
 
 ### Choose background
 
-On `Dark theme`, [P1 (`Image · Choose background (C01)`)](openpencil/choose-background-dark.png)
+In both themes, [P1 (`Image · Choose background (C01)`)](openpencil/choose-background-dark.png)
 sits in the shared **`Shared · Choose background`** sub-group at the top of
 `4. Customization` alongside `F1` (`Prepare photo`) and `F2` (`Prepare preview`),
 serving as the entry step before all three target-mode editors (`Controls only`,
 `Buttons only`, and `Controls + Buttons`).
 
-Dark `P1` uses the same centered `Customize` / `Controls + Buttons` header as
+`P1` uses the same centered `Customize` / `Controls + Buttons` header as
 `F1`, `F2`, and `A1` (with `Back` on the left and `Help` on the right), anchors
 the single primary `Choose image` CTA at the bottom (`y = 740`, `48 dp` nav
 clearance), places the `180 × 184` `SurfaceElevated` photo icon tile at the exact
 same coordinates as `F1` (`x = 105, y = 246`), and pairs it with only the
 `Choose background` title and the inline legacy-style `"Layout calibrated. Wanna
-recalibrate?"` underlined link (`Highlight`, `48 dp` touch-safe row). `Light theme`
-retains its earlier `P1` blueprint until synced.
+recalibrate?"` underlined link (`Highlight`, `48 dp` touch-safe row).
 
 ### Customize 3
 
@@ -385,16 +409,18 @@ D–E for Appearance and F5–F7 for export progress and failures.
 | A1–A8 · Image | Start after C01. Compare all three targets, image intensity, Both, Icon and None, the combined layout and placement help. Controls only skips Button tools. Export stays available from either tab. |
 | B1–B7 · Position | Open Position from B1. In B2–B7 compare Together with Apart, minimum and increased padding, a long label and returning to the saved horizontal position. |
 | C1–C7 · Grid | Test both arrangements alongside vertical position, Icon, None, single cells, tall Buttons and corner layouts. |
-| D1–D7 · Appearance | Open the sheet from Identifiers. Compare Light and Dark in Quick (including editable HEX and checkerboard opacity tracks), edit Circle, Icon and Label with part color swatches in Parts, then check a 0% hidden circle (D6) and custom/mixed states on return to Quick (D7). Dark D7b shows the shared value after matching and Dark D7c shows inline Undo after Restore defaults. |
-| E1–E7 · Draft | Check valid and invalid HEX above the keyboard, unavailable preview, Icon only, multi-row fixed preview bounds (Dark E5b), Full preview and the editor after Confirm. Dark omits E3/E3b because Restore defaults directly resets the current page’s draft settings with in-place Undo (Dark D7c). |
-| F1–F7 · Recovery | Cover photo and preview preparation, replacement and failure (in Dark [F4](openpencil/replacement-failed-dark.png), a `Surface / Dialog` `Tone=Error` card with `lucide:image-off` in an `ErrorSurface` well, `"Couldn’t replace photo"`, reassurance that the current photo and edits are unchanged, and 50/50 `"Keep current"` / `"Try another"` actions), export progress, capture failure and a possible partial gallery save. Successful export continues to the existing Result and Good Lock handoff. |
+| D1–D7 · Appearance | Open the sheet from Identifiers. Compare Light and Dark in Quick (including editable HEX and checkerboard opacity tracks), edit Circle, Icon and Label with part color swatches in Parts, then check a 0% hidden circle (D6) and custom/mixed states on return to Quick (D7). D7b shows the shared value after matching and D7c shows inline Undo after Restore defaults. |
+| E1–E7 · Draft | Check valid and invalid HEX above the keyboard, unavailable preview, Icon only, multi-row fixed preview bounds (E5b), Full preview and the editor after Confirm. Both galleries omit E3/E3b because Restore defaults directly resets the current page’s draft settings with in-place Undo (D7c). |
+| F1–F7 · Recovery | Cover photo and preview preparation, replacement and failure (in [F4](openpencil/replacement-failed-dark.png), F6 and F7, all three error states use shared `Surface / Dialog` `Tone=Error` instances with `Icon / Image off` on F4 and `Icon / Alert` on F6–F7 in an `ErrorSurface` well and equal-width 141 px Compact `Action` buttons — `"Keep current"` / `"Try another"` on F4, `"Close"` / `"Try again"` on F6–F7), export progress, capture failure and a possible partial gallery save. Successful export continues to the existing Result and Good Lock handoff (`X2` uses shared `Surface / Dialog` `Tone=Neutral` with `Icon / Info` and `"Close"` / `"Galaxy Store"`). |
 | G1–G7 · Saved settings | Reopen an exact saved icon color. Switch to Parts, lower brightness to zero and cancel. Check Quick with Icon only and a padding reset that preserves vertical position. |
 
-**Stable tabs.** Compare A1 with A7 for Controls + Buttons and A3 with B1
-for Buttons only. Both tabs start at y = 480 in the 390 × 844 mockups.
-Keep the preview scale, crop, tab strip and Export PNGs fixed. Slide the
-underline and crossfade the tools over 200 ms, or switch immediately with
-reduced motion. Controls only (A2) keeps its untabbed editor.
+**Stable tabs.** Compare A1 with A7 for Controls + Buttons (both showing the
+same committed **Together** placement on Wi-Fi and Bluetooth, with A7’s
+Position row reading `Together`) and A3 with B1 for Buttons only. Both tabs
+start at y = 480 in the 390 × 844 mockups. Keep the preview scale, crop,
+committed identifier placement, tab strip and Export PNGs fixed across tab
+switches. Slide the underline and crossfade the tools over 200 ms, or switch
+immediately with reduced motion. Controls only (A2) keeps its untabbed editor.
 
 **Tab icons.** Image uses a photo outline. Identifiers repeats the symbol
 of the selected Show on Buttons choice on both tabs. A star with two lines
@@ -419,7 +445,7 @@ Focused retains its ring. Pressed and Disabled keep their existing colors.
 In A1–A6, A8, F3–F4 and F6–F7, leave 10 px between
 Change photo and Reset fit and 10 px below them before Export PNGs.
 The compact actions start at y = 682. Export PNGs stays at y = 740
-with 48 px of bottom clearance. On `Dark theme`, omit the inline
+with 48 px of bottom clearance. In both themes, omit the inline
 `"Drag to pan · Pinch to zoom"` gesture hint text across all Customize image
 screens (`A1`–`A6`, `A8`, `F3`–`F4`, `F6`–`F7`) and vertically center the
 remaining `Button image intensity` slider (`y = 571`) or untabbed `A2` preview
@@ -435,13 +461,13 @@ Brightness, Volume and Media use the same glyph scale in these illustrations.
 A3–A5 use 81 px cells, 27.54 px glyphs and 48.195 px circles.
 Changing image intensity leaves the identifiers in place. Check C1 for
 equal icon sizes on wide and tall Buttons. In C7, a 158 px square spans
-two cells per side, so its icons use a 79 px cell; on `Dark theme`, each
+two cells per side, so its icons use a 79 px cell; in both themes, each
 multi-row corner tile places the icon at the top-left and the label at the
 bottom-right (`alignSelf: "flex-end"` in `button-identifier-content.ts`). Size
 the Appearance sample and Full preview from their respective grids.
 
-**Panel labels.** In Dark theme, keep all panel text shadow-free, including
-the live Appearance sample and the Button export tile in Components · Dark.
+**Panel labels.** In both themes, keep all panel text shadow-free, including
+the live Appearance sample and the Button export tile in each component library.
 The order badge keeps its own shadow. Set the font size to 18% of the rendered cell and line
 height to 1.2 times the font size. Apply the rule to Button and Media
 player labels inside the illustration. A1 and A7 use 9.72 px text in 54 px cells.
@@ -455,7 +481,7 @@ Confirm applies the draft. Cancel, Back or dismissal restores the previous
 placement. Keep the Appearance draft separate. Omit Position when placement
 is fixed (C5, C7). None (C4) hides both rows.
 
-In Dark theme, [B2](openpencil/position-dark.png) and
+In both themes, [B2](openpencil/position-dark.png) and
 [C1](openpencil/position-two-sliders-dark.png) show the same equal-width
 Cancel and Confirm buttons as Appearance. Each is 165 × 56 px with a 12 px
 gap in the 390 px reference, regardless of the number of sliders.
@@ -473,8 +499,7 @@ position controls. None hides positioning and Appearance without clearing them.
 part colors as circular swatches from left to right — **Circle** (icon
 background), **Icon** (glyph), and **Label** (text) in `Both`, or **Circle**
 and **Icon** in `Icon`-only mode — right-aligned against the trailing chevron.
-The Dark sheet calls its tabs **Quick** and **Parts**. Light theme retains
-**Basic** and **Custom**. In Quick, choose Light or Dark, set the icon color
+Both themes use **Quick** and **Parts**. In Quick, choose Light or Dark, set the icon color
 and adjust shared opacity. In Parts, edit the color and opacity of each
 visible part. Switching modes preserves the draft. Mixed opacities
 remain until the user moves the Quick slider. Keep the exact saved
@@ -482,20 +507,26 @@ color when reopening the sheet. Start returning users in Together with their
 existing position, colors and opacity. Apply the saved opacity to each
 part once, without an additional fade in Parts.
 
-**Dark Appearance sheet.** The header shows **Appearance**, **All Buttons**
-and **Full preview**. Dots track the example below the sample inside a fixed
-preview stage so multi-row Buttons ([E5b](openpencil/appearance-multirow-dark.png))
-never shift the tabs or color picker.
+**Appearance sheet.** The header shows **Appearance**, **All Buttons**
+and **Full preview**. The picker sheets reserve a 342 × 96 px stage.
+In [E5b](openpencil/appearance-multirow-dark.png), the 96 px square Button
+uses the single-row sample’s 11.43 px label size and leaves 10 px above the dots.
+The tabs and picker stay fixed across samples.
 [D1 · Quick](openpencil/appearance-basic-dark.png) edits the icon with the
 wheel, brightness slider and an interactive HEX field (`SurfaceElevated` +
 `BorderStrong` + `lucide:pencil`) so users can tap to type a HEX code directly
-from Quick. Light and Dark still affect the circle and label together.
+from Quick. Both tabs use the same 162 × 48 px `Appearance / HEX input`.
+The Light and Dark cards affect the circle and label together. D2 and D7c
+use the same unselected Light and selected Dark components from
+`Appearance · Presets and HEX` on each Components page.
 **Opacity for all parts** uses a checkerboard-backed transparency gradient track
 controlling the circle, icon and visible label.
 [D3 · Parts](openpencil/appearance-custom-dark.png) keeps the same picker
 position, shows `12 × 12` live color swatches in the Circle / Icon / Label
-selector (and Circle / Icon in E5), adds editable HEX and names the
-checkerboard opacity slider **Circle opacity**, **Icon opacity** or
+selector (and Circle / Icon in E5) and labels the shared field with the
+selected part’s color. A 1.5 px `Secondary` outline separates dark swatches
+such as `#2E1C45` from both segment backgrounds. The
+checkerboard opacity slider reads **Circle opacity**, **Icon opacity** or
 **Label opacity** to match the selection. At 0% opacity
 ([D6](openpencil/appearance-transparent-dark.png)), Circle shows a checkerboard
 swatch, `"0% · Hidden"` readout, dimmed color controls (`45%`) and an inline
@@ -505,17 +536,17 @@ G2 preserves the saved color on the wheel. G4 retains hue at zero brightness.
 **Matching opacity and custom colors.** [Dark D7](openpencil/appearance-mixed-dark.png)
 adds a right-aligned **Custom in Parts** cue with live Circle and Label swatches
 on the **Circle and label** header row (carried into D7b) to explain why neither
-Light nor Dark is selected. Below the picker, **Opacity by part** shows gray
-names and cream-orange values for Circle **82%**, Icon **100%** and Label **95%**.
+Light nor Dark is selected. Below the picker, **Opacity by part** shows muted
+names and `Appearance / Mixed opacity` values for Circle **82%**, Icon **100%** and Label **95%**.
 **Match opacity** opens a checkerboard-backed slider at the icon’s value. The
 readout stays **Mixed** until the user adjusts the slider. **Back** returns to
 the three values unchanged.
 [Dark D7b](openpencil/appearance-matched-dark.png), directly below D7, shows
 all three at 70% after adjustment. **Undo** brings back the previous individual
-values. Only **Confirm** saves. See `Appearance · Opacity` on Components · Dark
+values. Only **Confirm** saves. See `Appearance · Opacity` on each Components page
 for all three states. Button image intensity remains a separate photo setting.
 
-The Dark sheet splits Cancel and Confirm equally after the 12 px gap,
+The sheet splits Cancel and Confirm equally after the 12 px gap,
 including during HEX entry.
 
 **Restore defaults** sits above Cancel and Confirm, including during HEX
@@ -526,7 +557,7 @@ with the [default dark neutral and white icon](../src/features/quick-panel/model
 — and swaps in place to `Appearance / Defaults restored` (`"Defaults restored · ↩ Undo"`,
 [Dark D7c](openpencil/appearance-restored-dark.png)) so an accidental tap can be
 undone without discarding the rest of the draft. Only **Confirm** saves;
-**Cancel** discards the draft. See `Appearance · Color and defaults` on Components · Dark.
+**Cancel** discards the draft. See `Appearance · Color and defaults` on each Components page.
 
 **Save and exit.** Preview arrows change the example only. Full preview
 returns to the same draft. Restore defaults updates the current page’s settings
@@ -534,23 +565,30 @@ directly within the draft with in-place Undo. Invalid HEX or a missing preview b
 saves for all Buttons across both Button targets. Cancel, dismissal or Back
 from the sheet discards the draft. Close the keyboard or full preview first.
 
-**Review status.** The Position row, two Arrangement components, tab labels
-and Show on Buttons variants sit at the bottom of each Components page.
-All 52 Dark and 50 Light English frames use a 390 × 844 viewport.
-D7b, D7c and E5b are specific to Dark (Dark omits E3/E3b; Light retains its earlier E3 reset sheet). The underlying editor keeps its tab and export
-coordinates as sheets change. Check the Position sheet in B2–B7, C1–C3, C6 and G7.
-These are static mockups. Hardware fit, long translations, interaction,
-migration and preview/export parity still need implementation tests.
+**Review status.** The Position row, two Arrangement components, tab labels,
+Show on Buttons variants and `Icon / Image off` (`Dialog icon assets`) sit on
+each Components page. Both galleries have 52 Customize 3 frames at 390 × 844.
+D7b, D7c and E5b sit in Buttons only. Every Position and
+Appearance sheet preserves the invoking editor’s exact preview scale, position
+and control rows underneath (`B1`→`B2–B7`, `C1`–`C2`/`G7`, `D1`–`D7c`/`E1`–`E5`/`G6`,
+`G1`→`G2–G4`, and `E5b` reuses `C7`’s fixed-corner multi-row editor state
+without a Position row). Example identifier colors in both themes (`#7E5BA8`,
+`#2E1C45`, `#D5BDF7`, `#FFDAA8`, `#13767F`, `#98F0D3`, `#000000`) and
+`Appearance / HEX input` stay unbound from interface theme tokens so changing
+app chrome colors never desyncs example samples from their HEX readouts. Check
+the Position sheet in B2–B7, C1–C3, C6 and G7. These are static mockups.
+Hardware fit, long translations, interaction, migration and preview/export
+parity still need implementation tests.
 
 ## Phase 4 — Export and results
 
 | Frame | Behavior |
 | --- | --- |
-| F5 | Show progress while creating PNGs. Keep the app open. In Dark theme, `Wi-Fi` and `Bluetooth` use consistent `11 px` horizontal insets in the preview (synced to `F6` and `F7` dimmed backdrops). |
-| F6 | Capture stopped before any gallery writes. Keep edits and offer retry. |
-| F7 | A gallery write failed. Warn that some files may already be saved. |
-| X1 (R01) | Show the numbered 1024 × 1024 PNGs in QuickStar order and offer Open Good Lock or Back home. In Dark theme, frame the gallery with a subtle radial violet glow, pair a concentric plum-lavender check emblem above the centered `Exported successfully` title (no subtitle, no green card), use frameless `RadiusLarge` (`24 px`) shadowed photo tiles with dark translucent pill order badges (`01`, `02`, …) and panel-name-only labels (no `1024px` sub-label, synced to `Export / Numbered tile` on `Components · Dark`), peek row 3 (`05`, `06`) under a seamless bottom scroll fade (no bottom arrow pill), and size both `Open Good Lock` and `Back home` to `ActionHeight` (`56 px`, `ActionSize` `16 px`). |
-| X2 | If Good Lock cannot open, offer Galaxy Store and explain manual application from Gallery. In Dark theme, the dimmed backdrop stays synced to the updated `X1`. |
+| F5 | Show progress while creating PNGs. Keep the app open. In both themes, `Wi-Fi` and `Bluetooth` use consistent `11 px` horizontal insets in the preview (synced to `F6` and `F7` dimmed backdrops). |
+| F6 | Capture stopped before any gallery writes. Keep edits and offer retry using shared `Surface / Dialog` (`Tone=Error`, `Icon / Alert`, 50/50 `"Close"` / `"Try again"`). |
+| F7 | A gallery write failed. Warn that some files may already be saved using shared `Surface / Dialog` (`Tone=Error`, `Icon / Alert`, 50/50 `"Close"` / `"Try again"`). |
+| X1 (R01) | Show the numbered 1024 × 1024 PNGs in QuickStar order and offer Open Good Lock or Back home. In both themes, use a subtle radial glow and concentric check emblem in the theme’s accent color above the centered `Exported successfully` title (no subtitle, no green card), use frameless `RadiusLarge` (`24 px`) shadowed photo tiles with translucent pill order badges (`01`, `02`, …) and panel-name-only labels (no `1024px` sub-label, synced to `Export / Numbered tile` on `Components · Dark`), peek row 3 (`05`, `06`) under a seamless bottom scroll fade (no bottom arrow pill), and size both `Open Good Lock` and `Back home` to `ActionHeight` (`56 px`, `ActionSize` `16 px`). |
+| X2 | If Good Lock cannot open, offer Galaxy Store and explain manual application from Gallery using shared `Surface / Dialog` (`Tone=Neutral`, `Icon / Info`, 50/50 `"Close"` / `"Galaxy Store"`). In both themes, the dimmed backdrop stays synced to the updated `X1`. |
 
 ## Phase 5 — Implementation & Device QA (Post-Design)
 
@@ -560,12 +598,12 @@ migration and preview/export parity still need implementation tests.
 - [ ] Synchronize English (`en`), Traditional Chinese (`zh-TW`), and Spanish (`es`) copy — **notes for Phase 5 localization:**
   - **Phase 0/1 polish & Phase 1 critique (`P1-F1`–`P1-F13`):**
     - `Landing`: `"Turn one photo into seamless Good Lock QuickStar panels."`
-    - `Mode selection`: Dark header subtitle (`"Cards show panels — any layout works."`), Light target subtitles (`"Button box, Brightness, Volume & Media player"`, `"Quick Settings Buttons with icons and labels"`, `"One continuous image for Controls and Buttons"`), adaptive primary CTA (`"Choose image"` when `Saved layout`, `"Start setup"` when `Needs setup`).
-    - `Mode selection · Help sheet (O02)`: Dark `"Compare targets"` title, intro (`"Card previews are examples only — setup matches your own Quick Panel layout."`), `"Recommended"` badge on `Controls only`, 1-line row descriptions (`"Button box, Brightness, Volume & Media"`, `"Individual Buttons with icons & labels"`, `"One continuous image across both"`), and footer note (`"Each target saves its own layout separately."`). Light keeps its earlier `"Which target should I choose?"` copy until synced.
+    - `Mode selection`: shared header subtitle (`"Cards show panels — any layout works."`), adaptive primary CTA (`"Choose image"` when `Saved layout`, `"Start setup"` when `Needs setup`).
+    - `Mode selection · Help sheet (O02)`: `"Compare targets"` title, intro (`"Card previews are examples only — setup matches your own Quick Panel layout."`), `"Recommended"` badge on `Controls only`, 1-line row descriptions (`"Button box, Brightness, Volume & Media"`, `"Individual Buttons with icons & labels"`, `"One continuous image across both"`), and footer note (`"Each target saves its own layout separately."`).
     - `Landing · Release announcement (O01)`: `"Large photos now optimize automatically (up to 2048px) so editing stays fast and smooth."` (single launch dialog suppressing `Update complete` when queued).
     - `App update (O15)`: Available (`"A newer version is ready on Google Play. Your saved layouts stay safe — the app will restart when the download finishes."`), Downloading (`"Keep the app open. It restarts automatically when the download finishes."`, `"Download progress"` / `"Installing…"` at 100%, honoring Reduce Motion), Failed (`"We couldn't finish the update right now — your saved layouts are safe. Check your connection and try again, or update later in Google Play."`, CTA `"Try again"`), Complete fallback (`"You're all set — Quick Panel Background Cropper is up to date."`).
-  - **Phase 2 Calibration copy (`P2-F1`–`P2-F16`):** monotonic step counter (`"Step {{current}} of {{total}}"` / `"Panel {{panelIndex}} of {{panelTotal}}"` below the crop in Dark Step 6, combined step and panel count in Light), dynamic titles (`"Import screenshot"`, `"Confirm outer area"`, `"Select Controls"`, `"Select Buttons"`, `"Set snapping grid"`, `"Align {{panel}}"`, `"Review layout"`), `"Expanded"` / `"Collapsed"` badges (Light theme only), `"Expand the Quick Panel, then take a screenshot."`, `"Choose screenshot"`, `"Getting your screenshot ready…"`, `"We couldn’t open that screenshot."` and `"Try another one from Gallery."` (Dark), `"We couldn’t open that screenshot. Try another PNG, JPG, or WEBP from Gallery."` (Light), `"CONTROLS IN OUTER AREA"`, `"Control areas in outer box"` (Light only), `"Search or add…"` and `"Peek"` (Dark), `"Tap Buttons below to add them, or search to create a custom Button."`, duplicate Button feedback (`"“{{label}}” is already in your list. Each Button can only be added once."` + `"Use a different name for a custom Button."` in Dark), `"Preset (32)"` / `"Generic (28)"`, `"Showing {{visible}} of {{total}}"` / `"Scroll for more"`, `"Add “{{label}}”"`, [grid range in the Dark Q6 instruction](#snapping-grid), “Drag the box or resize it from the corners.” in [Dark Step 6](#panel-alignment), panel-named overlap (`"{{panel}} overlaps {{other}}. Move it clear of completed boxes."`) and out-of-bounds (`"{{panel}} extends outside the outer area. Tap Fix {{panel}} or the red box to realign it."` + `"Fix {{panel}}"` CTA), `"Stay"` / `"Leave"` (under `"Leave calibration?"`), and updated tutorial sheet copy (`O03`, `O04`, `O05`, `O06`).
-  - Use [Customize 3](#customize-3) for editor labels and placement help. In Dark [F4](openpencil/replacement-failed-dark.png), localize `"Couldn’t replace photo"`, `"We couldn’t open the new photo. Your current photo and edits are unchanged. Try another image from Gallery."`, `"Keep current"`, and `"Try another"` so replacement failure clearly distinguishes the failed new image from the retained current photo. Translate F5–F7 and X1–X2 separately to distinguish capture, partial saves and Good Lock availability.
+  - **Phase 2 Calibration copy (`P2-F1`–`P2-F16`):** monotonic step counter (`"Step {{current}} of {{total}}"` / `"Panel {{panelIndex}} of {{panelTotal}}"` below the crop in Step 6), dynamic titles (`"Import screenshot"`, `"Confirm outer area"`, `"Select Controls"`, `"Select Buttons"`, `"Set snapping grid"`, `"Align {{panel}}"`, `"Review layout"`), `"Expand the Quick Panel, then take a screenshot."`, `"Choose screenshot"`, `"Getting your screenshot ready…"`, `"We couldn’t open that screenshot."` and `"Try another one from Gallery."`, `"CONTROLS IN OUTER AREA"`, `"Search or add…"` and `"Peek"`, `"Tap Buttons below to add them, or search to create a custom Button."`, duplicate Button feedback (`"“{{label}}” is already in your list. Each Button can only be added once."` + `"Use a different name for a custom Button."`), `"Preset (32)"` / `"Generic (28)"`, `"Showing {{visible}} of {{total}}"` / `"Scroll for more"`, `"Add “{{label}}”"`, [grid range in the Q6 instruction](#snapping-grid), “Drag the box or resize it from the corners.” in [Step 6](#panel-alignment), panel-named overlap (`"{{panel}} overlaps {{other}}. Move it clear of completed boxes."`) and out-of-bounds (`"{{panel}} extends outside the outer area. Tap Fix {{panel}} or the red box to realign it."` + `"Fix {{panel}}"` CTA), `"Stay"` / `"Leave"` (under `"Leave calibration?"`), and updated tutorial sheet copy (`O03`, `O04`, `O05`, `O06`).
+  - Use [Customize 3](#customize-3) for editor labels and placement help. In [F4](openpencil/replacement-failed-dark.png), localize `"Couldn’t replace photo"`, `"We couldn’t open the new photo. Your current photo and edits are unchanged. Try another image from Gallery."`, `"Keep current"`, and `"Try another"` so replacement failure clearly distinguishes the failed new image from the retained current photo. Translate F5–F7 and X1–X2 separately to distinguish capture, partial saves and Good Lock availability.
 - [ ] Run `npm run verify` and manual acceptance on device (S25+, short-phone, `font_scale=1.3`, both themes)
 
 ---
@@ -578,7 +616,7 @@ migration and preview/export parity still need implementation tests.
 | `F2` | P1 | Mode selection target subtitles + `Saved layout · ready` pill | Phase 1 | `[x]` |
 | `F3` | P1 | Dual `− / +` grid steppers (`1–8`) + toolbar Help | Phase 2 | `[x]` |
 | `F4` | P1 | [Customize 3](#customize-3) keeps the preview fixed across tabs and opens separate Position and Appearance sheets | Phase 3 | [x] |
-| `F5` | P1 | [All seven Dark theme steps use the Back arrow](#calibration-navigation). Footer Back returns to the previous step. | Phase 2 | `[x]` |
+| `F5` | P1 | [All seven steps in both themes use the Back arrow](#calibration-navigation). Footer Back returns to the previous step. | Phase 2 | `[x]` |
 | `F6` | P2 | Flat grouped Button list, chips in selection order, Bottom Sheet icon picker | Phase 2 | `[x]` |
 | `F7` | P2 | Numbered `01`, `02`, `03`… QuickStar export tiles | Phase 4 | `[x]` |
 | `F8` | P2 | Landing build metadata alignment + prune unused hidden layers | Phase 1 | `[x]` |
@@ -612,12 +650,12 @@ migration and preview/export parity still need implementation tests.
 | `P2-F4` | P1 | `48dp` 3-button Android nav clearance (`y=796` / `pb=ControlHeight`) across all 22 screens & 5 sheets + hug-contents `BodySize` `Help` trigger | `[x]` |
 | `P2-F5` | P1 | Spanish/`font_scale=1.3`-safe `"Leave"` destructive CTA on `O11 Leave confirmation` | `[x]` |
 | `P2-F6` | P1 | Direct 1-tap `"Fix Media player"` CTA & tappable canvas jump on `A11 Review layout · Out of bounds` | `[x]` |
-| `P2-F7` | P1 | [Dark Step 6](#panel-alignment) keeps confirmed panels visible, aligns outer edges to the crop and shows four handles on the active panel. | `[x]` |
-| `P2-F8` | P1 | [Dark Q1–Q5](#button-selection) pair Peek with search. The 48 px clear button stays in the field and Q2 keeps the footer above the keyboard. | `[x]` |
+| `P2-F7` | P1 | [Step 6](#panel-alignment) keeps confirmed panels visible, aligns outer edges to the crop and shows four handles on the active panel. | `[x]` |
+| `P2-F8` | P1 | [Q1–Q5](#button-selection) pair Peek with search. The 48 px clear button stays in the field and Q2 keeps the footer above the keyboard. | `[x]` |
 | `P2-F9` | P2 | Distinct Control icons (`layout-grid`, `sun`, `volume-2`, `music`) & flat hairline rows on `A03 Select Controls` | `[x]` |
-| `P2-F10` | P2 | [Dark O09](#outer-area-preview) shows only the confirmed crop and its green outline | `[x]` |
+| `P2-F10` | P2 | [O09](#outer-area-preview) shows only the confirmed crop and its green outline | `[x]` |
 | `P2-F11` | P2 | One UI 8.5-accurate `A01` guidance (`"Choose screenshot"`, single full-opacity warm loading, warm Gallery retry) and glossary-aligned `A03`/`A04` copy | `[x]` |
-| `P2-F12` | P2 | Visible `1 - 8` grid bounds, bold stepper values (`SubheadSize` in Dark Q6), and [4 × 8 preview](#snapping-grid) on Dark `A05 Set snapping grid` | `[x]` |
+| `P2-F12` | P2 | Visible `1 - 8` grid bounds, bold stepper values (`SubheadSize` in Q6), and [4 × 8 preview](#snapping-grid) on Dark `A05 Set snapping grid` | `[x]` |
 | `P2-F13` | P2 | Match the [review rectangles](#layout-review) to the selected Controls and Buttons | `[x]` |
 | `P2-F14` | P2 | Selection order determines export order. [Dark chips](#button-selection) show the Button icon, label and ×. | `[x]` |
 | `P2-F15` | P2 | Compact-height canvas ergonomics (`A10 Overlap` `156×338`, `A04` 4-row above-the-fold catalog) & scrollable `Content` slot spec on `O03`–`O06`/`O10` | `[x]` |
