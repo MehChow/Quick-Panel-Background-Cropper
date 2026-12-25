@@ -13,7 +13,12 @@ const owners = {
   "/result": "result/ResultScreen",
   "/update-dialog-preview": "home/play-update/PlayUpdatePreviewScreen",
 };
-const devOnlyRoutes = ["/theme-reference", "/expo-ui-probe", "/component-gallery"];
+const devOnlyRoutes = [
+  "/theme-reference",
+  "/expo-ui-probe",
+  "/component-gallery",
+  "/reset-probe",
+];
 const combined = "calibration/advanced/combined/CombinedCalibrationScreen";
 const surfaces = {
   ReleaseAnnouncementDialog: "O01",
@@ -32,6 +37,7 @@ const surfaces = {
   GoodLockUnavailableDialog: "O14",
   PlayUpdateDialog: "O15",
   PlayUpdateSuccessDialog: "O15",
+  StartupResetDialog: "O16",
 };
 function fingerprint() {
   const hash = createHash("sha256");
@@ -139,6 +145,7 @@ function audit() {
       "Dev-only /theme-reference foundation probe",
       "Dev-only /expo-ui-probe Android interaction probe",
       "Dev-only /component-gallery shared 2.0 UI gallery",
+      "Dev-only /reset-probe 1.x to 2.x reset fixture probe",
     ],
     scenes: inventory,
   };

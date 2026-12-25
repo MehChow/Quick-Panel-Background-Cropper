@@ -46,6 +46,7 @@ The legacy gallery contains 243 captures including repeated paths. The 89 frames
 | O13 | Overall preview | E6 · Return to the same sample, tab and draft |
 | O14 | Good Lock unavailable | X2 · Close, Galaxy Store or manual Gallery instructions |
 | O15 | Play update dialogs | L3–L6 · Offer, progress, failure and completion fallback |
+| O16 | 1.x to 2.x reset warning | Consent-gated Continue / Exit warning and storage recovery dialog (`StartupResetDialog`, [ADR-0001](adr/0001-qpbc-2-reset.md), no frozen frame) |
 
 ## Additional states
 
@@ -59,6 +60,6 @@ The [screenshot runbook](screenshot-reference.md) also uses scenario groups with
 | disabled | Pending panel gesture, duplicate submit, invalid advance and busy actions |
 | keyboard | Q2 search and E1–E2 HEX, including dismissal order |
 
-The planned [upgrade warning](adr/0001-qpbc-2-reset.md) has no frozen frame. Exercise both choices, interruption and clean install separately. F5–F7 add explicit progress and distinguish capture failure from potentially partial Gallery writes. D7b and D7c exercise two different Undo operations. Development builds also expose `/theme-reference` (`src/app/theme-reference.tsx`, excluded from production via `__DEV__`) to inspect foundation tokens, Inter weights, Traditional Chinese fallback, Expo UI Host surfaces, and real Android navigation insets across both system schemes, and `/expo-ui-probe` (`src/app/expo-ui-probe.tsx`, excluded from production via `__DEV__`) to validate `@expo/ui` controls, Compose escape hatches, sheets/dialogs, and React Native gesture/capture separation on Android.
+The planned [upgrade warning](adr/0001-qpbc-2-reset.md) (`O16`, `StartupResetDialog`) has no frozen frame. Exercise both choices, interruption and clean install separately. F5–F7 add explicit progress and distinguish capture failure from potentially partial Gallery writes. D7b and D7c exercise two different Undo operations. Development builds also expose `/theme-reference` (`src/app/theme-reference.tsx`), `/expo-ui-probe` (`src/app/expo-ui-probe.tsx`), `/component-gallery` (`src/app/component-gallery.tsx`), and `/reset-probe` (`src/app/reset-probe.tsx`) — all excluded from production via `__DEV__` — to inspect foundation tokens, `@expo/ui` Android controls, shared 2.0 UI primitives, and isolated 1.x → 2.x reset fixtures on device.
 
 The 1.7.5 runner covers English and Traditional Chinese. Its host checks do not prove Spanish, theme switching, real device layout or QuickStar output. Extend the harness to cover Spanish, both schemes and three fresh/saved target journeys as part of 2.0 implementation.

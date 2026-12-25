@@ -18,6 +18,18 @@ const en = {
         gotIt: "Got it",
       },
     },
+    resetUpgrade: {
+      title: "Set up your layouts again?",
+      body: "Continuing will permanently remove all saved layouts, custom Buttons and app settings. You'll need to recalibrate. Your photos and exported PNGs will stay in Gallery. Exit to keep your data for now.",
+      continueAction: "Continue",
+      exitAction: "Exit",
+      errorTitle: "Couldn't access app storage",
+      unreadableBody:
+        "QPBC couldn't read your saved app data safely. Your data hasn't been erased. Try again or exit the app.",
+      cleanupFailedBody:
+        "QPBC couldn't finish clearing old app settings. Try again to finish setup, or exit the app.",
+      retryAction: "Try again",
+    },
     landing: {
       startCustomizing: "Start customizing",
       calibrated: "Calibrated.",

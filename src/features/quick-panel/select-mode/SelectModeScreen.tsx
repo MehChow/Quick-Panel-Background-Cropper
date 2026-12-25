@@ -1,7 +1,10 @@
 import { Button } from "@/components/ani-ui/button";
 import { QuickPanelScreenShell } from "@/features/quick-panel/shared/QuickPanelScreenShell";
 import { SubPageHeader } from "@/features/quick-panel/shared/SubPageHeader";
-import { markHelpSeen } from "@/features/quick-panel/store/storage";
+import {
+  getDefaultPreselectedTarget,
+  markHelpSeen,
+} from "@/features/quick-panel/store/storage";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
 import { quickPanelSelectors } from "@/features/quick-panel/store/selectors";
 import { type Href, useRouter } from "expo-router";
@@ -32,7 +35,9 @@ export function SelectModeScreen() {
   );
   const [isChoosingTarget, setIsChoosingTarget] = useState(false);
   const [selectedTarget, setSelectedTarget] = useState<AdvancedTarget | null>(
-    lastExportedMode === "advanced" ? lastExportedAdvancedTarget : null,
+    lastExportedMode === "advanced"
+      ? getDefaultPreselectedTarget(lastExportedAdvancedTarget)
+      : "controls",
   );
   const openHelp = () => {
     markHelpSeen("select-mode");

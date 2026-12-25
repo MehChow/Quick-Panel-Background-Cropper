@@ -202,6 +202,34 @@ describe("Shared 2.0 UI library", () => {
       screen.getByTestId("test-dialog-scrim", { includeHiddenElements: true }),
     );
     expect(onDismiss).toHaveBeenCalledTimes(1);
+
+    const onBackOnly = jest.fn();
+    const onOutsideBlocked = jest.fn();
+    const backOnlyDialog = await render(
+      <ThemeProvider>
+        <AppDialog
+          dismissOnBackPress
+          dismissOnClickOutside={false}
+          dismissible={false}
+          onBackPress={onBackOnly}
+          onBlockedDismissAttempt={onOutsideBlocked}
+          testID="back-only-dialog"
+          title="Set up your layouts again?"
+          tone="error"
+          visible
+        />
+      </ThemeProvider>,
+    );
+
+    await fireEvent.press(
+      screen.getByTestId("back-only-dialog-scrim", { includeHiddenElements: true }),
+    );
+    expect(onOutsideBlocked).toHaveBeenCalledTimes(1);
+    expect(onBackOnly).not.toHaveBeenCalled();
+
+    const modal = backOnlyDialog.container.queryAll((node) => node.type === "Modal")[0];
+    await fireEvent(modal, "requestClose");
+    expect(onBackOnly).toHaveBeenCalledTimes(1);
   });
 
   it("supports QuietToolbar and ScreenShell Back ownership", async () => {

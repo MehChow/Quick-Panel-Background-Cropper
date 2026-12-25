@@ -19,9 +19,16 @@
   metrics, color normalization and customization setting types/defaults.
 - `calibration/default`, `calibration/advanced`, `calibration/advanced/combined`:
   controllers and views for independent calibration branches.
-- `store`: Zustand transitions, atomic panel actions and workflow defaults.
-  `store/storage.ts` is the public persistence facade; `store/persistence` owns
-  MMKV setup, keys and compatibility codecs.
+- `src/dev/component-gallery` & `src/dev/reset-probe`: development-only (`__DEV__`-guarded)
+  `/component-gallery` shared 2.0 UI gallery and `/reset-probe` isolated 1.x → 2.x storage
+  fixture probe.
+- `startup`: consent-gated 1.x → 2.x startup gate (`StartupResetGate`, `StartupResetDialog`,
+  `useStartupResetGate`) running before Zustand hydration, cache maintenance, launch
+  announcements, Play update checks, or route side effects.
+- `store`: Zustand transitions, atomic panel actions, lazy `hydrateFromStorage()` hydration,
+  and workflow defaults. `store/storage.ts` is the public persistence facade; `store/persistence`
+  owns lazy MMKV setup, versioned 2.x boundary (`startup-reset-boundary.ts`), keys and
+  compatibility codecs.
 - `image-import`: picker access, working-image preparation and import lifecycle.
 - `shared`: screen structure and contextual help.
 - `customize`: shared composition, appearance editing and sequential export.
@@ -173,7 +180,25 @@ the [consent-gated first upgrade to 2.x](adr/0001-qpbc-2-reset.md). It also
 supersedes initialization from the released shared opacity above. Test saved
 appearance examples with settings created by 2.x.
 
-MMKV instance ID is `quick-panel`. Keep existing keys and parsers stable:
+QPBC 2.x stores active app data in a dedicated versioned MMKV instance (`quick-panel-v2`)
+guarded by a structured `quick-panel.v2.schema` boundary record (`schemaVersion: 2`,
+`state: "reset-authorized" | "ready"`, `legacyResetOrigin`). MMKV handles and Zustand
+hydration are strictly lazy so no legacy `"quick-panel"` reads or writes occur before
+`StartupResetGate` inspects storage:
+
+- Valid initialized `quick-panel-v2` (`state: "ready"`) opens intact and never clears 2.x data,
+  even if legacy `"quick-panel"` records are later restored alongside it.
+- Clean empty installs initialize `quick-panel-v2` (`legacyResetOrigin: "clean-install"`)
+  without showing the reset warning and start at Controls only.
+- Existing legacy `"quick-panel"` keys (including preference-only, retired, or unrecognized keys)
+  block routes, hydration, cache maintenance, and launch dialogs behind `StartupResetDialog`.
+  Exit, Android Back, or process death leaves every legacy value untouched.
+- Continue disables duplicate taps, records `state: "reset-authorized"` in `quick-panel-v2`,
+  permanently clears and deletes only legacy `"quick-panel"`, verifies zero remaining keys,
+  and finalizes `state: "ready"`. Interrupted or failed clears resume idempotently with
+  Retry / Exit recovery, and read/parse errors never infer a fresh install.
+
+Legacy 1.x MMKV instance ID is `quick-panel`. Keep existing keys and parsers stable:
 
 | Key suffix (prefix `quick-panel.`) | Purpose |
 | --- | --- |

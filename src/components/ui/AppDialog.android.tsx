@@ -16,7 +16,10 @@ const OVERLAY_HOST_STYLE = {
 };
 
 export function AppDialog({
+  dismissOnBackPress,
+  dismissOnClickOutside,
   dismissible = true,
+  onBackPress,
   onBlockedDismissAttempt,
   onDismiss,
   visible,
@@ -26,9 +29,16 @@ export function AppDialog({
     return null;
   }
 
+  const allowBackPress = dismissOnBackPress ?? dismissible;
+  const allowClickOutside = dismissOnClickOutside ?? dismissible;
+
   const handleDismissRequest = () => {
-    if (!dismissible) {
+    if (!allowBackPress && !allowClickOutside) {
       onBlockedDismissAttempt?.();
+      return;
+    }
+    if (allowBackPress && !allowClickOutside) {
+      (onBackPress ?? onDismiss)?.();
       return;
     }
     onDismiss?.();
@@ -40,8 +50,8 @@ export function AppDialog({
         onDismissRequest={handleDismissRequest}
         properties={{
           decorFitsSystemWindows: true,
-          dismissOnBackPress: dismissible,
-          dismissOnClickOutside: dismissible,
+          dismissOnBackPress: allowBackPress,
+          dismissOnClickOutside: allowClickOutside,
           usePlatformDefaultWidth: false,
         }}
       >

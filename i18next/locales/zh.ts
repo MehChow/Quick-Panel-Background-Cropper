@@ -17,6 +17,18 @@ const zh = {
         gotIt: "知道了",
       },
     },
+    resetUpgrade: {
+      title: "要重新設定版面嗎？",
+      body: "繼續後，所有已儲存的版面、自訂按鈕和應用程式設定都會永久刪除，你需要重新校正。相簿中的相片和已匯出的 PNG 圖片會保留。若想暫時保留資料，請選擇離開。",
+      continueAction: "繼續",
+      exitAction: "離開",
+      errorTitle: "無法存取應用程式儲存空間",
+      unreadableBody:
+        "QPBC 無法安全讀取已儲存的應用程式資料，你的資料未被刪除。請重試或離開應用程式。",
+      cleanupFailedBody:
+        "QPBC 無法完成清除舊版應用程式設定。請重試以完成設定，或離開應用程式。",
+      retryAction: "重試",
+    },
     landing: {
       startCustomizing: "開始自訂",
       calibrated: "已校正。",

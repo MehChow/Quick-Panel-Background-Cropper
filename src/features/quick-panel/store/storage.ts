@@ -20,18 +20,34 @@ import {
   parsePercentage,
 } from "./persistence/customize-settings-codec";
 import {
+  applyDevStorageFixture,
+  confirmLegacyResetAndInitializeV2 as confirmLegacyResetAndInitializeV2Impl,
+  inspectAndPrepareStartupStorage as inspectAndPrepareStartupStorageImpl,
+  inspectDevStorageDiagnostics,
+  readStorageBoundaryRecord,
+  resetStorageRuntimeForTests,
+  type StartupStorageResolution,
+  type StorageBoundaryOrigin,
+  type StorageBoundaryState,
+  type StorageDiagnosticsSnapshot,
+  type StorageV2BoundaryRecord,
+} from "./persistence/startup-reset-boundary";
+import {
+  LEGACY_STORAGE_ID,
+  STORAGE_V2_ID,
   buttonCustomizeSettingsKey,
   calibrationsKey,
   combinedButtonImageIntensityKey,
   declinedPlayUpdateKey,
-  pendingPlayUpdateKey,
+  getV2Storage,
   lastExportedAdvancedTargetKey,
   lastExportedModeKey,
   lastImageDiskCacheClearAtKey,
+  pendingPlayUpdateKey,
   releaseAnnouncementKey,
   seenHelpKey,
   snapSensitivityKey,
-  storage,
+  storageBoundaryKey,
 } from "./persistence/storage-instance";
 
 export {
@@ -44,8 +60,35 @@ export {
   defaultCombinedButtonImageIntensity,
   type ButtonCustomizeSettings,
 } from "../model/button-customize-settings";
+export {
+  LEGACY_STORAGE_ID,
+  STORAGE_V2_ID,
+  applyDevStorageFixture,
+  inspectDevStorageDiagnostics,
+  readStorageBoundaryRecord,
+  resetStorageRuntimeForTests,
+  storageBoundaryKey,
+};
 
-export type { SavedCalibrations } from "./persistence/calibration-codecs";
+export function inspectAndPrepareStartupStorage(
+  now?: number,
+): StartupStorageResolution {
+  return inspectAndPrepareStartupStorageImpl(now);
+}
+
+export function confirmLegacyResetAndInitializeV2(
+  now?: number,
+): StartupStorageResolution {
+  return confirmLegacyResetAndInitializeV2Impl(now);
+}
+export type {
+  SavedCalibrations,
+  StartupStorageResolution,
+  StorageBoundaryOrigin,
+  StorageBoundaryState,
+  StorageDiagnosticsSnapshot,
+  StorageV2BoundaryRecord,
+};
 
 export const activeReleaseAnnouncementId =
   "v1.7.4-large-image-custom-icons-announcement";
@@ -61,9 +104,15 @@ export type HelpEntryId = (typeof helpEntryIds)[number];
 
 type SavedSeenHelp = Partial<Record<HelpEntryId, true>>;
 
+export function getDefaultPreselectedTarget(
+  savedTarget: AdvancedTarget | null = loadLastExportedAdvancedTarget(),
+): AdvancedTarget {
+  return savedTarget ?? "controls";
+}
+
 export function loadCalibrations(): SavedCalibrations {
   return (
-    parseCalibrations(storage.getString(calibrationsKey)) ?? {
+    parseCalibrations(getV2Storage().getString(calibrationsKey)) ?? {
       default: null,
       advancedControls: null,
       advancedButtons: null,
@@ -73,21 +122,21 @@ export function loadCalibrations(): SavedCalibrations {
 }
 
 export function saveCalibrations(calibrations: SavedCalibrations) {
-  storage.set(calibrationsKey, JSON.stringify(calibrations));
+  getV2Storage().set(calibrationsKey, JSON.stringify(calibrations));
 }
 
 export function loadButtonCustomizeSettings(): ButtonCustomizeSettings {
   return parseButtonCustomizeSettings(
-    storage.getString(buttonCustomizeSettingsKey),
+    getV2Storage().getString(buttonCustomizeSettingsKey),
   );
 }
 
 export function saveButtonCustomizeSettings(settings: ButtonCustomizeSettings) {
-  storage.set(buttonCustomizeSettingsKey, JSON.stringify(settings));
+  getV2Storage().set(buttonCustomizeSettingsKey, JSON.stringify(settings));
 }
 
 export function loadCombinedButtonImageIntensity(): number {
-  const saved = Number(storage.getString(combinedButtonImageIntensityKey));
+  const saved = Number(getV2Storage().getString(combinedButtonImageIntensityKey));
   return parsePercentage(
     Number.isFinite(saved) ? saved : undefined,
     defaultCombinedButtonImageIntensity,
@@ -95,15 +144,15 @@ export function loadCombinedButtonImageIntensity(): number {
 }
 
 export function saveCombinedButtonImageIntensity(value: number) {
-  storage.set(combinedButtonImageIntensityKey, String(value));
+  getV2Storage().set(combinedButtonImageIntensityKey, String(value));
 }
 
 export function loadSnapSensitivity(): SnapSensitivity {
-  return normalizeSnapSensitivity(storage.getString(snapSensitivityKey));
+  return normalizeSnapSensitivity(getV2Storage().getString(snapSensitivityKey));
 }
 
 export function saveSnapSensitivity(value: SnapSensitivity) {
-  storage.set(snapSensitivityKey, value);
+  getV2Storage().set(snapSensitivityKey, value);
 }
 
 export function useSnapSensitivityPreference(): {
@@ -112,7 +161,7 @@ export function useSnapSensitivityPreference(): {
 } {
   const [savedValue, setSavedValue] = useMMKVString(
     snapSensitivityKey,
-    storage,
+    getV2Storage(),
   );
   const snapSensitivity = normalizeSnapSensitivity(savedValue);
   const setSnapSensitivity = (value: SnapSensitivity) => {
@@ -123,64 +172,78 @@ export function useSnapSensitivityPreference(): {
 }
 
 export function loadLastImageDiskCacheClearAt(): number | null {
-  const value = Number(storage.getString(lastImageDiskCacheClearAtKey));
+  const value = Number(getV2Storage().getString(lastImageDiskCacheClearAtKey));
   return Number.isFinite(value) && value >= 0 ? value : null;
 }
 
 export function saveLastImageDiskCacheClearAt(timestamp: number) {
-  storage.set(lastImageDiskCacheClearAtKey, String(timestamp));
+  getV2Storage().set(lastImageDiskCacheClearAtKey, String(timestamp));
 }
 
 export function loadLastExportedMode(): CustomizationMode | null {
-  const savedMode = storage.getString(lastExportedModeKey);
+  const savedMode = getV2Storage().getString(lastExportedModeKey);
   return isCustomizationMode(savedMode) ? savedMode : null;
 }
 
 export function saveLastExportedMode(mode: CustomizationMode) {
-  storage.set(lastExportedModeKey, mode);
+  getV2Storage().set(lastExportedModeKey, mode);
 }
 
 export function loadLastExportedAdvancedTarget(): AdvancedTarget | null {
-  const savedTarget = storage.getString(lastExportedAdvancedTargetKey);
+  const savedTarget = getV2Storage().getString(lastExportedAdvancedTargetKey);
   return isAdvancedTarget(savedTarget) ? savedTarget : null;
 }
 
 export function saveLastExportedAdvancedTarget(target: AdvancedTarget) {
-  storage.set(lastExportedAdvancedTargetKey, target);
+  getV2Storage().set(lastExportedAdvancedTargetKey, target);
 }
 
 export function loadAcknowledgedReleaseAnnouncement(): string | null {
-  return storage.getString(releaseAnnouncementKey) ?? null;
+  return getV2Storage().getString(releaseAnnouncementKey) ?? null;
 }
 
 export function acknowledgeReleaseAnnouncement(id: string) {
-  storage.set(releaseAnnouncementKey, id);
+  getV2Storage().set(releaseAnnouncementKey, id);
 }
 
 export function usePlayUpdatePreferences() {
-  const [declinedVersion, setDeclinedVersion] = useMMKVString(declinedPlayUpdateKey, storage);
-  const [announcement] = useMMKVString(releaseAnnouncementKey, storage);
-  return { declinedVersion, setDeclinedVersion, announcementAcknowledged: announcement === activeReleaseAnnouncementId };
+  const v2Storage = getV2Storage();
+  const [declinedVersion, setDeclinedVersion] = useMMKVString(declinedPlayUpdateKey, v2Storage);
+  const [announcement] = useMMKVString(releaseAnnouncementKey, v2Storage);
+  return {
+    declinedVersion,
+    setDeclinedVersion,
+    announcementAcknowledged: announcement === activeReleaseAnnouncementId,
+  };
 }
 
 export function savePendingPlayUpdate(version: number) {
-  if (Number.isSafeInteger(version) && version > 0) storage.set(pendingPlayUpdateKey, String(version));
+  if (Number.isSafeInteger(version) && version > 0) {
+    getV2Storage().set(pendingPlayUpdateKey, String(version));
+  }
 }
 
 export function clearPendingPlayUpdate() {
-  storage.remove(pendingPlayUpdateKey);
+  getV2Storage().remove(pendingPlayUpdateKey);
 }
 
 export function hasCompletedPlayUpdate(installedVersion: string | null): boolean {
-  const target = storage.getString(pendingPlayUpdateKey);
-  if (!target || !installedVersion || !/^\d+$/.test(target) || !/^\d+$/.test(installedVersion)) return false;
+  const target = getV2Storage().getString(pendingPlayUpdateKey);
+  if (!target || !installedVersion || !/^\d+$/.test(target) || !/^\d+$/.test(installedVersion)) {
+    return false;
+  }
   const expected = Number(target);
   const installed = Number(installedVersion);
-  return Number.isSafeInteger(expected) && expected > 0 && Number.isSafeInteger(installed) && installed >= expected;
+  return (
+    Number.isSafeInteger(expected) &&
+    expected > 0 &&
+    Number.isSafeInteger(installed) &&
+    installed >= expected
+  );
 }
 
 export function loadSeenHelp(): SavedSeenHelp {
-  return parseSeenHelp(storage.getString(seenHelpKey));
+  return parseSeenHelp(getV2Storage().getString(seenHelpKey));
 }
 
 export function hasSeenHelp(helpId: HelpEntryId): boolean {
@@ -190,7 +253,7 @@ export function hasSeenHelp(helpId: HelpEntryId): boolean {
 export function useHasSeenHelp(
   helpId: HelpEntryId | null | undefined,
 ): boolean {
-  const [seenHelpValue] = useMMKVString(seenHelpKey, storage);
+  const [seenHelpValue] = useMMKVString(seenHelpKey, getV2Storage());
   if (!helpId) {
     return false;
   }
@@ -198,7 +261,7 @@ export function useHasSeenHelp(
 }
 
 export function markHelpSeen(helpId: HelpEntryId) {
-  storage.set(
+  getV2Storage().set(
     seenHelpKey,
     JSON.stringify({
       ...loadSeenHelp(),

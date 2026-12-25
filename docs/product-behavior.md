@@ -16,6 +16,17 @@ The four paths below describe 1.7.5. The [2.0.0 specification](../.scratch/qpbc-
 retires Default and adds a [one-time upgrade choice](adr/0001-qpbc-2-reset.md).
 The 2.0 interface follows device appearance independently of identifier colors.
 
+On cold start or direct route entry, `StartupResetGate` checks the versioned 2.x storage
+boundary before any store hydration, cache maintenance, launch announcement, Play update check,
+or route side effect runs. Clean installs skip the warning and start at **Controls only**.
+Returning 1.x devices with any legacy `quick-panel` record (including preference-only, retired,
+or unrecognized keys) see the localized Continue / Exit warning (`StartupResetDialog`, `O16`):
+Exit, Android Back, or process death leaves legacy data untouched and re-offers the choice on
+next launch; only Continue permanently clears legacy `quick-panel` (preserving other stores,
+photos, and Gallery exports) and opens fresh 2.x state independently of launch announcements.
+Unreadable storage or interrupted cleanup keeps editing blocked with Retry / Exit recovery and
+never erases an initialized 2.x store.
+
 Landing -> mode selection -> calibration when needed -> background selection
 -> image adjustment -> export result. Saved calibration lets later sessions
 skip calibration. Recalibration remains available. Successful exports remember

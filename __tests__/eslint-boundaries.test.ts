@@ -80,8 +80,12 @@ const cases: BoundaryCase[] = [
   { file: `${feature}/store/quick-panel-store.ts`, dependency: "./storage", forbidden: false },
   { file: `${feature}/customize/hooks/useCustomizeActions.ts`, dependency: "@/features/quick-panel/store/storage", forbidden: false },
   { file: `${feature}/store/storage.ts`, dependency: "./persistence/calibration-codecs", forbidden: false },
+  { file: `${feature}/store/storage.ts`, dependency: "./persistence/startup-reset-boundary", forbidden: false },
   { file: `${feature}/store/storage.ts`, dependency: "@/features/quick-panel/store/persistence/storage-instance", forbidden: false },
   { file: `${feature}/store/persistence/calibration-codecs.ts`, dependency: "./customize-settings-codec", forbidden: false },
+  { file: `${feature}/startup/StartupResetDialog.tsx`, dependency: "@/components/ani-ui/button", forbidden: true },
+  { file: `${feature}/startup/StartupResetDialog.tsx`, dependency: "@/features/quick-panel/store/persistence/startup-reset-boundary", forbidden: true },
+  { file: `${feature}/startup/StartupResetDialog.tsx`, dependency: "@/components/ui", forbidden: false },
 ];
 
 const forms = [

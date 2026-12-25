@@ -88,17 +88,16 @@ export function getPresetForMode(
   return s25PlusOneUi85Preset;
 }
 
-export function createInitialQuickPanelStateData(): QuickPanelStateData {
-  const saved = loadCalibrations();
+export function createEmptyQuickPanelStateData(): QuickPanelStateData {
   return {
     step: "landing",
     selectedMode: null,
-    lastExportedMode: loadLastExportedMode(),
-    lastExportedAdvancedTarget: loadLastExportedAdvancedTarget(),
-    defaultCalibration: saved.default,
-    advancedCalibration: saved.advancedControls,
-    advancedButtonsCalibration: saved.advancedButtons,
-    advancedCombinedCalibration: saved.advancedCombined,
+    lastExportedMode: null,
+    lastExportedAdvancedTarget: null,
+    defaultCalibration: null,
+    advancedCalibration: null,
+    advancedButtonsCalibration: null,
+    advancedCombinedCalibration: null,
     selectedAdvancedTarget: null,
     activePreset: s25PlusOneUi85Preset,
     screenshot: null,
@@ -113,5 +112,18 @@ export function createInitialQuickPanelStateData(): QuickPanelStateData {
     isProcessingImage: false,
     errorKey: null,
     error: null,
+  };
+}
+
+export function createInitialQuickPanelStateData(): QuickPanelStateData {
+  const saved = loadCalibrations();
+  return {
+    ...createEmptyQuickPanelStateData(),
+    lastExportedMode: loadLastExportedMode(),
+    lastExportedAdvancedTarget: loadLastExportedAdvancedTarget(),
+    defaultCalibration: saved.default,
+    advancedCalibration: saved.advancedControls,
+    advancedButtonsCalibration: saved.advancedButtons,
+    advancedCombinedCalibration: saved.advancedCombined,
   };
 }

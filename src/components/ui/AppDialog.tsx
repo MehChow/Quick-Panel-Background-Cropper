@@ -9,14 +9,20 @@ import {
 export type { DialogTone };
 
 export interface AppDialogProps extends DialogCardContentProps {
+  dismissOnBackPress?: boolean;
+  dismissOnClickOutside?: boolean;
   dismissible?: boolean;
+  onBackPress?: () => void;
   onBlockedDismissAttempt?: () => void;
   onDismiss?: () => void;
   visible: boolean;
 }
 
 export function AppDialog({
+  dismissOnBackPress,
+  dismissOnClickOutside,
   dismissible = true,
+  onBackPress,
   onBlockedDismissAttempt,
   onDismiss,
   visible,
@@ -28,8 +34,19 @@ export function AppDialog({
     return null;
   }
 
-  const handleDismissRequest = () => {
-    if (!dismissible) {
+  const allowBackPress = dismissOnBackPress ?? dismissible;
+  const allowClickOutside = dismissOnClickOutside ?? dismissible;
+
+  const handleBackRequest = () => {
+    if (!allowBackPress) {
+      onBlockedDismissAttempt?.();
+      return;
+    }
+    (onBackPress ?? onDismiss)?.();
+  };
+
+  const handleOutsidePress = () => {
+    if (!allowClickOutside) {
       onBlockedDismissAttempt?.();
       return;
     }
@@ -39,7 +56,7 @@ export function AppDialog({
   return (
     <Modal
       animationType="fade"
-      onRequestClose={handleDismissRequest}
+      onRequestClose={handleBackRequest}
       statusBarTranslucent
       transparent
       visible={visible}
@@ -56,7 +73,7 @@ export function AppDialog({
         <Pressable
           accessibilityElementsHidden
           importantForAccessibility="no"
-          onPress={handleDismissRequest}
+          onPress={handleOutsidePress}
           style={{ bottom: 0, left: 0, position: "absolute", right: 0, top: 0 }}
           testID={cardProps.testID ? `${cardProps.testID}-scrim` : undefined}
         />

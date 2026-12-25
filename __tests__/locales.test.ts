@@ -94,6 +94,24 @@ describe("release announcement locale strings", () => {
       "其他圖示",
     );
   });
+
+  it("defines the 1.x to 2.x reset warning copy across English, Traditional Chinese, and Spanish", () => {
+    expect(enLocale.translation.resetUpgrade).toMatchObject({
+      title: "Set up your layouts again?",
+      continueAction: "Continue",
+      exitAction: "Exit",
+    });
+    expect(zhLocale.translation.resetUpgrade).toMatchObject({
+      title: "要重新設定版面嗎？",
+      continueAction: "繼續",
+      exitAction: "離開",
+    });
+    expect(esLocale.translation.resetUpgrade).toMatchObject({
+      title: "¿Volver a configurar los diseños?",
+      continueAction: "Continuar",
+      exitAction: "Salir",
+    });
+  });
 });
 
 describe("customize locale strings", () => {

@@ -18,6 +18,7 @@ import type {
 } from "../model/types";
 import { translate } from "../model/i18n";
 import {
+  createEmptyQuickPanelStateData,
   createInitialQuickPanelStateData,
   type QuickPanelStateData,
 } from "./quick-panel-defaults";
@@ -62,6 +63,7 @@ import {
 } from "./advanced-calibration-state";
 
 export interface QuickPanelState extends QuickPanelStateData {
+  hydrateFromStorage: () => void;
   goToLanding: () => void;
   goToModeSelection: () => void;
   selectMode: (mode: CustomizationMode) => boolean;
@@ -98,10 +100,11 @@ export interface QuickPanelState extends QuickPanelStateData {
   failExport: (message: string) => void;
 }
 
-const initialState = createInitialQuickPanelStateData();
+const initialState = createEmptyQuickPanelStateData();
 
 export const useQuickPanelStore = create<QuickPanelState>((set, get) => ({
   ...initialState,
+  hydrateFromStorage: () => set(createInitialQuickPanelStateData()),
   goToLanding: () => set(getLandingState()),
   goToModeSelection: () => set(getModeSelectionState()),
   selectMode: (mode) => {

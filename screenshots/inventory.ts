@@ -16,7 +16,7 @@ export interface Scenario {
   expect: string;
   phase?: Phase;
   interaction?: "preview" | "horizontal" | "vertical" | "keyboard" | "other" | "intensity" | "scroll" | "export" | "export-scroll" | "carousel" | "recalibrate";
-  overlay?: "announcement" | "offer" | "disabled" | "updating" | "progress" | "error" | "success";
+  overlay?: "announcement" | "offer" | "disabled" | "updating" | "progress" | "error" | "success" | "resetWarning";
   selected?: "advanced" | "default";
   target?: AdvancedTarget;
   seeds?: Record<string, string | boolean | number>;
@@ -49,6 +49,7 @@ for (const [overlay, expect] of [
   ["disabled", "playUpdate.notNow"], ["updating", "playUpdate.downloading"],
   ["progress", "playUpdate.progress"], ["error", "playUpdate.retry"], ["success", "playUpdate.successTitle"],
 ] as const) shared("home-" + overlay, overlay === "announcement" ? "O01" : "O15", expect, {overlay});
+shared("home-reset-warning", "O16", "resetUpgrade.title", {overlay: "resetWarning"});
 shared("update-preview", "S04", "playUpdate.previewPage", {route: "/update-dialog-preview"});
 for (const selected of [undefined, "default", "advanced"] as const) {
   shared("mode-" + (selected ?? "empty"), "S02", "mode.title", {route: "/select-mode", selected});

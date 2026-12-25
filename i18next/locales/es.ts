@@ -20,6 +20,18 @@ const es: Translations = {
         gotIt: "Entendido",
       },
     },
+    resetUpgrade: {
+      title: "¿Volver a configurar los diseños?",
+      body: "Si continúas, se borrarán para siempre los diseños guardados, los botones personalizados y los ajustes de la aplicación. Tendrás que volver a calibrar. Tus fotos y los PNG exportados seguirán en la Galería. Sal para conservar tus datos por ahora.",
+      continueAction: "Continuar",
+      exitAction: "Salir",
+      errorTitle: "No se pudo acceder al almacenamiento",
+      unreadableBody:
+        "QPBC no pudo leer de forma segura los datos guardados de la aplicación. Tus datos no se han borrado. Inténtalo de nuevo o sal de la aplicación.",
+      cleanupFailedBody:
+        "QPBC no pudo terminar de borrar los ajustes anteriores. Inténtalo de nuevo para completar la configuración o sal de la aplicación.",
+      retryAction: "Reintentar",
+    },
     landing: {
       startCustomizing: "Empezar a personalizar",
       calibrated: "Calibrado.",

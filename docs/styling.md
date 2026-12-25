@@ -94,7 +94,9 @@ The photo and identifier settings still determine the exported artwork.
     max-width card (`28 dp` radius, `24 dp` padding, `44 × 44` icon well,
     optional tabular version badge, bounded scrollable body slot, optional
     actions) hosted in Jetpack Compose `BasicAlertDialog` on Android, supporting
-    both dismissible and strictly non-dismissible (`dismissible={false}`) modes.
+    dismissible, strictly non-dismissible (`dismissible={false}`), and
+    Back-only exit (`dismissOnBackPress` + `dismissOnClickOutside={false}` +
+    `onBackPress`, used by `StartupResetDialog`) modes.
   - `AppBottomSheet`: `28 dp` top-radius scrollable sheet hosted in Jetpack
     Compose `ModalBottomSheet` on Android with custom `40 × 4` `BorderStrong`
     drag handle, bounded scrollable content, anchored footer CTA, and automatic
