@@ -27,6 +27,25 @@ photos, and Gallery exports) and opens fresh 2.x state independently of launch a
 Unreadable storage or interrupted cleanup keeps editing blocked with Retry / Exit recovery and
 never erases an initialized 2.x store.
 
+Once `StartupResetGate` reaches ready state, the app opens on the redesigned 2.0
+Landing screen (`L1`, vertically centered hero copy, continuous four-panel
+preview artwork using the bundled sunset photo, anchored **Start customizing**
+CTA, and production-only build metadata) and mounts `UpdateDialogCoordinator`:
+
+- If a release announcement (`L2`, **What's new**) is queued, it is shown once
+  with the installed version badge, suppresses **Update complete** (`L6`), and
+  consumes any verified completed-update flag so users never pass through two
+  sequential launch gates.
+- **Update complete** (`L6`) is shown only for a verified Play update completion
+  when no announcement is queued, and dismissing it via CTA, outside tap, or
+  Android Back consumes the flag.
+- Relaunching with no queued notice shows neither `L2` nor `L6`.
+- When an in-app Play update is offered (`L3`), **Not now** postpones that
+  version while **Update** disables actions until Play responds. Active
+  downloads (`L4`, unknown or known percentage progress) and installation are
+  strictly non-dismissible, block duplicate starts and editing, and restart
+  automatically when ready; failures (`L5`) allow **Try again** or **Not now**.
+
 Landing -> mode selection -> calibration when needed -> background selection
 -> image adjustment -> export result. Saved calibration lets later sessions
 skip calibration. Recalibration remains available. Successful exports remember

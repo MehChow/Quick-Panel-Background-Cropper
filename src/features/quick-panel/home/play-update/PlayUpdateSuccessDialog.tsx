@@ -1,30 +1,37 @@
-import {
-  AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription,
-  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-} from "@/components/ani-ui/alert-dialog";
+import { ActionButton, AppDialog } from "@/components/ui";
 import { useTranslation } from "react-i18next";
-import { Text } from "react-native";
 
 interface PlayUpdateSuccessDialogProps {
-  open: boolean;
   onAcknowledge: () => void;
+  open: boolean;
 }
 
-export function PlayUpdateSuccessDialog({ open, onAcknowledge }: PlayUpdateSuccessDialogProps) {
+export function PlayUpdateSuccessDialog({
+  onAcknowledge,
+  open,
+}: PlayUpdateSuccessDialogProps) {
   const { t } = useTranslation();
+
   return (
-    <AlertDialog open={open} onOpenChange={onAcknowledge}>
-      <AlertDialogContent className="border border-slate-700 bg-slate-950">
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t("playUpdate.successTitle")}</AlertDialogTitle>
-          <AlertDialogDescription>{t("playUpdate.successDescription")}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogAction onPress={onAcknowledge} className="bg-white">
-            <Text className="text-sm font-medium text-black">{t("playUpdate.successAction")}</Text>
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <AppDialog
+      actions={
+        <ActionButton
+          fullWidth
+          label={t("playUpdate.successAction")}
+          onPress={onAcknowledge}
+          size="compact"
+          testID="play-update-success-action"
+          variant="primary"
+        />
+      }
+      body={t("playUpdate.successDescription")}
+      dismissible
+      icon="circle-check"
+      onDismiss={onAcknowledge}
+      testID="play-update-success-dialog"
+      title={t("playUpdate.successTitle")}
+      tone="success"
+      visible={open}
+    />
   );
 }

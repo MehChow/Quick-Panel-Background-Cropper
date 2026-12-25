@@ -4,13 +4,23 @@ Use this guide when a future app update needs to explain important changes to us
 
 ## What this feature does
 
-The app has a reusable startup announcement dialog. It uses the existing AniUI `AlertDialog` style from the calibration leave-confirmation panel:
+The app has a reusable startup announcement dialog built on `@/components/ui`
+(`AppDialog` with `tone="highlight"`, `sparkles` icon well, runtime version pill
+badge, bounded scrollable bulleted changelog list, and one full-width compact
+primary `ActionButton`) adapting automatically to both Dark and Light themes:
 
-- dark `slate` dialog surface;
-- title and description in an alert-style modal;
-- one primary acknowledgement action.
+- surface, border, and highlight tokens from `@/theme`;
+- title, version badge, and bulleted release notes in an `AppDialog`;
+- one primary acknowledgement action (`Got it` / `知道了` / `Entendido`).
 
-The dialog is mounted globally from `src/app/_layout.tsx`, so it is not tied to the landing screen or any individual route.
+The dialog is mounted globally from `src/app/_layout.tsx` via
+`UpdateDialogCoordinator` (inside `StartupResetGate`), so it runs only after the
+1.x → 2.x reset gate completes and is not tied to the landing screen or any
+individual route. When an announcement is queued at launch,
+`UpdateDialogCoordinator` shows **What's new** once, suppresses **Update
+complete** (`L6`), and consumes any verified completed-update flag so users never
+see two sequential launch gates. **Update complete** appears only as a fallback
+for a verified Play update completion when no announcement is queued.
 The OpenPencil example shows the announcement over the dimmed [Landing preview](../design/ui-revamp-progress.md#panel-grid).
 
 Acknowledgement is stored separately from calibration and preferences. Showing an announcement must never clear MMKV or modify calibration data.
@@ -34,7 +44,7 @@ Do not use it for every small bug fix or patch release. If the update requires d
 | Persistent acknowledgement API | `src/features/quick-panel/store/storage.ts`                            |
 | Active release descriptor      | `src/features/quick-panel/release/ReleaseAnnouncementContent.ts`       |
 | Reusable dialog shell          | `src/features/quick-panel/release/ReleaseAnnouncementDialog.tsx`       |
-| Startup host and navigation    | `src/features/quick-panel/release/ReleaseAnnouncementHost.tsx`         |
+| Startup host and navigation    | `src/features/quick-panel/release/ReleaseAnnouncementHost.tsx`, `src/features/quick-panel/home/play-update/UpdateDialogCoordinator.tsx` |
 | Root startup mounting          | `src/app/_layout.tsx`                                                  |
 | English copy                   | `i18next/locales/en.ts`                                                |
 | Traditional Chinese copy       | `i18next/locales/zh.ts`                                                |
@@ -174,10 +184,11 @@ For a release candidate, also test manually with a clean app data state and an u
 ## Current reference
 
 The current announcement ID is
-`v1.7.4-large-image-custom-icons-announcement`. It briefly explains the
-2048-pixel long-edge limit for large image imports and the four new custom
-button icons: Dark mode, Sound, Vibrate, and Mute. It appears once for every
-user who has not acknowledged this ID, including fresh installs and users
-upgrading from v1.7.3. It has no supporting media and uses a localized
-acknowledgement CTA with no navigation. No data migration is required; its
-acknowledgement is independent from `quick-panel.calibrations`.
+`v2.0-guided-revamp-announcement`. It summarizes the 2.0 theme following,
+direct three-target guided setup (`Controls only`, `Buttons only`,
+`Controls + Buttons`), and new Button editing tools without claiming that 1.x
+layouts survive the consent-gated reset. It appears once for every user who has
+not acknowledged this ID (after `StartupResetGate` completes), suppresses
+`Update complete` while consuming any verified completed-update flag, has no
+supporting media, and uses a localized acknowledgement CTA with no navigation.
+Its acknowledgement is stored independently in the 2.x MMKV instance (`quick-panel-v2`).

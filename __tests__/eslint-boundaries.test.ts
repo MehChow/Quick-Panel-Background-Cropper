@@ -21,7 +21,7 @@ const lifecycle = `${feature}/customize/hooks/useSequentialExportLifecycle.ts`;
 const primitive = "src/components/ani-ui/button.tsx";
 const sharedUiAction = "src/components/ui/ActionButton.tsx";
 const themeTokens = "src/theme/tokens.ts";
-const legacyAniUiScreen = `${feature}/home/LandingScreen.tsx`;
+const legacyAniUiScreen = `${feature}/select-mode/SelectModeScreen.tsx`;
 const newFeatureScreen = `${feature}/shared/NewRevampScreen.tsx`;
 const galleryScreen = "src/dev/component-gallery/ComponentGalleryScreen.tsx";
 
@@ -86,6 +86,14 @@ const cases: BoundaryCase[] = [
   { file: `${feature}/startup/StartupResetDialog.tsx`, dependency: "@/components/ani-ui/button", forbidden: true },
   { file: `${feature}/startup/StartupResetDialog.tsx`, dependency: "@/features/quick-panel/store/persistence/startup-reset-boundary", forbidden: true },
   { file: `${feature}/startup/StartupResetDialog.tsx`, dependency: "@/components/ui", forbidden: false },
+  { file: `${feature}/home/LandingScreen.tsx`, dependency: "@/components/ani-ui/button", forbidden: true },
+  { file: `${feature}/home/components/LandingExampleCard.tsx`, dependency: "@/components/ani-ui/card", forbidden: true },
+  { file: `${feature}/home/play-update/PlayUpdateDialog.tsx`, dependency: "@/components/ani-ui/alert-dialog", forbidden: true },
+  { file: `${feature}/home/play-update/PlayUpdateSuccessDialog.tsx`, dependency: "@/components/ani-ui/alert-dialog", forbidden: true },
+  { file: `${feature}/home/play-update/PlayUpdatePreviewScreen.tsx`, dependency: "@/components/ani-ui/button", forbidden: true },
+  { file: `${feature}/release/ReleaseAnnouncementDialog.tsx`, dependency: "@/components/ani-ui/alert-dialog", forbidden: true },
+  { file: `${feature}/shared/AppHeader.tsx`, dependency: "@/components/ani-ui/text", forbidden: true },
+  { file: `${feature}/shared/BuildVersion.tsx`, dependency: "@/components/ani-ui/text", forbidden: true },
 ];
 
 const forms = [

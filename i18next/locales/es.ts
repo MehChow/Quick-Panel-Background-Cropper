@@ -9,14 +9,14 @@ const es: Translations = {
       confirm: "Confirmar",
     },
     home: {
-      title: "Recortador de fondos del Panel rápido",
+      title: "Fondos del Panel rápido",
       subtitle:
-        "Divide una imagen de forma continua en el área de Controles del Panel rápido",
+        "Convierte una foto en paneles continuos para Good Lock QuickStar.",
     },
     releaseAnnouncement: {
-      v1_7_4: {
-        title: "Novedades de la v1.7.4 🌟\n",
-        body: "• Las imágenes grandes ahora se reducen a un máximo de 2048 píxeles en el lado más largo para reducir el uso de memoria.\n• Se han añadido 4 iconos de botón personalizados: Modo oscuro, Sonido, Vibración y Silencio.",
+      v2_0: {
+        title: "Novedades",
+        body: "• Sigue automáticamente el tema claro y oscuro de tu dispositivo.\n• La configuración guiada te permite elegir directamente Solo Controles, Solo Botones o Controles + Botones.\n• Nuevas herramientas de edición de Botones para posición, aspecto por partes y progreso de exportación.",
         gotIt: "Entendido",
       },
     },
@@ -34,6 +34,12 @@ const es: Translations = {
     },
     landing: {
       startCustomizing: "Empezar a personalizar",
+      previewCaption: "Una imagen, sin cortes en tus paneles",
+      previewAccessibilityLabel:
+        "Vista previa de una foto continua en los Controles del Panel rápido",
+      previewPlayLastSong: "Última canción",
+      previewMediaOutput: "Salida",
+      buildLabel: "Compilación: {{version}} ({{build}})",
       calibrated: "Calibrado.",
       recalibrate: "¿Quieres volver a calibrar?",
       calibration: "Calibración",
@@ -41,21 +47,40 @@ const es: Translations = {
     },
     playUpdate: {
       title: "Actualización disponible",
-      description: "Hay una nueva versión disponible en Google Play. La aplicación se reiniciará cuando termine la descarga.",
+      description:
+        "Hay una nueva versión disponible en Google Play. La aplicación se reiniciará cuando termine la descarga.",
       notNow: "Ahora no",
       update: "Actualizar",
+      downloadingTitle: "Descargando actualización",
+      downloadingDescription:
+        "Mantén la aplicación abierta. Se reiniciará automáticamente cuando termine la descarga.",
+      downloadProgressLabel: "Progreso de descarga",
       downloading: "Descargando actualización…",
       progress: "Descargando actualización… {{progress}} %",
-      failed: "No se pudo completar la actualización. Inténtalo de nuevo o posponla.",
+      installingTitle: "Instalando actualización",
+      installing: "Instalando actualización…",
+      failedTitle: "Error al actualizar",
+      failed:
+        "No se pudo completar la actualización. Inténtalo de nuevo ahora o posponla para más tarde.",
       retry: "Reintentar",
       successTitle: "Actualización completada",
-      successDescription: "QPBC se ha actualizado correctamente.",
+      successDescription: "Quick Panel Background Cropper se ha actualizado.",
       successAction: "Entendido",
       previewPage: "Vista previa del diálogo de actualización",
-      previewHint: "Elige un estado para ver el diálogo de actualización.",
+      previewHint:
+        "Elige un estado para ver los diálogos de inicio y actualización.",
       previewBack: "Volver",
       closePreview: "Cerrar vista previa",
-      preview: { offer: "Actualización disponible", updating: "Actualizando", progress: "Progreso de descarga", error: "Error" },
+      preview: {
+        announcement: "Novedades",
+        offer: "Actualización disponible",
+        disabled: "Iniciando (desactivado)",
+        updating: "Descargando (indeterminado)",
+        progress: "Descargando (50 %)",
+        installing: "Instalando",
+        error: "Error al actualizar",
+        complete: "Actualización completada",
+      },
     },
     mode: {
       title: "Seleccionar modo",

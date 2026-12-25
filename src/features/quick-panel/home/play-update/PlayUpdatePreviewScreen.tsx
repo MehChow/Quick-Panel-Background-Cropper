@@ -1,31 +1,130 @@
-import { Button } from "@/components/ani-ui/button";
-import { useRouter } from "expo-router";
+import { ActionButton, AppText, QuietToolbar, ScreenShell } from "@/components/ui";
+import { activeReleaseAnnouncement } from "@/features/quick-panel/release/ReleaseAnnouncementContent";
+import { ReleaseAnnouncementDialog } from "@/features/quick-panel/release/ReleaseAnnouncementDialog";
+import { useAppTheme } from "@/theme";
+import { type Href, useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { View } from "react-native";
 import { PlayUpdateDialog, type UpdateDialogState } from "./PlayUpdateDialog";
+import { PlayUpdateSuccessDialog } from "./PlayUpdateSuccessDialog";
 
-type PreviewState = "offer" | "updating" | "progress" | "error";
-const states: PreviewState[] = ["offer", "updating", "progress", "error"];
+type PreviewState =
+  | "announcement"
+  | "offer"
+  | "disabled"
+  | "updating"
+  | "progress"
+  | "installing"
+  | "error"
+  | "complete";
+
+const PREVIEW_STATES: readonly PreviewState[] = [
+  "announcement",
+  "offer",
+  "disabled",
+  "updating",
+  "progress",
+  "installing",
+  "error",
+  "complete",
+];
+
+function resolveDialogState(selected: PreviewState | null): UpdateDialogState {
+  if (selected === "error") return "error";
+  if (selected === "updating" || selected === "progress" || selected === "installing") {
+    return "updating";
+  }
+  return "offer";
+}
 
 export function PlayUpdatePreviewScreen() {
   const { t } = useTranslation();
+  const { spacing } = useAppTheme();
   const router = useRouter();
   const [selected, setSelected] = useState<PreviewState | null>(null);
-  const state: UpdateDialogState = selected === "progress" ? "updating" : selected ?? "offer";
   const close = () => setSelected(null);
+
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace("/" as Href);
+  };
+
+  const isPlayUpdateDialogOpen =
+    selected !== null && selected !== "announcement" && selected !== "complete";
+
+  const needsPreviewClose =
+    selected === "disabled" ||
+    selected === "updating" ||
+    selected === "progress" ||
+    selected === "installing";
+
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 20 }}>
-        <Text className="text-2xl font-semibold text-white">{t("playUpdate.previewPage")}</Text>
-        <Text className="text-zinc-300">{t("playUpdate.previewHint")}</Text>
-        <View className="flex-row flex-wrap gap-2">
-          {states.map(item => <Button key={item} variant="outline" onPress={() => setSelected(item)}>{t(`playUpdate.preview.${item}`)}</Button>)}
-        </View>
-        <Button variant="outline" onPress={() => router.back()}>{t("playUpdate.previewBack")}</Button>
-      </ScrollView>
-      <PlayUpdateDialog open={selected !== null} state={state} progress={selected === "progress" ? 50 : null} onPostpone={close} onUpdate={close} onClosePreview={close} />
-    </SafeAreaView>
+    <ScreenShell
+      centerContent={false}
+      contentGap={spacing.md}
+      footer={
+        <ActionButton
+          fullWidth
+          label={t("playUpdate.previewBack")}
+          onPress={handleBack}
+          size="compact"
+          testID="update-preview-back-footer"
+          variant="secondary"
+        />
+      }
+      header={
+        <QuietToolbar
+          onBack={handleBack}
+          testID="update-preview-toolbar"
+          title={t("playUpdate.previewPage")}
+        />
+      }
+      scrollable
+      testID="update-dialog-preview-screen"
+    >
+      <AppText tone="secondary" variant="body">
+        {t("playUpdate.previewHint")}
+      </AppText>
+
+      <View style={{ gap: spacing.compact, width: "100%" }}>
+        {PREVIEW_STATES.map((item) => (
+          <ActionButton
+            key={item}
+            fullWidth
+            label={t(`playUpdate.preview.${item}`)}
+            onPress={() => setSelected(item)}
+            size="compact"
+            testID={`update-preview-state-${item}`}
+            variant="secondary"
+          />
+        ))}
+      </View>
+
+      <ReleaseAnnouncementDialog
+        descriptor={activeReleaseAnnouncement}
+        onDismiss={close}
+        open={selected === "announcement"}
+      />
+
+      <PlayUpdateDialog
+        actionsDisabled={selected === "disabled"}
+        installing={selected === "installing"}
+        onClosePreview={needsPreviewClose ? close : undefined}
+        onPostpone={close}
+        onUpdate={close}
+        open={isPlayUpdateDialogOpen}
+        progress={selected === "progress" ? 50 : null}
+        state={resolveDialogState(selected)}
+      />
+
+      <PlayUpdateSuccessDialog
+        onAcknowledge={close}
+        open={selected === "complete"}
+      />
+    </ScreenShell>
   );
 }

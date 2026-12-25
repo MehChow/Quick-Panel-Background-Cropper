@@ -7,14 +7,14 @@ const en = {
       confirm: "Confirm",
     },
     home: {
-      title: "Quick Panel Background Cropper",
+      title: "Quick Panel backgrounds",
       subtitle:
-        "Split one image seamlessly across your Quick Panel Controls area",
+        "Turn one photo into seamless Good Lock QuickStar panels.",
     },
     releaseAnnouncement: {
-      v1_7_4: {
-        title: "What’s new in v1.7.4 🌟\n",
-        body: "• Large images now resize to a maximum of 2048 pixels on the longest edge to reduce memory use.\n• Added 4 custom button icons: Dark mode, Sound, Vibrate, and Mute.",
+      v2_0: {
+        title: "What's new",
+        body: "• Follows your device's Light and Dark theme automatically.\n• Guided setup lets you choose Controls only, Buttons only, or Controls + Buttons directly.\n• New Button editing tools for identifier layout, per-part appearance, and export progress.",
         gotIt: "Got it",
       },
     },
@@ -32,6 +32,12 @@ const en = {
     },
     landing: {
       startCustomizing: "Start customizing",
+      previewCaption: "One image, seamlessly across your panels",
+      previewAccessibilityLabel:
+        "Preview of one photo flowing continuously across Quick Panel Controls",
+      previewPlayLastSong: "Play last song",
+      previewMediaOutput: "Media output",
+      buildLabel: "Build: {{version}} ({{build}})",
       calibrated: "Calibrated.",
       recalibrate: "Want to recalibrate?",
       calibration: "Calibration",
@@ -39,21 +45,39 @@ const en = {
     },
     playUpdate: {
       title: "Update available",
-      description: "A newer version is available on Google Play. The app will restart when the download finishes.",
+      description:
+        "A newer version is available on Google Play. The app will restart when the download finishes.",
       notNow: "Not now",
       update: "Update",
+      downloadingTitle: "Downloading update",
+      downloadingDescription:
+        "Keep the app open. It restarts automatically when the download finishes.",
+      downloadProgressLabel: "Download progress",
       downloading: "Downloading update…",
       progress: "Downloading update… {{progress}}%",
-      failed: "The update couldn't be completed. Try again or postpone it.",
-      retry: "Retry",
+      installingTitle: "Installing update",
+      installing: "Installing update…",
+      failedTitle: "Update failed",
+      failed:
+        "The update couldn't be completed. Try again now or postpone it until later.",
+      retry: "Try again",
       successTitle: "Update complete",
-      successDescription: "QPBC has been updated successfully.",
+      successDescription: "Quick Panel Background Cropper has been updated.",
       successAction: "Got it",
       previewPage: "Update dialog preview",
-      previewHint: "Choose a state to preview the update dialog.",
+      previewHint: "Choose a state to preview the launch and update dialogs.",
       previewBack: "Back",
       closePreview: "Close preview",
-      preview: { offer: "Update available", updating: "Updating", progress: "Download progress", error: "Error" },
+      preview: {
+        announcement: "What's new",
+        offer: "Update available",
+        disabled: "Starting (disabled)",
+        updating: "Downloading (unknown)",
+        progress: "Downloading (50%)",
+        installing: "Installing",
+        error: "Update failed",
+        complete: "Update complete",
+      },
     },
     mode: {
       title: "Select mode",

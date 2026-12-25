@@ -1,11 +1,28 @@
 import { ReleaseAnnouncementHost } from "@/features/quick-panel/release/ReleaseAnnouncementHost";
 import {
   acknowledgeReleaseAnnouncement,
+  activeReleaseAnnouncementId,
   loadAcknowledgedReleaseAnnouncement,
 } from "@/features/quick-panel/store/storage";
+import { darkTheme, lightTheme, ThemeProvider } from "@/theme";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { ComponentProps } from "react";
-import { View } from "react-native";
+import { Appearance, View } from "react-native";
+
+jest.mock("expo-application", () => ({
+  nativeApplicationVersion: "2.0.0",
+  nativeBuildVersion: "30000060",
+}));
+
+jest.mock("expo-system-ui", () => ({
+  setBackgroundColorAsync: () => Promise.resolve(),
+}));
+jest.mock("expo-status-bar", () => ({ StatusBar: () => null }));
+jest.mock("expo-navigation-bar", () => {
+  const NavigationBar = () => null;
+  NavigationBar.setStyle = jest.fn();
+  return { NavigationBar };
+});
 
 jest.mock("expo-image", () => {
   const { View: MockImage } = jest.requireActual("react-native");
@@ -17,7 +34,10 @@ jest.mock("expo-image", () => {
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string) => key,
+    t: (key: string) =>
+      key === "releaseAnnouncement.v2_0.body"
+        ? "• First update note\n• Second update note"
+        : key,
   }),
 }));
 
@@ -26,6 +46,7 @@ interface MmkvTestGlobal {
 }
 
 beforeEach(() => {
+  jest.spyOn(Appearance, "getColorScheme").mockReturnValue("dark");
   (globalThis as typeof globalThis & MmkvTestGlobal).__mmkvStore?.delete(
     "quick-panel.acknowledged-release-announcement",
   );
@@ -34,70 +55,78 @@ beforeEach(() => {
 describe("release announcement", () => {
   it("shows the new announcement after acknowledging the previous release", async () => {
     acknowledgeReleaseAnnouncement(
-      "v1.7.3-app-optimization-display-fixes-announcement",
+      "v1.7.4-large-image-custom-icons-announcement",
     );
 
-    await render(<ReleaseAnnouncementHost />);
+    await render(
+      <ThemeProvider>
+        <ReleaseAnnouncementHost />
+      </ThemeProvider>,
+    );
 
-    expect(screen.getByText("releaseAnnouncement.v1_7_4.title")).toBeTruthy();
+    expect(screen.getByText("releaseAnnouncement.v2_0.title")).toBeTruthy();
+    expect(screen.getByText("v2.0.0")).toBeTruthy();
+    expect(screen.getByText("First update note")).toBeTruthy();
+    expect(screen.getByText("Second update note")).toBeTruthy();
   });
 
-  it("shows an unacknowledged announcement and dismisses it", async () => {
-    await render(<ReleaseAnnouncementHost />);
+  it("shows an unacknowledged announcement on @/components/ui and dismisses it", async () => {
+    await render(
+      <ThemeProvider>
+        <ReleaseAnnouncementHost />
+      </ThemeProvider>,
+    );
 
-    expect(screen.getByText("releaseAnnouncement.v1_7_4.title")).toBeTruthy();
-    expect(screen.getByText("releaseAnnouncement.v1_7_4.body")).toBeTruthy();
-    expect(
-      screen.getByText("releaseAnnouncement.v1_7_4.title").props.className,
-    ).toContain("text-white");
-    expect(
-      screen.getByText("releaseAnnouncement.v1_7_4.gotIt").props.className,
-    ).toContain("text-black");
-    expect(
-      screen.getByRole("button", {
-        name: "releaseAnnouncement.v1_7_4.gotIt",
-      }).props.className,
-    ).toContain("bg-white");
+    const dialog = screen.getByTestId("release-announcement-dialog");
+    expect(dialog.props.style.backgroundColor).toBe(darkTheme.colors.surface);
+    expect(screen.getByText("releaseAnnouncement.v2_0.title")).toBeTruthy();
+    expect(screen.getByTestId("release-announcement-list")).toBeTruthy();
     expect(screen.queryByTestId("release-announcement-media-wrapper")).toBeNull();
     expect(screen.queryByTestId("release-announcement-media")).toBeNull();
 
-    await fireEvent.press(screen.getByText("releaseAnnouncement.v1_7_4.gotIt"));
+    await fireEvent.press(screen.getByTestId("release-announcement-action"));
 
-    expect(loadAcknowledgedReleaseAnnouncement()).toBe(
-      "v1.7.4-large-image-custom-icons-announcement",
-    );
-    expect(screen.queryByText("releaseAnnouncement.v1_7_4.title")).toBeNull();
+    expect(loadAcknowledgedReleaseAnnouncement()).toBe(activeReleaseAnnouncementId);
+    expect(screen.queryByText("releaseAnnouncement.v2_0.title")).toBeNull();
   });
 
-  it("only dismisses when the user acknowledges the announcement", async () => {
-    await render(<ReleaseAnnouncementHost />);
+  it("adapts announcement colors to Light theme", async () => {
+    jest.spyOn(Appearance, "getColorScheme").mockReturnValue("light");
 
-    await fireEvent.press(screen.getByText("releaseAnnouncement.v1_7_4.gotIt"));
-
-    expect(loadAcknowledgedReleaseAnnouncement()).toBe(
-      "v1.7.4-large-image-custom-icons-announcement",
+    await render(
+      <ThemeProvider>
+        <ReleaseAnnouncementHost />
+      </ThemeProvider>,
     );
+
+    const dialog = screen.getByTestId("release-announcement-dialog");
+    expect(dialog.props.style.backgroundColor).toBe(lightTheme.colors.surface);
+    expect(dialog.props.style.borderColor).toBe(lightTheme.colors.border);
   });
 
   it("does not show an already acknowledged announcement", async () => {
-    acknowledgeReleaseAnnouncement(
-      "v1.7.4-large-image-custom-icons-announcement",
+    acknowledgeReleaseAnnouncement(activeReleaseAnnouncementId);
+
+    await render(
+      <ThemeProvider>
+        <ReleaseAnnouncementHost />
+      </ThemeProvider>,
     );
 
-    await render(<ReleaseAnnouncementHost />);
-
-    expect(screen.queryByText("releaseAnnouncement.v1_7_4.title")).toBeNull();
+    expect(screen.queryByText("releaseAnnouncement.v2_0.title")).toBeNull();
   });
 
   it("acknowledges when the dialog is dismissed by the platform", async () => {
-    const rendered = await render(<ReleaseAnnouncementHost />);
+    const rendered = await render(
+      <ThemeProvider>
+        <ReleaseAnnouncementHost />
+      </ThemeProvider>,
+    );
 
     const modal = rendered.container.queryAll((node) => node.type === "Modal")[0];
     expect(modal).toBeDefined();
     await fireEvent(modal, "requestClose");
 
-    expect(loadAcknowledgedReleaseAnnouncement()).toBe(
-      "v1.7.4-large-image-custom-icons-announcement",
-    );
+    expect(loadAcknowledgedReleaseAnnouncement()).toBe(activeReleaseAnnouncementId);
   });
 });

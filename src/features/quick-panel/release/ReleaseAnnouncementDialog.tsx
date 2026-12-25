@@ -1,16 +1,13 @@
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ani-ui/alert-dialog";
+import { ActionButton, AppDialog, AppText } from "@/components/ui";
+import { useAppTheme } from "@/theme";
+import * as Application from "expo-application";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
-import { Text, View } from "react-native";
-import type { ReleaseAnnouncementDescriptor } from "./ReleaseAnnouncementContent";
+import { View } from "react-native";
+import {
+  parseReleaseAnnouncementItems,
+  type ReleaseAnnouncementDescriptor,
+} from "./ReleaseAnnouncementContent";
 
 interface ReleaseAnnouncementDialogProps {
   descriptor: ReleaseAnnouncementDescriptor;
@@ -24,52 +21,93 @@ export function ReleaseAnnouncementDialog({
   open,
 }: ReleaseAnnouncementDialogProps) {
   const { t } = useTranslation();
+  const { colors } = useAppTheme();
+  const version = Application.nativeApplicationVersion;
+  const badge = version ? `v${version}` : undefined;
+  const rawBody = t(descriptor.bodyKey);
+  const items = parseReleaseAnnouncementItems(rawBody);
+  const useBulletList = items.length > 1 || /^\s*[•\-*]/.test(rawBody);
+
+  const hasContent = useBulletList || Boolean(descriptor.mediaSources?.length);
 
   return (
-    <AlertDialog open={open} onOpenChange={onDismiss}>
-      <AlertDialogContent className="border border-slate-700 bg-slate-950">
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t(descriptor.titleKey)}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {t(descriptor.bodyKey)}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        {descriptor.mediaSources?.length ? (
-          <View
-            className="self-center flex-row gap-2 overflow-hidden"
-            testID="release-announcement-media-wrapper"
-            style={{
-              borderRadius: 16,
-              height: 120,
-              overflow: "hidden",
-              width: 240,
-            }}
-          >
-            {descriptor.mediaSources.map((source, index) => (
-              <Image
-                key={index}
-                accessibilityLabel={
-                  index === 0 && descriptor.mediaAccessibilityKey
-                    ? t(descriptor.mediaAccessibilityKey)
-                    : undefined
-                }
-                accessible={index === 0 && Boolean(descriptor.mediaAccessibilityKey)}
-                contentFit="contain"
-                source={source}
-                style={{ flex: 1, height: "100%" }}
-                testID="release-announcement-media"
-              />
-            ))}
-          </View>
-        ) : null}
-        <AlertDialogFooter>
-          <AlertDialogAction onPress={onDismiss} className="bg-white">
-            <Text className="text-sm font-medium text-black">
-              {t(descriptor.actionKey)}
-            </Text>
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <AppDialog
+      actions={
+        <ActionButton
+          fullWidth
+          label={t(descriptor.actionKey)}
+          onPress={onDismiss}
+          size="compact"
+          testID="release-announcement-action"
+          variant="primary"
+        />
+      }
+      badge={badge}
+      body={useBulletList ? undefined : rawBody}
+      dismissible
+      icon="sparkles"
+      onDismiss={onDismiss}
+      testID="release-announcement-dialog"
+      title={t(descriptor.titleKey)}
+      tone="highlight"
+      visible={open}
+    >
+      {hasContent ? (
+        <>
+          {useBulletList ? (
+            <View style={{ gap: 10 }} testID="release-announcement-list">
+              {items.map((item, index) => (
+                <View key={index} style={{ flexDirection: "row", gap: 10 }}>
+                  <View style={{ height: 20, justifyContent: "center", width: 6 }}>
+                    <View
+                      style={{
+                        backgroundColor: colors.highlight,
+                        borderRadius: 999,
+                        height: 5,
+                        width: 5,
+                      }}
+                    />
+                  </View>
+                  <AppText style={{ flex: 1 }} tone="secondary" variant="body">
+                    {item}
+                  </AppText>
+                </View>
+              ))}
+            </View>
+          ) : null}
+
+          {descriptor.mediaSources?.length ? (
+            <View
+              style={{
+                alignSelf: "center",
+                borderRadius: 16,
+                flexDirection: "row",
+                gap: 8,
+                height: 120,
+                overflow: "hidden",
+                width: 240,
+              }}
+              testID="release-announcement-media-wrapper"
+            >
+              {descriptor.mediaSources.map((source, index) => (
+                <Image
+                  key={index}
+                  accessibilityLabel={
+                    index === 0 && descriptor.mediaAccessibilityKey
+                      ? t(descriptor.mediaAccessibilityKey)
+                      : undefined
+                  }
+                  accessible={index === 0 && Boolean(descriptor.mediaAccessibilityKey)}
+                  contentFit="contain"
+                  source={source}
+                  style={{ flex: 1, height: "100%" }}
+                  testID="release-announcement-media"
+                />
+              ))}
+            </View>
+          ) : null}
+        </>
+      ) : undefined}
+    </AppDialog>
   );
 }

@@ -258,12 +258,12 @@ describe("StartupResetGate", () => {
     expect(mockRunColdStartCacheMaintenance).toHaveBeenCalledTimes(1);
 
     // Launch release announcement opens independently after Continue (old ack & pending Play flag were cleared)
-    expect(screen.getByText(en.translation.releaseAnnouncement.v1_7_4.gotIt)).toBeTruthy();
+    expect(screen.getByText(en.translation.releaseAnnouncement.v2_0.gotIt)).toBeTruthy();
     expect(screen.queryByText(en.translation.playUpdate.successTitle)).toBeNull();
 
     // Dismissing announcement writes only to 2.x
     await fireEvent.press(
-      screen.getByText(en.translation.releaseAnnouncement.v1_7_4.gotIt),
+      screen.getByText(en.translation.releaseAnnouncement.v2_0.gotIt),
     );
     expect(storage.loadAcknowledgedReleaseAnnouncement()).toBe(
       storage.activeReleaseAnnouncementId,
@@ -303,7 +303,7 @@ describe("StartupResetGate", () => {
     expect(screen.getByTestId("protected-route")).toHaveTextContent(
       "/select-mode:calibrated:controls",
     );
-    expect(screen.queryByText(en.translation.releaseAnnouncement.v1_7_4.gotIt)).toBeNull();
+    expect(screen.queryByText(en.translation.releaseAnnouncement.v2_0.gotIt)).toBeNull();
   });
 
   it("offers Retry and Exit on unreadable storage and failed cleanup, then recovers once storage works", async () => {

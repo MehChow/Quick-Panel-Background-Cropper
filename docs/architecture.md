@@ -33,8 +33,16 @@
 - `shared`: screen structure and contextual help.
 - `customize`: shared composition, appearance editing and sequential export.
 - `cache`: URI ownership, cleanup and cold-start recovery.
-- `release`: current startup announcement descriptor and acknowledgement host.
-- `src/components/ani-ui`: currently used UI primitives.
+- `home`: redesigned 2.0 Landing screen (`LandingScreen`, `LandingExampleCard`,
+  `LandingQuickPanelArtwork`) and Play in-app update + single-launch-notice
+  coordinator (`UpdateDialogCoordinator`, `PlayUpdateHost`, `PlayUpdateDialog`,
+  `PlayUpdateProgressBlock`, `PlayUpdateSuccessDialog`, `PlayUpdatePreviewScreen`,
+  `usePlayUpdate`) built on `@/components/ui` with zero AniUI dependencies.
+- `release`: current startup announcement descriptor (`ReleaseAnnouncementContent`),
+  `@/components/ui` dialog (`ReleaseAnnouncementDialog`), and acknowledgement host
+  (`ReleaseAnnouncementHost`).
+- `src/components/ani-ui`: legacy 1.x UI primitives remaining only for unmigrated
+  screens inventoried in `eslint.config.js`.
 - Repository-root `i18next/languages.ts` and `i18next/locales`: supported
   languages and copy.
 

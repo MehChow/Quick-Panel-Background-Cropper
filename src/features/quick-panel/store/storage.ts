@@ -91,7 +91,7 @@ export type {
 };
 
 export const activeReleaseAnnouncementId =
-  "v1.7.4-large-image-custom-icons-announcement";
+  "v2.0-guided-revamp-announcement";
 
 export const helpEntryIds = [
   "select-mode",

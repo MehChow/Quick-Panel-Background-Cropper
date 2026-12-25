@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { activeReleaseAnnouncement } from "../src/features/quick-panel/release/ReleaseAnnouncementContent";
 import { buttonLabelCatalog } from "../src/features/quick-panel/model/button-labels";
 import * as localeResources from "../i18next/resources";
@@ -111,6 +113,33 @@ describe("release announcement locale strings", () => {
       continueAction: "Continuar",
       exitAction: "Salir",
     });
+  });
+
+  it("keeps play-en-US.txt synchronized with the active English announcement body and avoids claiming 1.x layouts survive reset", () => {
+    const playNotes = fs
+      .readFileSync(path.resolve(__dirname, "../docs/release-notes/play-en-US.txt"), "utf8")
+      .replace(/\r\n/g, "\n")
+      .trim();
+    expect(playNotes).toBe(enLocale.translation.releaseAnnouncement.v2_0.body.trim());
+
+    for (const locale of [enLocale, zhLocale, esLocale]) {
+      const launchStrings = [
+        locale.translation.home.title,
+        locale.translation.home.subtitle,
+        locale.translation.landing.previewCaption,
+        locale.translation.releaseAnnouncement.v2_0.title,
+        locale.translation.releaseAnnouncement.v2_0.body,
+        locale.translation.playUpdate.description,
+        locale.translation.playUpdate.downloadingDescription,
+        locale.translation.playUpdate.failed,
+        locale.translation.playUpdate.successDescription,
+      ].join("\n");
+
+      expect(launchStrings).not.toMatch(/saved layouts? (are|stay|remain|will be) (safe|preserved|kept|intact)/i);
+      expect(launchStrings).not.toMatch(/1\.x layouts? survive/i);
+      expect(launchStrings).not.toMatch(/保留.*(舊版|1\.x).*版面/);
+      expect(launchStrings).not.toMatch(/diseños guardados.*(a salvo|conserv)/i);
+    }
   });
 });
 

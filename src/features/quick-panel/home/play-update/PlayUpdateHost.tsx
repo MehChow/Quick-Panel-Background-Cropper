@@ -6,12 +6,29 @@ import { usePlayUpdate } from "./usePlayUpdate";
 export function PlayUpdateHost({ blocked = false }: { blocked?: boolean }) {
   const update = usePlayUpdate();
   const [timedOut, setTimedOut] = useState(false);
+
   useEffect(() => {
     const timer = setTimeout(() => setTimedOut(true), 1000);
     return () => clearTimeout(timer);
   }, []);
+
   useEffect(() => {
-    if (update.checked || timedOut) SplashScreen.hide();
+    if (update.checked || timedOut) {
+      SplashScreen.hide();
+    }
   }, [update.checked, timedOut]);
-  return <PlayUpdateDialog open={!blocked && update.showDialog} state={update.busy ? "updating" : update.error ? "error" : "offer"} progress={update.progress} actionsDisabled={update.starting} onPostpone={update.decline} onUpdate={() => { void update.start(); }} />;
+
+  return (
+    <PlayUpdateDialog
+      actionsDisabled={update.starting}
+      installing={update.installing}
+      onPostpone={update.decline}
+      onUpdate={() => {
+        void update.start();
+      }}
+      open={!blocked && update.showDialog}
+      progress={update.progress}
+      state={update.busy ? "updating" : update.error ? "error" : "offer"}
+    />
+  );
 }

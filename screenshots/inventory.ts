@@ -45,9 +45,9 @@ function shared(id: string, inventory: string, expect: string, options: Partial<
 }
 shared("home", "S01", "landing.startCustomizing");
 for (const [overlay, expect] of [
-  ["announcement", "releaseAnnouncement.v1_7_4.gotIt"], ["offer", "playUpdate.update"],
+  ["announcement", "releaseAnnouncement.v2_0.gotIt"], ["offer", "playUpdate.update"],
   ["disabled", "playUpdate.notNow"], ["updating", "playUpdate.downloading"],
-  ["progress", "playUpdate.progress"], ["error", "playUpdate.retry"], ["success", "playUpdate.successTitle"],
+  ["progress", "playUpdate.downloadProgressLabel"], ["error", "playUpdate.retry"], ["success", "playUpdate.successTitle"],
 ] as const) shared("home-" + overlay, overlay === "announcement" ? "O01" : "O15", expect, {overlay});
 shared("home-reset-warning", "O16", "resetUpgrade.title", {overlay: "resetWarning"});
 shared("update-preview", "S04", "playUpdate.previewPage", {route: "/update-dialog-preview"});

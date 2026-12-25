@@ -3,12 +3,18 @@ import {
   acknowledgeReleaseAnnouncement,
   loadAcknowledgedReleaseAnnouncement,
 } from "../store/storage";
-import {
-  activeReleaseAnnouncement,
-} from "./ReleaseAnnouncementContent";
+import { activeReleaseAnnouncement } from "./ReleaseAnnouncementContent";
 import { ReleaseAnnouncementDialog } from "./ReleaseAnnouncementDialog";
 
-export function ReleaseAnnouncementHost({ blocked = false }: { blocked?: boolean }) {
+interface ReleaseAnnouncementHostProps {
+  blocked?: boolean;
+  onAcknowledge?: () => void;
+}
+
+export function ReleaseAnnouncementHost({
+  blocked = false,
+  onAcknowledge,
+}: ReleaseAnnouncementHostProps) {
   const [isOpen, setIsOpen] = useState(
     () => loadAcknowledgedReleaseAnnouncement() !== activeReleaseAnnouncement.id,
   );
@@ -16,6 +22,7 @@ export function ReleaseAnnouncementHost({ blocked = false }: { blocked?: boolean
   const acknowledge = () => {
     acknowledgeReleaseAnnouncement(activeReleaseAnnouncement.id);
     setIsOpen(false);
+    onAcknowledge?.();
   };
 
   return (

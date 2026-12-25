@@ -1,23 +1,23 @@
-import { Text } from "@/components/ani-ui/text";
+import { AppText } from "@/components/ui";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 interface AppHeaderProps {
-  title?: string;
   subtitle?: string;
+  title?: string;
 }
 
 export function AppHeader({ title, subtitle }: AppHeaderProps) {
   const { t } = useTranslation();
 
   return (
-    <View>
-      <Text variant="h3" className="text-white">
+    <View style={{ alignItems: "center", gap: 10, width: "100%" }}>
+      <AppText align="center" testID="landing-headline" tone="ink" variant="hero">
         {title ?? t("home.title")}
-      </Text>
-      <Text className="mt-2 text-sm leading-5 text-zinc-400">
+      </AppText>
+      <AppText align="center" testID="landing-subtitle" tone="secondary" variant="body">
         {subtitle ?? t("home.subtitle")}
-      </Text>
+      </AppText>
     </View>
   );
 }

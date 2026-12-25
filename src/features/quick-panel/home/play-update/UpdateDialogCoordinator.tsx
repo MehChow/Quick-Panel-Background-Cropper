@@ -1,21 +1,62 @@
+import { activeReleaseAnnouncement } from "@/features/quick-panel/release/ReleaseAnnouncementContent";
 import { ReleaseAnnouncementHost } from "@/features/quick-panel/release/ReleaseAnnouncementHost";
-import { clearPendingPlayUpdate, hasCompletedPlayUpdate } from "@/features/quick-panel/store/storage";
+import {
+  clearPendingPlayUpdate,
+  hasCompletedPlayUpdate,
+  loadAcknowledgedReleaseAnnouncement,
+} from "@/features/quick-panel/store/storage";
 import * as Application from "expo-application";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PlayUpdateHost } from "./PlayUpdateHost";
 import { PlayUpdateSuccessDialog } from "./PlayUpdateSuccessDialog";
 
+interface LaunchCoordinatorState {
+  announcementOpen: boolean;
+  shouldConsumeSuppressedUpdate: boolean;
+  successOpen: boolean;
+}
+
 export function UpdateDialogCoordinator() {
-  const [successOpen, setSuccessOpen] = useState(() => hasCompletedPlayUpdate(Application.nativeBuildVersion));
-  const acknowledge = () => {
+  const [launchState, setLaunchState] = useState<LaunchCoordinatorState>(() => {
+    const announcementQueued =
+      loadAcknowledgedReleaseAnnouncement() !== activeReleaseAnnouncement.id;
+    const updateCompleted = hasCompletedPlayUpdate(Application.nativeBuildVersion);
+
+    return {
+      announcementOpen: announcementQueued,
+      shouldConsumeSuppressedUpdate: announcementQueued && updateCompleted,
+      successOpen: !announcementQueued && updateCompleted,
+    };
+  });
+
+  useEffect(() => {
+    if (launchState.shouldConsumeSuppressedUpdate) {
+      clearPendingPlayUpdate();
+    }
+  }, [launchState.shouldConsumeSuppressedUpdate]);
+
+  const acknowledgeSuccess = () => {
     clearPendingPlayUpdate();
-    setSuccessOpen(false);
+    setLaunchState((prev) => ({ ...prev, successOpen: false }));
   };
+
+  const acknowledgeAnnouncement = () => {
+    setLaunchState((prev) => ({ ...prev, announcementOpen: false }));
+  };
+
+  const playUpdateBlocked = launchState.successOpen || launchState.announcementOpen;
+
   return (
     <>
-      <PlayUpdateSuccessDialog open={successOpen} onAcknowledge={acknowledge} />
-      <ReleaseAnnouncementHost blocked={successOpen} />
-      <PlayUpdateHost blocked={successOpen} />
+      <PlayUpdateSuccessDialog
+        onAcknowledge={acknowledgeSuccess}
+        open={launchState.successOpen}
+      />
+      <ReleaseAnnouncementHost
+        blocked={launchState.successOpen}
+        onAcknowledge={acknowledgeAnnouncement}
+      />
+      <PlayUpdateHost blocked={playUpdateBlocked} />
     </>
   );
 }

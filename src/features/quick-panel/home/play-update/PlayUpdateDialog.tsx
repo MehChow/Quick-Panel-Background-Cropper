@@ -1,49 +1,109 @@
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-} from "@/components/ani-ui/alert-dialog";
+import { AppDialog, AppText, PairedActionFooter } from "@/components/ui";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Pressable } from "react-native";
+import { PlayUpdateProgressBlock } from "./PlayUpdateProgressBlock";
 
 export type UpdateDialogState = "offer" | "updating" | "error";
 
-interface PlayUpdateDialogProps {
-  open: boolean;
-  state: UpdateDialogState;
-  progress: number | null;
+export interface PlayUpdateDialogProps {
+  actionsDisabled?: boolean;
+  installing?: boolean;
+  onClosePreview?: () => void;
   onPostpone: () => void;
   onUpdate: () => void;
-  actionsDisabled?: boolean;
-  onClosePreview?: () => void;
+  open: boolean;
+  progress: number | null;
+  state: UpdateDialogState;
 }
 
-export function PlayUpdateDialog({ open, state, progress, onPostpone, onUpdate, onClosePreview, actionsDisabled = false }: PlayUpdateDialogProps) {
+export function PlayUpdateDialog({
+  actionsDisabled = false,
+  installing = false,
+  onClosePreview,
+  onPostpone,
+  onUpdate,
+  open,
+  progress,
+  state,
+}: PlayUpdateDialogProps) {
   const { t } = useTranslation();
+
+  const isUpdating = state === "updating";
+  const isError = state === "error";
+  const title = isError
+    ? t("playUpdate.failedTitle")
+    : isUpdating
+      ? installing
+        ? t("playUpdate.installingTitle")
+        : t("playUpdate.downloadingTitle")
+      : t("playUpdate.title");
+  const body = isError
+    ? t("playUpdate.failed")
+    : isUpdating
+      ? t("playUpdate.downloadingDescription")
+      : t("playUpdate.description");
+
+  const actions = isUpdating ? undefined : (
+    <PairedActionFooter
+      primaryAction={{
+        disabled: actionsDisabled,
+        label: t(isError ? "playUpdate.retry" : "playUpdate.update"),
+        onPress: onUpdate,
+        testID: "play-update-confirm",
+        variant: "primary",
+      }}
+      secondaryAction={{
+        disabled: actionsDisabled,
+        label: t("playUpdate.notNow"),
+        onPress: onPostpone,
+        testID: "play-update-postpone",
+        variant: "secondary",
+      }}
+      size="compact"
+      testID="play-update-actions"
+    />
+  );
+
+  const content =
+    isUpdating || onClosePreview ? (
+      <>
+        {isUpdating ? (
+          <PlayUpdateProgressBlock installing={installing} progress={progress} />
+        ) : null}
+        {onClosePreview ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={onClosePreview}
+            style={{
+              alignItems: "center",
+              justifyContent: "center",
+              minHeight: 48,
+              paddingHorizontal: 12,
+            }}
+            testID="play-update-close-preview"
+          >
+            <AppText align="center" tone="muted" variant="caption">
+              {t("playUpdate.closePreview")}
+            </AppText>
+          </Pressable>
+        ) : null}
+      </>
+    ) : undefined;
+
   return (
-    <AlertDialog open={open} onOpenChange={() => {}}>
-      <AlertDialogContent className="border border-slate-700 bg-slate-950">
-        <AlertDialogHeader>
-          <AlertDialogTitle>🚀 {t("playUpdate.title")}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {state === "offer" ? t("playUpdate.description") : state === "error" ? t("playUpdate.failed") : progress === null ? t("playUpdate.downloading") : t("playUpdate.progress", { progress })}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        {state === "updating" ? (
-          <View className="items-center py-3" accessibilityLiveRegion="polite">
-            <ActivityIndicator size="large" color="white" />
-          </View>
-        ) : (
-          <AlertDialogFooter>
-            <AlertDialogCancel onPress={onPostpone} disabled={actionsDisabled} className="border-0">
-              <Text className="text-sm font-medium text-white">{t("playUpdate.notNow")}</Text>
-            </AlertDialogCancel>
-            <AlertDialogAction onPress={onUpdate} disabled={actionsDisabled} className="bg-white">
-              <Text className="text-sm font-medium text-black">{t(state === "error" ? "playUpdate.retry" : "playUpdate.update")}</Text>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        )}
-        {onClosePreview && <Text accessibilityRole="button" onPress={onClosePreview} className="pt-4 text-center text-zinc-400">{t("playUpdate.closePreview")}</Text>}
-      </AlertDialogContent>
-    </AlertDialog>
+    <AppDialog
+      actions={actions}
+      body={body}
+      dismissOnBackPress={false}
+      dismissOnClickOutside={false}
+      dismissible={false}
+      icon={isError ? "circle-alert" : "download"}
+      testID={`play-update-dialog-${state}`}
+      title={title}
+      tone={isError ? "error" : "highlight"}
+      visible={open}
+    >
+      {content}
+    </AppDialog>
   );
 }
