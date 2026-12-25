@@ -1,6 +1,6 @@
 # QPBC 2.0.0 implementation plan
 
-[Visual comparison](comparison.md) · [Specification](spec.md) · [Frame register](coverage.md) · [Legacy mapping](../../docs/screen-inventory.md) · [Reset decision](../../docs/adr/0001-qpbc-2-reset.md)
+[Visual comparison](comparison.md) · [Specification](spec.md) · [Frame register](coverage.md) · [1.7.5 baseline](baseline/1.7.5-baseline.md) · [Legacy mapping](../../docs/screen-inventory.md) · [Reset decision](../../docs/adr/0001-qpbc-2-reset.md)
 
 ## Recommended kickoff
 
