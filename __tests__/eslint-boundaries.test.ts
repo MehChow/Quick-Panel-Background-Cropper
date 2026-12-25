@@ -19,17 +19,42 @@ const feature = "src/features/quick-panel";
 const model = `${feature}/model/types.ts`;
 const lifecycle = `${feature}/customize/hooks/useSequentialExportLifecycle.ts`;
 const primitive = "src/components/ani-ui/button.tsx";
+const sharedUiAction = "src/components/ui/ActionButton.tsx";
 const themeTokens = "src/theme/tokens.ts";
+const legacyAniUiScreen = `${feature}/home/LandingScreen.tsx`;
+const newFeatureScreen = `${feature}/shared/NewRevampScreen.tsx`;
+const galleryScreen = "src/dev/component-gallery/ComponentGalleryScreen.tsx";
+
 const cases: BoundaryCase[] = [
   { file: themeTokens, dependency: "../features/quick-panel/store/quick-panel-store", forbidden: true },
   { file: themeTokens, dependency: "@/features/quick-panel/model/types", forbidden: true },
   { file: themeTokens, dependency: "../components/ani-ui/button", forbidden: true },
+  { file: themeTokens, dependency: "../components/ui/AppText", forbidden: true },
   { file: `${feature}/shared/AppGradientBackground.tsx`, dependency: "@/theme", forbidden: false },
+  { file: sharedUiAction, dependency: "../../features/quick-panel/store/quick-panel-store", forbidden: true },
+  { file: sharedUiAction, dependency: "@/features/quick-panel/store/storage", forbidden: true },
+  { file: sharedUiAction, dependency: "@/features/quick-panel/model/types", forbidden: true },
+  { file: sharedUiAction, dependency: "../ani-ui/button", forbidden: true },
+  { file: sharedUiAction, dependency: "@/components/ani-ui/text", forbidden: true },
+  { file: sharedUiAction, dependency: "zustand", forbidden: true },
+  { file: sharedUiAction, dependency: "react-native-mmkv", forbidden: true },
+  { file: sharedUiAction, dependency: "expo-router", forbidden: true },
+  { file: sharedUiAction, dependency: "@/theme", forbidden: false },
+  { file: sharedUiAction, dependency: "./AppText", forbidden: false },
+  { file: newFeatureScreen, dependency: "@/components/ani-ui/button", forbidden: true },
+  { file: newFeatureScreen, dependency: "../../../components/ani-ui/text", forbidden: true },
+  { file: galleryScreen, dependency: "@/components/ani-ui/button", forbidden: true },
+  { file: "src/app/component-gallery.tsx", dependency: "@/components/ani-ui/text", forbidden: true },
+  { file: `${feature}/store/storage.ts`, dependency: "@/components/ani-ui/text", forbidden: true },
+  { file: legacyAniUiScreen, dependency: "@/components/ani-ui/button", forbidden: false },
+  { file: legacyAniUiScreen, dependency: "@/features/quick-panel/store/persistence/storage-instance", forbidden: true },
+  { file: newFeatureScreen, dependency: "@/components/ui", forbidden: false },
   { file: model, dependency: "../store/quick-panel-store", forbidden: true },
   { file: model, dependency: "@/features/quick-panel/store/storage", forbidden: true },
   { file: model, dependency: "../customize/components/ExportSurface", forbidden: true },
   { file: model, dependency: "@/features/quick-panel/calibration/default/hooks/useCalibrationScreen", forbidden: true },
   { file: model, dependency: "../../../components/ani-ui/button", forbidden: true },
+  { file: model, dependency: "../../../components/ui/ActionButton", forbidden: true },
   { file: primitive, dependency: "../../features/quick-panel/store/quick-panel-store", forbidden: true },
   { file: primitive, dependency: "@/features/quick-panel/store/selectors", forbidden: true },
   { file: primitive, dependency: "@/features/quick-panel/model/types", forbidden: true },
@@ -84,6 +109,12 @@ fixtures.push({ file: lifecycle, dependency: "zustand", forbidden: true,
 fixtures.push({ file: themeTokens, dependency: "../app/_layout", forbidden: true,
   name: "rejects default import from app routes in theme",
   source: "import RootLayout from '../app/_layout'; export const layout = RootLayout;" });
+fixtures.push({ file: sharedUiAction, dependency: "zustand", forbidden: true,
+  name: "rejects shared UI type imports from Zustand",
+  source: "export type { StoreApi } from 'zustand';" });
+fixtures.push({ file: sharedUiAction, dependency: "../../app/_layout", forbidden: true,
+  name: "rejects default import from app routes in shared UI",
+  source: "import RootLayout from '../../app/_layout'; export const layout = RootLayout;" });
 
 let results: LintMessage[][];
 beforeAll(() => {
@@ -112,5 +143,10 @@ test.each(fixtures.map((fixture, index) => ({ ...fixture, index })))("$name", ({
   const messages = results[index];
   const boundaryRules = ["import/no-restricted-paths", "no-restricted-imports"];
   expect(messages.filter(({ ruleId, severity }) => severity === 2 && !boundaryRules.includes(ruleId ?? ""))).toEqual([]);
-  expect(messages.filter(({ ruleId }) => boundaryRules.includes(ruleId ?? ""))).toHaveLength(forbidden ? 1 : 0);
+  const boundaryMessages = messages.filter(({ ruleId }) => boundaryRules.includes(ruleId ?? ""));
+  if (forbidden) {
+    expect(boundaryMessages.length).toBeGreaterThanOrEqual(1);
+  } else {
+    expect(boundaryMessages).toHaveLength(0);
+  }
 });

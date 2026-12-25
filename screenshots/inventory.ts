@@ -3,8 +3,10 @@ import type { ButtonCustomizeSettings } from "../src/features/quick-panel/model/
 import type { SnapSensitivity } from "../src/features/quick-panel/model/snap-sensitivity";
 
 export type Flow = "default" | AdvancedTarget;
-export const locales = ["en", "zh"] as const;
+export const locales = ["en", "zh", "es"] as const;
 export type Locale = (typeof locales)[number];
+export const colorSchemes = ["light", "dark"] as const;
+export type ColorScheme = (typeof colorSchemes)[number];
 type Phase = "outer" | "panelSelection" | "controlSelection" | "buttonSelection" | "grid" | PanelId | "confirm";
 export interface Scenario {
   id: string;

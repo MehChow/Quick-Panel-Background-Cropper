@@ -10,6 +10,11 @@
   Android interaction fixture probing universal `@expo/ui` controls, Jetpack Compose
   escape hatches (`ModalBottomSheet`, `BasicAlertDialog`, `Button`, `Switch`, `Slider`),
   and React Native gesture/capture boundaries outside `NativeSurfaceHost`.
+- `src/components/ui`: shared 2.0 UI primitives and responsive layout shell
+  (`AppText`, `IconAction`, `ActionButton`, `PairedActionFooter`, `QuietToolbar`,
+  `ScreenShell`, `AppDialog`, `AppBottomSheet`) wrapping verified Android Compose
+  controls and React Native fallbacks behind typed QPBC interfaces, paired with
+  the development-only `/component-gallery` (`src/dev/component-gallery`).
 - `src/features/quick-panel/model`: panel definitions, geometry, icons, identifier
   metrics, color normalization and customization setting types/defaults.
 - `calibration/default`, `calibration/advanced`, `calibration/advanced/combined`:
@@ -33,11 +38,16 @@ Use the [task map](task-map.md) to locate owners/tests and the
 
 ESLint enforces resolved import boundaries for relative and alias imports:
 the model stays independent of feature controllers/state and app/UI modules;
-`src/theme` stays independent of Quick Panel features, AniUI and app routes;
-AniUI stays independent of Quick Panel. Consumers use `store/storage.ts` rather
-than persistence internals. The export lifecycle receives state/navigation
-integration through callbacks in its wrapper. These boundaries are checked by
-`__tests__/eslint-boundaries.test.ts`.
+`src/theme` stays independent of Quick Panel features, UI libraries and app routes;
+`src/components/ui` stays independent of Quick Panel workflows, storage, Zustand,
+Expo Router, app routes and AniUI; AniUI stays independent of Quick Panel; and
+new AniUI callers are blocked everywhere outside `src/components/ani-ui` and the
+explicitly inventoried legacy allowlist in `eslint.config.js`. Consumers use
+`store/storage.ts` rather than persistence internals. The export lifecycle
+receives state/navigation integration through callbacks in its wrapper. These
+boundaries are checked by `__tests__/eslint-boundaries.test.ts`. See
+[styling](styling.md#shared-20-ui-library-srccomponentsui-and-component-gallery)
+for how features request new shared 2.0 component variants.
 
 ## Geometry and gestures
 

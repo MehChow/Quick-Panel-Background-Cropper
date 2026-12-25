@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { AppState, Keyboard, PixelRatio } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
+import { useAppColorScheme } from "@/theme";
 import i18n from "../../i18next/i18next";
 import { request, unapplied } from "./setup";
 
@@ -12,6 +13,7 @@ export async function report(data: object) {
 
 export function useReport(pathname: string) {
   const {top,bottom} = useSafeAreaInsets();
+  const colorScheme = useAppColorScheme();
   useEffect(() => {
     const {scene,token} = request();
     const mounted = Date.now();
@@ -19,7 +21,7 @@ export function useReport(pathname: string) {
       if (AppState.currentState !== "active") return;
       const {step,transform,exports,selectedAdvancedTarget,activePreset,image,isExporting} = useQuickPanelStore.getState();
       void report({
-        token, id:scene.id, locale:i18n.resolvedLanguage, pathname, step, isExporting,
+        token, id:scene.id, locale:i18n.resolvedLanguage, colorScheme, pathname, step, isExporting,
         selectedAdvancedTarget, transform:image ? transform : null, order:activePreset.goodLockOrder,
         exports:exports.map(item=>item.id), unapplied:unapplied(), elapsed:Date.now()-mounted,
         keyboard:Keyboard.isVisible(), keyboardHeight:Math.round((Keyboard.metrics()?.height ?? 0)*PixelRatio.get()),
@@ -27,5 +29,5 @@ export function useReport(pathname: string) {
       });
     },250);
     return () => clearInterval(timer);
-  },[pathname,top,bottom]);
+  },[pathname,top,bottom,colorScheme]);
 }

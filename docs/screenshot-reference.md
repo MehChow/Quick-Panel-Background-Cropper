@@ -62,15 +62,16 @@ Give each run a fresh name made of letters, digits, underscores and hyphens. Run
 ### Select states and languages
 
 ```powershell
-npm run screenshots -- --run editor --group O12 --baseline first
-npm run screenshots -- --run combined --flow combined
-npm run screenshots -- --run pair --ids default-outer,default-positioned
-npm run screenshots -- --run languages --locale zh
-npm run screenshots:journeys -- --run combined-paths --flow combined
-npm run screenshots:report -- --run second --baseline first
+npm run screenshots -- --run editor --group O12 --baseline first --scheme dark
+npm run screenshots -- --run combined --flow combined --scheme dark
+npm run screenshots -- --run pair --ids default-outer,default-positioned --scheme light
+npm run screenshots -- --run languages --locale zh --scheme dark
+npm run screenshots -- --run spanish-light --locale es --scheme light
+npm run screenshots:journeys -- --run combined-paths --flow combined --scheme dark
+npm run screenshots:report -- --run second --baseline first --locale en --scheme dark
 ```
 
-The default locale is English (`en`). The runner switches i18next in memory for Traditional Chinese (`zh`). Use the same locale when regenerating a report. The original panel screenshot and the phone keyboard retain their own language. Flow names are `shared`, `default`, `controls`, `buttons` and `combined`. Filters intersect. Journeys support a customization flow and locale. Use the inventory JSON for exact IDs.
+The default locale is English (`en`). The runner switches i18next in memory for Traditional Chinese (`zh`) and Spanish (`es`). Every run records the active device color scheme (`light` or `dark`) in `run.json`, `coverage.json`, `validation.json` and per-frame state evidence, storing Light and Dark baselines separately under `.screenshot-results/<run>/<scheme>/<locale>/`. Passing `--scheme light` or `--scheme dark` asserts that the phone matches the requested scheme before capture (omitting `--scheme` detects the active device scheme and locks it for the run). Use the same locale and color scheme when regenerating a report or validating a baseline; mismatched schemes or locales fail validation. The original panel screenshot and the phone keyboard retain their own language. Flow names are `shared`, `default`, `controls`, `buttons` and `combined`. Filters intersect. Journeys support a customization flow, color scheme and locale. Use the inventory JSON for exact IDs.
 
 ### Recover a run
 
@@ -93,11 +94,11 @@ npm run screenshots:validate -- --run second --repeat --journeys navigation
 npm run screenshots:validate -- --run editor --partial
 ```
 
-Open `.screenshot-results/<run>/<locale>/index.html` offline. Search by screen name, ID or inventory code, filter by path or comparison, then open a tile. Use the arrows to move between images. The two named run directories must stay together under the results root so the relative links to previous images work.
+Open `.screenshot-results/<run>/<scheme>/<locale>/index.html` offline. Search by screen name, ID or inventory code, filter by path or comparison, then open a tile. Use the arrows to move between images. The two named run directories must stay together under the results root so the relative links to previous images work.
 
-- `run.json` contains every requested ID, state, transform, export order, checksum, duration and retry. `images/` holds full 1080 × 2340 PNGs. `thumbs/` contains smaller WebP previews.
-- `coverage.json` lists missing or failed captures, IDs outside the selection, removed scenarios, identical groups and per-image metrics. `diff/` keeps full-resolution heatmaps. An identical frame needs no heatmap. Blue marks a difference of 1–12 in the largest RGB channel. Coral marks a difference above 12. `exact` counts every differing pixel. `changed` counts coral pixels, with inclusive bounding coordinates in `bounds`. `withinOnePixel` counts coral pixels where both colors match a neighbor in the opposite image within the same tolerance. This secondary measure never removes a difference.
-- The validator checks the current inventory, every rendered ID and unique token, locale, route, store step, requested seeds, image hash, missing files, gallery data and JavaScript syntax. Use `--partial` for subsets. Use `--repeat` only for two independent runs of the same source and selection. It checks separate tokens and exact transform equality and lists differences in `validation.json`. For a UI change, omit `--repeat` and inspect the comparison manually. Validation does not approve visual changes.
+- `run.json` contains every requested ID, recorded `colorScheme`, state, transform, export order, checksum, duration and retry. `images/` holds full 1080 × 2340 PNGs. `thumbs/` contains smaller WebP previews.
+- `coverage.json` lists `colorScheme`, missing or failed captures, IDs outside the selection, removed scenarios, identical groups and per-image metrics. `diff/` keeps full-resolution heatmaps. An identical frame needs no heatmap. Blue marks a difference of 1–12 in the largest RGB channel. Coral marks a difference above 12. `exact` counts every differing pixel. `changed` counts coral pixels, with inclusive bounding coordinates in `bounds`. `withinOnePixel` counts coral pixels where both colors match a neighbor in the opposite image within the same tolerance. This secondary measure never removes a difference.
+- The validator checks the current inventory, every rendered ID and unique token, locale, color scheme, route, store step, requested seeds, image hash, missing files, gallery data and JavaScript syntax. Use `--partial` for subsets and `--scheme light|dark` to select the theme baseline. Use `--repeat` only for two independent runs of the same source, color scheme, locale and selection. It checks separate tokens and exact transform equality and lists differences in `validation.json`. For a UI change, omit `--repeat` and inspect the comparison manually. Validation does not approve visual changes.
 - Look at changed and subtle frames. Android spinners, the pulsing export skeleton, text cursor, image decoding and one-pixel layout rounding can vary. Check duplicate groups too. Recalibrate ends at the same import UI, some target-specific screens share the same view, four Controls results can fit without scrolling, and some disabled actions change behavior without changing color. A matching screenshot alone does not prove behavior.
 
 For the [calibration design in both themes](../design/ui-revamp-progress.md#calibration-target),
@@ -144,7 +145,7 @@ The screenshot runner mounts the actual Expo Router screens in QPBC Dev. A dedic
 
 Each customization flow has a fresh and a saved-calibration journey. These use agent-device taps, real navigation and app validation. Precise coordinates replace manual rectangle dragging. Fresh paths go through the actual sequential capture renderer, verify Good Lock order and keep the output in temporary app files. Saved paths verify the shortcut to Customize and the recalibration route. Direct error and busy captures demonstrate UI states. They do not test an actual failed update, permission request or media operation.
 
-The system picker, permission UI, external Good Lock and Samsung Store, applied system panel, production version label and native startup splash are excluded. The development launcher and startup transition cannot represent a released cold start reliably. No system UI is opened for these cases. The user-supplied fixture remains visible in calibration. Test manual device integration separately if needed.
+The system picker, permission UI, external Good Lock and Samsung Store, applied system panel, production version label, native startup splash and `__DEV__`-only inspection routes (`/theme-reference`, `/expo-ui-probe`, `/component-gallery`) are excluded. The development launcher and startup transition cannot represent a released cold start reliably. No system UI is opened for these cases. The user-supplied fixture remains visible in calibration. Test manual device integration separately if needed.
 
 ## Placement and maintenance
 

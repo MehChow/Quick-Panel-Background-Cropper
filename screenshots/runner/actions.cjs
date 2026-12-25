@@ -10,7 +10,7 @@ function translate(locale) {
   };
 }
 function normalize(text) {
-  return text.toLowerCase().replace(/[\s\\…"“”'’.,!?\-:]/gu, "");
+  return text.toLowerCase().replace(/[\s\\…"“”'’.,!?¿¡\-:]/gu, "");
 }
 function contains(tree, text) {
   return normalize(tree).includes(normalize(text));

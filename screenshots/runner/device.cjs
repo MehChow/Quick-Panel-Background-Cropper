@@ -64,6 +64,12 @@ function device(serial) {
     launched = true;
     await delay(800);
   }
+  function colorScheme() {
+    const mode = adb("shell", "cmd", "uimode", "night").toLowerCase();
+    if (mode.includes("night mode: yes")) return "dark";
+    if (mode.includes("night mode: no")) return "light";
+    throw new Error("Unable to determine device color scheme: " + mode);
+  }
   function snapshot() {
     guard();
     const tree = agent("snapshot", "--force-full");
@@ -86,7 +92,7 @@ function device(serial) {
       }
     }
   }
-  return { open, guard, snapshot, agent, finish };
+  return { open, guard, colorScheme, snapshot, agent, finish };
 }
 function diagnose(root, id, attempt, message, tree) {
   const fs = require("node:fs");

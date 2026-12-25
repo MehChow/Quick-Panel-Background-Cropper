@@ -1,6 +1,6 @@
 const fs = require("node:fs");
 const { createHash } = require("node:crypto");
-const { inventory, flows, locales } = require("../inventory.ts");
+const { inventory, flows, locales, colorSchemes } = require("../inventory.ts");
 const { translate } = require("./actions.cjs");
 const { destination } = require("./identity.cjs");
 
@@ -13,7 +13,7 @@ const owners = {
   "/result": "result/ResultScreen",
   "/update-dialog-preview": "home/play-update/PlayUpdatePreviewScreen",
 };
-const devOnlyRoutes = ["/theme-reference", "/expo-ui-probe"];
+const devOnlyRoutes = ["/theme-reference", "/expo-ui-probe", "/component-gallery"];
 const combined = "calibration/advanced/combined/CombinedCalibrationScreen";
 const surfaces = {
   ReleaseAnnouncementDialog: "O01",
@@ -128,6 +128,7 @@ function audit() {
     surfaces,
     embedded,
     locales,
+    colorSchemes,
     journeys: flows.flatMap((flow) => ["new", "saved"].map((kind) => flow + "-journey-" + kind)),
     exclusions: [
       "System photo picker",
@@ -137,6 +138,7 @@ function audit() {
       "Native startup splash",
       "Dev-only /theme-reference foundation probe",
       "Dev-only /expo-ui-probe Android interaction probe",
+      "Dev-only /component-gallery shared 2.0 UI gallery",
     ],
     scenes: inventory,
   };

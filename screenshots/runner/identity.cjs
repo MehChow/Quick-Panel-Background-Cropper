@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const { locales, colorSchemes } = require("../inventory.ts");
 
 function destination(scene) {
   if (scene.interaction?.startsWith("export")) return "/result";
@@ -7,10 +8,13 @@ function destination(scene) {
   return scene.route;
 }
 
-function assertRender(scene, state, locale) {
+function assertRender(scene, state, locale, colorScheme) {
   const route = destination(scene);
+  assert.ok(locales.includes(locale), "Invalid expected locale");
+  assert.ok(colorSchemes.includes(colorScheme), "Invalid expected color scheme");
   assert.equal(state.id, scene.id);
-  assert.equal(state.locale, locale);
+  assert.equal(state.locale, locale, "Locale mismatch");
+  assert.equal(state.colorScheme, colorScheme, "Color scheme mismatch");
   assert.ok(state.token && state.elapsed >= 550, "Missing render acknowledgement");
   assert.equal(state.pathname, route);
   assert.deepEqual(state.unapplied, []);

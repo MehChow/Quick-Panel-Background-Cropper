@@ -16,7 +16,7 @@ const controlOrder = ["buttonBox", "brightness", "volume", "mediaPlayer"];
 
 // A journey starts at Home. Only the picker, precise calibration coordinates and
 // album I/O are substituted. Each Next, selection, reset and export is a real tap.
-async function journey(dev, link, locale, flow, kind, steps) {
+async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
   const id = flow + "-journey-" + kind;
   const { press, t } = actions(dev, link, locale);
   const advanced = flow !== "default";
@@ -80,12 +80,15 @@ async function journey(dev, link, locale, flow, kind, steps) {
   }
   const entryState = await link.wait((s) => s.pathname === "/customize" && s.step === "imageSelection");
   assert.equal(entryState.selectedAdvancedTarget, advanced ? flow : null);
+  assert.equal(entryState.locale, locale, "Journey locale mismatch");
+  assert.equal(entryState.colorScheme, colorScheme, "Journey color scheme mismatch");
   if (kind === "saved") {
     await tap(t("customize.recalibrate"), undefined, importTitle);
     const recalibrated = await link.wait(
       (s) => s.pathname === (advanced ? "/advanced-calibration" : "/calibration"),
     );
-    return { id, steps, route: recalibrated.pathname };
+    assert.equal(recalibrated.colorScheme, colorScheme, "Journey color scheme mismatch");
+    return { id, locale, colorScheme, steps, route: recalibrated.pathname };
   }
   await tap(picker, "button", "quick-panel-preview-stage");
   const positioned = await link.wait((s) => s.step === "adjustBackground" && s.transform);
@@ -102,15 +105,17 @@ async function journey(dev, link, locale, flow, kind, steps) {
     ...(flow !== "buttons" ? ["buttonBox", "mediaPlayer", "brightness", "volume"] : []),
     ...(hasButtons ? ["button-1", "button-2"] : []),
   ];
+  assert.equal(result.locale, locale, "Journey locale mismatch");
+  assert.equal(result.colorScheme, colorScheme, "Journey color scheme mismatch");
   assert.deepEqual(result.exports, expected);
   assert.deepEqual(result.order, expected);
-  return { id, steps, route: result.pathname, exports: result.exports };
+  return { id, locale, colorScheme, steps, route: result.pathname, exports: result.exports };
 }
 
-async function journeys(dev, link, dir, { locale, flow: selected, diagnose: diagnostics, retries, resume }) {
+async function journeys(dev, link, dir, { locale, colorScheme, flow: selected, diagnose: diagnostics, retries, resume }) {
   const file = path.join(dir, "journeys.json");
   const meta = path.join(dir, "journey-source.json");
-  const input = { locale, flow: selected ?? "all", source: fingerprint() };
+  const input = { locale, colorScheme, flow: selected ?? "all", source: fingerprint() };
   if (resume) assert.deepEqual(JSON.parse(fs.readFileSync(meta)), input, "Journey inputs changed");
   else fs.writeFileSync(meta, JSON.stringify(input, null, 2));
   const results = resume ? JSON.parse(fs.readFileSync(file)) : [];
@@ -128,7 +133,7 @@ async function journeys(dev, link, dir, { locale, flow: selected, diagnose: diag
       for (let attempt = 0; attempt <= Number(retries); attempt++) {
         const steps = [];
         try {
-          const verified = await journey(dev, link, locale, flow, kind, steps);
+          const verified = await journey(dev, link, locale, colorScheme, flow, kind, steps);
           console.log("Journey verified", verified.id, steps.length, "taps");
           results[index] = verified;
           break;

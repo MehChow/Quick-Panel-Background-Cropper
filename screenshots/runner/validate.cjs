@@ -7,19 +7,33 @@ const { audit } = require("./inventory.cjs");
 const { locate } = require("./report.cjs");
 const { assertRender } = require("./identity.cjs");
 const { hash, reusable } = require("./images.cjs");
+const { colorSchemes, locales } = require("../inventory.ts");
 
 function load(dir, name) {
   return JSON.parse(fs.readFileSync(path.join(dir, name + ".json"), "utf8"));
 }
-async function validate({ run, locale = "en", partial, repeat, journeys, checkpoint }) {
+async function validate({
+  run,
+  locale = "en",
+  colorScheme = "dark",
+  partial,
+  repeat,
+  journeys,
+  checkpoint,
+  resultsRoot,
+}) {
+  assert.ok(locales.includes(locale), "Invalid locale " + locale);
+  assert.ok(colorSchemes.includes(colorScheme), "Invalid color scheme " + colorScheme);
   const { scenes, journeys: paths } = audit();
-  const dir = locate(run, locale);
+  const dir = locate(run, locale, colorScheme, resultsRoot);
   const record = load(dir, "run");
   const gallery = load(dir, "coverage");
   assert.equal(record.name, run);
   assert.equal(gallery.run, run);
   assert.equal(gallery.locale, locale);
   assert.equal(record.locale, locale);
+  assert.equal(gallery.colorScheme, colorScheme, "Gallery color scheme mismatch");
+  assert.equal(record.colorScheme, colorScheme, "Run color scheme mismatch");
   const chosen = partial ? scenes.filter((s) => record.expected.includes(s.id)) : scenes;
   assert.ok(chosen.length && record.finished, "Run is incomplete");
   assert.deepEqual(
@@ -37,32 +51,39 @@ async function validate({ run, locale = "en", partial, repeat, journeys, checkpo
   new Script(code);
   assert.ok(code.includes(JSON.stringify(gallery, null, 2).replaceAll("<", "\\u003c")), "Stale gallery");
   const tokens = new Set();
-  const prior = repeat && load(locate(gallery.baseline, locale), "run");
+  const prior =
+    (repeat || gallery.baseline) &&
+    gallery.baseline &&
+    load(locate(gallery.baseline, locale, colorScheme, resultsRoot), "run");
   if (prior) {
     assert.notEqual(prior.name, record.name);
-    assert.equal(prior.source, record.source);
-    assert.equal(prior.signature, record.signature);
-    assert.deepEqual(prior.expected, record.expected);
+    assert.equal(prior.locale, record.locale, "Baseline locale mismatch");
+    assert.equal(prior.colorScheme, record.colorScheme, "Baseline color scheme mismatch");
+    if (repeat) {
+      assert.equal(prior.source, record.source);
+      assert.equal(prior.signature, record.signature);
+      assert.deepEqual(prior.expected, record.expected);
+    }
   }
   const frames = [];
   for (const [index, scene] of chosen.entries()) {
     const { id } = scene;
     const row = gallery.rows[index];
     const result = record.results[id];
-    assertRender(scene, result.state, locale);
+    assertRender(scene, result.state, locale, colorScheme);
     assert.ok(!tokens.has(result.state.token), "Repeated acknowledgement");
     tokens.add(result.state.token);
     assert.equal(row.image, "images/" + id + ".png");
     assert.ok(await reusable(path.join(dir, row.image), result), "Invalid frame " + id);
     assert.ok(row.thumb && fs.existsSync(path.join(dir, row.thumb)));
     if (row.exact) assert.ok(row.diff && fs.existsSync(path.join(dir, row.diff)));
-    if (prior) {
+    if (prior && repeat) {
       const before = prior.results[id];
       assert.ok(
         row.before && (await reusable(path.join(dir, row.before), before)),
         "Invalid reference " + id,
       );
-      assertRender(scene, before.state, locale);
+      assertRender(scene, before.state, locale, colorScheme);
       assert.notEqual(result.state.token, before.state.token);
       assert.deepEqual(result.state.transform, before.state.transform, "Placement changed for " + id);
       if (before.sha256 === result.sha256) assert.equal(row.status, "identical");
@@ -80,8 +101,8 @@ async function validate({ run, locale = "en", partial, repeat, journeys, checkpo
         });
     }
   }
-  const evidence = { run, locale, validated: tokens.size, counts: gallery.counts };
-  if (prior) {
+  const evidence = { run, locale, colorScheme, validated: tokens.size, counts: gallery.counts };
+  if (prior && repeat) {
     const totalPixels = chosen.reduce(
       (sum, { id }) => sum + record.results[id].width * record.results[id].height,
       0,
@@ -108,13 +129,14 @@ async function validate({ run, locale = "en", partial, repeat, journeys, checkpo
     evidence.resumedWithoutRecapture = ids;
   }
   if (journeys) {
-    const verified = load(locate(journeys, locale), "journeys");
+    const verified = load(locate(journeys, locale, colorScheme, resultsRoot), "journeys");
     assert.deepEqual(
       verified.map((v) => v.id),
       paths,
     );
     for (const result of verified) {
       assert.ok(!result.error && result.steps.length && result.route);
+      assert.equal(result.colorScheme, colorScheme, "Journey color scheme mismatch");
       if (result.id.endsWith("-new")) {
         assert.equal(result.route, "/result");
         assert.ok(result.exports?.length);
@@ -128,19 +150,33 @@ async function validate({ run, locale = "en", partial, repeat, journeys, checkpo
     evidence.journeys = verified.map((item) => ({ id: item.id, taps: item.steps.length }));
   }
   fs.writeFileSync(path.join(dir, "validation.json"), JSON.stringify(evidence, null, 2));
-  console.log(run, locale, tokens.size, "verified", gallery.counts, frames.length, "differences for review");
+  console.log(
+    run,
+    colorScheme,
+    locale,
+    tokens.size,
+    "verified",
+    gallery.counts,
+    frames.length,
+    "differences for review",
+  );
+  return evidence;
 }
-const { values } = parseArgs({
-  options: {
-    run: { type: "string" },
-    locale: { type: "string" },
-    partial: { type: "boolean" },
-    repeat: { type: "boolean" },
-    journeys: { type: "string" },
-    checkpoint: { type: "boolean" },
-  },
-});
-validate(values).catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+module.exports = { validate };
+if (require.main === module) {
+  const { values } = parseArgs({
+    options: {
+      run: { type: "string" },
+      locale: { type: "string" },
+      scheme: { type: "string" },
+      partial: { type: "boolean" },
+      repeat: { type: "boolean" },
+      journeys: { type: "string" },
+      checkpoint: { type: "boolean" },
+    },
+  });
+  validate({ ...values, colorScheme: values.scheme }).catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

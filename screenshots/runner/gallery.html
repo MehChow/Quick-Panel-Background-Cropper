@@ -40,7 +40,7 @@ const $=id=>document.getElementById(id);
 const names={shared:"Entry",default:"Default",buttons:"Buttons only",controls:"Controls only",combined:"Controls + Buttons"};
 const title=row=>row.id.replace(new RegExp("^"+row.flow+"-"),"").replace(/([a-z])([A-Z])/g,"$1 $2").replaceAll("-"," ").replace(/^./,s=>s.toUpperCase());
 const result=row=>row.status+(row.changed?" · "+row.percent.toFixed(3)+"%":"");
-$("meta").textContent=[data.run,data.locale.toUpperCase(),data.baseline?"Compared with "+data.baseline:"Reference set"].join("   /   ");
+$("meta").textContent=[data.run,(data.colorScheme||"unknown").toUpperCase(),data.locale.toUpperCase(),data.baseline?"Compared with "+data.baseline:"Reference set"].join("   /   ");
 $("totals").textContent=Object.entries(data.counts).map(([key,value])=>value+" "+key).join("  ·  ");
 for(const flow of new Set(data.rows.map(r=>r.flow)))$("flow").add(new Option(names[flow]||flow,flow));
 for(const key of Object.keys(data.counts))$("state").add(new Option(key,key));

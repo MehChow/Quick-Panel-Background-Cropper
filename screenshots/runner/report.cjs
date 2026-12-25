@@ -2,15 +2,21 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { parseArgs } = require("node:util");
 const sharp = require("sharp");
-const { inventory, locales } = require("../inventory.ts");
+const { inventory, locales, colorSchemes } = require("../inventory.ts");
 const { hash } = require("./images.cjs");
 const { assertRender } = require("./identity.cjs");
 
-const root = path.resolve(".screenshot-results");
-function locate(name, locale) {
-  if (!name || !/^[\w-]+$/.test(name) || !locales.includes(locale))
-    throw new Error("Invalid run or locale");
-  return path.join(root, name, locale);
+const defaultRoot = path.resolve(".screenshot-results");
+function locate(name, locale, colorScheme, resultsRoot = defaultRoot) {
+  if (
+    !name ||
+    !/^[\w-]+$/.test(name) ||
+    !locales.includes(locale) ||
+    !colorSchemes.includes(colorScheme)
+  ) {
+    throw new Error("Invalid run, locale or color scheme");
+  }
+  return path.join(resultsRoot, name, colorScheme, locale);
 }
 
 // Secondary evidence only. A one-pixel displacement still appears in the raw diff.
@@ -105,16 +111,20 @@ function checkedFile(dir, run, id) {
   if (hash(fs.readFileSync(file)) !== run.results[id].sha256) throw new Error("Hash mismatch in " + file);
   return file;
 }
-async function report({ run, baseline, locale = "en" }) {
-  const dir = locate(run, locale),
+async function report({ run, baseline, locale = "en", colorScheme = "dark", resultsRoot = defaultRoot }) {
+  const dir = locate(run, locale, colorScheme, resultsRoot),
     current = readRun(dir);
-  const priorDir = baseline && locate(baseline, locale);
+  const priorDir = baseline && locate(baseline, locale, colorScheme, resultsRoot);
   if (priorDir === dir) throw new Error("Choose a different comparison run");
   const prior = priorDir && readRun(priorDir);
   if (
     current.name !== run ||
     current.locale !== locale ||
-    (prior && (prior.name !== baseline || prior.locale !== locale))
+    current.colorScheme !== colorScheme ||
+    (prior &&
+      (prior.name !== baseline ||
+        prior.locale !== locale ||
+        prior.colorScheme !== colorScheme))
   ) {
     throw new Error("Run metadata mismatch");
   }
@@ -135,9 +145,15 @@ async function report({ run, baseline, locale = "en" }) {
       continue;
     }
     const { sha256, state } = current.results[id];
-    if (scene) assertRender(scene, state, locale);
-    if (state.locale !== locale || state.id !== id || state.unapplied.length)
+    if (scene) assertRender(scene, state, locale, colorScheme);
+    if (
+      state.locale !== locale ||
+      state.colorScheme !== colorScheme ||
+      state.id !== id ||
+      state.unapplied.length
+    ) {
       throw new Error("Unverified render " + id);
+    }
     if (!groups.has(sha256)) groups.set(sha256, []);
     groups.get(sha256).push(id);
     row.image = relative(after);
@@ -158,6 +174,7 @@ async function report({ run, baseline, locale = "en" }) {
   const coverage = {
     run,
     locale,
+    colorScheme,
     baseline,
     counts,
     duplicates,
@@ -178,9 +195,14 @@ async function report({ run, baseline, locale = "en" }) {
 module.exports = { compare, report, locate };
 if (require.main === module) {
   const { values } = parseArgs({
-    options: { run: { type: "string" }, baseline: { type: "string" }, locale: { type: "string" } },
+    options: {
+      run: { type: "string" },
+      baseline: { type: "string" },
+      locale: { type: "string" },
+      scheme: { type: "string" },
+    },
   });
-  report(values)
+  report({ ...values, colorScheme: values.scheme })
     .then(({ counts }) => {
       if (counts.failed || counts.missing) process.exitCode = 1;
     })

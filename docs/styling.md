@@ -63,6 +63,65 @@ The photo and identifier settings still determine the exported artwork.
   icon/catalog grids with scroll fades, Appearance `D1`–`E7` IME-pinned sheet,
   and all gesture/export capture surfaces).
 
+## Shared 2.0 UI library (`src/components/ui`) and component gallery
+
+- `src/components/ui` implements the minimum proven shared 2.0 primitives and
+  layout shell behind typed QPBC interfaces with zero workflow, store, storage,
+  router, or AniUI dependencies:
+  - `AppText`: typed Inter typography roles (`hero`–`micro`), semantic tones,
+    and optional `tabularNums`.
+  - `IconAction`: `48 × 48 dp` minimum touch target (`8 dp` minimum gap),
+    optional hug-contents label (e.g. `Help`), Lucide icon, and
+    `default`/`pressed`/`focused`/`disabled`/`busy`/`selected`/`error` states.
+  - `ActionButton`: `primary`, `secondary`, and `destructive` variants at
+    `56 dp` (`large`) and `48 dp` (`compact`) with `16 dp` radius; uses Jetpack
+    Compose `Button`/`OutlinedButton` inside `NativeSurfaceHost` on Android for
+    standard screen actions and delegates custom slots/states (`trailingIcon`,
+    `busy` spinner, focus ring, `selected`, `error`, `destructive`, or actions
+    hosted inside native overlays) to the matching React Native implementation.
+  - `PairedActionFooter`: equal `50/50` split with `12 dp` gap; uses Jetpack
+    Compose `Row` + `weight(1)` for short single-line pairs and flex-stretched
+    React Native pairs whenever labels wrap on narrow widths or long translations
+    so both buttons always grow to identical height.
+  - `QuietToolbar`: `48 dp` minimum height with `48 × 48 dp` Back action,
+    optional centered title/subtitle, and hug-contents `Help` trigger.
+  - `ScreenShell`: anchored header and footer (`48 dp` minimum bottom clearance
+    plus safe-area inset for Gesture and Three-Button navigation), `24 dp`
+    horizontal inset, `430`/`460`/`520` max-width caps, vertically centered
+    middle content with bounded scroll overflow, keyboard avoidance, and Android
+    Back ownership.
+  - `AppDialog`: 4-tone (`neutral`, `highlight`, `error`, `success`) `342 dp`
+    max-width card (`28 dp` radius, `24 dp` padding, `44 × 44` icon well,
+    optional tabular version badge, bounded scrollable body slot, optional
+    actions) hosted in Jetpack Compose `BasicAlertDialog` on Android, supporting
+    both dismissible and strictly non-dismissible (`dismissible={false}`) modes.
+  - `AppBottomSheet`: `28 dp` top-radius scrollable sheet hosted in Jetpack
+    Compose `ModalBottomSheet` on Android with custom `40 × 4` `BorderStrong`
+    drag handle, bounded scrollable content, anchored footer CTA, and automatic
+    Gesture / Three-Button navigation and IME insets.
+- Development builds include `/component-gallery` (`src/app/component-gallery.tsx`,
+  `src/dev/component-gallery/*`, `__DEV__`-guarded) to exercise every shared
+  control, state (`default`, `pressed`, `focused`, `disabled`, `busy`,
+  `selected`, `error`), `320`/`390`/`Wide`/`Short` viewport preset, keyboard
+  input, Android Back ownership, and `en` / `zh-TW` / `es` copy across Dark and
+  Light themes.
+- **Requesting a new 2.0 component variant:**
+  1. Keep one-off feature artwork or single-screen layouts inside the owning
+     feature directory; do not add single-use controls to `src/components/ui`.
+  2. Confirm whether an existing `src/components/ui` prop, tone, or `src/theme`
+     token already covers the need and inspect the frozen OpenPencil
+     `Components · Dark` and `Components · Light` pages read-only for the exact
+     metrics and states.
+  3. When two or more workflows need a new variant (or a frozen shared
+     OpenPencil component is entering its first real screen), add a typed prop
+     or primitive under `src/components/ui` with zero feature/store/router/AniUI
+     imports, following Ticket 04's Android adoption choices behind the same
+     public interface.
+  4. Demonstrate the new variant in `/component-gallery` across Dark and Light
+     themes, `en`/`zh-TW`/`es`, narrow (`320 dp`) and short layouts, and verify
+     with `__tests__/ui-components.test.tsx`, `__tests__/eslint-boundaries.test.ts`,
+     and `npm run verify`.
+
 These sources govern visual migration; [product behavior](product-behavior.md)
 and [architecture](architecture.md) remain the behavioral contracts (noting
 that legacy Default mode is being deprecated in favor of Controls only, Buttons

@@ -5,21 +5,92 @@ const path = require("node:path");
 const os = require("node:os");
 const sharp = require("sharp");
 const { audit } = require("./runner/inventory.cjs");
-const { compare, locate } = require("./runner/report.cjs");
-const { capture, reusable, hasRefreshBanner } = require("./runner/images.cjs");
+const { compare, locate, report } = require("./runner/report.cjs");
+const { validate } = require("./runner/validate.cjs");
+const { capture, reusable, hasRefreshBanner, hash } = require("./runner/images.cjs");
 const { translate, checkScene } = require("./runner/actions.cjs");
 const { device } = require("./runner/device.cjs");
 const { assertRender } = require("./runner/identity.cjs");
 const { execFileSync } = require("node:child_process");
-const { flows, controls, buttons } = require("./inventory.ts");
+const { flows, controls, buttons, locales, colorSchemes, inventory } = require("./inventory.ts");
 
 function temp(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "qpbc-check-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
-test("all routes, overlays, translations and adjustment steps have owners", () => {
-  const { scenes, journeys } = audit();
+
+async function writeFixtureRun({
+  resultsRoot,
+  run,
+  locale,
+  colorScheme,
+  scene,
+  stateOverrides = {},
+  recordOverrides = {},
+  background = "#14141a",
+}) {
+  const dir = locate(run, locale, colorScheme, resultsRoot);
+  fs.mkdirSync(path.join(dir, "images"), { recursive: true });
+  const png = await sharp({
+    create: { width: 1080, height: 2340, channels: 3, background },
+  })
+    .png()
+    .toBuffer();
+  const imagePath = path.join(dir, "images", scene.id + ".png");
+  fs.writeFileSync(imagePath, png);
+  const state = {
+    id: scene.id,
+    token: `${run}-${colorScheme}-${locale}-token`,
+    elapsed: 900,
+    locale,
+    colorScheme,
+    pathname: scene.route,
+    step: "landing",
+    selectedAdvancedTarget: null,
+    transform: null,
+    keyboard: false,
+    keyboardHeight: 0,
+    top: 95,
+    bottom: 42,
+    isExporting: false,
+    exports: [],
+    order: [],
+    unapplied: [],
+    ...stateOverrides,
+  };
+  const record = {
+    name: run,
+    locale,
+    colorScheme,
+    source: "fixture-source-hash",
+    signature: hash(JSON.stringify([scene])),
+    started: new Date().toISOString(),
+    finished: new Date().toISOString(),
+    expected: [scene.id],
+    results: {
+      [scene.id]: {
+        sha256: hash(png),
+        width: 1080,
+        height: 2340,
+        state,
+        duration: 120,
+      },
+    },
+    failures: {},
+    attempts: [],
+    ...recordOverrides,
+  };
+  fs.writeFileSync(path.join(dir, "run.json"), JSON.stringify(record, null, 2));
+  return dir;
+}
+
+test("all routes, overlays, translations (en/zh/es) and adjustment steps have owners", () => {
+  const { scenes, journeys, locales: auditedLocales, colorSchemes: auditedSchemes } = audit();
+  assert.deepEqual(auditedLocales, ["en", "zh", "es"]);
+  assert.deepEqual(auditedSchemes, ["light", "dark"]);
+  assert.deepEqual(locales, ["en", "zh", "es"]);
+  assert.deepEqual(colorSchemes, ["light", "dark"]);
   const ids = new Set(scenes.map((s) => s.id));
   assert.equal(journeys.length, flows.length * 2);
   for (const flow of flows) {
@@ -31,22 +102,37 @@ test("all routes, overlays, translations and adjustment steps have owners", () =
     for (const panel of panels) assert.ok(ids.has(flow + "-adjust-" + panel));
   }
 });
-test("unsafe targets and mismatched UI evidence fail", () => {
+
+test("unsafe targets, scheme/locale paths and mismatched UI evidence fail", () => {
   assert.throws(() => device());
-  assert.throws(() => locate("../review", "en"));
-  assert.throws(() => locate("review", "../en"));
+  assert.throws(() => locate("../review", "en", "dark"));
+  assert.throws(() => locate("review", "../en", "dark"));
+  assert.throws(() => locate("review", "en", "../dark"));
+  assert.throws(() => locate("review", "fr", "dark"));
+  assert.throws(() => locate("review", "es", "sepia"));
+  const lightEs = locate("baseline", "es", "light");
+  const darkEs = locate("baseline", "es", "dark");
+  assert.notEqual(lightEs, darkEs);
+  assert.ok(lightEs.endsWith(path.join("baseline", "light", "es")));
+  assert.ok(darkEs.endsWith(path.join("baseline", "dark", "es")));
+
   const scene = { id: "home", expect: "landing.startCustomizing" };
   const state = { id: "home", unapplied: [] };
-  const t = translate("en");
-  const tree = "scene-home " + t(scene.expect);
-  checkScene(scene, state, tree, t);
-  assert.throws(() => checkScene(scene, { ...state, id: "mode" }, tree, t));
-  assert.throws(() => checkScene(scene, { ...state, unapplied: ["phase"] }, tree, t));
-  assert.throws(() => checkScene(scene, state, "scene-home Render Error", t));
-  assert.throws(() => checkScene(scene, state, "scene-home", t));
-  assert.ok(t("advancedCalibration.panelSubtitle", "Wi-Fi").includes("Wi-Fi"));
+  for (const locale of locales) {
+    const t = translate(locale);
+    const tree = "scene-home " + t(scene.expect);
+    checkScene(scene, state, tree, t);
+    assert.ok(t("advancedCalibration.panelSubtitle", "Wi-Fi").includes("Wi-Fi"));
+  }
+  const tEn = translate("en");
+  const tree = "scene-home " + tEn(scene.expect);
+  assert.throws(() => checkScene(scene, { ...state, id: "mode" }, tree, tEn));
+  assert.throws(() => checkScene(scene, { ...state, unapplied: ["phase"] }, tree, tEn));
+  assert.throws(() => checkScene(scene, state, "scene-home Render Error", tEn));
+  assert.throws(() => checkScene(scene, state, "scene-home", tEn));
 });
-test("wrong locale, route, export order and stale states cannot pass a result", () => {
+
+test("wrong locale, color scheme, route, export order and stale states cannot pass a result", () => {
   const scene = {
     id: "buttons-result-one",
     route: "/customize",
@@ -59,20 +145,28 @@ test("wrong locale, route, export order and stale states cannot pass a result", 
     id: scene.id,
     token: "new",
     elapsed: 800,
-    locale: "en",
+    locale: "es",
+    colorScheme: "light",
     pathname: "/result",
     step: "exported",
     selectedAdvancedTarget: "buttons",
     transform: { scale: 1, x: 2, y: 3 },
     keyboard: false,
+    keyboardHeight: 0,
+    top: 95,
+    bottom: 42,
     isExporting: false,
     exports: ["button-1"],
     order: ["button-1"],
     unapplied: [],
   };
-  assertRender(scene, state, "en");
+  assertRender(scene, state, "es", "light");
+  assertRender(scene, { ...state, colorScheme: "dark" }, "es", "dark");
   for (const change of [
+    { locale: "en" },
     { locale: "zh" },
+    { colorScheme: "dark" },
+    { colorScheme: undefined },
     { pathname: "/customize" },
     { exports: ["button-2"] },
     { order: [] },
@@ -81,9 +175,128 @@ test("wrong locale, route, export order and stale states cannot pass a result", 
     { selectedAdvancedTarget: "combined" },
     { transform: null },
   ]) {
-    assert.throws(() => assertRender(scene, { ...state, ...change }, "en"));
+    assert.throws(() => assertRender(scene, { ...state, ...change }, "es", "light"));
   }
 });
+
+test("light and dark baselines stay distinct and mismatched scheme or locale fails validation", async (t) => {
+  const resultsRoot = temp(t);
+  const homeScene = inventory.find((s) => s.id === "home");
+  assert.ok(homeScene);
+
+  // Separate Light and Dark Spanish baselines validate independently and record colorScheme
+  await writeFixtureRun({
+    resultsRoot,
+    run: "base",
+    locale: "es",
+    colorScheme: "light",
+    scene: homeScene,
+    background: "#fffcf5",
+  });
+  await writeFixtureRun({
+    resultsRoot,
+    run: "base",
+    locale: "es",
+    colorScheme: "dark",
+    scene: homeScene,
+    background: "#14141a",
+  });
+  const lightCoverage = await report({
+    run: "base",
+    locale: "es",
+    colorScheme: "light",
+    resultsRoot,
+  });
+  const darkCoverage = await report({
+    run: "base",
+    locale: "es",
+    colorScheme: "dark",
+    resultsRoot,
+  });
+  assert.equal(lightCoverage.colorScheme, "light");
+  assert.equal(darkCoverage.colorScheme, "dark");
+
+  const lightEvidence = await validate({
+    run: "base",
+    locale: "es",
+    colorScheme: "light",
+    partial: true,
+    resultsRoot,
+  });
+  const darkEvidence = await validate({
+    run: "base",
+    locale: "es",
+    colorScheme: "dark",
+    partial: true,
+    resultsRoot,
+  });
+  assert.equal(lightEvidence.colorScheme, "light");
+  assert.equal(lightEvidence.locale, "es");
+  assert.equal(darkEvidence.colorScheme, "dark");
+  assert.equal(darkEvidence.locale, "es");
+
+  // Mismatched colorScheme inside rendered state fails report and validate
+  await writeFixtureRun({
+    resultsRoot,
+    run: "bad-scheme-state",
+    locale: "es",
+    colorScheme: "light",
+    scene: homeScene,
+    stateOverrides: { colorScheme: "dark" },
+  });
+  await assert.rejects(
+    report({ run: "bad-scheme-state", locale: "es", colorScheme: "light", resultsRoot }),
+    /Color scheme mismatch/,
+  );
+
+  // Mismatched locale inside rendered state fails report
+  await writeFixtureRun({
+    resultsRoot,
+    run: "bad-locale-state",
+    locale: "es",
+    colorScheme: "dark",
+    scene: homeScene,
+    stateOverrides: { locale: "en" },
+  });
+  await assert.rejects(
+    report({ run: "bad-locale-state", locale: "es", colorScheme: "dark", resultsRoot }),
+    /Locale mismatch/,
+  );
+
+  // Tampered coverage.json scheme or locale fails validate
+  const darkDir = locate("base", "es", "dark", resultsRoot);
+  const coveragePath = path.join(darkDir, "coverage.json");
+  const originalCoverage = fs.readFileSync(coveragePath, "utf8");
+  fs.writeFileSync(
+    coveragePath,
+    JSON.stringify({ ...JSON.parse(originalCoverage), colorScheme: "light" }, null, 2),
+  );
+  await assert.rejects(
+    validate({ run: "base", locale: "es", colorScheme: "dark", partial: true, resultsRoot }),
+    /Gallery color scheme mismatch/,
+  );
+  fs.writeFileSync(
+    coveragePath,
+    JSON.stringify({ ...JSON.parse(originalCoverage), locale: "en" }, null, 2),
+  );
+  await assert.rejects(
+    validate({ run: "base", locale: "es", colorScheme: "dark", partial: true, resultsRoot }),
+  );
+  fs.writeFileSync(coveragePath, originalCoverage);
+
+  // Cross-scheme comparison (e.g. light run JSON placed under dark baseline path) fails report
+  const darkRunPath = path.join(darkDir, "run.json");
+  const darkRunRaw = fs.readFileSync(darkRunPath, "utf8");
+  fs.writeFileSync(
+    darkRunPath,
+    JSON.stringify({ ...JSON.parse(darkRunRaw), colorScheme: "light" }, null, 2),
+  );
+  await assert.rejects(
+    report({ run: "base", locale: "es", colorScheme: "dark", resultsRoot }),
+    /Run metadata mismatch/,
+  );
+});
+
 test("Metro opt-in cannot activate in production or a regular development session", () => {
   const script =
     'const path=require("./metro.config.js").transformer.babelTransformerPath;' +
@@ -102,6 +315,7 @@ test("Metro opt-in cannot activate in production or a regular development sessio
     assert.equal(lines.includes("capture-enabled"), expected);
   }
 });
+
 test("regression heatmap keeps exact and thresholded counts separate", async (t) => {
   const out = path.join(temp(t), "diff.png");
   const image = (data) =>
@@ -117,6 +331,7 @@ test("regression heatmap keeps exact and thresholded counts separate", async (t)
   assert.deepEqual(result.bounds, [1, 0, 1, 0]);
   assert.ok(fs.existsSync(out));
 });
+
 test("capture rejects refresh UI, masks private areas and invalidates corrupted files", async (t) => {
   const dir = temp(t);
   const state = { id: "screen", top: 95, bottom: 42, keyboard: true, keyboardHeight: 810 };
