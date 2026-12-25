@@ -1,7 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { SelectModeScreen } from "@/features/quick-panel/select-mode/SelectModeScreen";
 import { AdvancedTargetSelection } from "@/features/quick-panel/select-mode/AdvancedTargetSelection";
-import { ScrollView } from "react-native";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -15,14 +14,18 @@ jest.mock("expo-router", () => ({
   }),
 }));
 
-jest.mock("@/features/quick-panel/shared/SubPageHeader", () => ({
-  SubPageHeader: ({ title, subtitle }: { title: string; subtitle: string }) => (
-    <>
-      <>{title}</>
-      <>{subtitle}</>
-    </>
-  ),
-}));
+jest.mock("@/features/quick-panel/shared/SubPageHeader", () => {
+  const React = jest.requireActual("react");
+  const { Text } = jest.requireActual("react-native");
+  return {
+    SubPageHeader: ({ title, subtitle }: { title: string; subtitle: string }) => (
+      <>
+        <Text>{title}</Text>
+        <Text>{subtitle}</Text>
+      </>
+    ),
+  };
+});
 
 jest.mock("@/features/quick-panel/select-mode/ModeHelpSheet", () => ({
   ModeHelpSheet: () => null,
@@ -55,26 +58,26 @@ jest.mock("@/features/quick-panel/store/quick-panel-store", () => ({
 }));
 
 describe("SelectModeScreen layout", () => {
-  it("renders mode cards in the fixed main area and a footer action bar", () => {
-    const { UNSAFE_queryByType } = render(<SelectModeScreen />);
+  it("renders mode cards in the fixed main area and a footer action bar", async () => {
+    const { container } = await render(<SelectModeScreen />);
 
     expect(screen.getByText("card:mode.default")).toBeTruthy();
     expect(screen.getByText("card:mode.advanced")).toBeTruthy();
     expect(screen.getByTestId("select-mode-footer")).toBeTruthy();
     expect(screen.getByText("common.confirm")).toBeTruthy();
-    expect(UNSAFE_queryByType(ScrollView)).toBeNull();
+    expect(container.queryAll((node) => node.type === "RCTScrollView")).toHaveLength(0);
   });
 
-  it("lets the Advanced target picker select Controls + Buttons", () => {
+  it("lets the Advanced target picker select Controls + Buttons", async () => {
     const onSelectTarget = jest.fn();
-    render(
+    await render(
       <AdvancedTargetSelection
         onSelectTarget={onSelectTarget}
         selectedTarget={null}
       />,
     );
 
-    fireEvent.press(screen.getByText("mode.advancedCombined"));
+    await fireEvent.press(screen.getByText("mode.advancedCombined"));
 
     expect(onSelectTarget).toHaveBeenCalledWith("combined");
   });

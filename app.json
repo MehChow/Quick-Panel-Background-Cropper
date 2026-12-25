@@ -60,7 +60,7 @@
           "android": {
             "minSdkVersion": 36,
             "targetSdkVersion": 36,
-            "compileSdkVersion": 36,
+            "compileSdkVersion": 37,
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true
           }

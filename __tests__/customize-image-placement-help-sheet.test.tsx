@@ -23,8 +23,8 @@ jest.mock("@/features/quick-panel/shared/useBottomSheetInsets", () => ({
 }));
 
 describe("CustomizeImagePlacementHelpSheet", () => {
-  it("explains the full placement area in a separate paragraph", () => {
-    render(<CustomizeImagePlacementHelpSheet onClose={jest.fn()} />);
+  it("explains the full placement area in a separate paragraph", async () => {
+    await render(<CustomizeImagePlacementHelpSheet onClose={jest.fn()} />);
 
     expect(screen.getByText("customize.imagePlacementHelpBody")).toBeTruthy();
     expect(

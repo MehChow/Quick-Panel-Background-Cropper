@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { Modal, Pressable, View } from "react-native";
+import { Modal, Pressable, View, type ViewInstance } from "react-native";
 import Animated, {
   type SharedValue,
   useAnimatedStyle,
@@ -9,7 +9,7 @@ import type { CalibrationAreaLayout } from "../calibration-area-geometry";
 import { CalibrationAreaPreviewCard } from "./CalibrationAreaPreviewCard";
 
 interface Props {
-  cardRef: RefObject<View | null>;
+  cardRef: RefObject<ViewInstance | null>;
   crop: PanelRect;
   isReducedMotionEnabled: boolean;
   originX: SharedValue<number>;

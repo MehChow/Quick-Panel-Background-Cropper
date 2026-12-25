@@ -50,9 +50,9 @@ jest.mock("react-i18next", () => ({
 }));
 
 describe("CustomButtonIconDialog", () => {
-  it("returns the selected accessible icon choice", () => {
+  it("returns the selected accessible icon choice", async () => {
     const onSelect = jest.fn();
-    const screen = render(
+    const screen = await render(
       <CustomButtonIconDialog
         label="My scene"
         onClose={jest.fn()}
@@ -65,7 +65,7 @@ describe("CustomButtonIconDialog", () => {
       "text-white",
     );
 
-    fireEvent.press(screen.getByLabelText("buttonLabels.wi-fi"));
+    await fireEvent.press(screen.getByLabelText("buttonLabels.wi-fi"));
 
     expect(onSelect).toHaveBeenCalledWith("wifi");
     expect(screen.queryByText("buttonLabels.wi-fi")).toBeNull();
@@ -76,20 +76,20 @@ describe("CustomButtonIconDialog", () => {
     ["Sound", "volume-2"],
     ["Vibrate", "volume-1"],
     ["Mute", "volume-x"],
-  ])("selects the %s custom icon", (label, iconId) => {
+  ])("selects the %s custom icon", async (label, iconId) => {
     const onSelect = jest.fn();
-    const screen = render(
+    const screen = await render(
       <CustomButtonIconDialog label="My scene" onClose={jest.fn()} onSelect={onSelect} open />,
     );
-    fireEvent.press(screen.getByRole("tab", { name: "Other icons" }));
-    fireEvent.press(screen.getByLabelText(label));
+    await fireEvent.press(screen.getByRole("tab", { name: "Other icons" }));
+    await fireEvent.press(screen.getByLabelText(label));
     expect(onSelect).toHaveBeenCalledWith(iconId);
   });
 
-  it("closes without selecting when canceled", () => {
+  it("closes without selecting when canceled", async () => {
     const onClose = jest.fn();
     const onSelect = jest.fn();
-    const screen = render(
+    const screen = await render(
       <CustomButtonIconDialog
         label="My scene"
         onClose={onClose}
@@ -98,14 +98,14 @@ describe("CustomButtonIconDialog", () => {
       />,
     );
 
-    fireEvent.press(screen.getByText("Cancel"));
+    await fireEvent.press(screen.getByText("Cancel"));
 
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it("keeps both tab labels centered after switching tabs", () => {
-    const screen = render(
+  it("keeps both tab labels centered after switching tabs", async () => {
+    const screen = await render(
       <CustomButtonIconDialog
         label="My scene"
         onClose={jest.fn()}
@@ -114,7 +114,7 @@ describe("CustomButtonIconDialog", () => {
       />,
     );
 
-    fireEvent.press(screen.getByRole("tab", { name: "Other icons" }));
+    await fireEvent.press(screen.getByRole("tab", { name: "Other icons" }));
 
     expect(screen.getByText("Preset buttons").props.className).toContain(
       "text-center",
@@ -124,9 +124,9 @@ describe("CustomButtonIconDialog", () => {
     );
   });
 
-  it("renders both catalogs and resets to presets for a new label", () => {
+  it("renders both catalogs and resets to presets for a new label", async () => {
     const onSelect = jest.fn();
-    const rendered = render(
+    const rendered = await render(
       <CustomButtonIconDialog
         label="My scene"
         onClose={jest.fn()}
@@ -142,16 +142,16 @@ describe("CustomButtonIconDialog", () => {
       rendered.queryByLabelText(customButtonIconChoices[0].translationKey),
     ).toBeNull();
 
-    fireEvent.press(rendered.getByRole("tab", { name: "Other icons" }));
+    await fireEvent.press(rendered.getByRole("tab", { name: "Other icons" }));
 
     for (const item of customButtonIconChoices) {
       expect(rendered.getByLabelText(iconLabels[item.translationKey])).toBeTruthy();
     }
 
-    fireEvent.press(rendered.getByLabelText("Timer"));
+    await fireEvent.press(rendered.getByLabelText("Timer"));
     expect(onSelect).toHaveBeenCalledWith("timer");
 
-    rendered.rerender(
+    await rendered.rerender(
       <CustomButtonIconDialog
         label="Another scene"
         onClose={jest.fn()}
@@ -168,8 +168,8 @@ describe("CustomButtonIconDialog", () => {
     );
   });
 
-  it("keeps the final row tiles in equal-width grid slots", () => {
-    const screen = render(
+  it("keeps the final row tiles in equal-width grid slots", async () => {
+    const screen = await render(
       <CustomButtonIconDialog
         label="My scene"
         onClose={jest.fn()}

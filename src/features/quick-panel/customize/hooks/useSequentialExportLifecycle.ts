@@ -1,7 +1,7 @@
 import { recordCrashlyticsError } from "@/lib/crashlytics";
 import { Image as ExpoImage } from "expo-image";
 import { useEffect, useRef, useState } from "react";
-import type { View } from "react-native";
+import type { ViewInstance } from "react-native";
 import { getButtonIdentifierLayoutKind } from "../../model/button-identifier-layout";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
 import { translate } from "../../model/i18n";
@@ -28,7 +28,7 @@ export interface ExportSurfaceToken {
 export interface SequentialExportState {
   activePanel: PanelDefinition | null;
   activeToken: ExportSurfaceToken | null;
-  exportRef: React.RefObject<View | null>;
+  exportRef: React.RefObject<ViewInstance | null>;
   markIdentifierReady: (token: ExportSurfaceToken) => void;
   markImageReady: (token: ExportSurfaceToken) => void;
   startExport: () => void;
@@ -69,7 +69,7 @@ export function useSequentialExportLifecycle({
   onFailed,
 }: UseSequentialExportLifecycleParams): SequentialExportState {
   const [activeSurface, setActiveSurface] = useState<ActiveSurface | null>(null);
-  const exportRef = useRef<View | null>(null);
+  const exportRef = useRef<ViewInstance | null>(null);
   const activeRef = useRef<ActiveSurface | null>(null);
   const capturedRef = useRef<GeneratedExport[]>([]);
   const currentRunRef = useRef(0);

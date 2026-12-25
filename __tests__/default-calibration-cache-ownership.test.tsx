@@ -61,9 +61,9 @@ describe("Default calibration cache ownership", () => {
   it("blocks duplicate calibration picks and exposes loading until the prepared screenshot arrives", async () => {
     let finish!: (image: typeof firstScreenshot) => void;
     (pickImageFromLibrary as jest.Mock).mockReturnValue(new Promise((resolve) => { finish = resolve; }));
-    render(<HookProbe />);
+    await render(<HookProbe />);
     let pending!: Promise<void>;
-    act(() => { pending = getHook().importScreenshot(); void getHook().importScreenshot(); });
+    await act(() => { pending = getHook().importScreenshot(); void getHook().importScreenshot(); });
     expect(pickImageFromLibrary).toHaveBeenCalledTimes(1);
     expect(getHook().isImporting).toBe(true);
     await act(async () => { finish(firstScreenshot); await pending; });
@@ -75,7 +75,7 @@ describe("Default calibration cache ownership", () => {
     (pickImageFromLibrary as jest.Mock)
       .mockResolvedValueOnce(firstScreenshot)
       .mockResolvedValueOnce(secondScreenshot);
-    render(<HookProbe />);
+    await render(<HookProbe />);
 
     await act(async () => getHook().importScreenshot());
     await act(async () => getHook().importScreenshot());

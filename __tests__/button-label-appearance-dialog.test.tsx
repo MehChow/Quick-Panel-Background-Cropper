@@ -2,7 +2,7 @@ import { ButtonLabelAppearanceDialog } from "@/features/quick-panel/customize/co
 import { useButtonLabelAppearanceDraft } from "@/features/quick-panel/customize/hooks/useButtonLabelAppearanceDraft";
 import type { QuickPanelPreset } from "@/features/quick-panel/model/types";
 import { act, fireEvent, render, renderHook } from "@testing-library/react-native";
-import { Keyboard, KeyboardAvoidingView, Modal, Platform } from "react-native";
+import { Keyboard, Platform } from "react-native";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -178,8 +178,8 @@ const props = {
 describe("ButtonLabelAppearanceDialog", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it("keeps preview read-only and validates transactional HEX confirmation", () => {
-    const screen = render(
+  it("keeps preview read-only and validates transactional HEX confirmation", async () => {
+    const screen = await render(
       <ButtonLabelAppearanceDialog
         {...props}
         identifierPositions={{ horizontal: 0.23, vertical: 0.77 }}
@@ -195,12 +195,12 @@ describe("ButtonLabelAppearanceDialog", () => {
       identifierPositions: { horizontal: 0.23, vertical: 0.77 },
     });
     const input = screen.getByTestId("button-identifier-hex-input");
-    fireEvent.changeText(input, "#12");
+    await fireEvent.changeText(input, "#12");
     expect(screen.getByText("Enter a valid six-digit HEX color.")).toBeTruthy();
-    fireEvent.press(screen.getByText("Confirm"));
+    await fireEvent.press(screen.getByText("Confirm"));
     expect(props.onConfirm).not.toHaveBeenCalled();
-    fireEvent.changeText(input, "336699");
-    fireEvent.press(screen.getByText("Confirm"));
+    await fireEvent.changeText(input, "336699");
+    await fireEvent.press(screen.getByText("Confirm"));
     expect(props.onConfirm).toHaveBeenCalledWith({
       backgroundTheme: "light",
       color: "#336699",
@@ -208,8 +208,8 @@ describe("ButtonLabelAppearanceDialog", () => {
     });
   });
 
-  it("updates only the draft circle immediately when its theme changes", () => {
-    const hook = renderHook(() =>
+  it("updates only the draft circle immediately when its theme changes", async () => {
+    const hook = await renderHook(() =>
       useButtonLabelAppearanceDraft("#123456", 70, "light")
     );
 
@@ -219,7 +219,7 @@ describe("ButtonLabelAppearanceDialog", () => {
     );
     const circleColor = hook.result.current.animatedAppearance.circleColor;
 
-    act(() => hook.result.current.handleBackgroundThemeChange("dark"));
+    await act(() => hook.result.current.handleBackgroundThemeChange("dark"));
 
     expect(hook.result.current.backgroundTheme).toBe("dark");
     expect(circleColor.value).toBe("#666666");
@@ -230,37 +230,37 @@ describe("ButtonLabelAppearanceDialog", () => {
     });
   });
 
-  it("cancels from the action and backdrop without committing", () => {
-    const screen = render(<ButtonLabelAppearanceDialog {...props} />);
-    fireEvent.press(screen.getByText("Cancel"));
-    fireEvent.press(screen.getByTestId("button-label-appearance-backdrop"));
+  it("cancels from the action and backdrop without committing", async () => {
+    const screen = await render(<ButtonLabelAppearanceDialog {...props} />);
+    await fireEvent.press(screen.getByText("Cancel"));
+    await fireEvent.press(screen.getByTestId("button-label-appearance-backdrop"));
     expect(props.onCancel).toHaveBeenCalledTimes(2);
     expect(props.onConfirm).not.toHaveBeenCalled();
   });
 
-  it("switches one shared slider card without losing picker values", () => {
-    const screen = render(<ButtonLabelAppearanceDialog {...props} />);
+  it("switches one shared slider card without losing picker values", async () => {
+    const screen = await render(<ButtonLabelAppearanceDialog {...props} />);
 
     expect(screen.getByTestId("mock-brightness")).toBeTruthy();
     expect(screen.queryByTestId("mock-opacity")).toBeNull();
     expect(screen.getByTestId("button-label-adjustment-value").props.animatedProps)
       .toMatchObject({ text: "64%" });
 
-    fireEvent.press(screen.getByTestId("button-label-intensity-tab"));
+    await fireEvent.press(screen.getByTestId("button-label-intensity-tab"));
     expect(screen.queryByTestId("mock-brightness")).toBeNull();
     expect(screen.getByTestId("mock-opacity")).toBeTruthy();
     expect(screen.getByTestId("button-label-adjustment-value").props.animatedProps)
       .toMatchObject({ text: "70%" });
 
-    fireEvent.press(screen.getByTestId("button-label-brightness-tab"));
+    await fireEvent.press(screen.getByTestId("button-label-brightness-tab"));
     expect(screen.getByTestId("mock-brightness")).toBeTruthy();
     expect(screen.queryByTestId("mock-opacity")).toBeNull();
     expect(screen.getByTestId("button-label-adjustment-value").props.animatedProps)
       .toMatchObject({ text: "64%" });
   });
 
-  it("places the theme toggle beside HEX and changes only the draft circle", () => {
-    const screen = render(<ButtonLabelAppearanceDialog {...props} />);
+  it("places the theme toggle beside HEX and changes only the draft circle", async () => {
+    const screen = await render(<ButtonLabelAppearanceDialog {...props} />);
     const previewAppearance = screen.getByTestId("focused-button-preview").props
       .animatedAppearance;
     const initialColor = previewAppearance.color.value;
@@ -276,7 +276,7 @@ describe("ButtonLabelAppearanceDialog", () => {
           "customize.buttonIdentifierBackgroundThemeChoice",
       });
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByTestId("button-identifier-background-theme-toggle"),
     );
 
@@ -287,7 +287,7 @@ describe("ButtonLabelAppearanceDialog", () => {
     });
     expect(screen.getByTestId("focused-button-preview").props.animatedAppearance)
       .toBeDefined();
-    fireEvent.press(screen.getByText("Confirm"));
+    await fireEvent.press(screen.getByText("Confirm"));
     expect(props.onConfirm).toHaveBeenCalledWith({
       backgroundTheme: "dark",
       color: "#FFFFFF",
@@ -295,8 +295,8 @@ describe("ButtonLabelAppearanceDialog", () => {
     });
   });
 
-  it("uses compact picker controls and a keyboard-safe announcement surface", () => {
-    const screen = render(<ButtonLabelAppearanceDialog {...props} />);
+  it("uses compact picker controls and a keyboard-safe announcement surface", async () => {
+    const screen = await render(<ButtonLabelAppearanceDialog {...props} />);
 
     expect(screen.getByTestId("mock-color-picker").props).toMatchObject({
       sliderThickness: 12,
@@ -316,8 +316,8 @@ describe("ButtonLabelAppearanceDialog", () => {
     expect(screen.getByText("Cancel").props.className).toContain("text-black");
   });
 
-  it("uses a compact color wheel", () => {
-    const screen = render(<ButtonLabelAppearanceDialog {...props} />);
+  it("uses a compact color wheel", async () => {
+    const screen = await render(<ButtonLabelAppearanceDialog {...props} />);
 
     expect(screen.getByTestId("mock-panel").props.style).toMatchObject({
       height: 150,
@@ -325,19 +325,19 @@ describe("ButtonLabelAppearanceDialog", () => {
     });
   });
 
-  it("uses one native modal and mounts one dialog preview at a time", () => {
-    const screen = render(<ButtonLabelAppearanceDialog {...props} />);
+  it("uses one native modal and mounts one dialog preview at a time", async () => {
+    const screen = await render(<ButtonLabelAppearanceDialog {...props} />);
 
-    expect(screen.UNSAFE_getAllByType(Modal)).toHaveLength(1);
+    expect(screen.container.queryAll((node) => node.type === "Modal")).toHaveLength(1);
     expect(screen.getByTestId("focused-button-preview")).toBeTruthy();
     expect(screen.getByTestId("mock-color-picker")).toBeTruthy();
-    fireEvent.press(screen.getByTestId("button-label-intensity-tab"));
+    await fireEvent.press(screen.getByTestId("button-label-intensity-tab"));
     expect(
       screen.queryByTestId("button-appearance-overall-preview-overlay"),
     ).toBeNull();
 
-    fireEvent.press(screen.getByTestId("button-label-appearance-overall-preview"));
-    expect(screen.UNSAFE_getAllByType(Modal)).toHaveLength(1);
+    await fireEvent.press(screen.getByTestId("button-label-appearance-overall-preview"));
+    expect(screen.container.queryAll((node) => node.type === "Modal")).toHaveLength(1);
     expect(screen.queryByTestId("focused-button-preview")).toBeNull();
     expect(screen.queryByTestId("mock-color-picker")).toBeNull();
     expect(screen.getByTestId("button-appearance-overall-preview-overlay")).toBeTruthy();
@@ -351,7 +351,7 @@ describe("ButtonLabelAppearanceDialog", () => {
       transform: props.transform,
     });
 
-    fireEvent.press(screen.getByTestId("button-appearance-overall-preview-backdrop"));
+    await fireEvent.press(screen.getByTestId("button-appearance-overall-preview-backdrop"));
     expect(screen.queryByTestId("button-appearance-overall-preview-overlay")).toBeNull();
     expect(screen.getByTestId("focused-button-preview")).toBeTruthy();
     expect(screen.getByTestId("mock-color-picker")).toBeTruthy();
@@ -359,35 +359,35 @@ describe("ButtonLabelAppearanceDialog", () => {
     expect(screen.queryByTestId("mock-brightness")).toBeNull();
   });
 
-  it("closes the overall preview before Android Back cancels the dialog", () => {
-    const screen = render(<ButtonLabelAppearanceDialog {...props} />);
+  it("closes the overall preview before Android Back cancels the dialog", async () => {
+    const screen = await render(<ButtonLabelAppearanceDialog {...props} />);
 
-    fireEvent.press(screen.getByTestId("button-label-appearance-overall-preview"));
+    await fireEvent.press(screen.getByTestId("button-label-appearance-overall-preview"));
 
-    act(() => screen.UNSAFE_getByType(Modal).props.onRequestClose());
+    await act(() => screen.container.queryAll((node) => node.type === "Modal")[0].props.onRequestClose());
     expect(
       screen.queryByTestId("button-appearance-overall-preview-overlay"),
     ).toBeNull();
     expect(screen.getByTestId("focused-button-preview")).toBeTruthy();
     expect(props.onCancel).not.toHaveBeenCalled();
 
-    act(() => screen.UNSAFE_getByType(Modal).props.onRequestClose());
+    await act(() => screen.container.queryAll((node) => node.type === "Modal")[0].props.onRequestClose());
     expect(props.onCancel).toHaveBeenCalledTimes(1);
     expect(props.onConfirm).not.toHaveBeenCalled();
   });
 
-  it("dismisses the HEX keyboard before showing the overall preview", () => {
+  it("dismisses the HEX keyboard before showing the overall preview", async () => {
     const dismiss = jest.spyOn(Keyboard, "dismiss");
     try {
-      const screen = render(<ButtonLabelAppearanceDialog {...props} />);
-      fireEvent.press(screen.getByTestId("button-label-appearance-overall-preview"));
+      const screen = await render(<ButtonLabelAppearanceDialog {...props} />);
+      await fireEvent.press(screen.getByTestId("button-label-appearance-overall-preview"));
       expect(dismiss).toHaveBeenCalledTimes(1);
     } finally {
       dismiss.mockRestore();
     }
   });
 
-  it("uses non-sticky Android keyboard padding while the backdrop stays full-screen", () => {
+  it("uses non-sticky Android keyboard padding while the backdrop stays full-screen", async () => {
     const originalPlatform = Platform.OS;
     Object.defineProperty(Platform, "OS", {
       configurable: true,
@@ -395,10 +395,13 @@ describe("ButtonLabelAppearanceDialog", () => {
     });
 
     try {
-      const screen = render(<ButtonLabelAppearanceDialog {...props} />);
-      const keyboardAvoider = screen.UNSAFE_getByType(KeyboardAvoidingView);
+      const screen = await render(<ButtonLabelAppearanceDialog {...props} />);
+      let fiber = screen.getByTestId("button-label-appearance-keyboard-avoider").unstable_fiber;
+      while (fiber && fiber.memoizedProps?.behavior === undefined) {
+        fiber = fiber.return;
+      }
 
-      expect(keyboardAvoider.props.behavior).toBe("padding");
+      expect(fiber?.memoizedProps.behavior).toBe("padding");
       expect(
         screen.getByTestId("button-label-appearance-scroll").props
           .automaticallyAdjustKeyboardInsets,
@@ -423,23 +426,23 @@ describe("ButtonLabelAppearanceDialog", () => {
     }
   });
 
-  it("cycles focus without changing the shared preset or transform", () => {
-    const screen = render(<ButtonLabelAppearanceDialog {...props} />);
+  it("cycles focus without changing the shared preset or transform", async () => {
+    const screen = await render(<ButtonLabelAppearanceDialog {...props} />);
     const preview = screen.getByTestId("focused-button-preview");
     const initialTransform = preview.props.transform;
     const initialPreset = preview.props.preset;
 
     expect(preview.props.panel.id).toBe("button-1");
-    fireEvent.press(screen.getByTestId("button-appearance-next"));
+    await fireEvent.press(screen.getByTestId("button-appearance-next"));
     expect(screen.getByTestId("focused-button-preview").props.panel.id).toBe(
       "button-2",
     );
-    fireEvent.press(screen.getByTestId("button-appearance-next"));
-    fireEvent.press(screen.getByTestId("button-appearance-next"));
+    await fireEvent.press(screen.getByTestId("button-appearance-next"));
+    await fireEvent.press(screen.getByTestId("button-appearance-next"));
     expect(screen.getByTestId("focused-button-preview").props.panel.id).toBe(
       "button-1",
     );
-    fireEvent.press(screen.getByTestId("button-appearance-previous"));
+    await fireEvent.press(screen.getByTestId("button-appearance-previous"));
     expect(screen.getByTestId("focused-button-preview").props.panel.id).toBe(
       "button-3",
     );
@@ -453,17 +456,17 @@ describe("ButtonLabelAppearanceDialog", () => {
     expect(props.onCancel).not.toHaveBeenCalled();
   });
 
-  it("always shows the latest valid draft appearance", () => {
-    const screen = render(<ButtonLabelAppearanceDialog {...props} />);
+  it("always shows the latest valid draft appearance", async () => {
+    const screen = await render(<ButtonLabelAppearanceDialog {...props} />);
     const preview = screen.getByTestId("focused-button-preview");
 
     expect(preview.props.animatedAppearance).toBeDefined();
-    fireEvent.press(screen.getByTestId("button-identifier-background-theme-toggle"));
+    await fireEvent.press(screen.getByTestId("button-identifier-background-theme-toggle"));
     expect(screen.getByTestId("focused-button-preview").props.animatedAppearance)
       .toBeDefined();
     expect(screen.getByTestId("focused-button-preview").props.backgroundTheme)
       .toBe("dark");
-    fireEvent.press(screen.getByText("Confirm"));
+    await fireEvent.press(screen.getByText("Confirm"));
     expect(props.onConfirm).toHaveBeenCalledWith({
       backgroundTheme: "dark",
       color: "#FFFFFF",
@@ -471,8 +474,8 @@ describe("ButtonLabelAppearanceDialog", () => {
     });
   });
 
-  it("locks outer scrolling only while the picker owns touch input", () => {
-    const screen = render(<ButtonLabelAppearanceDialog {...props} />);
+  it("locks outer scrolling only while the picker owns touch input", async () => {
+    const screen = await render(<ButtonLabelAppearanceDialog {...props} />);
     const scrollView = screen.getByTestId("button-label-appearance-scroll");
     const pickerRegion = screen.getByTestId("button-label-picker-gesture-region");
     const picker = screen.getByTestId("mock-color-picker");
@@ -481,28 +484,28 @@ describe("ButtonLabelAppearanceDialog", () => {
     expect(picker.props.onChange).toBeDefined();
     expect(picker.props.onChangeJS).toBeUndefined();
 
-    fireEvent(pickerRegion, "touchStart");
+    await fireEvent(pickerRegion, "touchStart");
     expect(screen.getByTestId("button-label-appearance-scroll").props.scrollEnabled)
       .toBe(false);
-    fireEvent(pickerRegion, "touchEnd");
+    await fireEvent(pickerRegion, "touchEnd");
     expect(screen.getByTestId("button-label-appearance-scroll").props.scrollEnabled)
       .toBe(true);
 
-    fireEvent(pickerRegion, "touchStart");
-    fireEvent(pickerRegion, "touchCancel");
+    await fireEvent(pickerRegion, "touchStart");
+    await fireEvent(pickerRegion, "touchCancel");
     expect(screen.getByTestId("button-label-appearance-scroll").props.scrollEnabled)
       .toBe(true);
 
-    fireEvent(pickerRegion, "touchStart");
-    act(() => {
+    await fireEvent(pickerRegion, "touchStart");
+    await act(() => {
       picker.props.onCompleteJS({ rgba: "rgba(255,255,255,1)" });
     });
     expect(screen.getByTestId("button-label-appearance-scroll").props.scrollEnabled)
       .toBe(true);
   });
 
-  it("keeps the defensive empty state cancellable and unconfirmable", () => {
-    const screen = render(
+  it("keeps the defensive empty state cancellable and unconfirmable", async () => {
+    const screen = await render(
       <ButtonLabelAppearanceDialog {...props} preset={emptyPreset} />,
     );
 
@@ -513,7 +516,7 @@ describe("ButtonLabelAppearanceDialog", () => {
       .not.toBe(true);
     expect(screen.getByTestId("button-label-appearance-confirm").props.className)
       .toContain("opacity-50");
-    fireEvent.press(screen.getByTestId("button-label-appearance-confirm"));
+    await fireEvent.press(screen.getByTestId("button-label-appearance-confirm"));
     expect(props.onConfirm).not.toHaveBeenCalled();
   });
 });

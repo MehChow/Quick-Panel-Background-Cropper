@@ -112,8 +112,8 @@ const buttonControls = {
 } satisfies ButtonCustomizeControlState;
 
 describe("CustomizePreviewSection appearance lifecycle", () => {
-  it("mounts the heavy interactive preview only outside appearance editing", () => {
-    const screen = render(
+  it("mounts the heavy interactive preview only outside appearance editing", async () => {
+    const screen = await render(
       <CustomizePreviewSection
         buttonControls={buttonControls}
         image={image}
@@ -133,11 +133,11 @@ describe("CustomizePreviewSection appearance lifecycle", () => {
     });
     expect(screen.queryByTestId("button-appearance-dialog")).toBeNull();
 
-    fireEvent.press(screen.getByTestId("open-button-appearance"));
+    await fireEvent.press(screen.getByTestId("open-button-appearance"));
     expect(screen.queryByTestId("interactive-customize-preview")).toBeNull();
     expect(screen.getByTestId("button-appearance-dialog")).toBeTruthy();
 
-    fireEvent.press(screen.getByTestId("cancel-button-appearance"));
+    await fireEvent.press(screen.getByTestId("cancel-button-appearance"));
     expect(screen.queryByTestId("button-appearance-dialog")).toBeNull();
     expect(screen.getByTestId("interactive-customize-preview").props).toMatchObject({
       image,

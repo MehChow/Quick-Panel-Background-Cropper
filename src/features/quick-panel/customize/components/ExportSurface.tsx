@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { forwardRef } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, type ViewInstance } from "react-native";
 import { getExportSquareRect } from "../../model/panel-geometry";
 import {
   getButtonExportBounds,
@@ -30,7 +30,7 @@ interface ExportSurfaceProps {
   buttonIdentifierContentMode: ButtonIdentifierContentMode;
 }
 
-export const ExportSurface = forwardRef<View, ExportSurfaceProps>(
+export const ExportSurface = forwardRef<ViewInstance, ExportSurfaceProps>(
   function ExportSurface(
     {
       buttonIdentifierBackgroundTheme = "dark",

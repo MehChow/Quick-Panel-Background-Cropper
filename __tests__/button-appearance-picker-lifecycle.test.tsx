@@ -52,17 +52,17 @@ function Harness(channels: DraftChannels) {
 }
 
 it.each([{ brightness: 42, alpha: 0.36 }, { brightness: 0, alpha: 0 }])(
-  "preserves the real picker's HSV and alpha through preview round trips: %j", (channels) => {
-  const screen = render(<Harness {...channels} />);
-  fireEvent.press(screen.getByTestId("picker-state"));
+  "preserves the real picker's HSV and alpha through preview round trips: %j", async (channels) => {
+  const screen = await render(<Harness {...channels} />);
+  await fireEvent.press(screen.getByTestId("picker-state"));
   // The native shared-value mock does not drive React renders.
-  act(() => fireEvent.press(screen.getByTestId("refresh-probe")));
+  await act(async () => await fireEvent.press(screen.getByTestId("refresh-probe")));
   const expected = JSON.stringify({ hue: 287, saturation: 63, ...channels });
   expect(screen.getByTestId("picker-state").props.accessibilityValue.text).toBe(expected);
   for (let i = 0; i < 2; i++) {
-    fireEvent.press(screen.getByTestId("button-label-appearance-overall-preview"));
+    await fireEvent.press(screen.getByTestId("button-label-appearance-overall-preview"));
     expect(screen.queryByTestId("picker-state")).toBeNull();
-    fireEvent.press(screen.getByTestId("close-preview"));
+    await fireEvent.press(screen.getByTestId("close-preview"));
     expect(screen.getByTestId("picker-state").props.accessibilityValue.text).toBe(expected);
   }
 });

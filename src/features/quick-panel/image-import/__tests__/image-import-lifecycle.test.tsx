@@ -20,9 +20,9 @@ describe("image import lifecycle", () => {
   it("locks before opening the picker and installs the prepared image once", async () => {
     let resolve!: (value: typeof image) => void;
     mockPick.mockReturnValue(new Promise((done) => { resolve = done; }));
-    const hook = renderHook(() => useCustomizeActions());
+    const hook = await renderHook(() => useCustomizeActions());
     let pending!: Promise<void>;
-    act(() => { pending = hook.result.current.pickImage(); void hook.result.current.pickImage(); });
+    await act(() => { pending = hook.result.current.pickImage(); void hook.result.current.pickImage(); });
     expect(mockPick).toHaveBeenCalledTimes(1);
     expect(useQuickPanelStore.getState().isProcessingImage).toBe(true);
     await act(async () => { resolve(image); await pending; });
@@ -34,7 +34,7 @@ describe("image import lifecycle", () => {
   it("preserves the previous image and transform when cancelled", async () => {
     const transform = useQuickPanelStore.getState().transform;
     mockPick.mockResolvedValue(null);
-    const hook = renderHook(() => useCustomizeActions());
+    const hook = await renderHook(() => useCustomizeActions());
     await act(async () => hook.result.current.pickImage());
     expect(useQuickPanelStore.getState()).toMatchObject({ image: oldImage, transform, isProcessingImage: false });
     expect(mockDelete).not.toHaveBeenCalled();
@@ -42,7 +42,7 @@ describe("image import lifecycle", () => {
 
   it("preserves the old image on failure and allows retry", async () => {
     mockPick.mockRejectedValueOnce(new Error("errors.unableToProcessImage")).mockResolvedValueOnce(image);
-    const hook = renderHook(() => useCustomizeActions());
+    const hook = await renderHook(() => useCustomizeActions());
     await act(async () => hook.result.current.pickImage());
     expect(useQuickPanelStore.getState()).toMatchObject({ image: oldImage, errorKey: "errors.unableToProcessImage", isProcessingImage: false });
     await act(async () => hook.result.current.pickImage());
@@ -52,10 +52,10 @@ describe("image import lifecycle", () => {
   it("cleans a late result after unmount without installing it or clearing a newer import", async () => {
     let resolve!: (value: typeof image) => void;
     mockPick.mockReturnValue(new Promise((done) => { resolve = done; }));
-    const hook = renderHook(() => useCustomizeActions());
+    const hook = await renderHook(() => useCustomizeActions());
     let pending!: Promise<void>;
-    act(() => { pending = hook.result.current.pickImage(); });
-    hook.unmount();
+    await act(() => { pending = hook.result.current.pickImage(); });
+    await hook.unmount();
     expect(useQuickPanelStore.getState().isProcessingImage).toBe(false);
     useQuickPanelStore.getState().startImageProcessing();
     await act(async () => { resolve(image); await pending; });

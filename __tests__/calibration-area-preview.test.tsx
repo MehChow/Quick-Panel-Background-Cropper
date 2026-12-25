@@ -17,33 +17,33 @@ const outerRect = {
 
 describe("CalibrationAreaPreview", () => {
   it("pins the preview on tap and dismisses it from the backdrop", async () => {
-    const screen = render(
+    const screen = await render(
       <CalibrationAreaPreview outerRect={outerRect} screenshot={screenshot}>
         {(previewTrigger) => <View>{previewTrigger}</View>}
       </CalibrationAreaPreview>,
     );
 
-    fireEvent.press(screen.getByLabelText("Preview outlined area"));
+    await fireEvent.press(screen.getByLabelText("Preview outlined area"));
 
     expect(screen.getByTestId("calibration-area-preview-overlay")).toBeTruthy();
     expect(screen.queryByText("Release to close")).toBeNull();
 
-    fireEvent.press(screen.getByLabelText("Close outlined area preview"));
+    await fireEvent.press(screen.getByLabelText("Close outlined area preview"));
 
     await waitFor(() => {
       expect(screen.queryByTestId("calibration-area-preview-overlay")).toBeNull();
     });
   });
 
-  it("does not open the preview on long press", () => {
-    const screen = render(
+  it("does not open the preview on long press", async () => {
+    const screen = await render(
       <CalibrationAreaPreview outerRect={outerRect} screenshot={screenshot}>
         {(previewTrigger) => <View>{previewTrigger}</View>}
       </CalibrationAreaPreview>,
     );
     const trigger = screen.getByLabelText("Preview outlined area");
 
-    fireEvent(trigger, "longPress");
+    await fireEvent(trigger, "longPress");
 
     expect(screen.queryByTestId("calibration-area-preview-overlay")).toBeNull();
   });

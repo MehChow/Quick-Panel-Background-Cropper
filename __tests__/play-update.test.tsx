@@ -32,57 +32,57 @@ beforeEach(() => {
 });
 
 it("remembers a declined version but offers a newer version", async () => {
-  const first = renderHook(() => usePlayUpdate());
+  const first = await renderHook(() => usePlayUpdate());
   await waitFor(() => expect(first.result.current.showOffer).toBe(true));
-  act(() => first.result.current.decline());
-  first.unmount();
-  const second = renderHook(() => usePlayUpdate());
+  await act(() => first.result.current.decline());
+  await first.unmount();
+  const second = await renderHook(() => usePlayUpdate());
   await waitFor(() => expect(second.result.current.busy).toBe(false));
   expect(second.result.current.showOffer).toBe(false);
-  second.unmount();
+  await second.unmount();
   mockCheck.mockResolvedValue({ available: true, versionCode: 43, status: 0 });
-  const third = renderHook(() => usePlayUpdate());
+  const third = await renderHook(() => usePlayUpdate());
   await waitFor(() => expect(third.result.current.showOffer).toBe(true));
 });
 
 it("blocks customization while downloading and completes when ready", async () => {
-  const { result } = renderHook(() => usePlayUpdate());
+  const { result } = await renderHook(() => usePlayUpdate());
   await waitFor(() => expect(result.current.showOffer).toBe(true));
-  act(() => mockListener?.({ status: 2, bytesDownloaded: 50, totalBytes: 100 }));
+  await act(() => mockListener?.({ status: 2, bytesDownloaded: 50, totalBytes: 100 }));
   expect(result.current.busy).toBe(true);
   expect(result.current.progress).toBe(50);
-  act(() => mockListener?.({ status: 11, bytesDownloaded: 100, totalBytes: 100 }));
+  await act(() => mockListener?.({ status: 11, bytesDownloaded: 100, totalBytes: 100 }));
   expect(mockComplete).toHaveBeenCalledTimes(1);
 });
 
 it("unblocks customization after a download failure", async () => {
-  const { result } = renderHook(() => usePlayUpdate());
+  const { result } = await renderHook(() => usePlayUpdate());
   await waitFor(() => expect(result.current.showOffer).toBe(true));
-  act(() => mockListener?.({ status: 2, bytesDownloaded: 0, totalBytes: 100 }));
-  act(() => mockListener?.({ status: 5, bytesDownloaded: 0, totalBytes: 100 }));
+  await act(() => mockListener?.({ status: 2, bytesDownloaded: 0, totalBytes: 100 }));
+  await act(() => mockListener?.({ status: 5, bytesDownloaded: 0, totalBytes: 100 }));
   expect(result.current.busy).toBe(false);
   expect(result.current.error).toBe(true);
 });
 
 it("returns to the offer after cancellation of the Play confirmation", async () => {
   mockStart.mockResolvedValue("declined");
-  const first = renderHook(() => usePlayUpdate());
+  const first = await renderHook(() => usePlayUpdate());
   await waitFor(() => expect(first.result.current.showOffer).toBe(true));
   await act(async () => { await first.result.current.start(); });
   expect(first.result.current.showOffer).toBe(true);
-  act(() => mockListener?.({ status: 6, bytesDownloaded: 0, totalBytes: 0 }));
+  await act(() => mockListener?.({ status: 6, bytesDownloaded: 0, totalBytes: 0 }));
   expect(first.result.current.showOffer).toBe(true);
-  first.unmount();
-  const second = renderHook(() => usePlayUpdate());
+  await first.unmount();
+  const second = await renderHook(() => usePlayUpdate());
   await waitFor(() => expect(second.result.current.showOffer).toBe(true));
 });
 
 it("keeps the offer without a spinner while waiting for Play confirmation", async () => {
   let resolveStart: (value: "accepted" | "declined" | "failed") => void = () => {};
   mockStart.mockImplementation(() => new Promise(resolve => { resolveStart = resolve; }));
-  const hook = renderHook(() => usePlayUpdate());
+  const hook = await renderHook(() => usePlayUpdate());
   await waitFor(() => expect(hook.result.current.showOffer).toBe(true));
-  act(() => { void hook.result.current.start(); });
+  await act(() => { void hook.result.current.start(); });
   expect(hook.result.current.starting).toBe(true);
   expect(hook.result.current.busy).toBe(false);
   expect(hook.result.current.showDialog).toBe(true);
@@ -96,30 +96,30 @@ it("keeps the offer without a spinner while waiting for Play confirmation", asyn
 
 it("clears the pending success when a failed update is postponed", async () => {
   mockStart.mockResolvedValue("accepted");
-  const hook = renderHook(() => usePlayUpdate());
+  const hook = await renderHook(() => usePlayUpdate());
   await waitFor(() => expect(hook.result.current.showOffer).toBe(true));
   await act(async () => { await hook.result.current.start(); });
-  act(() => mockListener?.({ status: 5, bytesDownloaded: 0, totalBytes: 100 }));
-  act(() => hook.result.current.decline());
+  await act(() => mockListener?.({ status: 5, bytesDownloaded: 0, totalBytes: 100 }));
+  await act(() => hook.result.current.decline());
   expect(hasCompletedPlayUpdate("42")).toBe(false);
 });
 
 it("defers a late offer until returning home", async () => {
   let resolveCheck: (value: { available: boolean; versionCode: number; status: number }) => void = () => {};
   mockCheck.mockImplementation(() => new Promise(resolve => { resolveCheck = resolve; }));
-  const hook = renderHook(() => usePlayUpdate());
+  const hook = await renderHook(() => usePlayUpdate());
   mockPathname = "/select-mode";
-  hook.rerender({});
+  await hook.rerender({});
   await act(async () => { resolveCheck({ available: true, versionCode: 42, status: 0 }); });
   expect(hook.result.current.showDialog).toBe(false);
   mockPathname = "/";
-  hook.rerender({});
+  await hook.rerender({});
   expect(hook.result.current.showOffer).toBe(true);
 });
 
 it("retries installation when completion fails", async () => {
   mockComplete.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
-  const hook = renderHook(() => usePlayUpdate());
+  const hook = await renderHook(() => usePlayUpdate());
   await waitFor(() => expect(hook.result.current.showOffer).toBe(true));
   await act(async () => { mockListener?.({ status: 11, bytesDownloaded: 100, totalBytes: 100 }); });
   expect(hook.result.current.error).toBe(true);
@@ -130,7 +130,7 @@ it("retries installation when completion fails", async () => {
 
 it("restores an active download after reopening", async () => {
   mockCheck.mockResolvedValue({ available: false, versionCode: 42, status: 2 });
-  const { result } = renderHook(() => usePlayUpdate());
+  const { result } = await renderHook(() => usePlayUpdate());
   await waitFor(() => expect(result.current.busy).toBe(true));
   expect(result.current.showOffer).toBe(false);
 });

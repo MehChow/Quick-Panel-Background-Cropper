@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { PixelRatio, View } from "react-native";
+import { PixelRatio, View, type ViewInstance } from "react-native";
 import type { ButtonIdentifierPositions } from "../../model/button-identifier-layout";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
 import { exportSidePixels } from "../../model/panel-geometry";
@@ -19,7 +19,7 @@ interface ExportSurfaceHostProps {
   buttonIdentifierColor?: string;
   buttonIdentifierOpacity: number;
   buttonPanelOpacity: number;
-  exportRef: RefObject<View | null>;
+  exportRef: RefObject<ViewInstance | null>;
   identifierPositions: ButtonIdentifierPositions;
   image: PickedImage;
   markIdentifierReady: (token: ExportSurfaceToken) => void;

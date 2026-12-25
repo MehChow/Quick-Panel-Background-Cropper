@@ -47,13 +47,13 @@ const baseProps = {
 };
 
 describe("AdvancedCalibrationControls", () => {
-  it("shows snap strength only during panel editing", () => {
-    const view = render(
+  it("shows snap strength only during panel editing", async () => {
+    const view = await render(
       <AdvancedCalibrationControls {...baseProps} />,
     );
     expect(screen.getByTestId("snap-sensitivity-control-mock")).toBeTruthy();
 
-    view.rerender(
+    await view.rerender(
       <AdvancedCalibrationControls
         {...baseProps}
         isPanelPhase={false}
@@ -62,7 +62,7 @@ describe("AdvancedCalibrationControls", () => {
     );
     expect(screen.queryByTestId("snap-sensitivity-control-mock")).toBeNull();
 
-    view.rerender(
+    await view.rerender(
       <AdvancedCalibrationControls
         {...baseProps}
         isGridPhase={true}
@@ -71,7 +71,7 @@ describe("AdvancedCalibrationControls", () => {
     );
     expect(screen.queryByTestId("snap-sensitivity-control-mock")).toBeNull();
 
-    view.rerender(
+    await view.rerender(
       <AdvancedCalibrationControls
         {...baseProps}
         isPanelPhase={false}

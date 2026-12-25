@@ -28,7 +28,7 @@ const enabledPanels = [
 
 describe("AdvancedPanelSelection", () => {
   it("opens the confirmed outer-area preview", async () => {
-    const screen = render(
+    const screen = await render(
       <AdvancedPanelSelection
         enabledPanels={[...enabledPanels]}
         outerRect={outerRect}
@@ -40,14 +40,14 @@ describe("AdvancedPanelSelection", () => {
     const trigger = await waitFor(() =>
       screen.getByLabelText("Preview outlined area"),
     );
-    fireEvent.press(trigger);
+    await fireEvent.press(trigger);
 
     expect(screen.getByTestId("calibration-area-preview-overlay")).toBeTruthy();
   });
 
-  it("keeps panel toggles independent from the preview", () => {
+  it("keeps panel toggles independent from the preview", async () => {
     const onEnabledPanelsChange = jest.fn();
-    const screen = render(
+    const screen = await render(
       <AdvancedPanelSelection
         enabledPanels={[...enabledPanels]}
         outerRect={outerRect}
@@ -56,7 +56,7 @@ describe("AdvancedPanelSelection", () => {
       />,
     );
 
-    fireEvent.press(screen.getAllByRole("switch")[1]);
+    await fireEvent.press(screen.getAllByRole("switch")[1]);
 
     expect(onEnabledPanelsChange).toHaveBeenCalledWith([
       "buttonBox",

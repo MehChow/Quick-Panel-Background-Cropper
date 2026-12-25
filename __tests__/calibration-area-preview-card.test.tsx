@@ -2,7 +2,7 @@ import { CalibrationAreaPreviewCard } from "@/features/quick-panel/calibration/a
 import { render } from "@testing-library/react-native";
 import type { ComponentProps } from "react";
 import { createRef } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, type ViewInstance } from "react-native";
 
 jest.mock("expo-image", () => {
   const { View: MockImage } = jest.requireActual("react-native");
@@ -13,10 +13,10 @@ jest.mock("expo-image", () => {
 });
 
 describe("CalibrationAreaPreviewCard", () => {
-  it("clips the full preview size without letting its frame change geometry", () => {
-    const screen = render(
+  it("clips the full preview size without letting its frame change geometry", async () => {
+    const screen = await render(
       <CalibrationAreaPreviewCard
-        cardRef={createRef<View>()}
+        cardRef={createRef<ViewInstance>()}
         crop={{
           height: 220,
           radius: 0,

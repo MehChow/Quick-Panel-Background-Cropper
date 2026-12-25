@@ -1,11 +1,11 @@
 import { Image } from "expo-image";
 import type { RefObject } from "react";
-import { View } from "react-native";
+import { View, type ViewInstance } from "react-native";
 import type { PanelRect, PickedImage } from "../../../model/types";
 import type { CalibrationAreaLayout } from "../calibration-area-geometry";
 
 interface CalibrationAreaPreviewCardProps {
-  cardRef: RefObject<View | null>;
+  cardRef: RefObject<ViewInstance | null>;
   crop: PanelRect;
   previewSize: CalibrationAreaLayout;
   screenshot: PickedImage;

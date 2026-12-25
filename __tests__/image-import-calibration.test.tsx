@@ -18,9 +18,9 @@ it.each(["controls", "buttons"] as const)("uses prepared coordinates for Advance
   useQuickPanelStore.setState({ selectedMode: "advanced", selectedAdvancedTarget: target });
   let finish!: (value: typeof prepared) => void;
   mockPick.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
-  const hook = renderHook(() => useAdvancedCalibrationScreen());
+  const hook = await renderHook(() => useAdvancedCalibrationScreen());
   let pending!: Promise<void>;
-  act(() => { pending = hook.result.current.importScreenshot(); void hook.result.current.importScreenshot(); });
+  await act(() => { pending = hook.result.current.importScreenshot(); void hook.result.current.importScreenshot(); });
   expect(mockPick).toHaveBeenCalledTimes(1);
   expect(hook.result.current.isImporting).toBe(true);
   await act(async () => { finish(prepared); await pending; });
@@ -35,7 +35,7 @@ it("uses prepared coordinates for Combined and keeps other drafts unchanged", as
   useQuickPanelStore.setState({ selectedMode: "advanced", selectedAdvancedTarget: "combined" });
   const before = useQuickPanelStore.getState();
   mockPick.mockResolvedValue(prepared);
-  const hook = renderHook(() => useCombinedCalibrationScreen());
+  const hook = await renderHook(() => useCombinedCalibrationScreen());
   await act(async () => hook.result.current.importScreenshot());
   const after = useQuickPanelStore.getState();
   expect(after.advancedCombinedDraft?.screenshot).toEqual(prepared);

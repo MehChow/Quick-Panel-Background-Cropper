@@ -1,5 +1,4 @@
 import { render } from "@testing-library/react-native";
-import { FlatList } from "react-native";
 import { ModeOptionCard } from "@/features/quick-panel/select-mode/ModeOptionCard";
 
 jest.mock("@/data/images", () => ({
@@ -13,8 +12,8 @@ jest.mock("@/data/images", () => ({
 }));
 
 describe("ModeOptionCard", () => {
-  it("shows all four advanced mode example slides", () => {
-    const { UNSAFE_getByType } = render(
+  it("shows all four advanced mode example slides", async () => {
+    const { container } = await render(
       <ModeOptionCard
         isSelected
         label="Advanced"
@@ -23,11 +22,12 @@ describe("ModeOptionCard", () => {
       />,
     );
 
-    expect(UNSAFE_getByType(FlatList).props.data).toEqual([1, 2, 3, 4]);
+    const scrollView = container.queryAll((node) => node.type === "RCTScrollView")[0];
+    expect(scrollView?.props.data).toEqual([1, 2, 3, 4]);
   });
 
-  it("only enables carousel scrolling for the selected card", () => {
-    const { rerender, UNSAFE_getByType } = render(
+  it("only enables carousel scrolling for the selected card", async () => {
+    const { rerender, container } = await render(
       <ModeOptionCard
         isSelected={false}
         label="Advanced"
@@ -36,9 +36,12 @@ describe("ModeOptionCard", () => {
       />,
     );
 
-    expect(UNSAFE_getByType(FlatList).props.scrollEnabled).toBe(false);
+    const getScrollView = () =>
+      container.queryAll((node) => node.type === "RCTScrollView")[0];
 
-    rerender(
+    expect(getScrollView()?.props.scrollEnabled).toBe(false);
+
+    await rerender(
       <ModeOptionCard
         isSelected
         label="Advanced"
@@ -47,6 +50,6 @@ describe("ModeOptionCard", () => {
       />,
     );
 
-    expect(UNSAFE_getByType(FlatList).props.scrollEnabled).toBe(true);
+    expect(getScrollView()?.props.scrollEnabled).toBe(true);
   });
 });

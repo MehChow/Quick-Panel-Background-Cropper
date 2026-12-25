@@ -65,8 +65,8 @@ describe("ResultScreen wide layout", () => {
     mockCleanupCapturedExports.mockReset();
   });
 
-  it("renders footer actions outside the success panel", () => {
-    render(<ResultScreen />);
+  it("renders footer actions outside the success panel", async () => {
+    await render(<ResultScreen />);
 
     expect(screen.getByText("export-panel")).toBeTruthy();
     expect(screen.getByTestId("result-footer")).toBeTruthy();
@@ -74,7 +74,7 @@ describe("ResultScreen wide layout", () => {
     expect(screen.getByText("export.backHome")).toBeTruthy();
   });
 
-  it("passes mixed Result exports through without reordering", () => {
+  it("passes mixed Result exports through without reordering", async () => {
     const mixedExports = [
       { id: "buttonBox", label: "Button box", previewUri: "file:///1.png" },
       { id: "mediaPlayer", label: "Media player", previewUri: "file:///2.png" },
@@ -87,7 +87,7 @@ describe("ResultScreen wide layout", () => {
       goToLanding: jest.fn(),
     });
 
-    render(<ResultScreen />);
+    await render(<ResultScreen />);
 
     expect(mockSuccessPanelProps?.exports.map((item) => item.id)).toEqual([
       "buttonBox",
@@ -98,7 +98,7 @@ describe("ResultScreen wide layout", () => {
     ]);
   });
 
-  it("cleans successful captures only after Result unmounts", () => {
+  it("cleans successful captures only after Result unmounts", async () => {
     const exports = [
       { id: "buttonBox", label: "Button box", previewUri: "file:///one.png" },
       { id: "mediaPlayer", label: "Media player", previewUri: "file:///two.png" },
@@ -108,10 +108,10 @@ describe("ResultScreen wide layout", () => {
       goToLanding: jest.fn(),
     });
 
-    const screen = render(<ResultScreen />);
+    const screen = await render(<ResultScreen />);
 
     expect(mockCleanupCapturedExports).not.toHaveBeenCalled();
-    screen.unmount();
+    await screen.unmount();
 
     expect(mockCleanupCapturedExports).toHaveBeenCalledWith(exports);
   });

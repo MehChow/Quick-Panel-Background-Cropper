@@ -74,7 +74,6 @@ jest.mock(
       return <Text>customize.imagePlacementHelpTitle</Text>;
     },
   }),
-  { virtual: true },
 );
 
 jest.mock("@/features/quick-panel/customize/components/CustomizeActions", () => ({
@@ -136,29 +135,29 @@ describe("CustomizeScreen", () => {
     mockPreparingPreview = false;
   });
 
-  it("does not mount the larger image while its proxy is being prepared", () => {
+  it("does not mount the larger image while its proxy is being prepared", async () => {
     mockPreparingPreview = true;
     mockUseCustomizeScreen.mockReturnValue({ ...mockScreenState, image: { uri: "file:///working.jpg", width: 2048, height: 3072 } });
-    render(<CustomizeScreen />);
+    await render(<CustomizeScreen />);
     expect(screen.queryByTestId("quick-panel-preview")).toBeNull();
     expect(screen.getByTestId("preparing-image-preview")).toBeTruthy();
   });
 
-  it("shows a real import failure without requiring an existing image", () => {
+  it("shows a real import failure without requiring an existing image", async () => {
     mockUseCustomizeScreen.mockReturnValue({ ...mockScreenState, errorKey: "errors.unableToProcessImage" });
-    render(<CustomizeScreen />);
+    await render(<CustomizeScreen />);
     expect(screen.getByText("errors.unableToProcessImage")).toBeTruthy();
   });
 
-  it("opens localized image-placement help from the header", () => {
-    render(<CustomizeScreen />);
-    fireEvent.press(
+  it("opens localized image-placement help from the header", async () => {
+    await render(<CustomizeScreen />);
+    await fireEvent.press(
       screen.getByLabelText("customize.imagePlacementHelpButton"),
     );
     expect(screen.getByText("customize.imagePlacementHelpTitle")).toBeTruthy();
   });
 
-  it("uses the proxy only for preview while export keeps the original URI", () => {
+  it("uses the proxy only for preview while export keeps the original URI", async () => {
     mockUseCustomizeScreen.mockReturnValue({
       ...mockScreenState,
       image: {
@@ -183,7 +182,7 @@ describe("CustomizeScreen", () => {
       startExport: jest.fn(),
     });
 
-    render(<CustomizeScreen />);
+    await render(<CustomizeScreen />);
 
     expect(screen.getByTestId("quick-panel-preview").props.accessibilityLabel).toBe(
       "file:///preview.png",

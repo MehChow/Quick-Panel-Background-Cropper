@@ -21,7 +21,7 @@ jest.mock("@react-native-vector-icons/lucide", () => ({
 }));
 
 describe("ButtonAppearanceInspectorControls", () => {
-  it("overlays navigation arrows without a position label", () => {
+  it("overlays navigation arrows without a position label", async () => {
     const props = {
       current: 1,
       label: "Wi-Fi",
@@ -29,7 +29,7 @@ describe("ButtonAppearanceInspectorControls", () => {
       onPrevious: jest.fn(),
       total: 3,
     };
-    const screen = render(<ButtonAppearanceInspectorControls {...props} />);
+    const screen = await render(<ButtonAppearanceInspectorControls {...props} />);
 
     expect(screen.queryByText("Wi-Fi · 1 of 3")).toBeNull();
     expect(screen.getByTestId("button-appearance-navigation").props.className)
@@ -37,8 +37,8 @@ describe("ButtonAppearanceInspectorControls", () => {
     expect(screen.queryByTestId("button-appearance-new")).toBeNull();
     expect(screen.queryByTestId("button-appearance-before")).toBeNull();
 
-    fireEvent.press(screen.getByTestId("button-appearance-previous"));
-    fireEvent.press(screen.getByTestId("button-appearance-next"));
+    await fireEvent.press(screen.getByTestId("button-appearance-previous"));
+    await fireEvent.press(screen.getByTestId("button-appearance-next"));
 
     expect(props.onPrevious).toHaveBeenCalledTimes(1);
     expect(props.onNext).toHaveBeenCalledTimes(1);
@@ -46,8 +46,8 @@ describe("ButtonAppearanceInspectorControls", () => {
       .toContain("min-w-11");
   });
 
-  it("omits navigation controls for a single Button", () => {
-    const screen = render(
+  it("omits navigation controls for a single Button", async () => {
+    const screen = await render(
       <ButtonAppearanceInspectorControls
         onNext={jest.fn()}
         onPrevious={jest.fn()}

@@ -47,10 +47,10 @@ describe("Slider", () => {
     delete panHandlers.onUpdate;
   });
 
-  it("emits each stepped value once and completes with the last value", () => {
+  it("emits each stepped value once and completes with the last value", async () => {
     const onValueChange = jest.fn();
     const onSlidingComplete = jest.fn();
-    const screen = render(
+    const screen = await render(
       <Slider
         max={100}
         min={0}
@@ -62,10 +62,10 @@ describe("Slider", () => {
       />,
     );
 
-    fireEvent(screen.getByTestId("slider"), "layout", {
+    await fireEvent(screen.getByTestId("slider"), "layout", {
       nativeEvent: { layout: { height: 32, width: 100, x: 0, y: 0 } },
     });
-    act(() => {
+    await act(() => {
       panHandlers.onBegin?.({ x: 10 });
       panHandlers.onUpdate?.({ x: 10.2 });
       panHandlers.onUpdate?.({ x: 11 });
@@ -75,14 +75,14 @@ describe("Slider", () => {
     expect(onValueChange.mock.calls).toEqual([[10], [11]]);
     expect(onSlidingComplete).not.toHaveBeenCalled();
 
-    act(() => panHandlers.onFinalize?.());
+    await act(() => panHandlers.onFinalize?.());
     expect(onSlidingComplete).toHaveBeenCalledTimes(1);
     expect(onSlidingComplete).toHaveBeenCalledWith(11);
   });
 
-  it("does not re-emit the same externally controlled value", () => {
+  it("does not re-emit the same externally controlled value", async () => {
     const onValueChange = jest.fn();
-    const screen = render(
+    const screen = await render(
       <Slider
         max={100}
         min={0}
@@ -93,11 +93,11 @@ describe("Slider", () => {
       />,
     );
 
-    fireEvent(screen.getByTestId("slider"), "layout", {
+    await fireEvent(screen.getByTestId("slider"), "layout", {
       nativeEvent: { layout: { height: 32, width: 100, x: 0, y: 0 } },
     });
-    act(() => panHandlers.onUpdate?.({ x: 10 }));
-    screen.rerender(
+    await act(() => panHandlers.onUpdate?.({ x: 10 }));
+    await screen.rerender(
       <Slider
         max={100}
         min={0}
@@ -107,7 +107,7 @@ describe("Slider", () => {
         value={10}
       />,
     );
-    act(() => panHandlers.onUpdate?.({ x: 10 }));
+    await act(() => panHandlers.onUpdate?.({ x: 10 }));
 
     expect(onValueChange.mock.calls).toEqual([[10]]);
   });

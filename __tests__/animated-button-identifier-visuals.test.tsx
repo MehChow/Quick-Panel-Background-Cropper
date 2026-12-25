@@ -46,15 +46,15 @@ function CornerVisuals({ contentMode = "both" }: { contentMode?: "both" | "icon"
 }
 
 describe("AnimatedButtonIdentifierVisuals", () => {
-  it("hides corner text in Icon mode while keeping the icon", () => {
-    const screen = render(<CornerVisuals contentMode="icon" />);
+  it("hides corner text in Icon mode while keeping the icon", async () => {
+    const screen = await render(<CornerVisuals contentMode="icon" />);
 
     expect(screen.getByTestId("button-identifier-icon-background")).toBeTruthy();
     expect(screen.queryByText("Shazam")).toBeNull();
   });
 
-  it("renders independently supplied circle and glyph colors", () => {
-    const screen = render(<CornerVisuals />);
+  it("renders independently supplied circle and glyph colors", async () => {
+    const screen = await render(<CornerVisuals />);
 
     expect(StyleSheet.flatten(
       screen.getByTestId("button-identifier-icon-background").props.style,
@@ -64,15 +64,15 @@ describe("AnimatedButtonIdentifierVisuals", () => {
     });
   });
 
-  it("keeps the label on the animated background theme color", () => {
-    const screen = render(<CornerVisuals />);
+  it("keeps the label on the animated background theme color", async () => {
+    const screen = await render(<CornerVisuals />);
 
     expect(StyleSheet.flatten(screen.getByText("Shazam").props.style))
       .toMatchObject({ color: "#666666" });
   });
 
-  it("keeps NxM labels fitted and anchored at the bottom-right", () => {
-    const screen = render(<CornerVisuals />);
+  it("keeps NxM labels fitted and anchored at the bottom-right", async () => {
+    const screen = await render(<CornerVisuals />);
     const label = screen.getByText("Shazam");
 
     expect(label.props).toMatchObject({

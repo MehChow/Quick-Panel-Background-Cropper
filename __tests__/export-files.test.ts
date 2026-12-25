@@ -6,7 +6,7 @@ import {
   cleanupCapturedExports,
   saveCapturedExports,
 } from "@/features/quick-panel/customize/services/export-files";
-import type { View } from "react-native";
+import type { ViewInstance } from "react-native";
 import i18n from "../i18next/i18next";
 
 const mockAlbumCreate = jest.fn();
@@ -101,7 +101,7 @@ describe("export files", () => {
   });
 
   it("captures one panel with unchanged PNG output options", async () => {
-    const view = {} as View;
+    const view = {} as ViewInstance;
     const panel = s25PlusOneUi85Preset.panels.buttonBox;
 
     await expect(capturePanelExport(view, panel)).resolves.toEqual({
@@ -134,7 +134,7 @@ describe("export files", () => {
 
     await expect(
       capturePanelExport(
-        {} as View,
+        {} as ViewInstance,
         s25PlusOneUi85Preset.panels.buttonBox,
       ),
     ).rejects.toThrow("copy failed");

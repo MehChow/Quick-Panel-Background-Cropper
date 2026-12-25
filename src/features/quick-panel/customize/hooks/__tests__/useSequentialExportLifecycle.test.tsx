@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react-native";
-import type { View } from "react-native";
+import type { ViewInstance } from "react-native";
 import type { GeneratedExport, QuickPanelPreset } from "../../../model/types";
 import { useSequentialExportLifecycle } from "../useSequentialExportLifecycle";
 
@@ -55,16 +55,16 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
-function setup() {
+async function setup() {
   const onStarted = jest.fn();
   const onFinished = jest.fn();
   const onFailed = jest.fn();
-  const hook = renderHook(() => useSequentialExportLifecycle({
+  const hook = await renderHook(() => useSequentialExportLifecycle({
     image: { uri: "file:///working.png", width: 1920, height: 1080 },
     isProcessingImage: false, preset, buttonIdentifierContentMode: "none",
     onStarted, onFinished, onFailed,
   }));
-  hook.result.current.exportRef.current = {} as View;
+  hook.result.current.exportRef.current = {} as ViewInstance;
   return { ...hook, onStarted, onFinished, onFailed };
 }
 
@@ -91,9 +91,9 @@ describe("sequential export lifecycle", () => {
     const capture = deferred<GeneratedExport>();
     mockPrefetch.mockReturnValue(prefetch.promise);
     mockCapturePanelExport.mockReturnValue(capture.promise);
-    const hook = setup();
+    const hook = await setup();
 
-    act(() => {
+    await act(() => {
       hook.result.current.startExport();
       hook.result.current.startExport();
     });
@@ -101,7 +101,7 @@ describe("sequential export lifecycle", () => {
     expect(mockPrefetch).toHaveBeenCalledTimes(1);
     await act(async () => prefetch.resolve(true));
     const token = hook.result.current.activeToken!;
-    act(() => {
+    await act(() => {
       hook.result.current.markImageReady(token);
       hook.result.current.startExport();
       hook.result.current.markImageReady(token);
@@ -118,15 +118,15 @@ describe("sequential export lifecycle", () => {
     const capture = deferred<GeneratedExport>();
     mockCapturePanelExport.mockResolvedValueOnce(firstCapture)
       .mockReturnValueOnce(capture.promise);
-    const hook = setup();
-    act(() => hook.result.current.startExport());
+    const hook = await setup();
+    await act(() => hook.result.current.startExport());
     await waitFor(() => expect(hook.result.current.activePanel?.id).toBe("buttonBox"));
-    act(() => hook.result.current.markImageReady(hook.result.current.activeToken!));
+    await act(() => hook.result.current.markImageReady(hook.result.current.activeToken!));
     await waitFor(() => expect(hook.result.current.activePanel?.id).toBe("mediaPlayer"));
-    act(() => hook.result.current.markImageReady(hook.result.current.activeToken!));
+    await act(() => hook.result.current.markImageReady(hook.result.current.activeToken!));
     expect(mockCapturePanelExport).toHaveBeenCalledTimes(2);
 
-    hook.unmount();
+    await hook.unmount();
     expect(mockCleanupCapturedExports).toHaveBeenCalledWith([firstCapture]);
     await act(async () => capture.resolve(lateCapture));
 

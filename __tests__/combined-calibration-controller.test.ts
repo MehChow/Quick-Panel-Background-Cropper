@@ -60,28 +60,28 @@ describe("combined calibration controller", () => {
   });
 
   it("follows the combined setup phases and clamps grid values", async () => {
-    render(createElement(HookProbe));
+    await render(createElement(HookProbe));
 
     expect(getHook().phase).toBe("outer");
     await act(async () => {
       await getHook().importScreenshot();
     });
     expect(mockTrack).toHaveBeenCalledWith(screenshot);
-    act(() => getHook().goForward());
+    await act(() => getHook().goForward());
     expect(getHook().phase).toBe("controlSelection");
 
-    act(() => {
+    await act(() => {
       getHook().setColumns(0);
       getHook().setRows(9);
     });
     expect(getHook().grid).toEqual({ columns: 1, rows: 8 });
 
-    act(() => {
+    await act(() => {
       getHook().setCombinedEnabledControls(["buttonBox"]);
     });
-    act(() => getHook().goForward());
+    await act(() => getHook().goForward());
     expect(getHook().phase).toBe("buttonSelection");
-    act(() => {
+    await act(() => {
       getHook().setCombinedButtons([
         {
           id: "button-1",
@@ -91,31 +91,31 @@ describe("combined calibration controller", () => {
         },
       ]);
     });
-    act(() => getHook().goForward());
+    await act(() => getHook().goForward());
     expect(getHook().phase).toBe("grid");
   });
 
   it("leaves immediately on the outer phase and guards later phases", async () => {
-    render(createElement(HookProbe));
+    await render(createElement(HookProbe));
     await act(async () => {
       await getHook().importScreenshot();
     });
 
-    act(() => getHook().requestLeaveCalibration());
+    await act(() => getHook().requestLeaveCalibration());
     expect(mockBack).toHaveBeenCalledTimes(1);
     expect(getHook().isLeaveDialogOpen).toBe(false);
 
-    act(() => getHook().goForward());
-    act(() => getHook().requestLeaveCalibration());
+    await act(() => getHook().goForward());
+    await act(() => getHook().requestLeaveCalibration());
     expect(mockBack).toHaveBeenCalledTimes(1);
     expect(getHook().isLeaveDialogOpen).toBe(true);
   });
 
-  it("shares and persists the global snap sensitivity preference", () => {
-    render(createElement(HookProbe));
+  it("shares and persists the global snap sensitivity preference", async () => {
+    await render(createElement(HookProbe));
 
     expect(getHook().snapSensitivity).toBe("balanced");
-    act(() => getHook().setSnapSensitivity("strong"));
+    await act(() => getHook().setSnapSensitivity("strong"));
 
     expect(getHook().snapSensitivity).toBe("strong");
     expect(
@@ -124,33 +124,33 @@ describe("combined calibration controller", () => {
   });
 
   it("keeps Combined Next blocked until the active rectangle commits", async () => {
-    render(createElement(HookProbe));
+    await render(createElement(HookProbe));
     await act(async () => getHook().importScreenshot());
-    act(() => getHook().goForward());
-    act(() => getHook().setCombinedEnabledControls(["buttonBox", "brightness"]));
-    act(() => getHook().goForward());
-    act(() => getHook().setCombinedButtons([{
+    await act(() => getHook().goForward());
+    await act(() => getHook().setCombinedEnabledControls(["buttonBox", "brightness"]));
+    await act(() => getHook().goForward());
+    await act(() => getHook().setCombinedButtons([{
       id: "button-1",
       label: "Wi-Fi",
       customIconId: null,
       rect: { x: 150, y: 200, width: 40, height: 40, radius: 0 },
     }]));
-    act(() => getHook().goForward());
-    act(() => getHook().goForward());
+    await act(() => getHook().goForward());
+    await act(() => getHook().goForward());
     expect(getHook().phase).toBe("buttonBox");
 
     const initialButtonBox = useQuickPanelStore.getState().advancedCombinedDraft?.controlPanels?.buttonBox;
-    act(() => getHook().beginPanelGesture("buttonBox", 1));
-    act(() => getHook().goForward());
+    await act(() => getHook().beginPanelGesture("buttonBox", 1));
+    await act(() => getHook().goForward());
     expect(getHook().phase).toBe("buttonBox");
 
     const finalRect = { ...initialButtonBox! };
-    act(() => getHook().commitPanelGesture("buttonBox", 1, finalRect));
-    act(() => getHook().goForward());
+    await act(() => getHook().commitPanelGesture("buttonBox", 1, finalRect));
+    await act(() => getHook().goForward());
     expect(getHook().phase).toBe("brightness");
     expect(useQuickPanelStore.getState().advancedCombinedDraft?.controlPanels?.buttonBox).toEqual(finalRect);
 
-    act(() => getHook().commitPanelGesture("buttonBox", 1, {
+    await act(() => getHook().commitPanelGesture("buttonBox", 1, {
       ...finalRect,
       x: 100,
     }));

@@ -118,6 +118,14 @@ jest.mock("react-native-worklets", () =>
   jest.requireActual("react-native-worklets/src/mock"),
 );
 
+// Reanimated 4.7.1's mock imports ./index -> initializers.native.ts, which calls
+// ReanimatedModule.setCSSEventHandler() on JSReanimated (where it throws under Jest).
+jest.mock("react-native-reanimated/src/ReanimatedModule", () => {
+  const actual = jest.requireActual("react-native-reanimated/src/ReanimatedModule");
+  actual.ReanimatedModule.setCSSEventHandler = () => {};
+  return actual;
+});
+
 jest.mock("react-native-reanimated", () => {
   const Reanimated = require("react-native-reanimated/mock");
   Reanimated.default.call = () => {};

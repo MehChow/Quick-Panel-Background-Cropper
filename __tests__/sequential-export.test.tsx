@@ -215,10 +215,10 @@ function SequentialExportHarness({
   );
 }
 
-function signalReady(panelId: string, waitsForIdentifier: boolean) {
-  act(() => screen.getByTestId(`image-ready-${panelId}`).props.onSignal());
+async function signalReady(panelId: string, waitsForIdentifier: boolean) {
+  await act(() => screen.getByTestId(`image-ready-${panelId}`).props.onSignal());
   if (waitsForIdentifier) {
-    act(() => screen.getByTestId(`identifier-ready-${panelId}`).props.onSignal());
+    await act(() => screen.getByTestId(`identifier-ready-${panelId}`).props.onSignal());
   }
 }
 
@@ -252,21 +252,21 @@ describe("sequential export", () => {
   });
 
   it("mounts and captures one panel at a time in Good Lock order", async () => {
-    render(<SequentialExportHarness />);
-    fireEvent.press(screen.getByText("start"));
+    await render(<SequentialExportHarness />);
+    await fireEvent.press(screen.getByText("start"));
 
     await screen.findByTestId("export-surface-button-1");
     expect(screen.queryByTestId("export-surface-button-2")).toBeNull();
-    act(() => screen.getByTestId("image-ready-button-1").props.onSignal());
+    await act(() => screen.getByTestId("image-ready-button-1").props.onSignal());
     expect(mockCapturePanelExport).not.toHaveBeenCalled();
-    act(() => screen.getByTestId("identifier-ready-button-1").props.onSignal());
+    await act(() => screen.getByTestId("identifier-ready-button-1").props.onSignal());
 
     await waitFor(() => expect(mockCapturePanelExport).toHaveBeenCalledTimes(1));
     await screen.findByTestId("export-surface-button-2");
     expect(screen.queryByTestId("export-surface-button-1")).toBeNull();
-    signalReady("button-2", false);
+    await signalReady("button-2", false);
     await screen.findByTestId("export-surface-button-3");
-    signalReady("button-3", false);
+    await signalReady("button-3", false);
 
     await waitFor(() => expect(mockSaveCapturedExports).toHaveBeenCalledTimes(1));
     expect(mockCapturePanelExport.mock.calls.map((call) => call[1].id)).toEqual([
@@ -282,11 +282,11 @@ describe("sequential export", () => {
   });
 
   it("ignores stale readiness callbacks from an older token", async () => {
-    render(<SequentialExportHarness />);
-    fireEvent.press(screen.getByText("start"));
+    await render(<SequentialExportHarness />);
+    await fireEvent.press(screen.getByText("start"));
     await screen.findByTestId("export-surface-button-1");
     const staleToken = mockController!.activeToken!;
-    signalReady("button-1", true);
+    await signalReady("button-1", true);
     await screen.findByTestId("export-surface-button-2");
 
     mockController!.markImageReady(staleToken);
@@ -308,14 +308,14 @@ describe("sequential export", () => {
         ids: state.exports.map((file) => file.id),
       };
     });
-    render(<SequentialExportHarness />);
-    fireEvent.press(screen.getByText("start"));
+    await render(<SequentialExportHarness />);
+    await fireEvent.press(screen.getByText("start"));
     await screen.findByTestId("export-surface-button-1");
-    signalReady("button-1", true);
+    await signalReady("button-1", true);
     await screen.findByTestId("export-surface-button-2");
-    signalReady("button-2", false);
+    await signalReady("button-2", false);
     await screen.findByTestId("export-surface-button-3");
-    signalReady("button-3", false);
+    await signalReady("button-3", false);
 
     await waitFor(() => expect(mockSaveCapturedExports).toHaveBeenCalledTimes(1));
     expect(useQuickPanelStore.getState().isExporting).toBe(true);
@@ -331,32 +331,32 @@ describe("sequential export", () => {
   });
 
   it("waits for a new horizontal measurement in Icon mode", async () => {
-    render(<SequentialExportHarness contentMode="icon" />);
-    fireEvent.press(screen.getByText("start"));
+    await render(<SequentialExportHarness contentMode="icon" />);
+    await fireEvent.press(screen.getByText("start"));
 
     await screen.findByTestId("export-surface-button-1");
-    act(() => screen.getByTestId("image-ready-button-1").props.onSignal());
+    await act(() => screen.getByTestId("image-ready-button-1").props.onSignal());
     expect(mockCapturePanelExport).not.toHaveBeenCalled();
-    act(() => screen.getByTestId("identifier-ready-button-1").props.onSignal());
+    await act(() => screen.getByTestId("identifier-ready-button-1").props.onSignal());
 
     await waitFor(() => expect(mockCapturePanelExport).toHaveBeenCalledTimes(1));
   });
 
   it("captures a horizontal Button without identifier readiness in None mode", async () => {
-    render(<SequentialExportHarness contentMode="none" />);
-    fireEvent.press(screen.getByText("start"));
+    await render(<SequentialExportHarness contentMode="none" />);
+    await fireEvent.press(screen.getByText("start"));
 
     await screen.findByTestId("export-surface-button-1");
-    act(() => screen.getByTestId("image-ready-button-1").props.onSignal());
+    await act(() => screen.getByTestId("image-ready-button-1").props.onSignal());
 
     await waitFor(() => expect(mockCapturePanelExport).toHaveBeenCalledTimes(1));
   });
 
   it("continues with the surface when prefetch fails", async () => {
     mockPrefetch.mockRejectedValue(new Error("prefetch failed"));
-    render(<SequentialExportHarness />);
+    await render(<SequentialExportHarness />);
 
-    fireEvent.press(screen.getByText("start"));
+    await fireEvent.press(screen.getByText("start"));
 
     await screen.findByTestId("export-surface-button-1");
     expect(useQuickPanelStore.getState().isExporting).toBe(true);
@@ -364,11 +364,11 @@ describe("sequential export", () => {
 
   it("stops and avoids media save or navigation after capture failure", async () => {
     mockCapturePanelExport.mockRejectedValue(new Error("capture failed"));
-    render(<SequentialExportHarness />);
-    fireEvent.press(screen.getByText("start"));
+    await render(<SequentialExportHarness />);
+    await fireEvent.press(screen.getByText("start"));
     await screen.findByTestId("export-surface-button-1");
 
-    signalReady("button-1", true);
+    await signalReady("button-1", true);
 
     await waitFor(() => expect(useQuickPanelStore.getState().isExporting).toBe(false));
     expect(mockCleanupCapturedExports).toHaveBeenCalledWith([]);
@@ -379,14 +379,14 @@ describe("sequential export", () => {
 
   it("cleans completed captures and avoids Result after media save failure", async () => {
     mockSaveCapturedExports.mockRejectedValue(new Error("save failed"));
-    render(<SequentialExportHarness />);
-    fireEvent.press(screen.getByText("start"));
+    await render(<SequentialExportHarness />);
+    await fireEvent.press(screen.getByText("start"));
     await screen.findByTestId("export-surface-button-1");
-    signalReady("button-1", true);
+    await signalReady("button-1", true);
     await screen.findByTestId("export-surface-button-2");
-    signalReady("button-2", false);
+    await signalReady("button-2", false);
     await screen.findByTestId("export-surface-button-3");
-    signalReady("button-3", false);
+    await signalReady("button-3", false);
 
     await waitFor(() => expect(mockCleanupCapturedExports).toHaveBeenCalled());
     expect(mockCleanupCapturedExports.mock.calls[0][0]).toHaveLength(3);
@@ -395,19 +395,19 @@ describe("sequential export", () => {
   });
 
   it("keeps mixed exports in Controls-first Good Lock order with family names", async () => {
-    render(<SequentialExportHarness preset={mixedPreset} />);
-    fireEvent.press(screen.getByText("start"));
+    await render(<SequentialExportHarness preset={mixedPreset} />);
+    await fireEvent.press(screen.getByText("start"));
 
     await screen.findByTestId("export-surface-buttonBox");
-    signalReady("buttonBox", false);
+    await signalReady("buttonBox", false);
     await screen.findByTestId("export-surface-mediaPlayer");
-    signalReady("mediaPlayer", false);
+    await signalReady("mediaPlayer", false);
     await screen.findByTestId("export-surface-brightness");
-    signalReady("brightness", false);
+    await signalReady("brightness", false);
     await screen.findByTestId("export-surface-button-1");
-    signalReady("button-1", true);
+    await signalReady("button-1", true);
     await screen.findByTestId("export-surface-button-2");
-    signalReady("button-2", false);
+    await signalReady("button-2", false);
 
     await waitFor(() => expect(mockSaveCapturedExports).toHaveBeenCalledTimes(1));
     expect(mockCapturePanelExport.mock.calls.map((call) => call[1].id)).toEqual([
@@ -450,17 +450,17 @@ describe("sequential export", () => {
         };
       },
     );
-    render(<SequentialExportHarness preset={mixedPreset} />);
-    fireEvent.press(screen.getByText("start"));
+    await render(<SequentialExportHarness preset={mixedPreset} />);
+    await fireEvent.press(screen.getByText("start"));
 
     await screen.findByTestId("export-surface-buttonBox");
-    signalReady("buttonBox", false);
+    await signalReady("buttonBox", false);
     await screen.findByTestId("export-surface-mediaPlayer");
-    signalReady("mediaPlayer", false);
+    await signalReady("mediaPlayer", false);
     await screen.findByTestId("export-surface-brightness");
-    signalReady("brightness", false);
+    await signalReady("brightness", false);
     await screen.findByTestId("export-surface-button-1");
-    signalReady("button-1", true);
+    await signalReady("button-1", true);
 
     await waitFor(() => expect(useQuickPanelStore.getState().isExporting).toBe(false));
     expect(mockCleanupCapturedExports).toHaveBeenCalledWith([

@@ -2,51 +2,52 @@ import { UpdateDialogCoordinator } from "@/features/quick-panel/home/play-update
 import { PlayUpdateDialog } from "@/features/quick-panel/home/play-update/PlayUpdateDialog";
 import { hasCompletedPlayUpdate, savePendingPlayUpdate } from "@/features/quick-panel/store/storage";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { Modal } from "react-native";
 
 jest.mock("expo-application", () => ({ nativeBuildVersion: "42" }));
 jest.mock("@/features/quick-panel/home/play-update/PlayUpdateHost", () => ({ PlayUpdateHost: () => null }));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
-it("shows success before the announcement until acknowledged", () => {
+it("shows success before the announcement until acknowledged", async () => {
   savePendingPlayUpdate(42);
-  const first = render(<UpdateDialogCoordinator />);
+  const first = await render(<UpdateDialogCoordinator />);
   expect(screen.getByText("playUpdate.successTitle")).toBeTruthy();
   expect(screen.queryByText("releaseAnnouncement.v1_7_4.title")).toBeNull();
-  first.unmount();
+  await first.unmount();
 
-  render(<UpdateDialogCoordinator />);
-  fireEvent.press(screen.getByText("playUpdate.successAction"));
+  await render(<UpdateDialogCoordinator />);
+  await fireEvent.press(screen.getByText("playUpdate.successAction"));
   expect(screen.queryByText("playUpdate.successTitle")).toBeNull();
   expect(screen.getByText("releaseAnnouncement.v1_7_4.title")).toBeTruthy();
   expect(hasCompletedPlayUpdate("42")).toBe(false);
 });
 
-it("acknowledges success with Android Back", () => {
+it("acknowledges success with Android Back", async () => {
   savePendingPlayUpdate(42);
-  const rendered = render(<UpdateDialogCoordinator />);
-  const openModal = rendered.UNSAFE_getAllByType(Modal).find(modal => modal.props.visible);
+  const rendered = await render(<UpdateDialogCoordinator />);
+  const openModal = rendered.container.queryAll(
+    (node) => node.type === "Modal" && Boolean(node.props.visible),
+  )[0];
   expect(openModal).toBeDefined();
-  fireEvent(openModal!, "requestClose");
+  await fireEvent(openModal!, "requestClose");
   expect(hasCompletedPlayUpdate("42")).toBe(false);
   expect(screen.getByText("releaseAnnouncement.v1_7_4.title")).toBeTruthy();
 });
 
-it("does not show success when no tracked update has completed", () => {
+it("does not show success when no tracked update has completed", async () => {
   savePendingPlayUpdate(43);
-  render(<UpdateDialogCoordinator />);
+  await render(<UpdateDialogCoordinator />);
   expect(screen.queryByText("playUpdate.successTitle")).toBeNull();
   expect(screen.getByText("releaseAnnouncement.v1_7_4.title")).toBeTruthy();
 });
 
-it("disables offer actions while waiting for Play without showing a spinner", () => {
+it("disables offer actions while waiting for Play without showing a spinner", async () => {
   const onUpdate = jest.fn();
   const onPostpone = jest.fn();
-  render(<PlayUpdateDialog open state="offer" progress={null} actionsDisabled onUpdate={onUpdate} onPostpone={onPostpone} />);
+  await render(<PlayUpdateDialog open state="offer" progress={null} actionsDisabled onUpdate={onUpdate} onPostpone={onPostpone} />);
   expect(screen.getByRole("button", { name: "playUpdate.update" }).props.accessibilityState.disabled).toBe(true);
   expect(screen.getByRole("button", { name: "playUpdate.notNow" }).props.accessibilityState.disabled).toBe(true);
-  fireEvent.press(screen.getByText("playUpdate.update"));
-  fireEvent.press(screen.getByText("playUpdate.notNow"));
+  await fireEvent.press(screen.getByText("playUpdate.update"));
+  await fireEvent.press(screen.getByText("playUpdate.notNow"));
   expect(onUpdate).not.toHaveBeenCalled();
   expect(onPostpone).not.toHaveBeenCalled();
   expect(screen.queryByText("playUpdate.downloading")).toBeNull();

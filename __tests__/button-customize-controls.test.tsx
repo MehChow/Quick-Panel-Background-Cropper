@@ -44,8 +44,8 @@ const baseProps = {
 describe("ButtonCustomizeControls", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it("shows Image and available position tabs with Both content", () => {
-    const screen = render(<ButtonCustomizeControls {...baseProps} />);
+  it("shows Image and available position tabs with Both content", async () => {
+    const screen = await render(<ButtonCustomizeControls {...baseProps} />);
 
     expect(
       screen.getByTestId("button-adjustment-image-tab").props.accessibilityState,
@@ -74,14 +74,14 @@ describe("ButtonCustomizeControls", () => {
       screen.getByTestId("button-content-both").props.accessibilityState,
     ).toEqual({ selected: true });
 
-    fireEvent.press(screen.getByTestId("button-adjustment-horizontal-tab"));
+    await fireEvent.press(screen.getByTestId("button-adjustment-horizontal-tab"));
     expect(
       screen.getByTestId("button-adjustment-image-tab").props.className,
     ).not.toContain("bg-black");
   });
 
-  it("opens appearance from a committed-color swatch", () => {
-    const screen = render(<ButtonCustomizeControls {...baseProps} />);
+  it("opens appearance from a committed-color swatch", async () => {
+    const screen = await render(<ButtonCustomizeControls {...baseProps} />);
     const trigger = screen.getByTestId("button-identifier-color-trigger");
     expect(trigger.props.accessibilityLabel).toContain("#1A2B3C");
     expect(trigger.props.className).toContain("h-11");
@@ -90,12 +90,12 @@ describe("ButtonCustomizeControls", () => {
     });
     expect(screen.getByTestId("button-identifier-color-icon").props.color)
       .toBe("#666666");
-    fireEvent.press(trigger);
+    await fireEvent.press(trigger);
     expect(baseProps.onOpenButtonIdentifierAppearance).toHaveBeenCalledTimes(1);
   });
 
-  it("uses compact icons for label content choices beside the title", () => {
-    const screen = render(<ButtonCustomizeControls {...baseProps} />);
+  it("uses compact icons for label content choices beside the title", async () => {
+    const screen = await render(<ButtonCustomizeControls {...baseProps} />);
 
     expect(screen.getByTestId("button-identifier-content-row").props.className)
       .toContain("flex-row");
@@ -120,8 +120,8 @@ describe("ButtonCustomizeControls", () => {
     expect(screen.queryByText("customize.buttonIdentifierContentNone")).toBeNull();
   });
 
-  it("keeps the swatch and position tabs enabled for Icon content", () => {
-    const screen = render(
+  it("keeps the swatch and position tabs enabled for Icon content", async () => {
+    const screen = await render(
       <ButtonCustomizeControls {...baseProps} buttonIdentifierContentMode="icon" />,
     );
     const trigger = screen.getByTestId("button-identifier-color-trigger");
@@ -131,10 +131,10 @@ describe("ButtonCustomizeControls", () => {
       .toMatchObject({ disabled: false });
   });
 
-  it("dims controls and returns to Image when content is None", () => {
-    const screen = render(<ButtonCustomizeControls {...baseProps} />);
-    fireEvent.press(screen.getByTestId("button-adjustment-horizontal-tab"));
-    screen.rerender(
+  it("dims controls and returns to Image when content is None", async () => {
+    const screen = await render(<ButtonCustomizeControls {...baseProps} />);
+    await fireEvent.press(screen.getByTestId("button-adjustment-horizontal-tab"));
+    await screen.rerender(
       <ButtonCustomizeControls {...baseProps} buttonIdentifierContentMode="none" />,
     );
     expect(screen.getByTestId("button-adjustment-image-tab").props.accessibilityState)
@@ -145,10 +145,10 @@ describe("ButtonCustomizeControls", () => {
       .toMatchObject({ disabled: true });
   });
 
-  it("routes content mode changes through the typed callback", () => {
-    const screen = render(<ButtonCustomizeControls {...baseProps} />);
+  it("routes content mode changes through the typed callback", async () => {
+    const screen = await render(<ButtonCustomizeControls {...baseProps} />);
 
-    fireEvent.press(screen.getByTestId("button-content-icon"));
+    await fireEvent.press(screen.getByTestId("button-content-icon"));
 
     expect(baseProps.onButtonIdentifierContentModeChange)
       .toHaveBeenCalledWith("icon");
@@ -156,26 +156,26 @@ describe("ButtonCustomizeControls", () => {
       .toBe("customize.buttonIdentifierContentIconAccessibility");
   });
 
-  it("routes each slider completion to its matching persistence callback", () => {
-    const screen = render(<ButtonCustomizeControls {...baseProps} />);
+  it("routes each slider completion to its matching persistence callback", async () => {
+    const screen = await render(<ButtonCustomizeControls {...baseProps} />);
 
-    act(() =>
+    await act(() =>
       screen
         .getByTestId("button-panel-opacity-slider")
         .props.onSlidingComplete(64),
     );
     expect(baseProps.onButtonPanelOpacityCommit).toHaveBeenCalledWith(64);
 
-    fireEvent.press(screen.getByTestId("button-adjustment-horizontal-tab"));
-    act(() =>
+    await fireEvent.press(screen.getByTestId("button-adjustment-horizontal-tab"));
+    await act(() =>
       screen
         .getByTestId("horizontal-identifier-position-slider")
         .props.onSlidingComplete(24),
     );
     expect(baseProps.onHorizontalIdentifierPositionCommit).toHaveBeenCalledWith(24);
 
-    fireEvent.press(screen.getByTestId("button-adjustment-vertical-tab"));
-    act(() =>
+    await fireEvent.press(screen.getByTestId("button-adjustment-vertical-tab"));
+    await act(() =>
       screen
         .getByTestId("vertical-identifier-position-slider")
         .props.onSlidingComplete(76),

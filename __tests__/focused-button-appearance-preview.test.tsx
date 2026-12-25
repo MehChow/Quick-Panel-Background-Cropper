@@ -72,11 +72,11 @@ const props = {
 };
 
 describe("FocusedButtonAppearancePreview", () => {
-  it("fits a horizontal Button and delegates the real composition inputs", () => {
-    const screen = render(<FocusedButtonAppearancePreview {...props} />);
+  it("fits a horizontal Button and delegates the real composition inputs", async () => {
+    const screen = await render(<FocusedButtonAppearancePreview {...props} />);
     expect(screen.getByTestId("focused-button-appearance-preview").props.className)
       .toContain("w-[70%]");
-    fireEvent(
+    await fireEvent(
       screen.getByTestId("focused-button-appearance-preview"),
       "layout",
       { nativeEvent: { layout: { width: 320, height: 180 } } },
@@ -105,7 +105,7 @@ describe("FocusedButtonAppearancePreview", () => {
     ).toBe("Wi-Fi appearance preview");
   });
 
-  it("fits a vertical Button within the same height budget", () => {
+  it("fits a vertical Button within the same height budget", async () => {
     const verticalPanel = panel({
       x: 20,
       y: 30,
@@ -113,13 +113,13 @@ describe("FocusedButtonAppearancePreview", () => {
       height: 160,
       radius: 40,
     });
-    const screen = render(
+    const screen = await render(
       <FocusedButtonAppearancePreview
         {...props}
         panel={verticalPanel}
       />,
     );
-    fireEvent(
+    await fireEvent(
       screen.getByTestId("focused-button-appearance-preview"),
       "layout",
       { nativeEvent: { layout: { width: 320, height: 180 } } },

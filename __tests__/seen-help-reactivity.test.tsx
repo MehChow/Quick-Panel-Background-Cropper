@@ -13,11 +13,11 @@ function SeenHelpProbe() {
 
 describe("seen help reactivity", () => {
   it("updates subscribed UI after help is marked as seen", async () => {
-    render(<SeenHelpProbe />);
+    await render(<SeenHelpProbe />);
 
     expect(screen.getByText("unseen")).toBeTruthy();
 
-    act(() => {
+    await act(() => {
       markHelpSeen("select-mode");
     });
 

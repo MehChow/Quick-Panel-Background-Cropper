@@ -17,8 +17,8 @@ jest.mock("react-i18next", () => ({
 }));
 
 describe("AdvancedSnapSensitivityControl", () => {
-  it("renders the three named stops with Balanced selected", () => {
-    render(
+  it("renders the three named stops with Balanced selected", async () => {
+    await render(
       <AdvancedSnapSensitivityControl
         value="balanced"
         onValueChange={jest.fn()}
@@ -39,8 +39,8 @@ describe("AdvancedSnapSensitivityControl", () => {
     expect(screen.getByTestId("advanced-snap-sensitivity-stop-strong")).toBeTruthy();
   });
 
-  it("aligns markers with the slider track and layers them above the bar", () => {
-    render(
+  it("aligns markers with the slider track and layers them above the bar", async () => {
+    await render(
       <AdvancedSnapSensitivityControl
         value="balanced"
         onValueChange={jest.fn()}
@@ -76,8 +76,8 @@ describe("AdvancedSnapSensitivityControl", () => {
       "advanced-snap-sensitivity-stop-balanced",
       "advanced-snap-sensitivity-stop-strong",
     ], []],
-  ] as const)("shows only future markers when %s is selected", (value, hiddenStops, visibleStops) => {
-    render(
+  ] as const)("shows only future markers when %s is selected", async (value, hiddenStops, visibleStops) => {
+    await render(
       <AdvancedSnapSensitivityControl
         value={value}
         onValueChange={jest.fn()}
@@ -96,16 +96,16 @@ describe("AdvancedSnapSensitivityControl", () => {
     [0, "low"],
     [1, "balanced"],
     [2, "strong"],
-  ] as const)("maps slider stop %s to %s", (sliderValue, expected) => {
+  ] as const)("maps slider stop %s to %s", async (sliderValue, expected) => {
     const onValueChange = jest.fn();
-    render(
+    await render(
       <AdvancedSnapSensitivityControl
         value="balanced"
         onValueChange={onValueChange}
       />,
     );
 
-    fireEvent(
+    await fireEvent(
       screen.getByTestId("advanced-snap-sensitivity-slider"),
       "valueChange",
       sliderValue,

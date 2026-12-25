@@ -122,8 +122,8 @@ describe("Customize preview gestures", () => {
     mockPinchHandlers.length = 0;
   });
 
-  it("does not restore stale pan position when pinch activates at scale one", () => {
-    const hook = renderHook(() =>
+  it("does not restore stale pan position when pinch activates at scale one", async () => {
+    const hook = await renderHook(() =>
       useQuickPanelPreviewGestures({
         image,
         onAdjustingChange: jest.fn(),
@@ -136,7 +136,7 @@ describe("Customize preview gestures", () => {
     const pan = mockPanHandlers[0];
     const pinch = mockPinchHandlers[0];
 
-    act(() => {
+    await act(() => {
       pan.onBegin?.();
       pinch.onBegin?.();
       pan.onChange?.({
@@ -156,8 +156,8 @@ describe("Customize preview gestures", () => {
     });
   });
 
-  it("translates continuously when two fingers move without changing scale", () => {
-    const hook = renderHook(() =>
+  it("translates continuously when two fingers move without changing scale", async () => {
+    const hook = await renderHook(() =>
       useQuickPanelPreviewGestures({
         image,
         onAdjustingChange: jest.fn(),
@@ -169,7 +169,7 @@ describe("Customize preview gestures", () => {
     );
     const pinch = mockPinchHandlers[0];
 
-    act(() => {
+    await act(() => {
       pinch.onBegin?.();
       pinch.onStart?.({ focalX: 100, focalY: 120, scale: 1 });
       pinch.onUpdate?.({ focalX: 125, focalY: 105, scale: 1 });
@@ -182,8 +182,8 @@ describe("Customize preview gestures", () => {
     });
   });
 
-  it("keeps the starting focal point anchored while zooming", () => {
-    const hook = renderHook(() =>
+  it("keeps the starting focal point anchored while zooming", async () => {
+    const hook = await renderHook(() =>
       useQuickPanelPreviewGestures({
         image,
         onAdjustingChange: jest.fn(),
@@ -195,7 +195,7 @@ describe("Customize preview gestures", () => {
     );
     const pinch = mockPinchHandlers[0];
 
-    act(() => {
+    await act(() => {
       pinch.onBegin?.();
       pinch.onStart?.({ focalX: 100, focalY: 120, scale: 1 });
       pinch.onUpdate?.({ focalX: 100, focalY: 120, scale: 2 });
@@ -208,8 +208,8 @@ describe("Customize preview gestures", () => {
     });
   });
 
-  it("lets pinch own updates and resumes pan from the current transform", () => {
-    const hook = renderHook(() =>
+  it("lets pinch own updates and resumes pan from the current transform", async () => {
+    const hook = await renderHook(() =>
       useQuickPanelPreviewGestures({
         image,
         onAdjustingChange: jest.fn(),
@@ -222,7 +222,7 @@ describe("Customize preview gestures", () => {
     const pan = mockPanHandlers[0];
     const pinch = mockPinchHandlers[0];
 
-    act(() => {
+    await act(() => {
       pan.onBegin?.();
       pinch.onBegin?.();
       pan.onChange?.({
@@ -246,7 +246,7 @@ describe("Customize preview gestures", () => {
       y: -100,
     });
 
-    act(() => {
+    await act(() => {
       pinch.onFinalize?.();
       pan.onChange?.({
         changeX: 5,
@@ -262,8 +262,8 @@ describe("Customize preview gestures", () => {
     });
   });
 
-  it("ignores the trailing pinch update when one pointer lifts", () => {
-    const hook = renderHook(() =>
+  it("ignores the trailing pinch update when one pointer lifts", async () => {
+    const hook = await renderHook(() =>
       useQuickPanelPreviewGestures({
         image,
         onAdjustingChange: jest.fn(),
@@ -276,7 +276,7 @@ describe("Customize preview gestures", () => {
     const pan = mockPanHandlers[0];
     const pinch = mockPinchHandlers[0];
 
-    act(() => {
+    await act(() => {
       pan.onBegin?.();
       pinch.onBegin?.();
       pinch.onStart?.({ focalX: 100, focalY: 120, scale: 1 });
@@ -284,7 +284,7 @@ describe("Customize preview gestures", () => {
     });
     const transformBeforePointerLift = hook.result.current.sharedTransform.get();
 
-    act(() => {
+    await act(() => {
       pinch.onTouchesUp?.({ numberOfTouches: 1 });
       pinch.onUpdate?.({ focalX: 180, focalY: 200, scale: 2 });
     });
@@ -293,7 +293,7 @@ describe("Customize preview gestures", () => {
       transformBeforePointerLift,
     );
 
-    act(() => {
+    await act(() => {
       pan.onChange?.({
         changeX: 5,
         changeY: -10,
@@ -309,8 +309,8 @@ describe("Customize preview gestures", () => {
     });
   });
 
-  it("rebases pinch when a second pointer returns", () => {
-    const hook = renderHook(() =>
+  it("rebases pinch when a second pointer returns", async () => {
+    const hook = await renderHook(() =>
       useQuickPanelPreviewGestures({
         image,
         onAdjustingChange: jest.fn(),
@@ -322,7 +322,7 @@ describe("Customize preview gestures", () => {
     );
     const pinch = mockPinchHandlers[0];
 
-    act(() => {
+    await act(() => {
       pinch.onBegin?.();
       pinch.onStart?.({ focalX: 100, focalY: 120, scale: 1 });
       pinch.onUpdate?.({ focalX: 100, focalY: 120, scale: 2 });
@@ -338,7 +338,7 @@ describe("Customize preview gestures", () => {
       y: -360,
     });
 
-    act(() => {
+    await act(() => {
       pinch.onUpdate?.({ focalX: 140, focalY: 150, scale: 2.25 });
     });
 
@@ -349,7 +349,7 @@ describe("Customize preview gestures", () => {
     });
   });
 
-  it("changes presentation frames without committing a new transform", () => {
+  it("changes presentation frames without committing a new transform", async () => {
     const onTransformChange = jest.fn();
     const sourceFrame = {
       x: 0,
@@ -358,7 +358,7 @@ describe("Customize preview gestures", () => {
       height: 500,
       radius: 0,
     };
-    const hook = renderHook(
+    const hook = await renderHook(
       ({ previewFrame }: PreviewFrameProps) =>
         useQuickPanelPreviewGestures({
           image,
@@ -373,7 +373,7 @@ describe("Customize preview gestures", () => {
       },
     );
 
-    hook.rerender({ previewFrame: sourceFrame });
+    await hook.rerender({ previewFrame: sourceFrame });
 
     expect(hook.result.current.sharedTransform.get()).toEqual(initialTransform);
     expect(onTransformChange).not.toHaveBeenCalled();

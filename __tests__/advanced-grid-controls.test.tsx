@@ -29,8 +29,8 @@ describe("AdvancedGridControls", () => {
     jest.clearAllMocks();
   });
 
-  it("keeps the grid controls and help available without a toggle", () => {
-    render(<AdvancedGridControls {...baseProps} />);
+  it("keeps the grid controls and help available without a toggle", async () => {
+    await render(<AdvancedGridControls {...baseProps} />);
 
     expect(screen.queryByTestId("advanced-grid-toggle")).toBeNull();
     expect(screen.getByTestId("advanced-grid-columns-chip").props.disabled)
@@ -42,19 +42,19 @@ describe("AdvancedGridControls", () => {
     expect(screen.getByTestId("advanced-grid-help")).toBeTruthy();
   });
 
-  it("lets the title shrink so translated help text stays inside the header", () => {
-    render(<AdvancedGridControls {...baseProps} />);
+  it("lets the title shrink so translated help text stays inside the header", async () => {
+    await render(<AdvancedGridControls {...baseProps} />);
 
     expect(
       screen.getByText("advancedCalibration.gridControlsTitle").props.style,
     ).toEqual(expect.objectContaining({ flexShrink: 1 }));
   });
 
-  it("changes the active grid axis and forwards slider values", () => {
-    render(<AdvancedGridControls {...baseProps} />);
+  it("changes the active grid axis and forwards slider values", async () => {
+    await render(<AdvancedGridControls {...baseProps} />);
 
-    fireEvent.press(screen.getByTestId("advanced-grid-rows-chip"));
-    fireEvent(
+    await fireEvent.press(screen.getByTestId("advanced-grid-rows-chip"));
+    await fireEvent(
       screen.getByTestId("advanced-grid-slider"),
       "valueChange",
       6,

@@ -49,7 +49,7 @@ describe("Customize image cache ownership", () => {
     };
     useQuickPanelStore.getState().setImage(previousImage);
     (pickImageFromLibrary as jest.Mock).mockResolvedValue(normalizedImage);
-    const hook = renderHook(() => useCustomizeActions());
+    const hook = await renderHook(() => useCustomizeActions());
 
     await act(async () => hook.result.current.pickImage());
 
@@ -60,7 +60,7 @@ describe("Customize image cache ownership", () => {
 
   it("does not release the current source when import fails", async () => {
     (pickImageFromLibrary as jest.Mock).mockRejectedValue(new Error("errors.unableToProcessImage"));
-    const hook = renderHook(() => useCustomizeActions());
+    const hook = await renderHook(() => useCustomizeActions());
 
     await act(async () => hook.result.current.pickImage());
 

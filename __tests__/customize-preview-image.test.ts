@@ -131,7 +131,7 @@ describe("Customize preview images", () => {
       width: 1920,
       height: 1080,
     };
-    const hook = renderHook(() => useCustomizePreviewImage(image));
+    const hook = await renderHook(() => useCustomizePreviewImage(image));
 
     await waitFor(() => expect(hook.result.current.isPreparingPreview).toBe(false));
     expect(hook.result.current.previewUri).toBe(image.uri);
@@ -144,12 +144,12 @@ describe("Customize preview images", () => {
       width: 1920,
       height: 1080,
     };
-    const hook = renderHook(() => useCustomizePreviewImage(image));
+    const hook = await renderHook(() => useCustomizePreviewImage(image));
 
     await waitFor(() =>
       expect(hook.result.current.previewUri).toBe("file:///cache/preview.png"),
     );
-    hook.unmount();
+    await hook.unmount();
 
     expect(mockDelete).toHaveBeenCalledWith("file:///cache/preview.png");
     expect(mockDelete).not.toHaveBeenCalledWith(image.uri);

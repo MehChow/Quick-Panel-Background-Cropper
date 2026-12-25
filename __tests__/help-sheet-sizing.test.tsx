@@ -90,8 +90,8 @@ describe("help sheet sizing", () => {
     jest.restoreAllMocks();
   });
 
-  it("uses content-fit sizing for the advanced calibration help sheet", () => {
-    renderWithSafeArea(<CalibrationHelpSheet onClose={jest.fn()} />);
+  it("uses content-fit sizing for the advanced calibration help sheet", async () => {
+    await renderWithSafeArea(<CalibrationHelpSheet onClose={jest.fn()} />);
 
     expect(mockBottomSheet).toHaveBeenCalledTimes(1);
     const props = mockBottomSheet.mock.calls[0]?.[0];
@@ -105,8 +105,8 @@ describe("help sheet sizing", () => {
     expect(screen.getByText("outer-example")).toBeTruthy();
   });
 
-  it("uses content-fit sizing for the row and column help sheet", () => {
-    renderWithSafeArea(
+  it("uses content-fit sizing for the row and column help sheet", async () => {
+    await renderWithSafeArea(
       <AdvancedGridSheet onClose={jest.fn()} target="controls" />,
     );
 
@@ -118,13 +118,13 @@ describe("help sheet sizing", () => {
     expect(props?.snapPoints).toBeUndefined();
   });
 
-  it("uses Button-specific grid guidance for the Buttons target", () => {
+  it("uses Button-specific grid guidance for the Buttons target", async () => {
     const ButtonsGridSheet = AdvancedGridSheet as React.ComponentType<{
       onClose: () => void;
       target: "buttons";
     }>;
 
-    renderWithSafeArea(
+    await renderWithSafeArea(
       <ButtonsGridSheet onClose={jest.fn()} target="buttons" />,
     );
 
@@ -133,13 +133,13 @@ describe("help sheet sizing", () => {
     ).toBeTruthy();
   });
 
-  it("uses Button-specific panel guidance for the Buttons target", () => {
+  it("uses Button-specific panel guidance for the Buttons target", async () => {
     const ButtonsPanelHelpSheet = PanelAlignmentHelpSheet as React.ComponentType<{
       onClose: () => void;
       target: "buttons";
     }>;
 
-    renderWithSafeArea(
+    await renderWithSafeArea(
       <ButtonsPanelHelpSheet onClose={jest.fn()} target="buttons" />,
     );
 
@@ -155,8 +155,8 @@ describe("help sheet sizing", () => {
   });
 });
 
-function renderWithSafeArea(children: React.ReactElement) {
-  return render(
+async function renderWithSafeArea(children: React.ReactElement) {
+  return await render(
     <SafeAreaProvider initialMetrics={safeAreaMetrics}>
       {children}
     </SafeAreaProvider>,

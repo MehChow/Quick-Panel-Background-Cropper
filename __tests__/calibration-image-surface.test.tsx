@@ -12,11 +12,11 @@ jest.mock("expo-image", () => {
 });
 
 describe("CalibrationImageSurface", () => {
-  it("keeps image coordinates independent from decorative frames", () => {
+  it("keeps image coordinates independent from decorative frames", async () => {
     const renderOverlay = jest.fn(() => (
       <View testID="calibration-selection-overlay" />
     ));
-    const screen = render(
+    const screen = await render(
       <CalibrationImageSurface
         canvasHeight={780}
         canvasWidth={360}

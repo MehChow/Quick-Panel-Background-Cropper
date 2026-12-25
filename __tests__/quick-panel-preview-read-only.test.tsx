@@ -64,8 +64,8 @@ describe("QuickPanelPreview layout state", () => {
     mockUseQuickPanelPreviewGestures.mockClear();
   });
 
-  it("uses its measured layout directly without initializing gesture state", () => {
-    const screen = render(
+  it("uses its measured layout directly without initializing gesture state", async () => {
+    const screen = await render(
       <QuickPanelPreview
         buttonIdentifierBackgroundTheme="dark"
         buttonIdentifierColor="#FFFFFF"
@@ -85,8 +85,8 @@ describe("QuickPanelPreview layout state", () => {
     );
 
     const stage = screen.getByTestId("mock-preview-stage");
-    act(() => {
-      fireEvent(stage, "layout", {
+    await act(async () => {
+      await fireEvent(stage, "layout", {
         nativeEvent: { layout: { height: 200, width: 200, x: 0, y: 0 } },
       });
     });
@@ -99,7 +99,7 @@ describe("QuickPanelPreview layout state", () => {
     expect(mockUseQuickPanelPreviewGestures).not.toHaveBeenCalled();
   });
 
-  it("uses the measured layout scale instead of the gesture synchronization value", () => {
+  it("uses the measured layout scale instead of the gesture synchronization value", async () => {
     mockGestureState = {
       gesture: {},
       handleLayout: jest.fn(),
@@ -111,7 +111,7 @@ describe("QuickPanelPreview layout state", () => {
       },
     };
 
-    const screen = render(
+    const screen = await render(
       <QuickPanelPreview
         buttonIdentifierBackgroundTheme="dark"
         buttonIdentifierColor="#FFFFFF"

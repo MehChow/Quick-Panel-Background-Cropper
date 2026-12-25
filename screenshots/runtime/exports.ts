@@ -1,11 +1,11 @@
-import type { View } from "react-native";
+import type { ViewInstance } from "react-native";
 import { captureRef, releaseCapture } from "react-native-view-shot";
 import type { GeneratedExport, PanelDefinition } from "@/features/quick-panel/model/types";
 import { exportSidePixels } from "@/features/quick-panel/model/panel-geometry";
 
 // The real sequential renderer still produces each panel. Never save to MediaStore.
 const owned = new Set<string>();
-export async function capturePanelExport(ref: View, panel: PanelDefinition): Promise<GeneratedExport> {
+export async function capturePanelExport(ref: ViewInstance, panel: PanelDefinition): Promise<GeneratedExport> {
   const uri = await captureRef(ref, {
     format: "png", height: exportSidePixels, width: exportSidePixels, result: "tmpfile",
   });

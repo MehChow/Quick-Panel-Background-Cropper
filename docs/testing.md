@@ -1,7 +1,7 @@
 # Testing
 
 Use the installed package versions in package.json and package-lock.json.
-The project uses Jest, jest-expo for SDK 57, React Native Testing Library,
+The project uses Jest, jest-expo for SDK 58, React Native Testing Library,
 and jest.setup.ts for shared native/environment mocks.
 
 ## Routine checks

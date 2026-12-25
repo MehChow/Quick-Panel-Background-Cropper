@@ -9,7 +9,7 @@ import {
 import { useButtonCustomizeControls } from "@/features/quick-panel/customize/hooks/useButtonCustomizeControls";
 
 describe("useButtonCustomizeControls", () => {
-  it("restores saved slider and identifier settings and persists changes", () => {
+  it("restores saved slider and identifier settings and persists changes", async () => {
     saveButtonCustomizeSettings({
       buttonIdentifierBackgroundTheme: "light",
       buttonIdentifierColor: "#1A2B3C",
@@ -20,7 +20,7 @@ describe("useButtonCustomizeControls", () => {
       verticalIdentifierPosition: 77,
     });
 
-    const hook = renderHook(() =>
+    const hook = await renderHook(() =>
       useButtonCustomizeControls(s25PlusOneUi85Preset, "buttons"),
     );
 
@@ -34,7 +34,7 @@ describe("useButtonCustomizeControls", () => {
       verticalIdentifierPosition: 77,
     });
 
-    act(() => {
+    await act(() => {
       hook.result.current.setButtonIdentifierAppearance({
         backgroundTheme: "dark",
         color: "#336699",
@@ -51,7 +51,7 @@ describe("useButtonCustomizeControls", () => {
     });
   });
 
-  it("keeps combined image intensity isolated while sharing identifier settings", () => {
+  it("keeps combined image intensity isolated while sharing identifier settings", async () => {
     saveButtonCustomizeSettings({
       buttonIdentifierBackgroundTheme: "dark",
       buttonIdentifierColor: "#FFFFFF",
@@ -63,17 +63,17 @@ describe("useButtonCustomizeControls", () => {
     });
     saveCombinedButtonImageIntensity(63);
 
-    const buttons = renderHook(() =>
+    const buttons = await renderHook(() =>
       useButtonCustomizeControls(s25PlusOneUi85Preset, "buttons"),
     );
-    const combined = renderHook(() =>
+    const combined = await renderHook(() =>
       useButtonCustomizeControls(s25PlusOneUi85Preset, "combined"),
     );
 
     expect(buttons.result.current.buttonPanelOpacity).toBe(84);
     expect(combined.result.current.buttonPanelOpacity).toBe(63);
 
-    act(() => {
+    await act(() => {
       combined.result.current.setButtonPanelOpacity(42);
       combined.result.current.commitButtonPanelOpacity(42);
       combined.result.current.setButtonIdentifierContentMode("icon");
@@ -99,7 +99,7 @@ describe("useButtonCustomizeControls", () => {
       verticalIdentifierPosition: 77,
     });
 
-    const reloadedButtons = renderHook(() =>
+    const reloadedButtons = await renderHook(() =>
       useButtonCustomizeControls(s25PlusOneUi85Preset, "buttons"),
     );
     expect(reloadedButtons.result.current).toMatchObject({
@@ -113,17 +113,17 @@ describe("useButtonCustomizeControls", () => {
     });
   });
 
-  it("defaults invalid combined image intensity to 78", () => {
+  it("defaults invalid combined image intensity to 78", async () => {
     saveCombinedButtonImageIntensity(Number.NaN);
 
-    const combined = renderHook(() =>
+    const combined = await renderHook(() =>
       useButtonCustomizeControls(s25PlusOneUi85Preset, "combined"),
     );
 
     expect(combined.result.current.buttonPanelOpacity).toBe(78);
   });
 
-  it("keeps shared Button slider changes live and persists on completion", () => {
+  it("keeps shared Button slider changes live and persists on completion", async () => {
     saveButtonCustomizeSettings({
       buttonIdentifierBackgroundTheme: "dark",
       buttonIdentifierColor: "#FFFFFF",
@@ -133,29 +133,29 @@ describe("useButtonCustomizeControls", () => {
       buttonIdentifierContentMode: "both",
       verticalIdentifierPosition: 50,
     });
-    const hook = renderHook(() =>
+    const hook = await renderHook(() =>
       useButtonCustomizeControls(s25PlusOneUi85Preset, "buttons"),
     );
 
-    act(() => hook.result.current.setHorizontalIdentifierPosition(23));
+    await act(() => hook.result.current.setHorizontalIdentifierPosition(23));
     expect(hook.result.current.horizontalIdentifierPosition).toBe(23);
     expect(loadButtonCustomizeSettings().horizontalIdentifierPosition).toBe(50);
 
-    act(() => hook.result.current.commitHorizontalIdentifierPosition(23));
+    await act(() => hook.result.current.commitHorizontalIdentifierPosition(23));
     expect(loadButtonCustomizeSettings().horizontalIdentifierPosition).toBe(23);
   });
 
-  it("persists combined intensity only when its slider completes", () => {
+  it("persists combined intensity only when its slider completes", async () => {
     saveCombinedButtonImageIntensity(63);
-    const hook = renderHook(() =>
+    const hook = await renderHook(() =>
       useButtonCustomizeControls(s25PlusOneUi85Preset, "combined"),
     );
 
-    act(() => hook.result.current.setButtonPanelOpacity(42));
+    await act(() => hook.result.current.setButtonPanelOpacity(42));
     expect(hook.result.current.buttonPanelOpacity).toBe(42);
     expect(loadCombinedButtonImageIntensity()).toBe(63);
 
-    act(() => hook.result.current.commitButtonPanelOpacity(42));
+    await act(() => hook.result.current.commitButtonPanelOpacity(42));
     expect(loadCombinedButtonImageIntensity()).toBe(42);
   });
 });

@@ -4,7 +4,7 @@ import { Lucide } from "@react-native-vector-icons/lucide";
 import { useTranslation } from "react-i18next";
 import type { PropsWithChildren, ReactNode } from "react";
 import { Keyboard, KeyboardAvoidingView, Modal, Pressable, View } from "react-native";
-import { ScrollView } from "react-native-gesture-handler";
+import { GestureHandlerRootView, ScrollView } from "react-native-gesture-handler";
 
 interface ButtonLabelAppearanceDialogFrameProps extends PropsWithChildren {
   confirmDisabled: boolean;
@@ -106,9 +106,11 @@ export function ButtonLabelAppearanceDialogFrame(
       transparent
       visible={props.open}
     >
-      {/* Keep picker HSV/alpha and tab state alive for the whole edit session. */}
-      {normalContent}
-      {props.fullScreenContent}
+      <GestureHandlerRootView className="flex-1" unstable_forceActive>
+        {/* Keep picker HSV/alpha and tab state alive for the whole edit session. */}
+        {normalContent}
+        {props.fullScreenContent}
+      </GestureHandlerRootView>
     </Modal>
   );
 }

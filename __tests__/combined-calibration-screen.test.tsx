@@ -104,13 +104,13 @@ describe("CombinedCalibrationScreen", () => {
     mockUseCombinedCalibrationScreen.mockReturnValue(createScreenState());
   });
 
-  it("renders the combined calibration title and outer subtitle", () => {
-    render(<CombinedCalibrationScreen />);
+  it("renders the combined calibration title and outer subtitle", async () => {
+    await render(<CombinedCalibrationScreen />);
     expect(screen.getByText("advancedCalibration.title")).toBeTruthy();
     expect(screen.getByText("advancedCalibration.combinedOuterSubtitle")).toBeTruthy();
   });
 
-  it("passes snap sensitivity to the panel footer and canvas", () => {
+  it("passes snap sensitivity to the panel footer and canvas", async () => {
     const state = {
       ...createScreenState(),
       advancedDraft: {
@@ -132,7 +132,7 @@ describe("CombinedCalibrationScreen", () => {
     };
     mockUseCombinedCalibrationScreen.mockReturnValue(state);
 
-    render(<CombinedCalibrationScreen />);
+    await render(<CombinedCalibrationScreen />);
 
     expect(mockAdvancedCalibrationControls.mock.calls[0][0]).toEqual(
       expect.objectContaining({
@@ -146,7 +146,7 @@ describe("CombinedCalibrationScreen", () => {
     );
   });
 
-  it("hides snap strength during Combined review", () => {
+  it("hides snap strength during Combined review", async () => {
     mockUseCombinedCalibrationScreen.mockReturnValue({
       ...createScreenState(),
       advancedDraft: {
@@ -166,7 +166,7 @@ describe("CombinedCalibrationScreen", () => {
       phase: "confirm" as const,
     });
 
-    render(<CombinedCalibrationScreen />);
+    await render(<CombinedCalibrationScreen />);
 
     expect(mockAdvancedCalibrationControls.mock.calls[0][0]).toEqual(
       expect.objectContaining({ isPanelPhase: false }),

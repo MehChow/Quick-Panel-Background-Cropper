@@ -73,9 +73,9 @@ function button(
 }
 
 describe("ButtonPanelSelection", () => {
-  it("shows built-in and custom icons while preserving removal order", () => {
+  it("shows built-in and custom icons while preserving removal order", async () => {
     const onButtonsChange = jest.fn();
-    const screen = render(
+    const screen = await render(
       <ButtonPanelSelection
         buttons={[
           button("button-1", "Wi-Fi", null),
@@ -91,7 +91,7 @@ describe("ButtonPanelSelection", () => {
     expect(wifiRows.length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("star")).toBeTruthy();
 
-    fireEvent.press(screen.getByRole("checkbox", { name: "Wi-Fi" }));
+    await fireEvent.press(screen.getByRole("checkbox", { name: "Wi-Fi" }));
 
     expect(onButtonsChange).toHaveBeenCalledWith([
       expect.objectContaining({ id: "button-1", label: "My scene", customIconId: "star" }),

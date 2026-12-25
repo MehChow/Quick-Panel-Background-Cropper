@@ -1,7 +1,7 @@
 import { recordCrashlyticsError } from "@/lib/crashlytics";
 import { File } from "expo-file-system";
 import { Album, Asset, requestPermissionsAsync } from "expo-media-library";
-import { Platform, type View } from "react-native";
+import { Platform, type ViewInstance } from "react-native";
 import { captureRef, releaseCapture } from "react-native-view-shot";
 import { translate } from "../../model/i18n";
 import { exportSidePixels } from "../../model/panel-geometry";
@@ -9,7 +9,7 @@ import type { GeneratedExport, PanelDefinition } from "../../model/types";
 import { deleteOwnedCacheUris, getExportCacheFile } from "../../cache/cache-files";
 
 export async function capturePanelExport(
-  ref: View,
+  ref: ViewInstance,
   panel: PanelDefinition,
 ): Promise<GeneratedExport> {
   let tmpUri: string;

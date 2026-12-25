@@ -2,7 +2,7 @@ import { Lucide } from "@react-native-vector-icons/lucide";
 import * as Haptics from "expo-haptics";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, findNodeHandle, Pressable, type LayoutChangeEvent, View } from "react-native";
+import { AccessibilityInfo, findNodeHandle, Pressable, type LayoutChangeEvent, View, type ViewInstance } from "react-native";
 import { Easing, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { useReducedMotionEnabled } from "../../../shared/useReducedMotionEnabled";
@@ -21,8 +21,8 @@ interface Props {
 }
 
 export function CalibrationAreaPreview({ children, outerRect, screenshot }: Props) {
-  const triggerRef = useRef<View>(null);
-  const cardRef = useRef<View>(null);
+  const triggerRef = useRef<ViewInstance>(null);
+  const cardRef = useRef<ViewInstance>(null);
   const isPreviewOpenRef = useRef(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isOverlayMounted, setIsOverlayMounted] = useState(false);
