@@ -6,6 +6,12 @@ locked UX decisions and critique findings in [UI revamp progress](../design/ui-r
 
 ## Design authority
 
+**2.0.0 freeze.** Inspect the committed file at `aa150e0` read-only through
+OpenPencil MCP. This includes both galleries, their libraries and the legacy
+page. The design editing instructions below apply only to separately approved
+future design work. Use the [frame register](../.scratch/qpbc-2-0-0/coverage.md)
+and [legacy mapping](screen-inventory.md) for implementation reviews.
+
 Use `Dark theme` and `Light theme` for the full screen galleries.
 [The screen index](../design/ui-revamp-progress.md) links both themes and
 their board exports. Use the matching Foundation page for tokens and
@@ -16,7 +22,7 @@ Components page for reusable controls. Retain the responsive bounds in
 in both galleries. Each uses Normal Flow and Error UIs, with P1, F1 and F2
 in Shared · Choose background before the three target modes. Compare the
 [English frame copy](../design/ui-revamp-progress.md#design-verification)
-separately from planned implementation strings.
+against the translated strings. Use the frozen labels for 2.0.0.
 Start at [P1](../design/ui-revamp-progress.md#choose-background) for Choose
 background (matching `A1`/`F1`'s centered mode header, `F1`'s photo icon tile,
 and the inline legacy-style recalibrate link) and use X1–X2 for the result and

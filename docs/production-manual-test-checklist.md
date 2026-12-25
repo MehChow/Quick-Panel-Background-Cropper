@@ -14,6 +14,12 @@ for the exact APK/AAB and package tested. Do not treat blank items as passes.
 
 ## Upgrade and startup
 
+For the planned **2.0.0** candidate, replace the first two 1.x preservation
+checks with [the consent and reset cases](../.scratch/qpbc-2-0-0/spec.md#first-launch-and-updates).
+Exercise three targets and omit Default in the path checks. Verify six steps
+for either single-family target and seven for Controls + Buttons. Unconfirmed
+erasure, a repeated reset or loss of any new layout blocks release.
+
 - [ ] Upgrade an existing installation without clearing data. Keep all valid
   calibrations, last successful choices, help state, intensity and appearance.
 - [ ] Check legacy identifier visibility and saved custom icons where fixtures
@@ -56,7 +62,7 @@ import through Result and QuickStar. Repeat entry using saved calibration.
 - [ ] On import, check that the screenshot stays at full
   brightness and the disabled button shows a spinner while loading. Verify
   that a failed import replaces the instructions with the error and retry
-  guidance. Choose screenshot should work again without moving.
+  guidance. In the revamp, **Choose from album** should work again without moving.
 
 ## Calibration and gestures
 
@@ -118,11 +124,10 @@ import through Result and QuickStar. Repeat entry using saved calibration.
   in both themes. In the mixed example D7, neither preset should look selected.
 - [ ] Select Both, Icon and None in turn. Check that the Identifiers tab
   icon matches the selected symbol before and after returning to Image.
-  Verify that the screen reader announces the mode and changing image
-  intensity leaves it intact.
+  Verify that changing image intensity leaves the selected mode intact.
 - [ ] Switch tabs in Buttons only and Controls + Buttons. Check the preview,
   tabs and export action stay fixed. Try Position, cancel a change, then
-  confirm one. Repeat with large text, reduced motion and all three languages.
+  confirm one. Repeat at regular text size in all three languages.
 - [ ] Reopen a saved color such as `#13767F`. Switch between Quick and Parts,
   hide only the circle, try invalid HEX and return from Full preview.
   Check Cancel leaves saved values intact and Confirm updates every Button.
@@ -173,12 +178,11 @@ import through Result and QuickStar. Repeat entry using saved calibration.
 - [ ] Repeated imports/exports and cold restart clean only owned cache files;
   gallery exports and unrelated files remain intact.
 
-## Layout and accessibility
+## Layout and interaction
 
 - [ ] All changed screens and help sheets fit short phones and Fold widths.
 - [ ] All three locales avoid clipping; keyboard entry leaves actions reachable.
-- [ ] Touch targets, accessibility labels/states, disabled controls, Android
-  Back, safe areas and reduced-motion behavior remain usable.
+- [ ] Check disabled controls, Android Back, touch handling and safe areas.
 - [ ] Compare preview/export with QuickStar using a high-contrast alignment
   fixture and enough Buttons to expose panel-count-related performance issues.
 

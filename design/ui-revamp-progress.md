@@ -1,5 +1,11 @@
 # QPBC UI Revamp Progress
 
+**Design frozen for 2.0.0 at `aa150e0`.** Use read-only OpenPencil MCP inspection.
+See the [implementation plan](../.scratch/qpbc-2-0-0/README.md) and
+[screen comparison](../.scratch/qpbc-2-0-0/comparison.md). Earlier polish
+notes below describe design history. The frozen labels and Phase 5 decisions
+take precedence for implementation.
+
 Open [qpbc-ui-revamp.fig](openpencil/qpbc-ui-revamp.fig) in OpenPencil.
 `Dark theme` and `Light theme` each have 89 English screens at
 390 × 844 and their own Foundation and Components pages. Keep the Legacy UI
@@ -42,7 +48,7 @@ Legacy capture IDs remain unchanged.
 - **Mode selection carousel (final):** The one-at-a-time looping carousel with side peeks, page dots, and `48×48dp` `lucide:chevron-left` / `lucide:chevron-right` previous/next controls is final (do not convert to a list or grid).
 - **App update Downloading dialog (no dismiss button) & post-update handoff:** `App update · Downloading 50% (O15)` intentionally omits any dismiss button because Play in-app update restarts the app automatically when the download finishes (`usePlayUpdate.ts`), so allowing users to continue editing would cause an unexpected mid-edit restart. Copy explicitly instructs users to keep the app open. **Revamp behavior override:** when an update completes and a `Release announcement (O01)` exists for the newly installed version, suppress `App update · Complete (O15)` so users see one launch dialog (`What's new` with version badge) instead of two sequential `"Got it"` gates; show `Update complete` only as a fallback when no release notes are queued.
 - **UX upgrade direction (1A / 2A / 3A):**
-  - **Entry & Mode:** Polish `Landing` + `Mode selection` (responsive vertical auto-layout clearing `48dp` 3-button nav, looping flat scale/opacity carousel with dark target highlight `#7E5BA8` + `#C6A8F4` stroke + dimmed `#5E5570` untargeted details, glossary-aligned target subtitles, quiet Option A `Saved layout` / `Needs setup` cue, **adaptive primary CTA** `"Choose image"` when calibrated vs. `"Start setup"` when uncalibrated, hug-contents `Help` toolbar action, and native Help bottom sheet with `"Best place to start"` badge on `Controls only` and bounded scroll slot).
+  - **Entry & Mode.** Center Landing and the looping carousel between the system insets. Use a target-specific `Saved layout` or `Needs setup` cue, the same `Continue` action for both states and a bounded Help sheet with `Recommended` on Controls only.
   - **Calibration:** Compact step progress bar and dynamic step titles, [Back arrow](#calibration-navigation), dual `48×48dp` `− / +` grid steppers (`1–8`), [Button selection](#button-selection) with chips in selection order, [Step 6 panel alignment](#panel-alignment), and native Bottom Sheets for tutorials & icon picker.
   - [Customize 3](#customize-3) governs both galleries, including the Image and Identifiers tabs and the Position and Appearance sheets.
 - **Non-negotiable contracts preserved:** Independent per-target calibration, required `1–8` grid, bounds & overlap validation, snapping & haptics, atomic gesture commits, shared working-image coordinate system, `1024×1024` PNGs in Good Lock order, transactional appearance editing, and synchronized `en` / `zh-TW` / `es` copy (see [product-behavior.md](../docs/product-behavior.md)).
@@ -181,12 +187,11 @@ Accessibility lint flags 49 small labels within scaled panel artwork per gallery
 It reports no contrast or touch target issues. See [testing](../docs/testing.md)
 for narrow-screen localization checks.
 
-**Copy differences to resolve during implementation.** Both galleries follow
-the verified Dark frames. T1–T3 show “Continue”, T4 says “Which target should I
-choose?”, S1 and S3 say “Choose from album”, and Q7 says “How to set the grid”.
-R8 uses “Leave calibration” for the destructive action.
-The implementation notes retain the proposed adaptive action labels,
-“Compare targets”, “Choose screenshot”, “How to count your grid” and “Leave”.
+**Copy selected for 2.0.0.** Follow the frozen labels in both galleries.
+T1–T3 show “Continue”, T4 says “Which target should I choose?”, S1 and S3
+say “Choose from album”, and Q7 says “How to set the grid”. R8 uses
+“Leave calibration” for the destructive action. P1 retains “Choose image”.
+Localize these labels in all three languages.
 
 ---
 
@@ -503,9 +508,10 @@ Both themes use **Quick** and **Parts**. In Quick, choose Light or Dark, set the
 and adjust shared opacity. In Parts, edit the color and opacity of each
 visible part. Switching modes preserves the draft. Mixed opacities
 remain until the user moves the Quick slider. Keep the exact saved
-color when reopening the sheet. Start returning users in Together with their
-existing position, colors and opacity. Apply the saved opacity to each
-part once, without an additional fade in Parts.
+color when reopening the sheet. New 2.x settings start in Together.
+Reopen the last confirmed 2.x position, colors and per-part opacity without
+an additional group fade. G1–G7 use saved 2.x settings after the
+[one-time reset](../docs/adr/0001-qpbc-2-reset.md).
 
 **Appearance sheet.** The header shows **Appearance**, **All Buttons**
 and **Full preview**. The picker sheets reserve a 342 × 96 px stage.
@@ -592,19 +598,15 @@ parity still need implementation tests.
 
 ## Phase 5 — Implementation & Device QA (Post-Design)
 
-- [ ] Update [product-behavior.md](../docs/product-behavior.md), [AGENTS.md](../AGENTS.md), and storage migration plan for Default mode deprecation
-- [ ] Implement both sets of theme tokens & reusable UI primitives in Expo 57 / Uniwind
-- [ ] Migrate Entry, Calibration, Customize, and Export screens
-- [ ] Synchronize English (`en`), Traditional Chinese (`zh-TW`), and Spanish (`es`) copy — **notes for Phase 5 localization:**
-  - **Phase 0/1 polish & Phase 1 critique (`P1-F1`–`P1-F13`):**
-    - `Landing`: `"Turn one photo into seamless Good Lock QuickStar panels."`
-    - `Mode selection`: shared header subtitle (`"Cards show panels — any layout works."`), adaptive primary CTA (`"Choose image"` when `Saved layout`, `"Start setup"` when `Needs setup`).
-    - `Mode selection · Help sheet (O02)`: `"Compare targets"` title, intro (`"Card previews are examples only — setup matches your own Quick Panel layout."`), `"Recommended"` badge on `Controls only`, 1-line row descriptions (`"Button box, Brightness, Volume & Media"`, `"Individual Buttons with icons & labels"`, `"One continuous image across both"`), and footer note (`"Each target saves its own layout separately."`).
-    - `Landing · Release announcement (O01)`: `"Large photos now optimize automatically (up to 2048px) so editing stays fast and smooth."` (single launch dialog suppressing `Update complete` when queued).
-    - `App update (O15)`: Available (`"A newer version is ready on Google Play. Your saved layouts stay safe — the app will restart when the download finishes."`), Downloading (`"Keep the app open. It restarts automatically when the download finishes."`, `"Download progress"` / `"Installing…"` at 100%, honoring Reduce Motion), Failed (`"We couldn't finish the update right now — your saved layouts are safe. Check your connection and try again, or update later in Google Play."`, CTA `"Try again"`), Complete fallback (`"You're all set — Quick Panel Background Cropper is up to date."`).
-  - **Phase 2 Calibration copy (`P2-F1`–`P2-F16`):** monotonic step counter (`"Step {{current}} of {{total}}"` / `"Panel {{panelIndex}} of {{panelTotal}}"` below the crop in Step 6), dynamic titles (`"Import screenshot"`, `"Confirm outer area"`, `"Select Controls"`, `"Select Buttons"`, `"Set snapping grid"`, `"Align {{panel}}"`, `"Review layout"`), `"Expand the Quick Panel, then take a screenshot."`, `"Choose screenshot"`, `"Getting your screenshot ready…"`, `"We couldn’t open that screenshot."` and `"Try another one from Gallery."`, `"CONTROLS IN OUTER AREA"`, `"Search or add…"` and `"Peek"`, `"Tap Buttons below to add them, or search to create a custom Button."`, duplicate Button feedback (`"“{{label}}” is already in your list. Each Button can only be added once."` + `"Use a different name for a custom Button."`), `"Preset (32)"` / `"Generic (28)"`, `"Showing {{visible}} of {{total}}"` / `"Scroll for more"`, `"Add “{{label}}”"`, [grid range in the Q6 instruction](#snapping-grid), “Drag the box or resize it from the corners.” in [Step 6](#panel-alignment), panel-named overlap (`"{{panel}} overlaps {{other}}. Move it clear of completed boxes."`) and out-of-bounds (`"{{panel}} extends outside the outer area. Tap Fix {{panel}} or the red box to realign it."` + `"Fix {{panel}}"` CTA), `"Stay"` / `"Leave"` (under `"Leave calibration?"`), and updated tutorial sheet copy (`O03`, `O04`, `O05`, `O06`).
-  - Use [Customize 3](#customize-3) for editor labels and placement help. In [F4](openpencil/replacement-failed-dark.png), localize `"Couldn’t replace photo"`, `"We couldn’t open the new photo. Your current photo and edits are unchanged. Try another image from Gallery."`, `"Keep current"`, and `"Try another"` so replacement failure clearly distinguishes the failed new image from the retained current photo. Translate F5–F7 and X1–X2 separately to distinguish capture, partial saves and Good Lock availability.
-- [ ] Run `npm run verify` and manual acceptance on device (S25+, short-phone, `font_scale=1.3`, both themes)
+[2.0.0 spec](../.scratch/qpbc-2-0-0/spec.md) · [Tickets](../.scratch/qpbc-2-0-0/README.md#ticket-sequence) · [Frame register](../.scratch/qpbc-2-0-0/coverage.md)
+
+- [ ] Establish the 1.7.5 baseline, then upgrade the current UI to stable Expo SDK 58 and verify a rebuilt Android client.
+- [ ] Follow device appearance automatically. Build both foundations and shared controls, verify Expo UI on Android and retire AniUI as callers move.
+- [ ] Apply the [consent decision](../docs/adr/0001-qpbc-2-reset.md) before hydration. Include the warning in Play notes. Use a separate real 2.0.0 announcement and omit any reassurance that the old layouts will survive.
+- [ ] Implement the three direct targets. Retire Default. Number the six steps in each single-family target consecutively. The seven-step example in both galleries shows Controls + Buttons.
+- [ ] Migrate calibration, Customize 3, export and Result with all recovery states. Keep capture failures distinct from possibly partial Gallery saves.
+- [ ] Localize the [selected wording](#design-verification) and all dynamic labels and errors in English, Traditional Chinese and Spanish with each change. Update affected documentation and tests.
+- [ ] Run `npm run verify`, screenshot checks and manual acceptance on Samsung, including narrow, short and wide screens, regular text size, both themes, Play update and QuickStar. Profile calibration separately after parity.
 
 ---
 

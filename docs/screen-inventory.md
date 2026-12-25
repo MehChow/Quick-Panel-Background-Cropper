@@ -1,0 +1,64 @@
+# Screen inventory and 2.0 comparison
+
+The first column is the **1.7.5 capture group** used by the [screenshot audit](../screenshots/runner/inventory.cjs). The last column identifies the closest state in each [frozen gallery](../design/ui-revamp-progress.md). For example, legacy A01 is screenshot import, while A1 in the new gallery is the combined image editor. Preserve these separate namespaces when updating the [scenario inventory](../screenshots/inventory.ts).
+
+The legacy gallery contains 243 captures including repeated paths. The 89 frames per theme group many of these cases together. A shared visual does not remove the other targets or the need to test loading, exit, recovery and hardware Back. Keep all captures read-only.
+
+| Legacy ID | Released screen or overlay | 2.0 reference and behavior to check |
+| --- | --- | --- |
+| S01 | Home | L1 · Start customizing with real build metadata |
+| S02 | Mode selection | T1–T3 · Go directly to a target |
+| S03 | Advanced target selection | T1–T3 · Continue checks that target's saved layout |
+| S04 | Developer update preview | L3–L6 · Keep test controls outside the public flow |
+| D01 | Default screenshot import | Retire this path. Shared picker errors still apply to S1–S3 |
+| D02 | Default preset rectangle | Retire this path. No automatic conversion to Controls only |
+| A01 | Screenshot import | S1–S3 · Choose from album, prepare, retry |
+| A02 | Outer area | S4 · Re-import, adjust and validate |
+| A03 | Control selection | S6 · Retain at least one Control when applicable |
+| A04 | Button selection | Q1, Q1b, Q2–Q4 · Preserve selection order, search, empty and duplicate states |
+| A05 | Snapping grid | Q6 · Two independent steppers from 1 to 8 |
+| A06 | Button box alignment | R1 · First enabled Control in the example |
+| A07 | Brightness alignment | R1b · Previous panel stays fixed |
+| A08 | Volume alignment | R1 pattern · Use actual panel and counter |
+| A09 | Media player alignment | R1 pattern · Last Control when all enabled |
+| A10 | Button alignment | R2–R3 · Commit pending movement before checking overlap |
+| A11 | Review and save | R5–R6 · All selected panels, bounds repair and confirmation |
+| C01 | Choose background | P1, F1–F2 · Distinguish saved entry from recalibration |
+| C02 | Photo placement | A1–A3, F3–F4 · Keep the same transform on failed replacement |
+| C03 | Button image intensity | A3–A4 · Separate photo intensity per target |
+| C04 | Identifier content | A5–A7, B1, C3–C5, C7 · Both, Icon, None and span rules |
+| C05 | Horizontal position | B2–B7, C1–C3, G7 · Together and Apart have separate values |
+| C06 | Vertical position | C1–C3, C6, G7 · Preserve the other axis |
+| R01 | Export success | X1 · Ordered tiles, final row, Back home |
+| R02 | Good Lock launch | X1 · Prevent duplicate opens and preserve Result on return |
+| O01 | Release announcement | L2 · Show once after the separate first-upgrade decision |
+| O02 | Mode help | T4 · Return to the selected target |
+| O03 | Outer area help | S5 · Compare a correct crop and clipped edges |
+| O04 | Grid help | Q7 · Count across and down |
+| O05 | Alignment help | R4 · Preserve the active panel |
+| O06 | Review help | R7 · Return to unchanged review |
+| O07 | Image placement help | A8 · Preserve the current transform |
+| O08 | Enlarged tutorial example | No separate frame. Preserve readable detail, dismissal and return to Help |
+| O09 | Area preview | S7 · Peek from either selection family |
+| O10 | Custom icon dialog | Q5 · Preset and generic tabs in a sheet |
+| O11 | Leave calibration | R8 · Stay preserves the draft. Leave calibration preserves the prior save |
+| O12 | Identifier appearance | D1–D7c, E1–E2, E4–E5b, E7, G1–G6 · Quick and Parts share a draft |
+| O13 | Overall preview | E6 · Return to the same sample, tab and draft |
+| O14 | Good Lock unavailable | X2 · Close, Galaxy Store or manual Gallery instructions |
+| O15 | Play update dialogs | L3–L6 · Offer, progress, failure and completion fallback |
+
+## Additional states
+
+The [screenshot runbook](screenshot-reference.md) also uses scenario groups without numbered IDs. Include these in the 2.0 review.
+
+| Group | What to exercise |
+| --- | --- |
+| loading | Import and re-import, working image, preview proxy, replacement, F5 export and handoff |
+| error | S3, Q3–Q4, R3, R6, E2, E4, F4, F6–F7 and X2, plus picker restart, access denial and stale work |
+| panel | Low, Balanced and Strong snap thresholds for move and resize |
+| disabled | Pending panel gesture, duplicate submit, invalid advance and busy actions |
+| keyboard | Q2 search and E1–E2 HEX, including dismissal order |
+
+The planned [upgrade warning](adr/0001-qpbc-2-reset.md) has no frozen frame. Exercise both choices, interruption and clean install separately. F5–F7 add explicit progress and distinguish capture failure from potentially partial Gallery writes. D7b and D7c exercise two different Undo operations.
+
+The 1.7.5 runner covers English and Traditional Chinese. Its host checks do not prove Spanish, theme switching, real device layout or QuickStar output. Extend the harness to cover Spanish, both schemes and three fresh/saved target journeys as part of 2.0 implementation.

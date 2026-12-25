@@ -5,14 +5,36 @@ a Quick Panel layout or reuse a saved calibration, then adjust one image locally
 The app exports ordered PNGs that form a continuous background across the selected
 Controls and Buttons. Release metadata lives in `app.json`.
 
+## QPBC 2.0.0 work
+
+- Use [the plan and issue index](.scratch/qpbc-2-0-0/README.md) and
+  [2.0.0 specification](.scratch/qpbc-2-0-0/spec.md). These decisions
+  take precedence over older 1.x workflow and design notes for this upgrade.
+- Use `ui/revamp` as the integration branch. For each ticket, check its
+  GitHub blockers and create a separate `ticket/NN-slug` branch from the
+  current integrated `ui/revamp`. Target `ui/revamp` for integration.
+  Keep unrelated work intact. Leave production and release branches alone.
+- Implement and verify the ticket's acceptance criteria. Record the result
+  and close the corresponding GitHub issue as completed only after both
+  are done. Keep blocked or unverified issues open and tell the user which
+  action or manual test is needed. Keep private device details out of GitHub.
+- The user's paired Samsung phone is authorized for QPBC development and
+  testing. Use the isolated QPBC Dev package, project fixtures and an
+  explicitly selected ADB device. Preserve personal data, other apps,
+  production installs and existing connections. See [device setup](docs/agent-device.md).
+- Test both system themes, regular text size, responsive widths, keyboards
+  and all three languages. Dedicated accessibility work and checks such as
+  TalkBack and large text are outside this upgrade's scope.
+
 ## Non-negotiable behavior
 
 - Preserve all three independent targets: Controls only (default preselection),
   Buttons only and Controls + Buttons (unified naming; requires at least one
-  Control and one Button). Legacy Default mode is deprecated in the UI revamp;
-  keep storage parsers and migrate returning users safely.
-- Preserve local data across updates. Keep storage keys and compatibility
-  parsers; warn the user before any newly necessary reset.
+  Control and one Button). Retire legacy Default in 2.0. Use six consecutive
+  steps for a single family and seven for Controls + Buttons.
+- Preserve data on ordinary updates. Only the first 1.x to 2.x upgrade may
+  [reset legacy QPBC MMKV after Continue](docs/adr/0001-qpbc-2-reset.md).
+  Exit or Back preserves the old data. Never erase 2.x data or Gallery files.
 - Keep English, Traditional Chinese and Spanish copy synchronized.
 - All Advanced grids are required; retain bounds, overlap validation, snapping,
   haptics and atomic gesture commits before phase advance.
@@ -24,7 +46,8 @@ Controls and Buttons. Release metadata lives in `app.json`.
 
 ## Stack and code style
 
-- Expo 57, TypeScript, Zustand, Uniwind (Tailwind v4), currently AniUI.
+- Establish the SDK 57 baseline before moving to stable Expo SDK 58 in
+  ticket 02. Keep TypeScript, Zustand and Uniwind (Tailwind v4).
 - Use interfaces for props/state; avoid any.
 - Keep code concise, typed and organized by feature. Extract business logic
   into hooks and keep component files under 150 lines when making changes.
@@ -32,8 +55,9 @@ Controls and Buttons. Release metadata lives in `app.json`.
   hyphenated directories.
 - React Compiler handles memoization. Do not add useMemo, useCallback or
   React.memo outside src/components/ani-ui.
-- Use expo-image for raster images. Reuse current AniUI primitives for routine
-  maintenance; the explicitly requested UI-library revamp may replace them.
+- Use expo-image for raster images. For 2.0, build shared components with
+  Expo UI first. Keep specialized gesture and artwork rendering where needed.
+  Avoid new AniUI callers and retire AniUI after replacing existing ones.
 - Use consistent padding and responsive layouts aligned with each theme’s Foundation and Components pages
   (and legacy responsive bounds in docs/styling.md until migrated).
 
@@ -48,15 +72,17 @@ plans, handoffs and `docs/backlog` proposals are outside approved scope.
 - Check [product behavior](docs/product-behavior.md) for user flows and
   [architecture](docs/architecture.md) for geometry, image composition and persistence.
 - For UI revamp design, implementation or review, follow the [OpenPencil MCP workflow](docs/ui-revamp-workflow.md)
-  and [locked UX decisions](design/ui-revamp-progress.md). Design on `Dark theme` and
-  `Light theme`. Keep the legacy gallery read-only. Verify responsive layouts and all three languages.
+  and [locked UX decisions](design/ui-revamp-progress.md). The entire
+  OpenPencil file is frozen at `aa150e0`. Inspect both themes, their libraries
+  and the legacy gallery read-only.
 - Whenever a screen, overlay, flow, or component is added, renamed, removed, or
   changed in `qpbc-ui-revamp.fig` or app code, update every Markdown file that
   references it in the same task (such as `design/ui-revamp-progress.md`,
   `docs/product-behavior.md`, `docs/task-map.md`, `docs/ui-revamp-workflow.md`,
   `docs/styling.md`, `PRODUCT.md`, and `GLOSSARY.md`) and verify all links resolve.
 - For Expo API, dependency, native configuration or version-sensitive changes, consult
-  [Expo SDK 57](https://docs.expo.dev/versions/v57.0.0/) via a documentation tool or HTTP client.
+  [SDK 57](https://docs.expo.dev/versions/v57.0.0/) for the baseline and
+  [SDK 58](https://docs.expo.dev/versions/v58.0.0/) for the upgrade via a documentation tool or HTTP client.
   Do not use a web browser for this project. Subagents may use GPT-6 Luna High or below only.
 - For device automation, follow [agent-device](docs/agent-device.md) and preserve privacy,
   session isolation and CLI version safeguards. For captures, use the [screenshot runbook](docs/screenshot-reference.md).

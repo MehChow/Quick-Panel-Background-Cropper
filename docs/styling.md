@@ -190,7 +190,7 @@ and the 2×2 Button, including the side cards and Help backdrop. In both themes 
 under `"Choose your target"` for the flexible-layout reminder, show only the
 target name and calibration status cue (`8 px` `SpaceSmall` gap) below the
 carousel, keep the carousel shadow aligned beneath the center card, and move
-per-target breakdowns into the redesigned `Compare targets` Help sheet (T4,
+per-target breakdowns into the `Which target should I choose?` Help sheet (T4,
 with 1-line row summaries, a `"Recommended"` badge, a quiet separate-layout
 note, `48 dp` bottom clearance, and a dimmed backdrop aligned to T1).
 

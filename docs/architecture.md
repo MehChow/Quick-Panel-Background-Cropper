@@ -150,6 +150,11 @@ finalization; toggles and confirmed appearance changes persist immediately.
 
 ## Persistence contract
 
+The following describes the released 1.x app. The only planned reset is
+the [consent-gated first upgrade to 2.x](adr/0001-qpbc-2-reset.md). It also
+supersedes initialization from the released shared opacity above. Test saved
+appearance examples with settings created by 2.x.
+
 MMKV instance ID is `quick-panel`. Keep existing keys and parsers stable:
 
 | Key suffix (prefix `quick-panel.`) | Purpose |

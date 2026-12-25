@@ -4,6 +4,11 @@ Simple Git, Play testing, versioning guide.
 
 ## Branches
 
+For the 2.0.0 upgrade, use the [ticket workflow](../AGENTS.md#qpbc-200-work)
+on `ui/revamp` in place of the usual feature branches from `dev`. Each
+ticket gets its own branch. This does not change the repository default,
+production branch, release approvals or Play upload rules.
+
 - `main`: production source. Production-ready only.
 - `dev`: accepted work for next version. Keep tests green.
 - `feature/<name>`: new work from `dev`. Merge back into `dev`.
@@ -276,6 +281,13 @@ established root cause or verified fix. Local evidence, when available, is in
 `.expo/diagnostics/play-update-50-51/` (Git-ignored).
 
 At the deferred retest:
+
+For the 2.0.0 retest, replace step 2 below with the
+[first-upgrade decision](adr/0001-qpbc-2-reset.md). Check download, install
+and restart, Exit without changes, then Continue and one What's new
+announcement. Verify that Update complete is suppressed and neither notice
+repeats. Check the completion-only fallback separately. Preserve new layouts
+on a subsequent 2.x update.
 
 1. Use the procedure below with an installed baseline and a higher Internal
    candidate containing the revamped UI and actual localized release announcement.

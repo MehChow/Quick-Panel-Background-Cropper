@@ -39,13 +39,19 @@ uses the same crop for panel alignment and [R5](design/ui-revamp-progress.md#lay
 retains it for review. The green boundary marks the outermost snap positions. For a close fit, see
 [Get the best crop](design/ui-revamp-progress.md#outer-area-tutorial).
 
-**Default**: The customization path that derives Control geometry from a preset
-and one calibrated outer area.
+**Default**: The legacy 1.x path that derives Control geometry from a preset
+and one calibrated outer area. It is retired in 2.0.
 
-**Advanced target**: The chosen panel families for individual calibration:
-Controls only, Buttons only or Controls + Buttons.
+**Target**: The panel families chosen for calibration and export. The three
+targets are Controls only, Buttons only and Controls + Buttons. In 1.x the
+same choice is called **Advanced target**.
+
+**Saved layout**: A confirmed calibration for one target. **Needs setup**
+means the target has no saved layout.
+
 The [shared calibration header](design/ui-revamp-progress.md#calibration-target)
-repeats the selected target name beside the Back arrow in all seven steps.
+repeats the selected target name beside the Back arrow. In 2.0, each
+single-family target has six steps and Controls + Buttons has seven.
 
 **Combined**: The Advanced Controls + Buttons target.
 _Avoid_: Combined mode.
@@ -96,7 +102,8 @@ the icon and label as a pair. **Apart** places them at opposite ends of a
 wide Button. **Side padding** sets equal space at both edges within safe limits.
 The glyph, circle and label scale with one grid cell in either arrangement.
 
-**App theme** refers to the colors of the app interface. The
+**App theme** refers to the interface colors selected automatically from the
+device's light or dark appearance in 2.0. The
 [Caramel cream palette](design/ui-revamp-progress.md#light-theme) keeps these
 separate from the Light and Dark identifier colors in Appearance.
 The two identifier presets use shadow-free labels in both galleries.

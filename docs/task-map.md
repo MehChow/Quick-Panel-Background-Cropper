@@ -7,7 +7,9 @@ representative tests. Feature paths below are relative to
 Use the [screen index](../design/ui-revamp-progress.md) for Dark theme and
 Light theme. Each has 89 screens and its own Foundation and Components pages.
 See [calibration navigation](../design/ui-revamp-progress.md#calibration-navigation)
-for the Back header in all seven steps.
+for the Back header in all seven illustrated steps. Single-family targets
+use six steps. See the [2.0 frame register](../.scratch/qpbc-2-0-0/coverage.md)
+for the implementing ticket and both OpenPencil nodes for each scenario.
 Both variants in each component library use the [Target property](../design/ui-revamp-progress.md#calibration-target)
 of `Navigation / Calibration header`. Match the selected card in T1–T3.
 See [shared layout](styling.md#shared-layout) for the screenshot, centered text,

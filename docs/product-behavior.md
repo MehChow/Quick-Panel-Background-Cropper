@@ -12,6 +12,10 @@ switcher. User-facing changes must stay synchronized across all three locales.
 
 ## Workflow
 
+The four paths below describe 1.7.5. The [2.0.0 specification](../.scratch/qpbc-2-0-0/spec.md)
+retires Default and adds a [one-time upgrade choice](adr/0001-qpbc-2-reset.md).
+The 2.0 interface follows device appearance independently of identifier colors.
+
 Landing -> mode selection -> calibration when needed -> background selection
 -> image adjustment -> export result. Saved calibration lets later sessions
 skip calibration. Recalibration remains available. Successful exports remember
@@ -47,8 +51,8 @@ Android Back dismisses the preview and preserves the current selections.
 
 On import, the screenshot stays at full brightness on the left. While loading, the
 status message replaces the instruction on the right and a spinner replaces
-the disabled Choose screenshot label. If import fails, the right column explains
-the error and suggests another screenshot from Gallery. Choose screenshot
+the disabled **Choose from album** label in S2. If import fails, the right column explains
+the error and suggests another screenshot from Gallery. **Choose from album**
 becomes available again.
 
 The [S5 tutorial](../design/ui-revamp-progress.md#outer-area-tutorial)
@@ -199,12 +203,13 @@ circles stay clear of the edges. In both themes, T1–T4 show the sunset on the 
 included in each target. Users calibrate against their actual screenshot.
 In each gallery’s `2. Choose target` (T1–T3), the header subtitle clarifies that the
 cards show panel types rather than fixed layouts (`"Cards show panels — any layout works."`)
-while moving per-target panel descriptions into the `Compare targets` Help sheet (T4)
+while moving per-target panel descriptions into the `Which target should I choose?` Help sheet (T4)
 to keep the main carousel concise and avoid duplicate copy.
 
-Layout, visual tokens, and UI primitives can be redesigned. Preserve the four
-paths, validation, accessibility, localization, persistence, image composition,
-and export contracts above. Legacy UI captures remain in
+In 2.0, **Continue** opens setup or Choose background for the selected target.
+Use six consecutive steps for Controls only and Buttons only, and seven for
+Controls + Buttons. Preserve validation, accessibility, localization, image
+composition and export contracts. Legacy UI captures remain in
 [qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig)
 (`Legacy UI · Screenshots & flows`); current styling is documented separately.
 The deferred My Icons proposal adds features and is not part of a

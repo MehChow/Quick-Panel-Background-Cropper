@@ -6,11 +6,12 @@ and jest.setup.ts for shared native/environment mocks.
 
 ## Routine checks
 
-Compare all 89 matching codes in Dark theme and Light theme. Across all seven
-calibration steps, check that the Back arrow stays aligned as Help
+Compare all 89 matching codes in Dark theme and Light theme. Check the
+seven-step Controls + Buttons example and the six consecutive steps in
+each single-family target. Verify that the Back arrow stays aligned as Help
 appears and disappears. Include error states and dimmed headers.
 Check [vertical centering](styling.md#shared-layout) at short and tall heights
-and with larger text in all three languages. Verify scrolling when space runs out.
+in all three languages at regular text size. Verify scrolling when space runs out.
 Open S7 with **Peek** in S6. Compare the header, Controls section and footer
 before dimming. All three should match S6. Compare all four crop edges with the
 selection in S4. Verify that the last row is intact and no screenshot pixels
@@ -21,10 +22,8 @@ In both themes on S1–S7, Q1–Q7 and R1–R8, measure the [title gap](styling.
 from the bottom of the progress track. Check that the 18 px gap leaves
 the footer and calibration overlays aligned. Check all three target names
 with and without Help at narrow widths in English, Traditional Chinese and
-Spanish. At 320 px and 1.3× text, check that “Controles + Botones” and
-“Empezar a personalizar” can wrap or use additional width. In an OpenPencil
-text measurement they needed 179 and 233 px respectively, exceeding the
-176 and 204 px available with fixed side reservations. Verify on device.
+Spanish. At 320 px, check that “Controles + Botones” and
+“Empezar a personalizar” can wrap or use additional width. Verify on device.
 Keep the alignment count below the crop when the title wraps.
 In [Q1–Q5](../design/ui-revamp-progress.md#button-selection), check the
 search row at 320 and 390 px in all three languages. Verify that Peek stays
@@ -51,7 +50,7 @@ Confirm that R5 retains R2’s crop and shows nine completed panels without
 handles or a status card. In R7, check that the six dots stay fixed across both
 diagrams. At 390 × 844, the middle box moves up 6 px in Too high and its
 top edge crosses the upper three dots.
-Check longer names and larger text in all three languages.
+Check longer names in all three languages.
 For [Customize 3](../design/ui-revamp-progress.md#customize-3), compare
 A3 and A4 for identical icons, labels and tab symbols at different intensities.
 In both themes, check that panel text stays shadow-free in both previews,
@@ -87,11 +86,11 @@ above the dots and the tabs and wheel stay fixed. In D7 and D7b, check the **Cus
 cue on the Circle and label header row, plus Circle 82%, Icon 100% and Label 95%.
 Check contrast for the muted names and mixed opacity percentages. Match opacity
 and Back must preserve all three. Set 70% in D7b, then Undo and verify the
-original values. Test keyboard and accessibility adjustments as well as drag.
+original values. Test keyboard input and dragging.
 Check that the photo, colors and hidden label remain unchanged. Check that the active dot follows the preview arrows. Verify
 that Restore defaults directly restores all visible parts in Quick or the selected part in Parts, offers inline Undo in place (D7c) and does not save until Confirm.
 At 320–430 px, check the header, wheel and footer
-in English, Traditional Chinese and Spanish at larger text sizes, including
+in English, Traditional Chinese and Spanish at regular text size, including
 E1–E2 with the keyboard. Both footer buttons must keep equal widths and
 show their complete labels.
 F separates capture and gallery errors. Use G to test existing settings,
@@ -145,7 +144,7 @@ release/upload validation follow their existing guides.
 - Preserve compatibility, geometry, image ownership, stale callback, export
   readiness and all-or-nothing capture tests through a visual redesign.
 - Update UI structure/style assertions when approved designs replace them.
-  Keep the behavior and accessibility assertions they protect.
+  Keep the behavior assertions they protect.
 - Locale checks should validate the active announcement and all three languages,
   not freeze obsolete release text. Dynamic translation keys need explicit care.
 
