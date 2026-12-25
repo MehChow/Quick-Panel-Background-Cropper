@@ -6,6 +6,9 @@ describe("startup language resolution", () => {
     ["zh", "zh"],
     ["en", "en"],
     ["fr", "en"],
+    ["ja", "en"],
+    ["ko", "en"],
+    ["de", "en"],
     [undefined, "en"],
     [null, "en"],
   ])("resolves %p to %s", (languageCode, expected) => {

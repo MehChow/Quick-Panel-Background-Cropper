@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppGradientBackground } from "@/features/quick-panel/shared/AppGradientBackground";
+import { ThemeProvider } from "@/theme";
 import { PlayUpdateDialog } from "@/features/quick-panel/home/play-update/PlayUpdateDialog";
 import { PlayUpdateSuccessDialog } from "@/features/quick-panel/home/play-update/PlayUpdateSuccessDialog";
 import { ReleaseAnnouncementDialog } from "@/features/quick-panel/release/ReleaseAnnouncementDialog";
@@ -28,13 +29,15 @@ export default function Layout() {
   useReport(pathname);
   return <GestureHandlerRootView style={{flex:1}}>
     <SafeAreaProvider>
-      <BottomSheetModalProvider>
-        <View style={{flex:1}} testID={"scene-" + request().scene.id}>
-          <AppGradientBackground/>
-          <Stack screenOptions={{animation:"none", contentStyle:{backgroundColor:"transparent"},headerShown:false}}/>
-        </View>
-        <Overlay/>
-      </BottomSheetModalProvider>
+      <ThemeProvider>
+        <BottomSheetModalProvider>
+          <View style={{flex:1}} testID={"scene-" + request().scene.id}>
+            <AppGradientBackground/>
+            <Stack screenOptions={{animation:"none", contentStyle:{backgroundColor:"transparent"},headerShown:false}}/>
+          </View>
+          <Overlay/>
+        </BottomSheetModalProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   </GestureHandlerRootView>;
 }

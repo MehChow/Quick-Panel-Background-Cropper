@@ -13,6 +13,7 @@ const owners = {
   "/result": "result/ResultScreen",
   "/update-dialog-preview": "home/play-update/PlayUpdatePreviewScreen",
 };
+const devOnlyRoutes = ["/theme-reference"];
 const combined = "calibration/advanced/combined/CombinedCalibrationScreen";
 const surfaces = {
   ReleaseAnnouncementDialog: "O01",
@@ -86,7 +87,7 @@ function audit() {
   ];
   const unmapped = [
     ...screens.filter((file) => ![...Object.values(owners), combined].includes(file)),
-    ...routes.filter((r) => !owners[r]),
+    ...routes.filter((r) => !owners[r] && !devOnlyRoutes.includes(r)),
     ...overlays.filter((o) => !surfaces[o] && !embedded.includes(o)),
   ];
   if (unmapped.length) throw new Error("Audit new screens before capture: " + unmapped.join(", "));
@@ -134,6 +135,7 @@ function audit() {
       "Good Lock and Store apps",
       "Production-only build label",
       "Native startup splash",
+      "Dev-only /theme-reference foundation probe",
     ],
     scenes: inventory,
   };

@@ -3,6 +3,9 @@
 ## Code map
 
 - `src/app`: Expo Router entry points and shared providers.
+- `src/theme`: typed 2.0 foundation tokens (Dark charcoal/plum and Light Caramel cream),
+  system-appearance provider (`ThemeProvider`, `useSystemColorScheme`), `NativeSurfaceHost`
+  wrapper for `@expo/ui`, and the development-only `theme-reference` inspector.
 - `src/features/quick-panel/model`: panel definitions, geometry, icons, identifier
   metrics, color normalization and customization setting types/defaults.
 - `calibration/default`, `calibration/advanced`, `calibration/advanced/combined`:
@@ -26,6 +29,7 @@ Use the [task map](task-map.md) to locate owners/tests and the
 
 ESLint enforces resolved import boundaries for relative and alias imports:
 the model stays independent of feature controllers/state and app/UI modules;
+`src/theme` stays independent of Quick Panel features, AniUI and app routes;
 AniUI stays independent of Quick Panel. Consumers use `store/storage.ts` rather
 than persistence internals. The export lifecycle receives state/navigation
 integration through callbacks in its wrapper. These boundaries are checked by

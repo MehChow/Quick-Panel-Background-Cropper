@@ -19,7 +19,12 @@ const feature = "src/features/quick-panel";
 const model = `${feature}/model/types.ts`;
 const lifecycle = `${feature}/customize/hooks/useSequentialExportLifecycle.ts`;
 const primitive = "src/components/ani-ui/button.tsx";
+const themeTokens = "src/theme/tokens.ts";
 const cases: BoundaryCase[] = [
+  { file: themeTokens, dependency: "../features/quick-panel/store/quick-panel-store", forbidden: true },
+  { file: themeTokens, dependency: "@/features/quick-panel/model/types", forbidden: true },
+  { file: themeTokens, dependency: "../components/ani-ui/button", forbidden: true },
+  { file: `${feature}/shared/AppGradientBackground.tsx`, dependency: "@/theme", forbidden: false },
   { file: model, dependency: "../store/quick-panel-store", forbidden: true },
   { file: model, dependency: "@/features/quick-panel/store/storage", forbidden: true },
   { file: model, dependency: "../customize/components/ExportSurface", forbidden: true },
@@ -76,6 +81,9 @@ fixtures.push({ file: model, dependency: "../store/storage", forbidden: true,
 fixtures.push({ file: lifecycle, dependency: "zustand", forbidden: true,
   name: "rejects lifecycle type imports from Zustand",
   source: "export type { StoreApi } from 'zustand';" });
+fixtures.push({ file: themeTokens, dependency: "../app/_layout", forbidden: true,
+  name: "rejects default import from app routes in theme",
+  source: "import RootLayout from '../app/_layout'; export const layout = RootLayout;" });
 
 let results: LintMessage[][];
 beforeAll(() => {

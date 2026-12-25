@@ -59,6 +59,6 @@ The [screenshot runbook](screenshot-reference.md) also uses scenario groups with
 | disabled | Pending panel gesture, duplicate submit, invalid advance and busy actions |
 | keyboard | Q2 search and E1–E2 HEX, including dismissal order |
 
-The planned [upgrade warning](adr/0001-qpbc-2-reset.md) has no frozen frame. Exercise both choices, interruption and clean install separately. F5–F7 add explicit progress and distinguish capture failure from potentially partial Gallery writes. D7b and D7c exercise two different Undo operations.
+The planned [upgrade warning](adr/0001-qpbc-2-reset.md) has no frozen frame. Exercise both choices, interruption and clean install separately. F5–F7 add explicit progress and distinguish capture failure from potentially partial Gallery writes. D7b and D7c exercise two different Undo operations. Development builds also expose `/theme-reference` (`src/app/theme-reference.tsx`, excluded from production via `__DEV__`) to inspect foundation tokens, Inter weights, Traditional Chinese fallback, Expo UI Host surfaces, and real Android navigation insets across both system schemes.
 
 The 1.7.5 runner covers English and Traditional Chinese. Its host checks do not prove Spanish, theme switching, real device layout or QuickStar output. Extend the harness to cover Spanish, both schemes and three fresh/saved target journeys as part of 2.0 implementation.

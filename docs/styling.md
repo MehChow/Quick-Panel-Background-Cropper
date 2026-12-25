@@ -26,6 +26,32 @@ pairs a warm `#FFFCF5` to `#FBEEDC` canvas with `#352219` text, `#733A1A`
 primary actions and `#F9E3C8` selected rows. Its colors apply to the app UI.
 The photo and identifier settings still determine the exported artwork.
 
+## 2.0 Foundation tokens and system appearance (`src/theme`)
+
+- `src/theme/tokens.ts` and `global.css` map both frozen Foundation boards
+  (`QPBC Revamp` Dark charcoal/plum `#14141A` → `#251A31` and `QPBC · Caramel cream`
+  Light `#FFFCF5` → `#FBEEDC`) into one typed semantic contract covering colors,
+  states, spacing, radii, touch metrics (`48 dp` target, `8 dp` gap, `48`/`56` actions,
+  `430`/`460`/`520` max widths), typography (`Inter` weights `400`/`500`/`600`/`700`
+  linked natively via `expo-font` with automatic system CJK fallback), target
+  illustration tokens, calibration UI vs bright screenshot-overlay tokens, and
+  scheme-invariant artwork constants (`#FFFFFF`, `#666666`).
+- `actionSecondary` / `actionSecondaryBorder` remain separate semantic keys from
+  `configurationRow` / `configurationBorder`. Light's extra `Quick Panel / Track`
+  (`#8F4214`) and `Quick Panel / IdleStroke` (`#EBDDCB`) roles resolve explicitly in
+  Dark to `CanvasEnd` (`#251A31`) and `Border` (`#342C44`) to match the frozen
+  Dark `Quick Panel card` master and `Quick Panel targets` modes.
+- `ThemeProvider` follows the device system appearance at cold launch, runtime
+  updates, and foreground resume with a deterministic `"light"` fallback when
+  unset (`null`, `undefined`, or `"unspecified"`), synchronizing the vertical
+  `AppGradientBackground`, root `expo-system-ui` background, `expo-splash-screen`
+  light/dark backgrounds, `expo-status-bar`, `expo-navigation-bar`, and Expo UI
+  `NativeSurfaceHost` surfaces without storing any theme override or switcher.
+- Development builds include `/theme-reference` (`src/app/theme-reference.tsx`)
+  to inspect all foundation tokens, Inter weights, measured Traditional Chinese
+  fallback, `@expo/ui` Host surfaces, and real Android navigation insets in
+  either system scheme.
+
 These sources govern visual migration; [product behavior](product-behavior.md)
 and [architecture](architecture.md) remain the behavioral contracts (noting
 that legacy Default mode is being deprecated in favor of Controls only, Buttons

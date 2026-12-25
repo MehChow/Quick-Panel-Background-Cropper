@@ -23,6 +23,11 @@ const zones = [
     message: "AniUI primitives must stay independent of Quick Panel.",
   },
   {
+    target: "./src/theme",
+    from: [quickPanel, "./src/components/ani-ui", "./src/app"],
+    message: "Theme foundations must stay independent of features, AniUI and app routes.",
+  },
+  {
     target: lifecycle,
     from: [`${quickPanel}/store`, `${quickPanel}/customize/hooks/useSequentialExport.ts`],
     message: "Export lifecycle dependencies must be supplied through its interface.",
