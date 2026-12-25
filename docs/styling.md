@@ -50,7 +50,18 @@ The photo and identifier settings still determine the exported artwork.
 - Development builds include `/theme-reference` (`src/app/theme-reference.tsx`)
   to inspect all foundation tokens, Inter weights, measured Traditional Chinese
   fallback, `@expo/ui` Host surfaces, and real Android navigation insets in
-  either system scheme.
+  either system scheme, and `/expo-ui-probe` (`src/app/expo-ui-probe.tsx`,
+  `src/dev/expo-ui-probe/*`) to validate universal `@expo/ui`, Jetpack Compose
+  escape hatches, sheets/dialogs, and React Native gesture/capture boundaries
+  on Android across both themes, `320`/`390` logical widths, Gesture and
+  three-button navigation, and all three locales. See
+  [Ticket 04 findings](../.scratch/qpbc-2-0-0/expo-ui-probe-findings.md) for
+  the proven adoption choices (Jetpack Compose `Button`, `Switch`,
+  `ModalBottomSheet`, and `BasicAlertDialog` behind typed QPBC interfaces;
+  universal `TextInput` inside a centered `weight(1)` row and `List.ForEach`
+  for native lists; React Native fallbacks for custom sliders, Lucide-heavy
+  icon/catalog grids with scroll fades, Appearance `D1`–`E7` IME-pinned sheet,
+  and all gesture/export capture surfaces).
 
 These sources govern visual migration; [product behavior](product-behavior.md)
 and [architecture](architecture.md) remain the behavioral contracts (noting

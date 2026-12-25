@@ -13,7 +13,7 @@ const owners = {
   "/result": "result/ResultScreen",
   "/update-dialog-preview": "home/play-update/PlayUpdatePreviewScreen",
 };
-const devOnlyRoutes = ["/theme-reference"];
+const devOnlyRoutes = ["/theme-reference", "/expo-ui-probe"];
 const combined = "calibration/advanced/combined/CombinedCalibrationScreen";
 const surfaces = {
   ReleaseAnnouncementDialog: "O01",
@@ -136,6 +136,7 @@ function audit() {
       "Production-only build label",
       "Native startup splash",
       "Dev-only /theme-reference foundation probe",
+      "Dev-only /expo-ui-probe Android interaction probe",
     ],
     scenes: inventory,
   };

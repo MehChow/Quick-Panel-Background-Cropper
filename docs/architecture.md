@@ -6,6 +6,10 @@
 - `src/theme`: typed 2.0 foundation tokens (Dark charcoal/plum and Light Caramel cream),
   system-appearance provider (`ThemeProvider`, `useSystemColorScheme`), `NativeSurfaceHost`
   wrapper for `@expo/ui`, and the development-only `theme-reference` inspector.
+- `src/dev/expo-ui-probe`: development-only (`__DEV__`-guarded via `/expo-ui-probe`)
+  Android interaction fixture probing universal `@expo/ui` controls, Jetpack Compose
+  escape hatches (`ModalBottomSheet`, `BasicAlertDialog`, `Button`, `Switch`, `Slider`),
+  and React Native gesture/capture boundaries outside `NativeSurfaceHost`.
 - `src/features/quick-panel/model`: panel definitions, geometry, icons, identifier
   metrics, color normalization and customization setting types/defaults.
 - `calibration/default`, `calibration/advanced`, `calibration/advanced/combined`:
