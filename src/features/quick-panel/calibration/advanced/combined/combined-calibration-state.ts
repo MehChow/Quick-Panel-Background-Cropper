@@ -7,6 +7,8 @@ import {
 } from "../advanced-geometry";
 import { advancedPanelPhases } from "../advanced-steps";
 import { getButtonPanelRects } from "../buttons-geometry";
+import { getButtonIconName } from "../../../model/button-labels";
+import { controlPanelIcons } from "../../../model/control-icons";
 import { getButtonLabel, getPanelLabel } from "../../../model/i18n";
 import type {
   AdvancedCombinedCalibration,
@@ -144,11 +146,13 @@ export function getCombinedPanelItems(
       id,
       label: getPanelLabel(id),
       family: "control" as const,
+      iconName: controlPanelIcons[id],
     }));
   const buttons: EditablePanelItem[] = draft.buttons.map((button) => ({
     id: button.id,
     label: getButtonLabel(button.label),
     family: "button" as const,
+    iconName: getButtonIconName(button.label, button.customIconId),
   }));
   return [...controls, ...buttons];
 }

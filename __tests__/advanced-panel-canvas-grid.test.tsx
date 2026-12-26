@@ -61,10 +61,10 @@ describe("AdvancedPanelCanvas snapping grid", () => {
     );
   });
 
-  it("hides the overlay only during confirmation", async () => {
+  it("keeps the snapping grid overlay visible during confirmation", async () => {
     await render(<AdvancedPanelCanvas {...props} phase="confirm" />);
 
-    expect(mockAdvancedSnapGridOverlay).not.toHaveBeenCalled();
+    expect(mockAdvancedSnapGridOverlay).toHaveBeenCalledTimes(1);
   });
 
   it("forwards only the committed panel identity and local rectangle", async () => {

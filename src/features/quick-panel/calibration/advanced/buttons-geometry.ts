@@ -71,6 +71,7 @@ export function getButtonPanelItems(buttons: ButtonCalibrationItem[]): EditableP
     id: button.id,
     label: getButtonLabel(button.label),
     family: "button",
+    iconName: getButtonIconName(button.label, button.customIconId),
   }));
 }
 

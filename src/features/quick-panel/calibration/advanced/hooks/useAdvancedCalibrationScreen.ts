@@ -9,10 +9,13 @@ import {
 import { getButtonPanelItems, getButtonPanelRects } from "../buttons-geometry";
 import {
   advancedPanelPhases,
+  getVisiblePanelIds,
   phaseOrder,
   isPanelPhase,
   type AdvancedCalibrationPhase,
 } from "../advanced-steps";
+import { getActivePanelIssue, getReviewLayoutIssue } from "../panel-validation";
+import { controlPanelIcons } from "../../../model/control-icons";
 import type {
   AdvancedCalibrationDraft,
   AdvancedSnapGrid,
@@ -76,32 +79,19 @@ export function useAdvancedCalibrationScreen() {
     },
   });
 
-  const saveCalibration = () => {
-    const draftForSave = currentDraft;
-    if (selectedAdvancedTarget !== "buttons" && advancedDraft?.screenshot && advancedDraft.outerRect) {
-      setLeavingDraft(advancedDraft);
-      setLeavingPhase(phase);
-    }
-    if (
-      draftForSave?.screenshot &&
-      draftForSave.outerRect &&
-      acceptAdvancedCalibration(grid)
-    ) {
-      router.dismissTo("/customize");
-    }
-  };
-
   const displayedDraft = selectedAdvancedTarget === "buttons" ? advancedButtonsDraft : advancedDraft ?? leavingDraft;
   const displayedPhase = selectedAdvancedTarget === "buttons" || advancedDraft ? phase : leavingPhase ?? phase;
-  const enabledPanels = selectedAdvancedTarget === "buttons"
+  const enabledControls = advancedPanelPhases.filter((id) => advancedDraft?.enabledPanels.includes(id));
+  const enabledPanels: PanelId[] = selectedAdvancedTarget === "buttons"
     ? advancedButtonsDraft?.buttons.map((button) => button.id) ?? []
-    : advancedPanelPhases.filter((id) => advancedDraft?.enabledPanels.includes(id));
+    : enabledControls;
   const panelItems: EditablePanelItem[] = selectedAdvancedTarget === "buttons"
     ? getButtonPanelItems(advancedButtonsDraft?.buttons ?? [])
-    : enabledPanels.map((id) => ({
+    : enabledControls.map((id) => ({
         id,
         label: getPanelLabel(id),
         family: "control",
+        iconName: controlPanelIcons[id],
       }));
   const panels: PanelRects | null = selectedAdvancedTarget === "buttons"
     ? getButtonPanelRects(advancedButtonsDraft?.buttons ?? [])
@@ -113,6 +103,27 @@ export function useAdvancedCalibrationScreen() {
   const activePanelId: PanelId | null = isPanelPhase(displayedPhase)
     ? displayedPhase
     : null;
+  const visiblePanelIds = getVisiblePanelIds(displayedPhase, enabledPanels);
+  const activePanelIssue = activePanelId && panels && displayedDraft?.outerRect
+    ? getActivePanelIssue(activePanelId, visiblePanelIds, panels, displayedDraft.outerRect, panelItems)
+    : null;
+  const reviewIssue = displayedPhase === "confirm" && panels && displayedDraft?.outerRect
+    ? getReviewLayoutIssue(panelItems, panels, displayedDraft.outerRect)
+    : null;
+
+  const saveCalibration = () => {
+    const draftForSave = currentDraft;
+    if (reviewIssue || !draftForSave?.screenshot || !draftForSave.outerRect) {
+      return;
+    }
+    if (acceptAdvancedCalibration(grid)) {
+      if (selectedAdvancedTarget !== "buttons" && advancedDraft?.screenshot && advancedDraft.outerRect) {
+        setLeavingDraft(advancedDraft);
+        setLeavingPhase(phase);
+      }
+      router.dismissTo("/customize");
+    }
+  };
 
   const commitPanel = (id: PanelId, rect: PanelRect) => {
     if (
@@ -141,7 +152,7 @@ export function useAdvancedCalibrationScreen() {
   };
 
   const goForward = () => {
-    if (activePanelId && isPanelGesturePending) {
+    if (activePanelId && (isPanelGesturePending || activePanelIssue)) {
       return;
     }
     if (displayedPhase === "outer" && !setup.confirmCrop()) return;
@@ -153,7 +164,16 @@ export function useAdvancedCalibrationScreen() {
     if (!nextPhase) {
       return;
     }
+    setError(null);
     setPhase(nextPhase);
+  };
+
+  const focusPanel = (panelId: PanelId) => {
+    if (!enabledPanels.includes(panelId)) {
+      return;
+    }
+    setError(null);
+    setPhase(panelId);
   };
 
   const updateEnabledPanels = (nextPanels: ControlPanelId[]) => {
@@ -174,14 +194,17 @@ export function useAdvancedCalibrationScreen() {
     ...setup,
     advancedDraft: displayedDraft,
     activePanelId,
+    activePanelIssue,
     buttons: advancedButtonsDraft?.buttons ?? [],
     controlEnabledPanels: advancedDraft?.enabledPanels ?? [],
     panelItems,
     panels,
+    reviewIssue,
     selectedAdvancedTarget,
     enabledPanels,
     errorKey,
     error,
+    focusPanel,
     grid,
     phase: displayedPhase,
     canGoBack: previousPhase !== null,

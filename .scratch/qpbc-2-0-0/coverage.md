@@ -118,6 +118,15 @@ Verify 21 interior dots at `4 × 8` with only Rows `+` disabled, exact outer
 crop framing, the five-dot center divider, Q7 orange/blue numbered guides and
 round-trip draft restoration from alignment.
 
+For R1, R1b and R2–R7 use the `controls-`, `buttons-` and `combined-` capture
+prefixes with `adjust-*`, `snap-low`, `snap-strong`, `gesture-pending`,
+`overlap`, `align-help-*`, `review`, `bounds-error` and `review-help`. Verify
+21 interior dots on both alignment and review, violet/blue active panels with
+four corner handles, fixed labeled orange completed boxes, separate panel count
+below the crop, three-stop snap strength slider, R3 named overlap blocking, R6
+one-tap named Fix and tappable dashed red box, and R4/R7 `AppBottomSheet`
+diagrams across both themes, both navigation modes and all three languages.
+
 T1–T4 map to [target captures](../../docs/screenshot-reference.md) including the three saved and three fresh variants, swipe wrap and Help.
 
 - [06 Protect the one-time 1.x data reset](issues/06-reset.md) covers the additional first-upgrade decision. Exercise fresh install, Continue, Exit, Back, repeated launch, inaccessible storage, restored data and interrupted cleanup.

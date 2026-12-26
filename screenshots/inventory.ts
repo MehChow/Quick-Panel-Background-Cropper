@@ -118,14 +118,9 @@ for (const flow of flows) {
   scene("review", "A11", "common.confirm", {phase: "confirm"});
   scene("review-help", "O06", "advancedCalibration.reviewHelpTitle", {phase: "confirm", seeds: {isHelpOpen: true}});
   const error = combined ? "invalidCombinedPanels" : "invalidAdvancedPanels";
-  scene("bounds-error", "error", "errors." + error, {phase: "confirm", error});
-  scene("overlap", "error", combined ? "errors.combinedPanelOverlap" : "errors.invalidAdvancedPanels",
-    {phase: combined ? "brightness" : "confirm", error: combined ? "combinedPanelOverlap" : error});
-  if (flow === "controls") {
-    for (const zoom of ["calibratePanelBoxGood","calibratePanelBoxBad","calibratePanelBoxReview"]) {
-      scene("zoom-" + zoom, "O08", "@zoom", {phase: zoom.endsWith("Review") ? "confirm" : "buttonBox", seeds: {isHelpOpen: true}, zoom});
-    }
-  }
+  scene("bounds-error", "error", "@fix", {phase: "confirm", error});
+  scene("overlap", "error", "advancedCalibration.overlapPill",
+    {phase: hasButtons ? "button-2" : "brightness", error: combined ? "combinedPanelOverlap" : error});
   scene("import-failed", "error", "setup.failed", {error: "unableToProcessImage"});
   scene("outer-unconfirmed", "error", "errors.confirmOuterFirst", {phase: "outer", error: "confirmOuterFirst"});
   const customize = (name: string, inventory: string, expect: string, options: Partial<Scenario> = {}) =>

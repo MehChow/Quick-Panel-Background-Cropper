@@ -31,6 +31,17 @@ Columns/Rows `CompactStepper` limits (`1 × 1`, `1 × 8`, `8 × 1`, `4 × 8`,
 `4 × 8`, outer snap edge coincidence, Q7 `AppBottomSheet` dismissal, draft
 restoration from alignment and per-target saved grid isolation.
 
+Run [alignment and review tests](../__tests__/advanced-alignment-review.test.tsx),
+[snap strength tests](../__tests__/advanced-snap-sensitivity-control.test.tsx),
+[help sheet tests](../__tests__/help-sheet-sizing.test.tsx),
+[gesture tests](../__tests__/advanced-panel-gesture.test.ts) and
+[commit gate tests](../__tests__/advanced-panel-commit-gate.test.tsx) for
+nine-panel Combined and six-step single-family alignment, 21 interior dots on
+both alignment and review, R3 named overlap blocking, R6 one-tap named Fix and
+dashed-box tap repair preserving the rest of the draft, disabled-Control
+exclusion, independent saves, abandoned recalibration and R4/R7 `AppBottomSheet`
+diagrams.
+
 Run [target tests](../__tests__/select-mode-screen-layout.test.tsx) for the
 T1–T4 masks, swipe and chevron wrap, Help dismissal, saved and fresh routes,
 legacy links and successful-export preselection. Repeat with the [device

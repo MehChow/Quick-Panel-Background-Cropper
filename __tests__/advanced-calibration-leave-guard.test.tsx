@@ -138,7 +138,8 @@ describe("advanced calibration leave guard", () => {
     await act(() => getHook().goForward());
     expect(getHook().phase).toBe("buttonBox");
 
-    const finalRect = { x: 10, y: 20, width: 80, height: 80, radius: 0 };
+    const outer = useQuickPanelStore.getState().advancedDraft!.outerRect!;
+    const finalRect = { x: outer.x + 10, y: outer.y + 20, width: 80, height: 80, radius: 0 };
     await act(() => getHook().beginPanelGesture("buttonBox", 1));
     await act(() => getHook().goForward());
     expect(getHook().phase).toBe("buttonBox");
@@ -157,12 +158,13 @@ describe("advanced calibration leave guard", () => {
     await render(<HookProbe />);
     await act(async () => getHook().importScreenshot());
 
+    const outer = useQuickPanelStore.getState().advancedButtonsDraft!.outerRect!;
     await act(() => getHook().goForward());
     await act(() => getHook().setAdvancedButtons([{
       id: "button-1",
       label: "Wi-Fi",
       customIconId: null,
-      rect: { x: 10, y: 20, width: 80, height: 80, radius: 0 },
+      rect: { x: outer.x + 10, y: outer.y + 20, width: 80, height: 80, radius: 0 },
     }]));
     await act(() => getHook().goForward());
     await act(() => getHook().goForward());
@@ -172,8 +174,8 @@ describe("advanced calibration leave guard", () => {
     await act(() => getHook().goForward());
     expect(getHook().phase).toBe("button-1");
     await act(() => getHook().commitPanelGesture("button-1", 1, {
-      x: 20,
-      y: 30,
+      x: outer.x + 20,
+      y: outer.y + 30,
       width: 80,
       height: 80,
       radius: 0,

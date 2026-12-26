@@ -135,8 +135,14 @@ snapping Off mode.
 
 Active Controls are purple, active Buttons blue, and completed boxes orange.
 While editing, panels may overlap temporarily. Next checks earlier panels in
-the sequence. Final save checks all selected panels. Pending gestures must
-commit before Next.
+the sequence and blocks progression across all three targets with a dashed error
+outline, alert pill, and named conflict notice (R3) until the overlap or bounds
+issue is cleared. Review (Step 7, R5–R7) displays all selected panels in orange
+alongside the interior grid dots and checks every enabled/selected panel for
+bounds and overlap (ignoring disabled Controls). Any invalid panel renders in the
+dashed error style with a named notice and a one-tap **Fix \<panel\>** action
+(and tappable red box) that returns directly to that panel while keeping the rest
+of the draft intact. Pending gestures must commit before Next.
 
 ## Buttons and identifiers
 

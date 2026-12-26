@@ -448,6 +448,18 @@ describe("combined Advanced locale strings", () => {
       ["errors", "combinedPanelOverlap"],
       ["errors", "invalidCombinedPanels"],
       ["preset", "combinedLabel"],
+      ["advancedCalibration", "overlapPill"],
+      ["advancedCalibration", "outOfBoundsPill"],
+      ["advancedCalibration", "panelOverlapNotice"],
+      ["advancedCalibration", "panelOutOfBoundsNotice"],
+      ["advancedCalibration", "reviewOutOfBoundsNotice"],
+      ["advancedCalibration", "reviewOverlapNotice"],
+      ["advancedCalibration", "fixPanel"],
+      ["advancedCalibration", "panelHelpAlignedBadge"],
+      ["advancedCalibration", "panelHelpAvoidBadge"],
+      ["advancedCalibration", "reviewHelpAlignedCaption"],
+      ["advancedCalibration", "reviewHelpTooHighBadge"],
+      ["advancedCalibration", "reviewHelpTooHighCaption"],
     ] as const;
 
     for (const [section, key] of paths) {

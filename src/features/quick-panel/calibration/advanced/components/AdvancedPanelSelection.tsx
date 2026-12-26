@@ -3,6 +3,7 @@ import { useAppTheme } from "@/theme";
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { controlPanelIcons } from "../../../model/control-icons";
 import type { ControlPanelId, PanelRect, PickedImage } from "../../../model/types";
 import { advancedPanelPhases } from "../advanced-steps";
 import { CalibrationAreaPreview } from "./CalibrationAreaPreview";
@@ -13,13 +14,6 @@ interface Props {
   screenshot: PickedImage;
   onEnabledPanelsChange: (enabledPanels: ControlPanelId[]) => void;
 }
-
-const icons = {
-  buttonBox: "layout-grid",
-  brightness: "sun",
-  volume: "volume-2",
-  mediaPlayer: "music",
-} as const;
 
 export function AdvancedPanelSelection({
   enabledPanels,
@@ -45,7 +39,7 @@ export function AdvancedPanelSelection({
               <Fragment key={id}>
                 {index > 0 && <View style={{ height: 1 }} />}
                 <ToggleRow
-                  icon={icons[id]}
+                  icon={controlPanelIcons[id]}
                   label={t(`panels.${id}`)}
                   value={enabledPanels.includes(id)}
                   onValueChange={(checked) => onEnabledPanelsChange(

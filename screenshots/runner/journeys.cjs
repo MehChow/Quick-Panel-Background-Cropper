@@ -192,14 +192,33 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
       ] : []),
     ];
     // Advance to first alignment panel then step Back to confirm Q6 restores the grid draft
-    await tap(next, "button", t("advancedCalibration.panelSubtitle", order[0]));
+    await tap(next, "button", t("setup.alignmentTitle", order[0]));
     await tap(t("advancedCalibration.back"), "button", grid);
     steps.push({ tap: "Return from alignment", verified: grid });
-    for (const panel of order) {
-      await tap(next, "button", t("advancedCalibration.panelSubtitle", panel));
+    for (const [panelIndex, panel] of order.entries()) {
+      await tap(next, "button", t("setup.alignmentTitle", panel));
+      visible(tree, t("advancedCalibration.panelSubtitle"));
       visible(tree, t("advancedCalibration.snapStrengthTitle"));
+      if (panelIndex === 0) {
+        await tap(t("mode.help"), "button", t("advancedCalibration.panelHelpTitle"));
+        dev.guard();
+        dev.agent("back");
+        await delay(550);
+        tree = dev.snapshot();
+        visible(tree, t("setup.alignmentTitle", panel));
+        assert.ok(!contains(tree, t("advancedCalibration.panelHelpTitle")));
+        steps.push({ back: "Alignment help", verified: panel });
+      }
     }
     await tap(next, "button", confirm);
+    await tap(t("mode.help"), "button", t("advancedCalibration.reviewHelpTitle"));
+    dev.guard();
+    dev.agent("back");
+    await delay(550);
+    tree = dev.snapshot();
+    visible(tree, confirm);
+    assert.ok(!contains(tree, t("advancedCalibration.reviewHelpTitle")));
+    steps.push({ back: "Review help", verified: confirm });
     await tap(confirm, "button", choose);
   }
   const entryState = await link.wait((s) => s.pathname === "/customize" && s.step === "imageSelection");

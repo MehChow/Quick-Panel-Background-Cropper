@@ -21,7 +21,9 @@ export interface FooterActionConfig {
 export interface PairedActionFooterProps {
   gap?: number;
   primaryAction: FooterActionConfig;
+  primaryFlex?: number;
   secondaryAction: FooterActionConfig;
+  secondaryFlex?: number;
   size?: ActionButtonSize;
   style?: ViewStyle;
   testID?: string;
@@ -30,7 +32,9 @@ export interface PairedActionFooterProps {
 export function PairedActionFooter({
   gap,
   primaryAction,
+  primaryFlex = 1,
   secondaryAction,
+  secondaryFlex = 1,
   size = "compact",
   style,
   testID,
@@ -54,14 +58,14 @@ export function PairedActionFooter({
         {...secondaryAction}
         fullWidth
         size={size}
-        style={{ flex: 1 }}
+        style={{ flex: secondaryFlex }}
         variant={secondaryAction.variant ?? "secondary"}
       />
       <ActionButton
         {...primaryAction}
         fullWidth
         size={size}
-        style={{ flex: 1 }}
+        style={{ flex: primaryFlex }}
         variant={primaryAction.variant ?? "primary"}
       />
     </View>

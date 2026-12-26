@@ -10,7 +10,8 @@ import { clampCalibrationAreaRect, fitCalibrationArea } from "../calibration-are
 import { AdvancedPanelBox } from "./AdvancedPanelBox";
 import { AdvancedSnapGridOverlay } from "./AdvancedSnapGridOverlay";
 
-const canvasPadding = 12;
+const alignInsetX = 16;
+const alignInsetY = 8;
 const gridStroke = 2;
 const gridVerticalPadding = 8;
 
@@ -19,6 +20,8 @@ interface Props {
   panelItems: EditablePanelItem[];
   outerRect: PanelRect;
   activePanelId?: PanelId | null;
+  invalidPanelId?: PanelId | null;
+  invalidReason?: "overlap" | "outOfBounds" | null;
   isGridPhase?: boolean;
   isReview?: boolean;
   visiblePanelIds?: PanelId[];
@@ -28,6 +31,7 @@ interface Props {
   snapSensitivity: SnapSensitivity;
   onGestureBegin: (panelId: PanelId, token: number) => void;
   onGestureCommit: (panelId: PanelId, token: number, rect: PanelRect) => void;
+  onReviewPanelPress?: (panelId: PanelId) => void;
 }
 
 export function AdvancedPanelCanvas(props: Props) {
@@ -39,30 +43,30 @@ export function AdvancedPanelCanvas(props: Props) {
   const visibleIds = props.visiblePanelIds ?? (props.phase ? getVisiblePanelIds(props.phase, panelIds) : []);
   const isReview = props.isReview ?? props.phase === "confirm";
   const isGridPhase = props.isGridPhase ?? props.phase === "grid";
-  const insetX = isGridPhase ? gridStroke : canvasPadding;
-  const insetY = isGridPhase ? gridVerticalPadding + gridStroke : canvasPadding;
+  const insetX = isGridPhase ? gridStroke : alignInsetX;
+  const insetY = isGridPhase ? gridVerticalPadding + gridStroke : alignInsetY;
   const { height: canvasHeight, scale, width: canvasWidth } = fitCalibrationArea(
     viewportRect,
     Math.max(viewport.width - insetX * 2, 0),
     Math.max(viewport.height - insetY * 2, 0),
   );
   const localOuterRect = toLocalRect(props.outerRect, viewportRect);
-  const labels = Object.fromEntries(props.panelItems.map((item) => [item.id, item]));
+  const itemsById = Object.fromEntries(props.panelItems.map((item) => [item.id, item]));
 
   return (
     <View
       className="flex-1 items-center justify-center"
       onLayout={(event) => setViewport({ height: event.nativeEvent.layout.height, width: event.nativeEvent.layout.width })}
-      style={isGridPhase ? { paddingVertical: gridVerticalPadding } : undefined}
+      style={{ paddingVertical: isGridPhase ? gridVerticalPadding : alignInsetY }}
     >
       <View
         style={{ height: canvasHeight, width: canvasWidth }}
-        testID={isGridPhase ? "advanced-grid-canvas" : undefined}
+        testID={isGridPhase ? "advanced-grid-canvas" : isReview ? "advanced-review-canvas" : "advanced-align-canvas"}
       >
         <View
           style={{
             backgroundColor: "#000000",
-            borderRadius: isGridPhase ? radii.small : 0,
+            borderRadius: radii.small,
             height: canvasHeight,
             overflow: "hidden",
             width: canvasWidth,
@@ -79,43 +83,52 @@ export function AdvancedPanelCanvas(props: Props) {
               width: props.screenshot.width * scale,
             }}
           />
-          {!isGridPhase ? (
-            <View pointerEvents="none" className="absolute inset-0 border-2 border-emerald-300 bg-emerald-300/5" />
-          ) : null}
-          {!isReview ? (
-            <AdvancedSnapGridOverlay grid={props.grid} outerRect={localOuterRect} scale={scale} />
-          ) : null}
-          {visibleIds.map((id) => (
-            <AdvancedPanelBox
-              key={id}
-              family={labels[id]?.family ?? "control"}
-              grid={props.grid}
-              isActive={activeId === id}
-              labelText={labels[id]?.label ?? id}
-              outerRect={localOuterRect}
-              rect={toLocalRect(props.panels[id], viewportRect)}
-              scale={scale}
-              snapSensitivity={props.snapSensitivity}
-              label={id}
-              onGestureBegin={props.onGestureBegin}
-              onGestureCommit={(panelId, token, rect) =>
-                props.onGestureCommit(panelId, token, fromLocalRect(rect, viewportRect))}
-            />
-          ))}
+          <AdvancedSnapGridOverlay grid={props.grid} outerRect={localOuterRect} scale={scale} />
         </View>
-        {isGridPhase ? (
-          <View
-            pointerEvents="none"
-            style={{
-              borderColor: calibration.overlay.outer,
-              borderRadius: radii.small + gridStroke,
-              borderWidth: gridStroke,
-              inset: -gridStroke,
-              position: "absolute",
-            }}
-            testID="advanced-grid-frame"
-          />
-        ) : null}
+        <View
+          pointerEvents="none"
+          style={{
+            borderColor: calibration.overlay.outer,
+            borderRadius: isGridPhase ? radii.small + gridStroke : radii.small,
+            borderWidth: gridStroke,
+            inset: isGridPhase ? -gridStroke : 0,
+            position: "absolute",
+          }}
+          testID={isGridPhase ? "advanced-grid-frame" : "advanced-outer-frame"}
+        />
+        <View style={{ bottom: 0, left: 0, position: "absolute", right: 0, top: 0 }}>
+          {visibleIds.map((id) => {
+            const item = itemsById[id];
+            const rect = props.panels[id];
+            if (!rect) return null;
+            const isInvalidPanel = props.invalidPanelId === id;
+            return (
+              <AdvancedPanelBox
+                key={id}
+                family={item?.family ?? "control"}
+                grid={props.grid}
+                iconName={item?.iconName}
+                invalidReason={isInvalidPanel ? props.invalidReason : null}
+                isActive={activeId === id}
+                isReview={isReview}
+                label={id}
+                labelText={item?.label ?? id}
+                outerRect={localOuterRect}
+                rect={toLocalRect(rect, viewportRect)}
+                scale={scale}
+                snapSensitivity={props.snapSensitivity}
+                onGestureBegin={props.onGestureBegin}
+                onGestureCommit={(panelId, token, committedRect) =>
+                  props.onGestureCommit(panelId, token, fromLocalRect(committedRect, viewportRect))}
+                onPressInvalid={
+                  isReview && isInvalidPanel && props.onReviewPanelPress
+                    ? () => props.onReviewPanelPress?.(id)
+                    : undefined
+                }
+              />
+            );
+          })}
+        </View>
       </View>
     </View>
   );

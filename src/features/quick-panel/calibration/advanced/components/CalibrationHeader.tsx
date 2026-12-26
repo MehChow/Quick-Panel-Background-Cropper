@@ -30,8 +30,8 @@ export function CalibrationHeader({ target, step, panel, onBack, onHelp }: Props
     confirm: "advancedCalibration.confirmSubtitle",
   };
   const prefix = target === "combined" ? "combined" : target === "buttons" ? "button" : "";
-  const subtitle = prefix && (step === "grid" || step === "confirm")
-    ? `advancedCalibration.${prefix}${step === "grid" ? "Grid" : "Confirm"}Subtitle`
+  const subtitle = prefix && step === "grid"
+    ? `advancedCalibration.${prefix}GridSubtitle`
     : subtitles[step];
 
   return (

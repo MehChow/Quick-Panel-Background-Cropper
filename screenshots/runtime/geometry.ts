@@ -25,12 +25,12 @@ export function layout(scene: Scenario, screenshot: PickedImage) {
   if (scene.shape === "one") buttons = buttons.slice(0,1);
   if (scene.empty) buttons = [];
   if (scene.id.endsWith("-overlap")) {
-    if (scene.flow === "buttons") buttons[1].rect = rect(480,342,480,204);
-    else panels.brightness = rect(48,945,986,204);
+    if (scene.flow === "controls") panels.brightness = rect(48,945,986,204);
+    else buttons[1].rect = rect(480,342,480,204);
   }
   if (scene.id.endsWith("-bounds-error")) {
     if (scene.flow === "buttons") buttons[1].rect.x += 35;
-    else panels.volume.x += 35;
+    else panels.mediaPlayer.x += 35;
   }
   const [columns,rows] = scene.grid ?? [4, full ? 8 : 5];
   return {outerRect, panels, buttons, enabled: scene.controls ?? controls, grid: {columns,rows}};

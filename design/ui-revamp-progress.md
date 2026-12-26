@@ -344,6 +344,11 @@ giving 21 evenly spaced dots. Only the Rows + button is disabled.
 
 ### Panel alignment
 
+Ticket 13 implements Step 6 alignment (R1, R1b, R2–R4) and Step 7 layout review
+(R5–R7) across all three targets (`Controls only`, `Buttons only`, `Controls +
+Buttons`) with zero AniUI or `@gorhom/bottom-sheet` dependencies (retiring
+`PanelAlignmentTips` and the legacy alignment/review zoom captures).
+
 Step 6 keeps one panel editable at a time. The header reads **Step 6 of 7**.
 The title names the current panel. Center its count below the crop.
 The example follows the four [S6 Controls](openpencil/select-controls-dark.png)

@@ -163,12 +163,12 @@ The dashed box in Too high should cross the top row of dots.
 
 ## Coverage and boundaries
 
-The [source inventory](../screenshots/inventory.ts) expands to 222 scenarios per locale and theme. The generated `.screenshot-results/inventory.json` connects them to route owners, the 15 error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
+The [source inventory](../screenshots/inventory.ts) expands to 219 scenarios per locale and theme (retiring the three legacy alignment/review `zoom-*` captures replaced by R4 and R7 inline vector diagrams). The generated `.screenshot-results/inventory.json` connects them to route owners, the active error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
 
 | Path | States | Coverage |
 | --- | ---: | --- |
 | Shared | 18 | Home, announcement, update dialog states, update preview, mode carousel, help and target selection |
-| Controls only | 60 | Shared picker and export errors, Good Lock fallback, Control selection, grid axes and 1–8 limits, four active panel steps, snap strengths, tutorial zoom, validation and export |
+| Controls only | 57 | Shared picker and export errors, Good Lock fallback, Control selection, grid axes and 1–8 limits, four active panel steps, snap strengths, R4/R7 diagrams, validation and export |
 | Buttons only | 68 | Search, chips, keyboard, custom icons, grid axes and 1–8 limits, five active Button steps, label combinations, editor, result sizes |
 | Controls + Buttons | 76 | Both selections, grid axes and 1–8 limits, all nine active steps, validation, tutorials, placement, editor and scrollable result |
 
@@ -201,6 +201,34 @@ The eye line falls inside the Button box for layouts with Controls and across th
 4. The Metro flag requires development mode, `APP_VARIANT=dev` and `QPBC_CAPTURE=1`. The transformer additionally checks Android and the dev transform option. The mounted runtime checks the application ID and `__DEV__`. Never import this harness or its fixtures from production code. Recheck bundle exclusion after changing Metro or Expo.
 
 ## S25+ verification record
+
+### Ticket 13
+
+QPBC Dev 1.7.5-dev (30000051) on the Galaxy S25+ at regular text size with
+agent-device 0.21.15. All 216 captures passed validation and visual review
+across all 12 combinations of system theme (Dark and Light), navigation mode
+(Gesture and Three-Button) and app language (`en`, `zh`, `es`): 90 Dark Gesture
+captures covering all three targets (`controls`, `buttons`, `combined`) across
+R1, R1b, R2, R3 overlap, R4 alignment help (Control and Button families), Low
+and Strong snap strength, pending-gesture disabled Next, R5 layout review, R6
+out-of-bounds repair (`Fix Media player` / `Fix Bluetooth`), and R7 review help,
+plus 42 captures each in Dark Three-Button, Light Three-Button and Light
+Gesture. Visual review caught and verified the fix for equal-width paired cards
+inside Compose `ModalBottomSheet` in R4 and R7, confirmed 21 interior `#D5BDF7`
+grid dots across both Step 6 alignment and Step 7 review, violet/blue active
+boxes with `12 px` corner handles, fixed labeled orange completed boxes, compact
+Spanish `Datos móviles` and wrapped `Corregir Reproductor multimedia` buttons,
+dashed `#F28B9A` overlap and out-of-bounds overhang cues, and clean Gesture and
+Three-Button bar clearance.
+
+All six English Dark Gesture journeys passed on first attempt
+(`controls-journey-new` 41 taps, `buttons-journey-new` 45 taps,
+`combined-journey-new` 63 taps, plus all three saved recalibration journeys at
+18 taps each), exercising R4 alignment help and R7 review help dismissal via
+Android Back, ordered panel alignment (including Shazam's two-row span), saving
+valid layouts and reopening through P1, abandoning recalibration without
+altering prior saves, and Good Lock export order. Original phone theme (Dark),
+Gesture navigation and the `tcp:8081` reverse tunnel were restored afterward.
 
 ### Ticket 12
 

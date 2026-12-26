@@ -213,32 +213,45 @@ const en = {
       combinedGridSubtitle:
         "Set 1 - 8 columns and rows so the dots fall between Controls and Buttons.",
       combinedConfirmSubtitle:
-        "Review all Control and Button boxes before saving",
+        "Check every orange box sits cleanly on its panel edges.",
       buttonSelectionSubtitle:
         "Pick Quick Settings tiles in QuickStar export order.",
       gridSubtitle:
         "Set 1 - 8 columns and rows so the dots fall between your Controls.",
       buttonGridSubtitle:
         "Set 1 - 8 columns and rows so the dots fall between your Buttons.",
-      panelSubtitle: "Drag and resize the {{panel}} area",
-      confirmSubtitle: "Review the enabled panel boxes before saving",
-      buttonConfirmSubtitle: "Review the selected Button boxes before saving",
-      panelHelpTitle: "How to align this area",
+      panelSubtitle: "Drag the box or resize it from the corners.",
+      confirmSubtitle: "Check every orange box sits cleanly on its panel edges.",
+      buttonConfirmSubtitle:
+        "Check every orange box sits cleanly on its panel edges.",
+      overlapPill: "Overlap",
+      outOfBoundsPill: "Out of bounds",
+      panelOverlapNotice:
+        "{{panel}} overlaps {{other}}. Move it clear of completed boxes.",
+      panelOutOfBoundsNotice:
+        "{{panel}} extends outside the outer area. Move or resize it inside the green box.",
+      reviewOutOfBoundsNotice:
+        "{{panel}} extends outside the outer area. Tap Fix {{panel}} or the red box to realign it.",
+      reviewOverlapNotice:
+        "{{panel}} overlaps {{other}}. Tap Fix {{panel}} or the red box to realign it.",
+      fixPanel: "Fix {{panel}}",
+      panelHelpTitle: "How to align panels",
       panelHelpBody:
-        "Drag and resize the purple box so it sits exactly on the edges of this area. The grid dots should stay in the gaps around it, not under the purple border. When the box is aligned correctly, those dots help you judge the spacing and keep the overall layout even and accurate.",
-      panelHelpGood:
-        "Match the purple box to the area edges so the grid dots stay in the gaps.",
-      panelHelpBad:
-        "Do not place the purple border over the grid dots or into the spacing around the area.",
+        "Fit the active box cleanly onto its panel edges so snapping grid dots stay in the gaps around it.",
+      panelHelpAlignedBadge: "Aligned",
+      panelHelpAvoidBadge: "Avoid",
+      panelHelpGood: "Edges match panel; dots stay in gaps.",
+      panelHelpBad: "Don’t overlap dots or completed boxes.",
       buttonPanelHelpBody:
-        "Drag and resize the blue box so it sits exactly on the edges of this Button. The grid dots should stay in the gaps around it, not under the blue border. When the box is aligned correctly, those dots help you judge the spacing and keep the overall layout even and accurate.",
-      buttonPanelHelpGood:
-        "Match the blue box to the Button edges so the grid dots stay in the gaps.",
-      buttonPanelHelpBad:
-        "Do not place the blue border over the grid dots or into the spacing around the Button.",
-      reviewHelpTitle: "How to review your calibration",
+        "Fit the active box cleanly onto its panel edges so snapping grid dots stay in the gaps around it.",
+      buttonPanelHelpGood: "Edges match panel; dots stay in gaps.",
+      buttonPanelHelpBad: "Don’t overlap dots or completed boxes.",
+      reviewHelpTitle: "How to check your layout",
       reviewHelpBody:
-        "Before saving, check that every orange box sits cleanly on its panel edges and that the gaps between panels look even. A precise review here helps ensure your exported crops line up correctly in Good Lock.",
+        "Grid dots should be fully visible and centered in the gaps between orange boxes.",
+      reviewHelpAlignedCaption: "Dots have equal space above and below.",
+      reviewHelpTooHighBadge: "Too high",
+      reviewHelpTooHighCaption: "Move the middle box down to clear the dots.",
       leaveTitle: "Leave calibration?",
       leaveBody: "Your current calibration changes won’t be saved. Any saved layout for this target stays untouched.",
       leaveConfirm: "Leave calibration",

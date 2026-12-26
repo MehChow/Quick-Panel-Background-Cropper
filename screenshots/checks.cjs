@@ -126,7 +126,7 @@ test("unsafe targets, scheme/locale paths and mismatched UI evidence fail", () =
     const t = translate(locale);
     const tree = "scene-home " + t(scene.expect);
     checkScene(scene, state, tree, t);
-    assert.ok(t("advancedCalibration.panelSubtitle", "Wi-Fi").includes("Wi-Fi"));
+    assert.ok(t("setup.alignmentTitle", "Wi-Fi").includes("Wi-Fi"));
   }
   const tEn = translate("en");
   const tree = "scene-home " + tEn(scene.expect);
@@ -482,6 +482,34 @@ test("Grid step and Help sheet captures cover 4x8 and all 1-8 limit combinations
       };
       assertRender(scene, state, "en", "dark");
       assert.throws(() => assertRender(scene, { ...state, crop: null }, "en", "dark"));
+    }
+  }
+});
+
+test("Alignment (R1-R4) and Review (R5-R7) captures cover all targets and retire legacy zoom scenarios", () => {
+  assert.equal(inventory.some((s) => s.id.includes("-zoom-")), false);
+  for (const flow of flows) {
+    for (const suffix of ["snap-low", "snap-strong", "gesture-pending", "review", "review-help", "bounds-error", "overlap"]) {
+      const scene = inventory.find((item) => item.id === flow + "-" + suffix);
+      assert.ok(scene, "Missing alignment/review scene " + flow + "-" + suffix);
+      const state = {
+        id: scene.id,
+        token: "mounted",
+        elapsed: 600,
+        locale: "es",
+        colorScheme: "light",
+        pathname: scene.route,
+        step: "advancedCalibration",
+        selectedAdvancedTarget: flow,
+        unapplied: [],
+        keyboard: false,
+        isExporting: false,
+        crop: { x: 30, y: 77, width: 213, height: 395 },
+      };
+      assertRender(scene, state, "es", "light");
+      if (scene.inventory === "A11" || scene.inventory === "O06") {
+        assert.throws(() => assertRender(scene, { ...state, crop: null }, "es", "light"));
+      }
     }
   }
 });

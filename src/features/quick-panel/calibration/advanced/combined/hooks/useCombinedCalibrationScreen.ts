@@ -1,17 +1,16 @@
 import { useCalibrationSetup } from "../../hooks/useCalibrationSetup";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import { getDefaultAdvancedSnapGrid, clampGridValue } from "../../advanced-grid";
 import {
-  getCombinedActivePanelError,
   getCombinedPanelOrder,
   getPreviousCombinedPhase,
   getNextCombinedPhase,
   getVisibleCombinedPanelIds,
   type CombinedCalibrationPhase,
 } from "../combined-steps";
+import { getActivePanelIssue, getReviewLayoutIssue } from "../../panel-validation";
 import {
   getCombinedPanelItems,
   getCombinedPanelRects,
@@ -32,7 +31,6 @@ import { useAdvancedPanelCommitGate } from "../../hooks/useAdvancedPanelCommitGa
 
 export function useCombinedCalibrationScreen() {
   const router = useRouter();
-  const { t } = useTranslation();
   const { snapSensitivity, setSnapSensitivity } = useSnapSensitivityPreference();
   const {
     advancedCombinedCalibration,
@@ -90,6 +88,12 @@ export function useCombinedCalibrationScreen() {
   const isButtonSelectionPhase = displayedPhase === "buttonSelection";
   const isGridPhase = displayedPhase === "grid";
   const isConfirmPhase = displayedPhase === "confirm";
+  const activePanelIssue = activePanelId && panels && draft?.outerRect
+    ? getActivePanelIssue(activePanelId, visiblePanelIds, panels, draft.outerRect, panelItems)
+    : null;
+  const reviewIssue = isConfirmPhase && panels && draft?.outerRect
+    ? getReviewLayoutIssue(panelItems, panels, draft.outerRect)
+    : null;
   const commitPanel = (id: PanelId, rect: PanelRect) => {
     if (
       draft?.enabledControls.includes(id as ControlPanelId) ||
@@ -105,7 +109,7 @@ export function useCombinedCalibrationScreen() {
   } = useAdvancedPanelCommitGate(activePanelId, commitPanel);
 
   const goForward = () => {
-    if (activePanelId && isPanelGesturePending) {
+    if (activePanelId && (isPanelGesturePending || activePanelIssue)) {
       return;
     }
     if (isOuterPhase && !setup.confirmCrop()) return;
@@ -117,24 +121,11 @@ export function useCombinedCalibrationScreen() {
       setCombinedButtons([]);
       return;
     }
-    if (activePanelId && panels && draft?.outerRect) {
-      const panelError = getCombinedActivePanelError(
-        activePanelId,
-        visiblePanelIds,
-        panels,
-        draft.outerRect,
-      );
-      if (panelError === "overlap") {
-        setError(t("errors.combinedPanelOverlap"));
-        return;
-      }
-      if (panelError === "invalid") {
-        setError(t("errors.invalidCombinedPanels"));
-        return;
-      }
-    }
     const next = getNextCombinedPhase(displayedPhase, panelOrder);
-    if (next) setPhase(next);
+    if (next) {
+      setError(null);
+      setPhase(next);
+    }
   };
 
   const goBack = () => {
@@ -143,14 +134,20 @@ export function useCombinedCalibrationScreen() {
     setPhase(previousPhase);
   };
 
+  const focusPanel = (panelId: PanelId) => {
+    if (!panelOrder.includes(panelId)) return;
+    setError(null);
+    setPhase(panelId);
+  };
+
   const saveCalibration = () => {
-    if (advancedCombinedDraft && acceptCombinedCalibration(grid)) {
-      router.dismissTo("/customize");
+    if (reviewIssue || !advancedCombinedDraft) {
       return;
     }
-    if (advancedCombinedDraft) {
+    if (acceptCombinedCalibration(grid)) {
       setLeavingDraft(advancedCombinedDraft);
       setLeavingPhase(phase);
+      router.dismissTo("/customize");
     }
   };
 
@@ -167,9 +164,11 @@ export function useCombinedCalibrationScreen() {
     advancedDraft: draft,
     activePanelFamily,
     activePanelId,
+    activePanelIssue,
     canGoBack: previousPhase !== null,
     error,
     errorKey,
+    focusPanel,
     grid,
     goBack,
     goForward,
@@ -181,6 +180,7 @@ export function useCombinedCalibrationScreen() {
     panelItems,
     panels,
     phase: displayedPhase,
+    reviewIssue,
     saveCalibration,
     setColumns: (columns: number) => setGrid((current) => ({ ...current, columns: clampGridValue(columns) })),
     setRows: (rows: number) => setGrid((current) => ({ ...current, rows: clampGridValue(rows) })),

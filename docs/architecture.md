@@ -121,6 +121,24 @@ Header **Help** opens Q7 inside `AppBottomSheet` with two cropped tutorial cards
 grid counts on dismissal. Returning from alignment restores the draft, and each
 target persists its grid counts independently.
 
+R1–R7 (`AdvancedPanelCanvas`, `AdvancedPanelBox`, `AdvancedPanelResizeHandle`,
+`AdvancedSnapSensitivityControl`, `panel-validation.ts`, `model/control-icons.ts`,
+`PanelAlignmentHelpSheet`, `PanelReviewHelpSheet`) complete Step 6 alignment and
+Step 7 layout review on the confirmed outer crop with all interior grid dots
+visible across both steps, zero AniUI dependencies, and zero `@gorhom/bottom-sheet`
+dependencies (retiring `PanelAlignmentTips`). Only the cropped screenshot and grid
+dots sit inside the rounded clip mask; the bright green guide and panel boxes render
+above it so corner handles (`12 px` dots with `#14141A` borders) and R6
+out-of-bounds panels are never clipped. `getActivePanelIssue` blocks progression
+across all three targets when the committed active box extends out of bounds or
+overlaps an earlier completed box, pairing a dashed `#F28B9A` outline, alert pill
+and named `InlineNotice` while keeping transient overlap allowed during movement.
+`getReviewLayoutIssue` checks every enabled/selected panel (excluding disabled
+Controls) on Step 7 and drives both the named `Fix {{panel}}` CTA and tappable
+dashed red box via `focusPanel`, returning directly to the offending panel while
+preserving the rest of the draft intact. R4 and R7 render paired comparison cards
+with explicit width sizing inside `AppBottomSheet`.
+
 Persist panel rectangles in full screenshot coordinates, even when Advanced
 editing displays a viewport cropped to the outer rectangle. Convert between
 local display and stored coordinates at the canvas boundary. Borders and

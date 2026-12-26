@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/theme";
 import { CalibrationHelpSheet } from "@/features/quick-panel/shared/CalibrationHelpSheet";
 import { AdvancedGridSheet } from "@/features/quick-panel/calibration/advanced/AdvancedGridSheet";
 import { PanelAlignmentHelpSheet } from "@/features/quick-panel/shared/PanelAlignmentHelpSheet";
+import { PanelReviewHelpSheet } from "@/features/quick-panel/shared/PanelReviewHelpSheet";
 
 const mockBottomSheet = jest.fn();
 const mockBottomSheetScrollView = jest.fn();
@@ -131,25 +132,34 @@ describe("help sheet sizing", () => {
     ).toBeTruthy();
   });
 
-  it("uses Button-specific panel guidance for the Buttons target", async () => {
-    const ButtonsPanelHelpSheet = PanelAlignmentHelpSheet as React.ComponentType<{
-      onClose: () => void;
-      target: "buttons";
-    }>;
-
+  it("renders R4 alignment help inside shared AppBottomSheet without Gorhom", async () => {
     await renderWithSafeArea(
-      <ButtonsPanelHelpSheet onClose={jest.fn()} target="buttons" />,
+      <ThemeProvider>
+        <PanelAlignmentHelpSheet onClose={jest.fn()} target="buttons" />
+      </ThemeProvider>,
     );
 
-    expect(
-      screen.getByText("advancedCalibration.buttonPanelHelpBody"),
-    ).toBeTruthy();
-    expect(
-      screen.getByText("advancedCalibration.buttonPanelHelpGood"),
-    ).toBeTruthy();
-    expect(
-      screen.getByText("advancedCalibration.buttonPanelHelpBad"),
-    ).toBeTruthy();
+    expect(mockBottomSheet).not.toHaveBeenCalled();
+    expect(screen.getByText("advancedCalibration.panelHelpTitle")).toBeTruthy();
+    expect(screen.getByText("advancedCalibration.panelHelpBody")).toBeTruthy();
+    expect(screen.getByTestId("alignment-help-card-good")).toBeTruthy();
+    expect(screen.getByTestId("alignment-help-card-avoid")).toBeTruthy();
+    expect(screen.getByText("mode.gotIt")).toBeTruthy();
+  });
+
+  it("renders R7 review help inside shared AppBottomSheet without Gorhom", async () => {
+    await renderWithSafeArea(
+      <ThemeProvider>
+        <PanelReviewHelpSheet onClose={jest.fn()} />
+      </ThemeProvider>,
+    );
+
+    expect(mockBottomSheet).not.toHaveBeenCalled();
+    expect(screen.getByText("advancedCalibration.reviewHelpTitle")).toBeTruthy();
+    expect(screen.getByText("advancedCalibration.reviewHelpBody")).toBeTruthy();
+    expect(screen.getByTestId("review-help-card-good")).toBeTruthy();
+    expect(screen.getByTestId("review-help-card-tooHigh")).toBeTruthy();
+    expect(screen.getByText("mode.gotIt")).toBeTruthy();
   });
 });
 

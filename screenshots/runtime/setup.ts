@@ -150,6 +150,7 @@ export async function setup(job: Request) {
   }
   store.setState({
     isExporting:scene.loading === "export", isProcessingImage:scene.loading === "import",
-    error:scene.error ? i18n.t("errors." + scene.error,{panel:i18n.t("panels.buttonBox")}) : null,
+    error:scene.error && !scene.id.endsWith("-overlap") && !scene.id.endsWith("-bounds-error")
+      ? i18n.t("errors." + scene.error,{panel:i18n.t("panels.buttonBox")}) : null,
   });
 }

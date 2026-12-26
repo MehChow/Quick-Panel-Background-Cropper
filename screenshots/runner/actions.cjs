@@ -3,10 +3,10 @@ const assert = require("node:assert/strict");
 
 function translate(locale) {
   const strings = require("../../i18next/locales/" + locale + ".ts").default.translation;
-  return (key, panel = strings.panels.buttonBox) => {
+  return (key, panel = strings.panels.buttonBox, other = strings.buttonLabels["wi-fi"]) => {
     const text = key.split(".").reduce((node, k) => node?.[k], strings);
     if (typeof text !== "string") throw new Error("Missing " + locale + " translation " + key);
-    return text.replace("{{progress}}", "50").replace("{{panel}}", panel).trim();
+    return text.replace("{{progress}}", "50").replaceAll("{{panel}}", panel).replaceAll("{{other}}", other).trim();
   };
 }
 function normalize(text) {
@@ -33,11 +33,13 @@ function checkScene(scene, state, tree, t) {
   if (scene.expect === "@zoom") {
     visible(tree, "Expanded tutorial");
   } else {
+    const fixTarget = scene.flow === "buttons" ? t("buttonLabels.bluetooth") : t("panels.mediaPlayer");
     const labels = {
       "@wifi": t("buttonLabels.wi-fi"),
       "@query": "Wi",
       "@duplicate": "Shazam",
       "@custom": "Aurora",
+      "@fix": t("advancedCalibration.fixPanel", fixTarget),
     };
     const expected =
       scene.expect === "@button" ? labelForButton(scene.phase, t) : (labels[scene.expect] ?? t(scene.expect));
@@ -91,6 +93,18 @@ function checkScene(scene, state, tree, t) {
     visible(tree, t("setup.avoid"));
     visible(tree, t("mode.gotIt"));
   }
+  if (scene.inventory === "O05") {
+    visible(tree, t("advancedCalibration.panelHelpTitle"));
+    visible(tree, t("advancedCalibration.panelHelpAlignedBadge"));
+    visible(tree, t("advancedCalibration.panelHelpAvoidBadge"));
+    visible(tree, t("mode.gotIt"));
+  }
+  if (scene.inventory === "O06") {
+    visible(tree, t("advancedCalibration.reviewHelpTitle"));
+    visible(tree, t("advancedCalibration.panelHelpAlignedBadge"));
+    visible(tree, t("advancedCalibration.reviewHelpTooHighBadge"));
+    visible(tree, t("mode.gotIt"));
+  }
   if (scene.inventory === "O11") {
     visible(tree, t("setup.stay"));
     visible(tree, t("advancedCalibration.leaveConfirm"));
@@ -117,7 +131,12 @@ function checkScene(scene, state, tree, t) {
     const panel = scene.phase.startsWith("button-")
       ? labelForButton(scene.phase, t)
       : t("panels." + scene.phase);
-    visible(tree, t("advancedCalibration.panelSubtitle", panel));
+    visible(tree, t("setup.alignmentTitle", panel));
+    visible(tree, t("advancedCalibration.panelSubtitle"));
+  }
+  if (scene.id.endsWith("-overlap")) {
+    visible(tree, t("advancedCalibration.overlapPill"));
+    visible(tree, t("advancedCalibration.snapStrengthTitle"));
   }
   if (scene.interaction === "other") visible(tree, t("advancedCalibration.customIconStar"));
   if (scene.interaction?.startsWith("export")) {

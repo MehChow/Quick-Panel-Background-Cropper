@@ -28,7 +28,6 @@ const surfaces = {
   PanelAlignmentHelpSheet: "O05",
   PanelReviewHelpSheet: "O06",
   CustomizeImagePlacementHelpSheet: "O07",
-  HelpSheetZoomImage: "O08",
   CalibrationAreaPreviewOverlay: "O09",
   CustomButtonIconDialog: "O10",
   AdvancedCalibrationLeaveDialog: "O11",
@@ -66,7 +65,7 @@ function audit() {
     .map((name) => "/" + name.replace(/\.[jt]sx?$/, "").replace(/^index$/, ""));
   const rows = fs.readFileSync("docs/screen-inventory.md", "utf8").matchAll(/^\| ([A-Z]\d{2}) \|/gm);
   for (const [, code] of rows) {
-    if (["D01", "D02"].includes(code)) continue; // Frozen legacy references only.
+    if (["D01", "D02", "O08"].includes(code)) continue; // Frozen legacy references only.
     if (!inventory.some((scene) => scene.inventory === code))
       throw new Error("Missing inventory row " + code);
   }
@@ -80,7 +79,8 @@ function audit() {
     const src = fs.readFileSync("src/features/quick-panel/" + file, "utf8");
     for (const key of new Set(src.match(/\berrors\.\w+/g) ?? [])) {
       const covered = inventory.some((scene) => scene.expect === key ||
-        (scene.expect === "setup.failed" && "errors." + scene.error === key));
+        ((scene.expect === "setup.failed" || scene.expect === "@fix" || scene.expect === "advancedCalibration.overlapPill") &&
+          "errors." + scene.error === key));
       if (!covered) throw new Error("Missing error " + key);
       (errors[key] ??= []).push(file);
     }
@@ -93,6 +93,7 @@ function audit() {
     "RectSelectionOverlay",
     "ButtonIdentifierOverlay",
     "PanelOverlay",
+    "HelpSheetZoomImage", // retired Default-only zoom helper; removed with Ticket 21
   ];
   const unmapped = [
     ...screens.filter((file) => ![...Object.values(owners), combined, "calibration/default/CalibrationScreen"].includes(file)),

@@ -17,6 +17,7 @@ import { OuterCropCanvas } from "./components/OuterCropCanvas";
 import { OuterCropHelpSheet } from "./components/OuterCropHelpSheet";
 import { ScreenshotGuide } from "./components/ScreenshotGuide";
 import type { useAdvancedCalibrationScreen } from "./hooks/useAdvancedCalibrationScreen";
+import { formatAlignmentIssue } from "./panel-validation";
 
 interface Props {
   controller: ReturnType<typeof useAdvancedCalibrationScreen | typeof useCombinedCalibrationScreen>;
@@ -40,6 +41,14 @@ export function CalibrationFlow({ controller: c, target, emptySelection, childre
   const panel = c.panelItems[panelIndex];
   const error = c.errorKey ? t(c.errorKey) : c.error;
   const inlineSelectionError = (step === "controls" || step === "buttons") && emptySelection;
+  const activeIssue = aligning ? c.activePanelIssue : c.isConfirmPhase ? c.reviewIssue : null;
+  const issueMessage = formatAlignmentIssue(activeIssue, c.isConfirmPhase, t);
+  const footerError = issueMessage ?? (
+    !importing && !outer && !inlineSelectionError && !c.isGridPhase ? error : null
+  );
+  const fixPanelLabel = c.isConfirmPhase && c.reviewIssue
+    ? t("advancedCalibration.fixPanel", { panel: c.reviewIssue.panelLabel })
+    : null;
   const helpId = outer ? "calibration-outer" : aligning ? "advanced-calibration-panel-alignment"
     : c.isConfirmPhase ? "advanced-calibration-panel-review" : null;
   const openHelp = () => {
@@ -47,65 +56,37 @@ export function CalibrationFlow({ controller: c, target, emptySelection, childre
     setIsHelpOpen(true);
   };
   const closeHelp = () => setIsHelpOpen(false);
-  const showGridHelp = () => setIsGridHelpOpen(true);
   const blocked = c.isImporting || c.isCropping;
   const footer = importing ? (
     <ActionButton fullWidth label={t("calibration.chooseFromAlbum")} busy={c.isImporting} onPress={c.importScreenshot} />
   ) : outer ? (
     <PairedActionFooter
-      secondaryAction={{
-        label: t("calibration.reImport"), onPress: c.importScreenshot, disabled: blocked, busy: c.isImporting,
-      }}
-      primaryAction={{
-        label: t("advancedCalibration.next"), onPress: c.goForward, disabled: blocked || !validOuterRect(rect, screenshot),
-      }}
+      secondaryAction={{ label: t("calibration.reImport"), onPress: c.importScreenshot, disabled: blocked, busy: c.isImporting }}
+      primaryAction={{ label: t("advancedCalibration.next"), onPress: c.goForward, disabled: blocked || !validOuterRect(rect, screenshot) }}
     />
   ) : (
     <AdvancedCalibrationControls
-      canGoBack={c.canGoBack}
-      columns={c.grid.columns}
-      isConfirmPhase={c.isConfirmPhase}
-      isGridPhase={c.isGridPhase}
-      isNextDisabled={emptySelection || (aligning && c.isPanelGesturePending)}
-      isPanelPhase={aligning}
-      onBack={c.goBack}
-      onColumnsChange={c.setColumns}
-      onNext={c.goForward}
-      onRowsChange={c.setRows}
-      onSave={c.saveCalibration}
-      onSnapSensitivityChange={c.setSnapSensitivity}
-      rows={c.grid.rows}
-      snapSensitivity={c.snapSensitivity}
+      canGoBack={c.canGoBack} columns={c.grid.columns} errorNotice={footerError} fixPanelLabel={fixPanelLabel}
+      isConfirmPhase={c.isConfirmPhase} isGridPhase={c.isGridPhase} isPanelPhase={aligning}
+      isNextDisabled={emptySelection || (aligning && (c.isPanelGesturePending || Boolean(c.activePanelIssue)))}
+      onBack={c.goBack} onColumnsChange={c.setColumns} onNext={c.goForward} onRowsChange={c.setRows}
+      onFixPanel={c.reviewIssue ? () => c.focusPanel(c.reviewIssue!.panelId) : undefined}
+      onSave={c.saveCalibration} onSnapSensitivityChange={c.setSnapSensitivity}
+      rows={c.grid.rows} snapSensitivity={c.snapSensitivity}
     />
   );
 
   return (
     <>
       <ScreenShell
-        onBackPress={isHelpOpen || isGridHelpOpen ? () => {
-          closeHelp();
-          setIsGridHelpOpen(false);
-          return true;
-        } : undefined}
-        centerContent={step !== "buttons"}
-        scrollable={scrollable}
-        contentGap={8}
-        contentStyle={
-          step === "buttons"
-            ? { paddingTop: 16, paddingBottom: 4 }
-            : scrollable
-              ? undefined
-              : { paddingVertical: 0 }
-        }
-        footer={footer}
-        footerTestID="advanced-calibration-footer"
+        onBackPress={isHelpOpen || isGridHelpOpen ? () => { closeHelp(); setIsGridHelpOpen(false); return true; } : undefined}
+        centerContent={step !== "buttons"} scrollable={scrollable} contentGap={aligning ? 12 : 8}
+        contentStyle={step === "buttons" ? { paddingTop: 16, paddingBottom: 4 } : scrollable ? undefined : { paddingVertical: 0 }}
+        footer={footer} footerTestID="advanced-calibration-footer"
         header={
           <CalibrationHeader
-            step={step}
-            target={target}
-            panel={panel?.label}
-            onBack={c.requestLeaveCalibration}
-            onHelp={c.isGridPhase ? showGridHelp : helpId ? openHelp : undefined}
+            step={step} target={target} panel={panel?.label} onBack={c.requestLeaveCalibration}
+            onHelp={c.isGridPhase ? () => setIsGridHelpOpen(true) : helpId ? openHelp : undefined}
           />
         }
       >
@@ -120,6 +101,8 @@ export function CalibrationFlow({ controller: c, target, emptySelection, childre
           <AdvancedPanelCanvas
             activePanelId={c.activePanelId}
             grid={c.grid}
+            invalidPanelId={activeIssue?.panelId ?? null}
+            invalidReason={activeIssue?.kind ?? null}
             isGridPhase={c.isGridPhase}
             isReview={c.isConfirmPhase}
             panelItems={c.panelItems}
@@ -130,20 +113,21 @@ export function CalibrationFlow({ controller: c, target, emptySelection, childre
             outerRect={rect}
             onGestureBegin={c.beginPanelGesture}
             onGestureCommit={c.commitPanelGesture}
+            onReviewPanelPress={c.isConfirmPhase ? c.focusPanel : undefined}
           />
         ) : null}
-        {aligning && <AppText align="center" variant="caption" tone="muted">
-          {t("setup.panelCount", { current: panelIndex + 1, total: c.panelItems.length })}
-        </AppText>}
-        {!importing && !inlineSelectionError && error && <AppText tone="error">{error}</AppText>}
+        {aligning ? (
+          <AppText align="center" style={{ fontWeight: "600" }} tabularNums testID="alignment-panel-count" tone="secondary" variant="caption">
+            {t("setup.panelCount", { current: panelIndex + 1, total: c.panelItems.length })}
+          </AppText>
+        ) : null}
+        {outer && error ? <AppText tone="error">{error}</AppText> : null}
       </ScreenShell>
       {isHelpOpen && outer && <OuterCropHelpSheet onClose={closeHelp} />}
       {isHelpOpen && aligning && <PanelAlignmentHelpSheet family={panel?.family} onClose={closeHelp} />}
       {isHelpOpen && c.isConfirmPhase && <PanelReviewHelpSheet onClose={closeHelp} />}
       {isGridHelpOpen && c.isGridPhase && <AdvancedGridSheet target={target} onClose={() => setIsGridHelpOpen(false)} />}
-      <AdvancedCalibrationLeaveDialog
-        onClose={c.closeLeaveDialog} onLeave={c.leaveCalibration} open={c.isLeaveDialogOpen}
-      />
+      <AdvancedCalibrationLeaveDialog onClose={c.closeLeaveDialog} onLeave={c.leaveCalibration} open={c.isLeaveDialogOpen} />
     </>
   );
 }

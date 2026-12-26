@@ -83,6 +83,7 @@ export interface EditablePanelItem {
   id: PanelId;
   label: string;
   family: PanelFamily;
+  iconName?: LucideIconName;
 }
 
 export interface AdvancedButtonsCalibration {

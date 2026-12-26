@@ -48,7 +48,9 @@ function assertRender(scene, state, locale, colorScheme) {
         ];
     assert.deepEqual(state.selectedButtons, expectedButtons);
   }
-  if (scene.inventory === "A05" || scene.inventory === "O04") {
+  if (scene.inventory === "A05" || scene.inventory === "O04" ||
+    /^A0[6-9]$|^A1[01]$/.test(scene.inventory) ||
+    scene.inventory === "O05" || scene.inventory === "O06") {
     assert.ok(state.crop?.width > 0 && state.crop.height > 0, "Missing confirmed crop");
   }
   if (scene.image) {

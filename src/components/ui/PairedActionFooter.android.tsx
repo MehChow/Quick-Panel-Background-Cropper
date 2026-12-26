@@ -35,7 +35,9 @@ function canUseComposeAction(
 export function PairedActionFooter({
   gap,
   primaryAction,
+  primaryFlex = 1,
   secondaryAction,
+  secondaryFlex = 1,
   size = "compact",
   style,
   testID,
@@ -47,6 +49,8 @@ export function PairedActionFooter({
 
   const isShortSingleLinePair =
     !shouldCompactActionPadding(width) &&
+    secondaryFlex === 1 &&
+    primaryFlex === 1 &&
     secondaryAction.label.length <= 12 &&
     primaryAction.label.length <= 12;
 
@@ -75,14 +79,14 @@ export function PairedActionFooter({
           {...secondaryAction}
           fullWidth
           size={size}
-          style={{ flex: 1 }}
+          style={{ flex: secondaryFlex }}
           variant={secondaryAction.variant ?? "secondary"}
         />
         <ActionButtonPressable
           {...primaryAction}
           fullWidth
           size={size}
-          style={{ flex: 1 }}
+          style={{ flex: primaryFlex }}
           variant={primaryAction.variant ?? "primary"}
         />
       </View>

@@ -222,34 +222,46 @@ const es: Translations = {
       combinedGridSubtitle:
         "Configura 1 - 8 columnas y filas para que los puntos queden entre Controles y Botones.",
       combinedConfirmSubtitle:
-        "Revisa todos los cuadros de Controles y Botones antes de guardar",
+        "Comprueba que cada cuadro naranja encaje bien en los bordes de su panel.",
       buttonSelectionSubtitle:
         "Elige los botones de Ajustes rápidos en el orden de exportación de QuickStar.",
       gridSubtitle:
         "Configura 1 - 8 columnas y filas para que los puntos queden entre tus Controles.",
       buttonGridSubtitle:
         "Configura 1 - 8 columnas y filas para que los puntos queden entre tus Botones.",
-      panelSubtitle: "Arrastra y ajusta el área de {{panel}}",
+      panelSubtitle: "Arrastra el cuadro o ajústalo desde las esquinas.",
       confirmSubtitle:
-        "Revisa los cuadros de paneles activados antes de guardar",
+        "Comprueba que cada cuadro naranja encaje bien en los bordes de su panel.",
       buttonConfirmSubtitle:
-        "Revisa los cuadros de Botones seleccionados antes de guardar",
-      panelHelpTitle: "Cómo alinear esta área",
+        "Comprueba que cada cuadro naranja encaje bien en los bordes de su panel.",
+      overlapPill: "Superpuesto",
+      outOfBoundsPill: "Fuera de límites",
+      panelOverlapNotice:
+        "{{panel}} se superpone con {{other}}. Muévelo lejos de los cuadros completados.",
+      panelOutOfBoundsNotice:
+        "{{panel}} sobresale del área exterior. Muévelo o ajústalo dentro del marco verde.",
+      reviewOutOfBoundsNotice:
+        "{{panel}} sobresale del área exterior. Toca Corregir {{panel}} o el cuadro rojo para realinearlo.",
+      reviewOverlapNotice:
+        "{{panel}} se superpone con {{other}}. Toca Corregir {{panel}} o el cuadro rojo para realinearlo.",
+      fixPanel: "Corregir {{panel}}",
+      panelHelpTitle: "Cómo alinear los paneles",
       panelHelpBody:
-        "Arrastra y ajusta el cuadro morado para colocarlo exactamente sobre los bordes de esta área. Los puntos de la cuadrícula deben quedar en los espacios que la rodean, no bajo el borde morado. Cuando el cuadro esté bien alineado, estos puntos te ayudarán a evaluar el espaciado y mantener un diseño uniforme y preciso.",
-      panelHelpGood:
-        "Ajusta el cuadro morado a los bordes del área para que los puntos de la cuadrícula queden en los espacios.",
-      panelHelpBad:
-        "No coloques el borde morado sobre los puntos de la cuadrícula ni en el espacio alrededor del área.",
+        "Ajusta el cuadro activo a los bordes del panel para que los puntos de la cuadrícula queden en los espacios que lo rodean.",
+      panelHelpAlignedBadge: "Alineado",
+      panelHelpAvoidBadge: "Evita esto",
+      panelHelpGood: "Bordes alineados; los puntos quedan en los huecos.",
+      panelHelpBad: "No cubras puntos ni cuadros completados.",
       buttonPanelHelpBody:
-        "Arrastra y ajusta el cuadro azul para colocarlo exactamente sobre los bordes de este Botón. Los puntos de la cuadrícula deben quedar en los espacios que lo rodean, no bajo el borde azul. Cuando el cuadro esté bien alineado, estos puntos te ayudarán a evaluar el espaciado y mantener un diseño uniforme y preciso.",
-      buttonPanelHelpGood:
-        "Ajusta el cuadro azul a los bordes del Botón para que los puntos de la cuadrícula queden en los espacios.",
-      buttonPanelHelpBad:
-        "No coloques el borde azul sobre los puntos de la cuadrícula ni en el espacio alrededor del Botón.",
-      reviewHelpTitle: "Cómo revisar la calibración",
+        "Ajusta el cuadro activo a los bordes del panel para que los puntos de la cuadrícula queden en los espacios que lo rodean.",
+      buttonPanelHelpGood: "Bordes alineados; los puntos quedan en los huecos.",
+      buttonPanelHelpBad: "No cubras puntos ni cuadros completados.",
+      reviewHelpTitle: "Cómo revisar tu diseño",
       reviewHelpBody:
-        "Antes de guardar, comprueba que cada cuadro naranja encaje bien en los bordes de su panel y que los espacios entre paneles sean uniformes. Una revisión precisa ayudará a que los recortes exportados se alineen correctamente en Good Lock.",
+        "Los puntos de la cuadrícula deben verse completos y centrados en los espacios entre los cuadros naranjas.",
+      reviewHelpAlignedCaption: "Los puntos tienen el mismo espacio arriba y abajo.",
+      reviewHelpTooHighBadge: "Muy alto",
+      reviewHelpTooHighCaption: "Baja el cuadro central para despejar los puntos.",
       leaveTitle: "¿Salir de la calibración?",
       leaveBody: "Los cambios actuales no se guardarán. El diseño guardado para este objetivo se conservará.",
       leaveConfirm: "Salir de la calibración",
