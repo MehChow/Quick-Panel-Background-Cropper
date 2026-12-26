@@ -63,7 +63,7 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
     }
     await tap(picker, "button", t("calibration.reImport"));
     const selection = t("advancedCalibration.buttonSearchPlaceholder");
-    const grid = t("advancedCalibration.gridControlsTitle");
+    const grid = t("setup.gridTitle");
     await tap(next, "button", hasControls ? t("setup.controlsSection") : selection);
     if (hasControls) {
       const initial = await link.wait((s) => s.crop && s.enabledControls?.length === 4);
@@ -169,6 +169,18 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
       steps.push({ dismiss: "Buttons Peek", verified: selection });
       await tap(next, "button", grid);
     }
+    // Q6/Q7 grid verification: open Help, dismiss with Back, adjust counts, return from alignment
+    await tap(t("mode.help"), "button", t("advancedCalibration.gridSheetTitle"));
+    visible(tree, t("advancedCalibration.gridExampleColumns"));
+    visible(tree, t("advancedCalibration.gridExampleRows"));
+    dev.guard();
+    dev.agent("back");
+    await delay(550);
+    tree = dev.snapshot();
+    visible(tree, grid);
+    assert.ok(!contains(tree, t("advancedCalibration.gridSheetTitle")));
+    steps.push({ back: "Grid help", verified: grid });
+    await tap(t("advancedCalibration.increaseRows"), "button", grid);
     const order = [
       ...(hasControls ? selectedControls.map((key) => t("panels." + key)) : []),
       ...(hasButtons ? [
@@ -179,6 +191,10 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
         t("buttonLabels.mobile-data"),
       ] : []),
     ];
+    // Advance to first alignment panel then step Back to confirm Q6 restores the grid draft
+    await tap(next, "button", t("advancedCalibration.panelSubtitle", order[0]));
+    await tap(t("advancedCalibration.back"), "button", grid);
+    steps.push({ tap: "Return from alignment", verified: grid });
     for (const panel of order) {
       await tap(next, "button", t("advancedCalibration.panelSubtitle", panel));
       visible(tree, t("advancedCalibration.snapStrengthTitle"));

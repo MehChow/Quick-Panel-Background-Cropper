@@ -11,16 +11,12 @@ const sharedUi = "./src/components/ui";
 // Inventoried 1.x callers still referencing AniUI until their 2.0 screen tickets land.
 // Remove files from this list as each screen migrates; never add new callers here.
 const legacyAniUiCallers = [
-  "__tests__/advanced-grid-controls.test.tsx",
   "__tests__/advanced-snap-sensitivity-control.test.tsx",
   "__tests__/button-customize-controls.test.tsx",
   "__tests__/customize-screen-export-surfaces.test.tsx",
   "__tests__/customize-screen.test.tsx",
-  "src/features/quick-panel/calibration/advanced/AdvancedGridSheet.tsx",
-  "src/features/quick-panel/calibration/advanced/components/AdvancedGridControls.tsx",
   "src/features/quick-panel/calibration/advanced/components/AdvancedPanelBox.tsx",
   "src/features/quick-panel/calibration/advanced/components/AdvancedSnapSensitivityControl.tsx",
-  "src/features/quick-panel/calibration/advanced/components/GridHelpButton.tsx",
   "src/features/quick-panel/calibration/shared/CalibrationImportCard.tsx",
   "src/features/quick-panel/calibration/shared/OuterCalibrationStep.tsx",
   "src/features/quick-panel/customize/CustomizeScreen.tsx",

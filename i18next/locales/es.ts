@@ -220,15 +220,15 @@ const es: Translations = {
       combinedButtonSelectionSubtitle:
         "Elige los botones de Ajustes rápidos en el orden de exportación de QuickStar.",
       combinedGridSubtitle:
-        "Configura una cuadrícula para todos los Controles y Botones seleccionados",
+        "Configura 1 - 8 columnas y filas para que los puntos queden entre Controles y Botones.",
       combinedConfirmSubtitle:
         "Revisa todos los cuadros de Controles y Botones antes de guardar",
       buttonSelectionSubtitle:
         "Elige los botones de Ajustes rápidos en el orden de exportación de QuickStar.",
       gridSubtitle:
-        "Configura la cuadrícula antes de alinear los cuadros de paneles activados",
+        "Configura 1 - 8 columnas y filas para que los puntos queden entre tus Controles.",
       buttonGridSubtitle:
-        "Configura la cuadrícula antes de alinear los cuadros de Botones seleccionados",
+        "Configura 1 - 8 columnas y filas para que los puntos queden entre tus Botones.",
       panelSubtitle: "Arrastra y ajusta el área de {{panel}}",
       confirmSubtitle:
         "Revisa los cuadros de paneles activados antes de guardar",
@@ -255,6 +255,10 @@ const es: Translations = {
       leaveConfirm: "Salir de la calibración",
       columns: "Columnas",
       rows: "Filas",
+      decreaseColumns: "Reducir columnas",
+      increaseColumns: "Aumentar columnas",
+      decreaseRows: "Reducir filas",
+      increaseRows: "Aumentar filas",
       back: "Atrás",
       next: "Siguiente",
       gridHelpButton: "Ayuda de cuadrícula",
@@ -265,11 +269,15 @@ const es: Translations = {
       snapStrengthStrong: "Alta",
       gridSheetTitle: "Cómo configurar la cuadrícula",
       gridSheetSubtitle:
-        "Elige el número de filas y columnas que coloque los puntos de la cuadrícula en los espacios entre tus Controles. Usa los ejemplos siguientes para decidir qué cuadrícula se ajusta mejor a tu captura de pantalla.",
+        "Elige el número de columnas y filas (1 - 8) para que los puntos de la cuadrícula queden en los espacios entre tus Controles.",
       buttonGridSheetSubtitle:
-        "Elige el número de filas y columnas que coloque los puntos de la cuadrícula en los espacios entre tus Botones. Usa los ejemplos siguientes para decidir qué cuadrícula se ajusta mejor a tu captura de pantalla.",
+        "Elige el número de columnas y filas (1 - 8) para que los puntos de la cuadrícula queden en los espacios entre tus Botones.",
       combinedGridSheetSubtitle:
-        "Elige el número de filas y columnas que coloque los puntos de la cuadrícula en los espacios alrededor de los Controles y Botones.",
+        "Elige el número de columnas y filas (1 - 8) para que los puntos de la cuadrícula queden en los espacios alrededor de los Controles y Botones.",
+      gridExampleColumns: "4 columnas",
+      gridExampleRows: "8 filas",
+      gridExampleColumnsCaption: "Wi-Fi ocupa las\ncolumnas 1 y 2.",
+      gridExampleRowsCaption: "El cuadro de Botones\nocupa las filas 2 y 3.",
       buttonSearchPlaceholder: "Buscar o añadir…",
       clearSearch: "Borrar búsqueda",
       selectedButtons: "Seleccionados: {{count}}",

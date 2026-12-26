@@ -2,6 +2,7 @@ import React from "react";
 import { render, screen } from "@testing-library/react-native";
 import * as ReactNative from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { ThemeProvider } from "@/theme";
 import { CalibrationHelpSheet } from "@/features/quick-panel/shared/CalibrationHelpSheet";
 import { AdvancedGridSheet } from "@/features/quick-panel/calibration/advanced/AdvancedGridSheet";
 import { PanelAlignmentHelpSheet } from "@/features/quick-panel/shared/PanelAlignmentHelpSheet";
@@ -68,8 +69,7 @@ jest.mock("@/features/quick-panel/shared/HelpSheetZoomImage", () => ({
 
 jest.mock("@/data/images", () => ({
   images: {
-    calibrateGridCountExample1: 1,
-    calibrateGridCountExample2: 2,
+    tutorialCorrect: 1,
   },
 }));
 
@@ -105,27 +105,25 @@ describe("help sheet sizing", () => {
     expect(screen.getByText("outer-example")).toBeTruthy();
   });
 
-  it("uses content-fit sizing for the row and column help sheet", async () => {
+  it("renders the grid tutorial inside shared AppBottomSheet without Gorhom", async () => {
     await renderWithSafeArea(
-      <AdvancedGridSheet onClose={jest.fn()} target="controls" />,
+      <ThemeProvider>
+        <AdvancedGridSheet onClose={jest.fn()} target="controls" />
+      </ThemeProvider>,
     );
 
-    expect(mockBottomSheet).toHaveBeenCalledTimes(1);
-    const props = mockBottomSheet.mock.calls[0]?.[0];
-
-    expect(props?.enableDynamicSizing).toBe(true);
-    expect(props?.maxDynamicContentSize).toBe(720);
-    expect(props?.snapPoints).toBeUndefined();
+    expect(mockBottomSheet).not.toHaveBeenCalled();
+    expect(screen.getByText("advancedCalibration.gridSheetTitle")).toBeTruthy();
+    expect(screen.getByText("advancedCalibration.gridSheetSubtitle")).toBeTruthy();
+    expect(screen.getByTestId("grid-help-card-columns")).toBeTruthy();
+    expect(screen.getByTestId("grid-help-card-rows")).toBeTruthy();
   });
 
   it("uses Button-specific grid guidance for the Buttons target", async () => {
-    const ButtonsGridSheet = AdvancedGridSheet as React.ComponentType<{
-      onClose: () => void;
-      target: "buttons";
-    }>;
-
     await renderWithSafeArea(
-      <ButtonsGridSheet onClose={jest.fn()} target="buttons" />,
+      <ThemeProvider>
+        <AdvancedGridSheet onClose={jest.fn()} target="buttons" />
+      </ThemeProvider>,
     );
 
     expect(

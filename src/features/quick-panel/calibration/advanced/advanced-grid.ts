@@ -47,33 +47,35 @@ export function getDefaultAdvancedSnapGrid(
 }
 
 export function clampGridValue(value: number) {
-  return Math.max(minGridValue, Math.min(maxGridValue, value));
+  return Math.max(minGridValue, Math.min(maxGridValue, Math.round(value)));
 }
 
 export function getSnapGridPoints(
   outerRect: PanelRect,
   grid: AdvancedSnapGrid,
 ) {
-  const xAxis = createSnapAxis(outerRect.x, outerRect.width, grid.columns);
-  const yAxis = createSnapAxis(outerRect.y, outerRect.height, grid.rows);
+  const columns = clampGridValue(grid.columns);
+  const rows = clampGridValue(grid.rows);
+  const xAxis = createSnapAxis(outerRect.x, outerRect.width, columns);
+  const yAxis = createSnapAxis(outerRect.y, outerRect.height, rows);
   const internalX = xAxis.lines.slice(1, -1);
   const internalY = yAxis.lines.slice(1, -1);
 
-  if (grid.columns <= 1 && grid.rows <= 1) {
+  if (columns <= 1 && rows <= 1) {
     return [];
   }
 
-  if (grid.rows <= 1) {
+  if (rows <= 1) {
     const centerY = outerRect.y + outerRect.height / 2;
     return internalX.map((x) => ({ x, y: centerY }));
   }
 
-  if (grid.columns <= 1) {
+  if (columns <= 1) {
     const centerX = outerRect.x + outerRect.width / 2;
     return internalY.map((y) => ({ x: centerX, y }));
   }
 
-  return yAxis.lines.flatMap((y) => xAxis.lines.map((x) => ({ x, y })));
+  return internalY.flatMap((y) => internalX.map((x) => ({ x, y })));
 }
 
 export function snapMovedPanelRect(

@@ -318,6 +318,11 @@ Only selected catalog rows show a trailing checkmark.
 
 ### Snapping grid
 
+Ticket 12 implements Q6 and Q7 across all three targets (`Controls only`,
+`Buttons only`, `Controls + Buttons`) using shared `CompactStepper` and
+`AppBottomSheet` primitives with zero AniUI or `@gorhom/bottom-sheet`
+dependencies (retiring `GridHelpButton`).
+
 In each gallery → Normal Flow → Calibration → Step 5, [Q6](openpencil/snapping-grid-dark.png)
 puts **Columns** and **Rows** side by side. The instruction shows `1 - 8` once.
 Each label sits above a linked `Control / Compact stepper` in Section 07 of

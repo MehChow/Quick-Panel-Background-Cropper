@@ -71,6 +71,21 @@ function checkScene(scene, state, tree, t) {
     visible(tree, t("advancedCalibration.customIconOtherTab"));
     if (scene.interaction === "other") visible(tree, t("advancedCalibration.customIconMusic"));
   }
+  if (scene.inventory === "A05") {
+    visible(tree, t("mode.help"));
+    visible(tree, t("advancedCalibration.columns"));
+    visible(tree, t("advancedCalibration.rows"));
+    visible(tree, t("advancedCalibration.decreaseColumns"));
+    visible(tree, t("advancedCalibration.increaseColumns"));
+    visible(tree, t("advancedCalibration.decreaseRows"));
+    visible(tree, t("advancedCalibration.increaseRows"));
+  }
+  if (scene.inventory === "O04") {
+    visible(tree, t("advancedCalibration.gridSheetTitle"));
+    visible(tree, t("advancedCalibration.gridExampleColumns"));
+    visible(tree, t("advancedCalibration.gridExampleRows"));
+    visible(tree, t("mode.gotIt"));
+  }
   if (scene.inventory === "O03") {
     visible(tree, t("setup.good"));
     visible(tree, t("setup.avoid"));

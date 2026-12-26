@@ -35,7 +35,6 @@ const baseProps = {
   isPanelPhase: true,
   onBack: jest.fn(),
   onColumnsChange: jest.fn(),
-  onGridHelpPress: jest.fn(),
   onNext: jest.fn(),
   onRowsChange: jest.fn(),
   onSave: jest.fn(),

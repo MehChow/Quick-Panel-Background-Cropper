@@ -17,7 +17,6 @@ const fields = {
   CalibrationFlow: ["isGridHelpOpen", "isHelpOpen"],
   useCalibrationSetup: ["isLeaveDialogOpen"],
   HelpSheetZoomImage: ["isOpen"],
-  AdvancedGridControls: ["activeAxis"],
   ButtonPanelSelection: ["query", "pendingCustomLabel"],
   CustomizeScreen: ["isHelpOpen"],
   CustomizePreviewSection: ["isAppearanceDialogOpen"],

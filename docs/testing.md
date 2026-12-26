@@ -24,6 +24,13 @@ localized and canonical search, stable selection order, blue built-in vs. amber
 custom chips with 48 dp hit targets, duplicate handling, empty validation,
 Shazam/Music custom icon selection and picker cancellation.
 
+Run [grid control tests](../__tests__/advanced-grid-controls.test.tsx) and
+[grid step tests](../__tests__/advanced-grid-step.test.tsx) for side-by-side
+Columns/Rows `CompactStepper` limits (`1 × 1`, `1 × 8`, `8 × 1`, `4 × 8`,
+`8 × 8`), 48 dp targets, the five-dot center divider, 21 interior dots at
+`4 × 8`, outer snap edge coincidence, Q7 `AppBottomSheet` dismissal, draft
+restoration from alignment and per-target saved grid isolation.
+
 Run [target tests](../__tests__/select-mode-screen-layout.test.tsx) for the
 T1–T4 masks, swipe and chevron wrap, Help dismissal, saved and fresh routes,
 legacy links and successful-export preselection. Repeat with the [device

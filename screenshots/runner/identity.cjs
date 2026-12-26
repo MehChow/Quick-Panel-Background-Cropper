@@ -48,6 +48,9 @@ function assertRender(scene, state, locale, colorScheme) {
         ];
     assert.deepEqual(state.selectedButtons, expectedButtons);
   }
+  if (scene.inventory === "A05" || scene.inventory === "O04") {
+    assert.ok(state.crop?.width > 0 && state.crop.height > 0, "Missing confirmed crop");
+  }
   if (scene.image) {
     const { scale, x, y } = state.transform;
     assert.ok(scale > 0 && [scale, x, y].every(Number.isFinite), "Missing placement");

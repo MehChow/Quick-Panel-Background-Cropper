@@ -1,5 +1,6 @@
 import {
   AppText,
+  CompactStepper,
   IconAction,
   InlineNotice,
   SearchInput,
@@ -24,6 +25,7 @@ export function GalleryIconActionsSection({
   const [checked, setChecked] = useState(true);
   const [searchValue, setSearchValue] = useState("");
   const [tab, setTab] = useState<"preset" | "generic">("preset");
+  const [stepperValue, setStepperValue] = useState(4);
 
   return (
     <View
@@ -124,6 +126,19 @@ export function GalleryIconActionsSection({
         ]}
         testID="gallery-segmented-control"
         value={tab}
+      />
+      <CompactStepper
+        decrementAccessibilityLabel={copy.decrementLabel}
+        decrementTestID="gallery-stepper-decrement"
+        incrementAccessibilityLabel={copy.incrementLabel}
+        incrementTestID="gallery-stepper-increment"
+        onChange={(next) => {
+          setStepperValue(next);
+          onLog(`stepper:${next}`);
+        }}
+        testID="gallery-compact-stepper"
+        value={stepperValue}
+        valueTestID="gallery-stepper-value"
       />
       <InlineNotice message={copy.noticeErrorText} testID="gallery-inline-notice" tone="error" />
     </View>

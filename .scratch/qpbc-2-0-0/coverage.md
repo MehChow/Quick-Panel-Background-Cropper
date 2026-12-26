@@ -112,6 +112,12 @@ For Q1, Q1b and Q2–Q5 use the `buttons-` and `combined-` capture prefixes with
 `icon-other`. Compare each `buttons-preview` against its own `outer` crop and
 five-chip `buttons` selection.
 
+For Q6 and Q7 use the `controls-`, `buttons-` and `combined-` capture prefixes
+with `grid`, `grid-1-1`, `grid-1-8`, `grid-8-1`, `grid-8-8` and `grid-help`.
+Verify 21 interior dots at `4 × 8` with only Rows `+` disabled, exact outer
+crop framing, the five-dot center divider, Q7 orange/blue numbered guides and
+round-trip draft restoration from alignment.
+
 T1–T4 map to [target captures](../../docs/screenshot-reference.md) including the three saved and three fresh variants, swipe wrap and Help.
 
 - [06 Protect the one-time 1.x data reset](issues/06-reset.md) covers the additional first-upgrade decision. Exercise fresh install, Continue, Exit, Back, repeated launch, inaccessible storage, restored data and interrupted cleanup.

@@ -4,6 +4,7 @@ import {
   AppBottomSheet,
   AppDialog,
   AppText,
+  CompactStepper,
   computeScrollFadeOpacity,
   IconAction,
   InlineNotice,
@@ -122,6 +123,53 @@ describe("Shared 2.0 UI library", () => {
     expect(
       screen.getByText("Select at least one Button to continue."),
     ).toBeTruthy();
+  });
+
+  it("enforces CompactStepper bounds, integer clamping and 48 dp targets", async () => {
+    const onChange = jest.fn();
+    const { rerender } = await render(
+      <ThemeProvider>
+        <CompactStepper
+          decrementAccessibilityLabel="Decrease"
+          decrementTestID="step-dec"
+          incrementAccessibilityLabel="Increase"
+          incrementTestID="step-inc"
+          max={8}
+          min={1}
+          onChange={onChange}
+          testID="step"
+          value={4}
+          valueTestID="step-val"
+        />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId("step-val")).toHaveTextContent("4");
+    await fireEvent.press(screen.getByTestId("step-dec"));
+    await fireEvent.press(screen.getByTestId("step-inc"));
+    expect(onChange).toHaveBeenNthCalledWith(1, 3);
+    expect(onChange).toHaveBeenNthCalledWith(2, 5);
+
+    onChange.mockClear();
+    await rerender(
+      <ThemeProvider>
+        <CompactStepper
+          decrementAccessibilityLabel="Decrease"
+          decrementTestID="step-dec"
+          incrementAccessibilityLabel="Increase"
+          incrementTestID="step-inc"
+          max={8}
+          min={1}
+          onChange={onChange}
+          testID="step"
+          value={8}
+          valueTestID="step-val"
+        />
+      </ThemeProvider>,
+    );
+    expect(screen.getByTestId("step-inc").props.accessibilityState).toEqual({ disabled: true });
+    await fireEvent.press(screen.getByTestId("step-inc"));
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it("renders typography, icon action, actions and paired footer with state enforcement", async () => {

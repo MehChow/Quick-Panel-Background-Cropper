@@ -14,7 +14,6 @@ interface Props {
   isPanelPhase: boolean;
   onBack: () => void;
   onColumnsChange: (value: number) => void;
-  onGridHelpPress: () => void;
   onNext: () => void;
   onRowsChange: (value: number) => void;
   onSave: () => void;
@@ -32,7 +31,6 @@ export function AdvancedCalibrationControls({
   isPanelPhase,
   onBack,
   onColumnsChange,
-  onGridHelpPress,
   onNext,
   onRowsChange,
   onSave,
@@ -43,12 +41,11 @@ export function AdvancedCalibrationControls({
   const { t } = useTranslation();
 
   return (
-    <View style={{ gap: 12 }}>
+    <View style={{ gap: isGridPhase ? 16 : 12 }}>
       {isGridPhase ? (
         <AdvancedGridControls
           columns={columns}
           onColumnsChange={onColumnsChange}
-          onGridHelpPress={onGridHelpPress}
           onRowsChange={onRowsChange}
           rows={rows}
         />

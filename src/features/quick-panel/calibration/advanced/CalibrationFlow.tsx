@@ -70,7 +70,6 @@ export function CalibrationFlow({ controller: c, target, emptySelection, childre
       isPanelPhase={aligning}
       onBack={c.goBack}
       onColumnsChange={c.setColumns}
-      onGridHelpPress={showGridHelp}
       onNext={c.goForward}
       onRowsChange={c.setRows}
       onSave={c.saveCalibration}
@@ -106,7 +105,7 @@ export function CalibrationFlow({ controller: c, target, emptySelection, childre
             target={target}
             panel={panel?.label}
             onBack={c.requestLeaveCalibration}
-            onHelp={helpId ? openHelp : undefined}
+            onHelp={c.isGridPhase ? showGridHelp : helpId ? openHelp : undefined}
           />
         }
       >
@@ -121,6 +120,7 @@ export function CalibrationFlow({ controller: c, target, emptySelection, childre
           <AdvancedPanelCanvas
             activePanelId={c.activePanelId}
             grid={c.grid}
+            isGridPhase={c.isGridPhase}
             isReview={c.isConfirmPhase}
             panelItems={c.panelItems}
             panels={c.panels}

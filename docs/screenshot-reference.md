@@ -62,8 +62,12 @@ journeys exercise empty selection blocking, Wi-Fi/Bluetooth toggles, custom
 and selections before confirming), Quick Share and Mobile Data for the five-chip
 Q1b example, Peek on the confirmed crop, and ordered alignment through export.
 
+For Q6 and Q7, select `controls-grid,controls-grid-1-1,controls-grid-1-8,controls-grid-8-1,controls-grid-8-8,controls-grid-help`,
+`buttons-grid,buttons-grid-1-1,buttons-grid-1-8,buttons-grid-8-1,buttons-grid-8-8,buttons-grid-help`
+and `combined-grid,combined-grid-1-1,combined-grid-1-8,combined-grid-8-1,combined-grid-8-8,combined-grid-help`.
 Use the [Q6 and Q7 exports](../design/ui-revamp-progress.md#snapping-grid)
-to compare the `1 - 8` text, 4 × 8 grid over the S7 crop, five-dot divider
+to compare the `1 - 8` text, 4 × 8 grid (21 interior dots) over the confirmed crop,
+independent limit states (`1 × 1`, `1 × 8`, `8 × 1`, `8 × 8`), five-dot divider
 and Help backdrop. Check the four orange column guides and eight blue
 row guides on the two Q7 crops.
 
@@ -159,14 +163,14 @@ The dashed box in Too high should cross the top row of dots.
 
 ## Coverage and boundaries
 
-The [source inventory](../screenshots/inventory.ts) expands to 221 scenarios per locale and theme. The generated `.screenshot-results/inventory.json` connects them to route owners, the 15 error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
+The [source inventory](../screenshots/inventory.ts) expands to 222 scenarios per locale and theme. The generated `.screenshot-results/inventory.json` connects them to route owners, the 15 error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
 
 | Path | States | Coverage |
 | --- | ---: | --- |
 | Shared | 18 | Home, announcement, update dialog states, update preview, mode carousel, help and target selection |
-| Controls only | 61 | Shared picker and export errors, Good Lock fallback, Control selection, grid axes and limits, four active panel steps, snap strengths, tutorial zoom, validation and export |
-| Buttons only | 67 | Search, chips, keyboard, custom icons, five active Button steps, label combinations, editor, result sizes |
-| Controls + Buttons | 75 | Both selections, all nine active steps, validation, tutorials, placement, editor and scrollable result |
+| Controls only | 60 | Shared picker and export errors, Good Lock fallback, Control selection, grid axes and 1–8 limits, four active panel steps, snap strengths, tutorial zoom, validation and export |
+| Buttons only | 68 | Search, chips, keyboard, custom icons, grid axes and 1–8 limits, five active Button steps, label combinations, editor, result sizes |
+| Controls + Buttons | 76 | Both selections, grid axes and 1–8 limits, all nine active steps, validation, tutorials, placement, editor and scrollable result |
 
 The screenshot runner mounts the actual Expo Router screens in QPBC Dev. A dedicated Metro transformer substitutes the root coordinator, a fixture picker, memory-backed preferences, temporary export storage and external links. Local hook initializers can open individual states. A token tied to the request, an active app report, Android focus, the accessibility tree and PNG checks guard capture identity. The runner masks the live status bar and keyboard suggestion area on the host and uses agent-device without Android screenshot stabilization or a test IME.
 
@@ -197,6 +201,33 @@ The eye line falls inside the Button box for layouts with Controls and across th
 4. The Metro flag requires development mode, `APP_VARIANT=dev` and `QPBC_CAPTURE=1`. The transformer additionally checks Android and the dev transform option. The mounted runtime checks the application ID and `__DEV__`. Never import this harness or its fixtures from production code. Recheck bundle exclusion after changing Metro or Expo.
 
 ## S25+ verification record
+
+### Ticket 12
+
+QPBC Dev 1.7.5-dev (30000051) on the Galaxy S25+ at regular text size
+with agent-device 0.21.15. All 162 captures passed validation and visual
+review across all 12 combinations of system theme (Dark and Light),
+navigation mode (Gesture and Three-Button) and app language (`en`, `zh`,
+`es`): 54 Dark Gesture captures covering all three targets (`controls`,
+`buttons`, `combined`) at `4 × 8`, `1 × 1`, `1 × 8`, `8 × 1`, `8 × 8` and
+Q7 `How to set the grid`, plus 36 captures each in Dark Three-Button,
+Light Three-Button and Light Gesture. Visual review confirmed 21 interior
+`#D5BDF7` dots at `4 × 8` (0 at `1 × 1`, 7 at `1 × 8` and `8 × 1`, 49 at
+`8 × 8`), only Rows `+` disabled at `4 × 8`, independent min/max disabled
+states at all four limits, aligned five-dot center divider, bright green
+outer stroke on the confirmed crop in both themes, `1 - 8` copy spacing
+across all three locales, four orange column guides and eight blue row
+guides in Q7 `AppBottomSheet`, and clean Gesture and Three-Button bar
+clearance.
+
+All six English Dark Gesture journeys passed on first attempt
+(`controls-journey-new` 37 taps, `buttons-journey-new` 41 taps,
+`combined-journey-new` 59 taps, plus all three saved recalibration
+journeys at 18 taps each), verifying header Help → Q7 → Back returning
+unchanged counts, grid stepping, advancing to alignment and stepping Back
+to restore the grid draft, and Good Lock export order. Original phone
+theme (Dark), Gesture navigation and development reverse tunnel were
+restored afterward.
 
 ### Ticket 11
 

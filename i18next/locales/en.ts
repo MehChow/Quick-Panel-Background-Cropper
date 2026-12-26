@@ -211,14 +211,15 @@ const en = {
       combinedButtonSelectionSubtitle:
         "Pick Quick Settings tiles in QuickStar export order.",
       combinedGridSubtitle:
-        "Set one grid for every selected Control and Button",
+        "Set 1 - 8 columns and rows so the dots fall between Controls and Buttons.",
       combinedConfirmSubtitle:
         "Review all Control and Button boxes before saving",
       buttonSelectionSubtitle:
         "Pick Quick Settings tiles in QuickStar export order.",
-      gridSubtitle: "Set the grid before aligning the enabled panel boxes",
+      gridSubtitle:
+        "Set 1 - 8 columns and rows so the dots fall between your Controls.",
       buttonGridSubtitle:
-        "Set the grid before aligning the selected Button boxes",
+        "Set 1 - 8 columns and rows so the dots fall between your Buttons.",
       panelSubtitle: "Drag and resize the {{panel}} area",
       confirmSubtitle: "Review the enabled panel boxes before saving",
       buttonConfirmSubtitle: "Review the selected Button boxes before saving",
@@ -243,6 +244,10 @@ const en = {
       leaveConfirm: "Leave calibration",
       columns: "Columns",
       rows: "Rows",
+      decreaseColumns: "Decrease columns",
+      increaseColumns: "Increase columns",
+      decreaseRows: "Decrease rows",
+      increaseRows: "Increase rows",
       back: "Back",
       next: "Next",
       gridHelpButton: "Grid help",
@@ -253,11 +258,15 @@ const en = {
       snapStrengthStrong: "Strong",
       gridSheetTitle: "How to set the grid",
       gridSheetSubtitle:
-        "Choose the row and column counts that make the grid dots fall into the gaps between your controls. Use the examples below to decide which grid matches your screenshot more closely.",
+        "Choose column and row counts (1 - 8) so the grid dots land in the gaps between your Controls.",
       buttonGridSheetSubtitle:
-        "Choose the row and column counts that make the grid dots fall into the gaps between your Buttons. Use the examples below to decide which grid matches your screenshot more closely.",
+        "Choose column and row counts (1 - 8) so the grid dots land in the gaps between your Buttons.",
       combinedGridSheetSubtitle:
-        "Choose row and column counts that place the grid dots in the gaps around both Controls and Buttons.",
+        "Choose column and row counts (1 - 8) so the grid dots land in the gaps around both Controls and Buttons.",
+      gridExampleColumns: "4 columns",
+      gridExampleRows: "8 rows",
+      gridExampleColumnsCaption: "Wi-Fi spans\ncolumns 1 and 2.",
+      gridExampleRowsCaption: "The Button box spans\nrows 2 and 3.",
       buttonSearchPlaceholder: "Search or add…",
       clearSearch: "Clear search",
       selectedButtons: "Selected {{count}}",

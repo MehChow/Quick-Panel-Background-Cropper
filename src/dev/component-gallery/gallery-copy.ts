@@ -4,7 +4,9 @@ export interface GalleryCopy {
   backLabel: string;
   brightness: string;
   clearSearchLabel: string;
+  decrementLabel: string;
   genericTabLabel: string;
+  incrementLabel: string;
   noticeErrorText: string;
   peek: string;
   presetTabLabel: string;
@@ -50,7 +52,9 @@ const COPY: Record<GalleryLocale, GalleryCopy> = {
   en: {
     brightness: "Brightness",
     clearSearchLabel: "Clear search",
+    decrementLabel: "Decrease count",
     genericTabLabel: "Generic (28)",
+    incrementLabel: "Increase count",
     noticeErrorText: "Select at least one Button to continue.",
     peek: "Peek",
     presetTabLabel: "Preset (32)",
@@ -104,7 +108,9 @@ const COPY: Record<GalleryLocale, GalleryCopy> = {
   zh: {
     brightness: "亮度",
     clearSearchLabel: "清除搜尋",
+    decrementLabel: "減少數量",
     genericTabLabel: "一般 (28)",
+    incrementLabel: "增加數量",
     noticeErrorText: "請至少選擇一個按鈕再繼續。",
     peek: "預覽",
     presetTabLabel: "預設 (32)",
@@ -158,7 +164,9 @@ const COPY: Record<GalleryLocale, GalleryCopy> = {
   es: {
     brightness: "Brillo",
     clearSearchLabel: "Borrar búsqueda",
+    decrementLabel: "Reducir cantidad",
     genericTabLabel: "Genéricos (28)",
+    incrementLabel: "Aumentar cantidad",
     noticeErrorText: "Selecciona al menos un Botón para continuar.",
     peek: "Ver",
     presetTabLabel: "Predefinidos (32)",

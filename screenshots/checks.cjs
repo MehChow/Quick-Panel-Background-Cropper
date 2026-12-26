@@ -460,3 +460,28 @@ test("Button selection, Peek and icon picker captures require the confirmed crop
     }
   }
 });
+
+test("Grid step and Help sheet captures cover 4x8 and all 1-8 limit combinations across targets", () => {
+  for (const flow of flows) {
+    for (const suffix of ["grid", "grid-1-1", "grid-1-8", "grid-8-1", "grid-8-8", "grid-help"]) {
+      const scene = inventory.find((item) => item.id === flow + "-" + suffix);
+      assert.ok(scene, "Missing grid scene " + flow + "-" + suffix);
+      const state = {
+        id: scene.id,
+        token: "mounted",
+        elapsed: 600,
+        locale: "en",
+        colorScheme: "dark",
+        pathname: scene.route,
+        step: "advancedCalibration",
+        selectedAdvancedTarget: flow,
+        unapplied: [],
+        keyboard: false,
+        isExporting: false,
+        crop: { x: 30, y: 77, width: 213, height: 395 },
+      };
+      assertRender(scene, state, "en", "dark");
+      assert.throws(() => assertRender(scene, { ...state, crop: null }, "en", "dark"));
+    }
+  }
+});

@@ -11,8 +11,8 @@
   escape hatches (`ModalBottomSheet`, `BasicAlertDialog`, `Button`, `Switch`, `Slider`),
   and React Native gesture/capture boundaries outside `NativeSurfaceHost`.
 - `src/components/ui`: shared 2.0 UI primitives and responsive layout shell
-  (`AppText`, `IconAction`, `ActionButton`, `PairedActionFooter`, `QuietToolbar`,
-  `ToggleRow`, `SearchInput`, `SegmentedControl`, `InlineNotice`,
+  (`AppText`, `CompactStepper`, `IconAction`, `ActionButton`, `PairedActionFooter`,
+  `QuietToolbar`, `ToggleRow`, `SearchInput`, `SegmentedControl`, `InlineNotice`,
   `ScrollFadeOverlay`, `ScreenShell`, `AppDialog`, `AppBottomSheet`) wrapping
   verified Android Compose controls and React Native fallbacks behind typed QPBC
   interfaces, paired with the development-only `/component-gallery`
@@ -107,6 +107,19 @@ case-insensitively (`button-selection.ts`), and host the 4-column icon grid
 inside `AppBottomSheet` (`scrollable={false}`) with `Preset (32)` /
 `Generic (28)` tabs and an `Add “...”` CTA so dismissing preserves search and
 selections.
+
+Q6–Q7 (`AdvancedGridControls`, `CompactStepper`, `AdvancedSnapGridOverlay`,
+`AdvancedGridSheet`, `GridExampleCard`) render Columns and Rows side by side
+with independent integer 1–8 clamping (`clampGridValue`), `34 px` circular
+controls inside `48 dp` hit targets, and the five-dot divider over the exact
+confirmed crop (`RadiusSmall` clip with outside `2 px` green stroke).
+`getSnapGridPoints` renders interior intersections only (`21` dots at `4 × 8`,
+`0` at `1 × 1`, `7` at `1 × 8` and `8 × 1`, `49` at `8 × 8`) while
+`createSnapAxis` keeps outer snap edges coincident with the confirmed crop.
+Header **Help** opens Q7 inside `AppBottomSheet` with two cropped tutorial cards
+(4 centered orange column guides, 8 centered blue row guides) without changing
+grid counts on dismissal. Returning from alignment restores the draft, and each
+target persists its grid counts independently.
 
 Persist panel rectangles in full screenshot coordinates, even when Advanced
 editing displays a viewport cropped to the outer rectangle. Convert between

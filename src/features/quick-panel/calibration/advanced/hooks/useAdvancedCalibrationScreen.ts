@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import {
+  clampGridValue,
   getDefaultAdvancedSnapGrid,
 } from "../advanced-grid";
 import { getButtonPanelItems, getButtonPanelRects } from "../buttons-geometry";
@@ -198,8 +199,10 @@ export function useAdvancedCalibrationScreen() {
     isOuterPhase: displayedPhase === "outer",
     isPanelSelectionPhase: displayedPhase === "panelSelection",
     saveCalibration,
-    setColumns: (columns: number) => setGrid((current) => ({ ...current, columns })),
-    setRows: (rows: number) => setGrid((current) => ({ ...current, rows })),
+    setColumns: (columns: number) =>
+      setGrid((current) => ({ ...current, columns: clampGridValue(columns) })),
+    setRows: (rows: number) =>
+      setGrid((current) => ({ ...current, rows: clampGridValue(rows) })),
     setAdvancedEnabledPanels: updateEnabledPanels,
     setAdvancedButtons: updateButtons,
     setAdvancedOuterRect,

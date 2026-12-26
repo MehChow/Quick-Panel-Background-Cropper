@@ -100,10 +100,12 @@ for (const flow of flows) {
       other ? "advancedCalibration.customIconOtherTab" : "advancedCalibration.customIconPresetTab",
       {phase, seeds: {query: "Aurora", pendingCustomLabel: "Aurora"}, interaction: other ? "other" : undefined});
   }
-  scene("grid", "A05", "advancedCalibration.gridControlsTitle", {phase: "grid"});
-  scene("grid-rows", "A05", "advancedCalibration.gridControlsTitle", {phase: "grid", seeds: {activeAxis: "rows"}});
-  for (const bound of [1,8]) scene("grid-" + bound, "A05", "advancedCalibration.gridControlsTitle", {phase: "grid", grid: [bound,bound]});
-  scene("grid-help", "O04", "advancedCalibration.gridSheetTitle", {phase: "grid", seeds: {isGridHelpOpen: true}});
+  scene("grid", "A05", "setup.gridTitle", {phase: "grid", grid: [4, 8]});
+  scene("grid-1-1", "A05", "setup.gridTitle", {phase: "grid", grid: [1, 1]});
+  scene("grid-1-8", "A05", "setup.gridTitle", {phase: "grid", grid: [1, 8]});
+  scene("grid-8-1", "A05", "setup.gridTitle", {phase: "grid", grid: [8, 1]});
+  scene("grid-8-8", "A05", "setup.gridTitle", {phase: "grid", grid: [8, 8]});
+  scene("grid-help", "O04", "advancedCalibration.gridSheetTitle", {phase: "grid", grid: [4, 8], seeds: {isGridHelpOpen: true}});
   scene("leave", "O11", "advancedCalibration.leaveTitle", {phase: hasControls ? "brightness" : "button-2", seeds: {isLeaveDialogOpen: true}});
   if (hasControls) controls.forEach((phase, i) => scene("adjust-" + phase, "A0" + (6+i), "panels." + phase, {phase}));
   if (hasButtons) buttons.forEach((label, i) => scene("adjust-" + label, "A10", "@button", {phase: `button-${i+1}`}));
@@ -120,9 +122,6 @@ for (const flow of flows) {
   scene("overlap", "error", combined ? "errors.combinedPanelOverlap" : "errors.invalidAdvancedPanels",
     {phase: combined ? "brightness" : "confirm", error: combined ? "combinedPanelOverlap" : error});
   if (flow === "controls") {
-    for (const zoom of ["calibrateGridCountExample1","calibrateGridCountExample2"]) {
-      scene("zoom-" + zoom, "O08", "@zoom", {phase: "grid", seeds: {isGridHelpOpen: true}, zoom});
-    }
     for (const zoom of ["calibratePanelBoxGood","calibratePanelBoxBad","calibratePanelBoxReview"]) {
       scene("zoom-" + zoom, "O08", "@zoom", {phase: zoom.endsWith("Review") ? "confirm" : "buttonBox", seeds: {isHelpOpen: true}, zoom});
     }

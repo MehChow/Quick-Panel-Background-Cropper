@@ -97,7 +97,24 @@ describe("release announcement locale strings", () => {
       expect(adv.duplicateButtonHint).toBeTruthy();
       expect(adv.customIconGridCount).toContain("{{visible}}");
       expect(adv.customIconGridCount).toContain("{{total}}");
+      expect(adv.gridSubtitle).toContain("1 - 8");
+      expect(adv.buttonGridSubtitle).toContain("1 - 8");
+      expect(adv.combinedGridSubtitle).toContain("1 - 8");
+      expect(adv.gridSheetSubtitle).toContain("1 - 8");
+      expect(adv.buttonGridSheetSubtitle).toContain("1 - 8");
+      expect(adv.combinedGridSheetSubtitle).toContain("1 - 8");
+      expect(adv.decreaseColumns).toBeTruthy();
+      expect(adv.increaseColumns).toBeTruthy();
+      expect(adv.decreaseRows).toBeTruthy();
+      expect(adv.increaseRows).toBeTruthy();
+      expect(adv.gridExampleColumns).toBeTruthy();
+      expect(adv.gridExampleRows).toBeTruthy();
+      expect(adv.gridExampleColumnsCaption).toBeTruthy();
+      expect(adv.gridExampleRowsCaption).toBeTruthy();
     }
+    expect(enLocale.translation.advancedCalibration.gridSheetTitle).toBe("How to set the grid");
+    expect(zhLocale.translation.advancedCalibration.gridSheetTitle).toBe("如何設定格線");
+    expect(esLocale.translation.advancedCalibration.gridSheetTitle).toBe("Cómo configurar la cuadrícula");
   });
 
   it("defines the 1.x to 2.x reset warning copy across English, Traditional Chinese, and Spanish", () => {

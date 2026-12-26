@@ -26,11 +26,14 @@ const newFeatureScreen = `${feature}/shared/NewRevampScreen.tsx`;
 const galleryScreen = "src/dev/component-gallery/ComponentGalleryScreen.tsx";
 
 const cases: BoundaryCase[] = [
-  ...["AdvancedCalibrationScreen", "AdvancedCalibrationControls", "combined/CombinedCalibrationScreen",
-    "components/AdvancedCalibrationLeaveDialog", "components/CalibrationHeader", "CalibrationFlow",
+  ...["AdvancedCalibrationScreen", "AdvancedCalibrationControls", "AdvancedGridSheet",
+    "combined/CombinedCalibrationScreen",
+    "components/AdvancedCalibrationLeaveDialog", "components/AdvancedGridControls",
+    "components/AdvancedSnapGridOverlay", "components/CalibrationHeader", "CalibrationFlow",
     "components/AdvancedPanelSelection", "components/CalibrationAreaPreview",
     "components/CalibrationAreaPreviewOverlay", "components/CalibrationAreaPreviewCard",
     "components/ButtonPanelSelection", "components/ButtonCatalogList",
+    "components/GridExampleCard",
     "components/SelectedButtonChips", "components/SelectedButtonChip", "components/CustomButtonAddRow",
     "components/CustomButtonIconDialog", "components/ButtonIconChoiceGrid"]
     .map((name) => ({

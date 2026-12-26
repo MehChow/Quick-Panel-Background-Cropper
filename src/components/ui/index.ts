@@ -10,6 +10,8 @@ export { AppDialog } from "./AppDialog";
 export type { AppDialogProps, DialogTone } from "./AppDialog";
 export { AppText } from "./AppText";
 export type { AppTextProps, AppTextTone, AppTextVariant } from "./AppText";
+export { CompactStepper } from "./CompactStepper";
+export type { CompactStepperProps } from "./CompactStepper";
 export { IconAction } from "./IconAction";
 export type {
   IconActionProps,

@@ -70,6 +70,10 @@ The photo and identifier settings still determine the exported artwork.
   router, or AniUI dependencies:
   - `AppText`: typed Inter typography roles (`hero`–`micro`), semantic tones,
     and optional `tabularNums`.
+  - `CompactStepper`: `48 dp` tall integer stepper (`1–8` limits) with `34 px`
+    `SurfaceActive` (`SurfacePressed` on press) circular `−` / `+` controls
+    inside independent `48 × 48 dp` hit targets, `0.4` opacity at min/max
+    limits, `Highlight` vector strokes, and bold tabular `20/26` value readout.
   - `IconAction`: `48 × 48 dp` minimum touch target (`8 dp` minimum gap),
     optional hug-contents label (e.g. `Help`), Lucide icon, and
     `default`/`pressed`/`focused`/`disabled`/`busy`/`selected`/`error` states.
