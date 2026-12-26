@@ -8,7 +8,6 @@ import { useCustomizeActions } from "./useCustomizeActions";
 export function useCustomizeScreen() {
   const [isPreviewAdjusting, setIsPreviewAdjusting] = useState(false);
   const {
-    selectedMode,
     selectedAdvancedTarget,
     activePreset,
     image,
@@ -19,7 +18,6 @@ export function useCustomizeScreen() {
     isProcessingImage,
     errorKey,
     error,
-    goToCalibration,
     goToAdvancedCalibration,
   } =
     useQuickPanelStore(useShallow(quickPanelSelectors.customizeScreen));
@@ -29,7 +27,6 @@ export function useCustomizeScreen() {
     : false;
 
   return {
-    selectedMode,
     selectedAdvancedTarget,
     activePreset,
     image,
@@ -45,7 +42,6 @@ export function useCustomizeScreen() {
     pickImage,
     resetFit,
     canReset,
-    goToCalibration,
     goToAdvancedCalibration,
   };
 }

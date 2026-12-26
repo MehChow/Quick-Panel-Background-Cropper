@@ -7,8 +7,8 @@ The legacy gallery contains 243 captures including repeated paths. The 89 frames
 | Legacy ID | Released screen or overlay | 2.0 reference and behavior to check |
 | --- | --- | --- |
 | S01 | Home | L1 · Start customizing with real build metadata |
-| S02 | Mode selection | T1–T3 · Go directly to a target |
-| S03 | Advanced target selection | T1–T3 · Continue checks that target's saved layout |
+| S02 | Mode selection | T1–T3 · Fresh cards and the swipe across the loop (target-loop) |
+| S03 | Advanced target selection | T1–T3 · Saved variants of the same carousel, with direct Continue to P1 |
 | S04 | Developer update preview | L3–L6 · Keep test controls outside the public flow |
 | D01 | Default screenshot import | Retire this path. Shared picker errors still apply to S1–S3 |
 | D02 | Default preset rectangle | Retire this path. No automatic conversion to Controls only |
@@ -32,7 +32,7 @@ The legacy gallery contains 243 captures including repeated paths. The 89 frames
 | R01 | Export success | X1 · Ordered tiles, final row, Back home |
 | R02 | Good Lock launch | X1 · Prevent duplicate opens and preserve Result on return |
 | O01 | Release announcement | L2 · Show once after the separate first-upgrade decision |
-| O02 | Mode help | T4 · Return to the selected target |
+| O02 | Mode help | T4 · mode-help uses the saved Controls backdrop. Return to the invoking target |
 | O03 | Outer area help | S5 · Compare a correct crop and clipped edges |
 | O04 | Grid help | Q7 · Count across and down |
 | O05 | Alignment help | R4 · Preserve the active panel |
@@ -62,4 +62,4 @@ The [screenshot runbook](screenshot-reference.md) also uses scenario groups with
 
 The planned [upgrade warning](adr/0001-qpbc-2-reset.md) (`O16`, `StartupResetDialog`) has no frozen frame. Exercise both choices, interruption and clean install separately. F5–F7 add explicit progress and distinguish capture failure from potentially partial Gallery writes. D7b and D7c exercise two different Undo operations. Development builds also expose `/theme-reference` (`src/app/theme-reference.tsx`), `/expo-ui-probe` (`src/app/expo-ui-probe.tsx`), `/component-gallery` (`src/app/component-gallery.tsx`), and `/reset-probe` (`src/app/reset-probe.tsx`) — all excluded from production via `__DEV__` — to inspect foundation tokens, `@expo/ui` Android controls, shared 2.0 UI primitives, and isolated 1.x → 2.x reset fixtures on device.
 
-The 1.7.5 runner covers English and Traditional Chinese. Its host checks do not prove Spanish, theme switching, real device layout or QuickStar output. Extend the harness to cover Spanish, both schemes and three fresh/saved target journeys as part of 2.0 implementation.
+The active runner covers en, zh and es in both schemes with six fresh and saved journeys. D01 and D02 remain historical references only. Shared errors, tutorial zoom and Good Lock fallback now use Controls only.

@@ -9,7 +9,6 @@ describe("Quick Panel calibration errors", () => {
   it("uses Button wording when no Buttons are selected", () => {
     const store = useQuickPanelStore.getState();
 
-    store.selectMode("advanced");
     store.selectAdvancedTarget("buttons");
     store.setAdvancedScreenshot(
       { uri: "file:///screenshot.png", width: 100, height: 100 },
@@ -24,7 +23,6 @@ describe("Quick Panel calibration errors", () => {
 
   it("uses distinct combined selection errors", () => {
     const store = useQuickPanelStore.getState();
-    store.selectMode("advanced");
     store.selectAdvancedTarget("combined");
     store.setCombinedScreenshot(
       { uri: "file:///screenshot.png", width: 200, height: 400 },

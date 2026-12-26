@@ -19,10 +19,10 @@ export function useReport(pathname: string) {
     const mounted = Date.now();
     const timer = setInterval(() => {
       if (AppState.currentState !== "active") return;
-      const {step,transform,exports,selectedAdvancedTarget,activePreset,image,isExporting} = useQuickPanelStore.getState();
+      const {step,transform,exports,lastExportedAdvancedTarget,selectedAdvancedTarget,activePreset,image,isExporting} = useQuickPanelStore.getState();
       void report({
         token, id:scene.id, locale:i18n.resolvedLanguage, colorScheme, pathname, step, isExporting,
-        selectedAdvancedTarget, transform:image ? transform : null, order:activePreset.goodLockOrder,
+        lastExportedAdvancedTarget, selectedAdvancedTarget, transform:image ? transform : null, order:activePreset.goodLockOrder,
         exports:exports.map(item=>item.id), unapplied:unapplied(), elapsed:Date.now()-mounted,
         keyboard:Keyboard.isVisible(), keyboardHeight:Math.round((Keyboard.metrics()?.height ?? 0)*PixelRatio.get()),
         top:Math.round(top*PixelRatio.get()),bottom:Math.round(bottom*PixelRatio.get()),

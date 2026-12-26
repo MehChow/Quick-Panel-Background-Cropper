@@ -7,11 +7,6 @@ const { flows } = require("../inventory.ts");
 const { diagnose } = require("./device.cjs");
 const { fingerprint } = require("./inventory.cjs");
 
-const choices = {
-  controls: "advancedControlsOnly",
-  buttons: "advancedButtonsOnly",
-  combined: "advancedCombined",
-};
 const controlOrder = ["buttonBox", "brightness", "volume", "mediaPlayer"];
 
 // A journey starts at Home. Only the picker, precise calibration coordinates and
@@ -19,7 +14,6 @@ const controlOrder = ["buttonBox", "brightness", "volume", "mediaPlayer"];
 async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
   const id = flow + "-journey-" + kind;
   const { press, t } = actions(dev, link, locale);
-  const advanced = flow !== "default";
   const hasButtons = flow === "buttons" || flow === "combined";
   const hasControls = flow === "controls" || flow === "combined";
   const scene = { id, route: "/" };
@@ -43,49 +37,58 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
   const entry = kind === "new" ? importTitle : choose;
   visible(tree, t("landing.startCustomizing"));
   await tap(t("landing.startCustomizing"), "button", t("mode.title"));
-  if (kind === "new") await tap(t(advanced ? "mode.advanced" : "mode.default"), "button", confirm);
-  await tap(confirm, "button", advanced ? t("mode.advancedTargetTitle") : entry);
-  if (advanced) {
-    if (kind === "new") await tap(t("mode." + choices[flow]), "radiobutton", confirm);
-    await tap(confirm, "button", entry);
+  if (kind === "new" && flow !== "controls") {
+    await tap(t(flow === "buttons" ? "mode.previous" : "mode.next"), "button", t("mode." + flow));
   }
+  visible(tree, t("mode." + flow));
+  if (kind === "new") {
+    await tap(t("mode.help"), "button", t("mode.helpTitle"));
+    dev.guard();
+    dev.agent("back");
+    await delay(600);
+    tree = dev.snapshot();
+    visible(tree, t("mode." + flow));
+    visible(tree, t("mode.continue"));
+    assert.ok(!contains(tree, t("mode.helpTitle")));
+    steps.push({ back: "Help", verified: t("mode." + flow) });
+  }
+  visible(tree, t(kind === "new" ? "mode.setup" : "mode.saved"));
+  await tap(t("mode.continue"), "button", entry);
   if (kind === "new") {
     await tap(picker, "button", t("calibration.reImport"));
-    if (advanced) {
-      const selection = t("advancedCalibration.buttonSearchPlaceholder");
-      const grid = t("advancedCalibration.gridControlsTitle");
-      await tap(next, "button", hasControls ? t("advancedCalibration.panelSelectionTitle") : selection);
-      if (hasControls) await tap(next, "button", hasButtons ? selection : grid);
-      if (hasButtons) {
-        for (const label of ["wi-fi", "bluetooth"]) {
-          await tap(t("buttonLabels." + label), "checkbox", selection);
-          const selected = tree
-            .split("\n")
-            .find((line) => line.includes("[checkbox]") && contains(line, t("buttonLabels." + label)));
-          assert.ok(selected?.includes("[checked]"), "Expected a checked " + label);
-        }
-        await tap(next, "button", grid);
+    const selection = t("advancedCalibration.buttonSearchPlaceholder");
+    const grid = t("advancedCalibration.gridControlsTitle");
+    await tap(next, "button", hasControls ? t("advancedCalibration.panelSelectionTitle") : selection);
+    if (hasControls) await tap(next, "button", hasButtons ? selection : grid);
+    if (hasButtons) {
+      for (const label of ["wi-fi", "bluetooth"]) {
+        await tap(t("buttonLabels." + label), "checkbox", selection);
+        const selected = tree
+          .split("\n")
+          .find((line) => line.includes("[checkbox]") && contains(line, t("buttonLabels." + label)));
+        assert.ok(selected?.includes("[checked]"), "Expected a checked " + label);
       }
-      const order = [
-        ...(hasControls ? controlOrder.map((key) => t("panels." + key)) : []),
-        ...(hasButtons ? [t("buttonLabels.wi-fi"), t("buttonLabels.bluetooth")] : []),
-      ];
-      for (const panel of order) {
-        await tap(next, "button", t("advancedCalibration.panelSubtitle", panel));
-        visible(tree, t("advancedCalibration.snapStrengthTitle"));
-      }
-      await tap(next, "button", confirm);
+      await tap(next, "button", grid);
     }
+    const order = [
+      ...(hasControls ? controlOrder.map((key) => t("panels." + key)) : []),
+      ...(hasButtons ? [t("buttonLabels.wi-fi"), t("buttonLabels.bluetooth")] : []),
+    ];
+    for (const panel of order) {
+      await tap(next, "button", t("advancedCalibration.panelSubtitle", panel));
+      visible(tree, t("advancedCalibration.snapStrengthTitle"));
+    }
+    await tap(next, "button", confirm);
     await tap(confirm, "button", choose);
   }
   const entryState = await link.wait((s) => s.pathname === "/customize" && s.step === "imageSelection");
-  assert.equal(entryState.selectedAdvancedTarget, advanced ? flow : null);
+  assert.equal(entryState.selectedAdvancedTarget, flow);
   assert.equal(entryState.locale, locale, "Journey locale mismatch");
   assert.equal(entryState.colorScheme, colorScheme, "Journey color scheme mismatch");
   if (kind === "saved") {
     await tap(t("customize.recalibrate"), undefined, importTitle);
     const recalibrated = await link.wait(
-      (s) => s.pathname === (advanced ? "/advanced-calibration" : "/calibration"),
+      (s) => s.pathname === "/advanced-calibration",
     );
     assert.equal(recalibrated.colorScheme, colorScheme, "Journey color scheme mismatch");
     return { id, locale, colorScheme, steps, route: recalibrated.pathname };
@@ -109,6 +112,7 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
   assert.equal(result.colorScheme, colorScheme, "Journey color scheme mismatch");
   assert.deepEqual(result.exports, expected);
   assert.deepEqual(result.order, expected);
+  assert.equal(result.lastExportedAdvancedTarget, flow);
   return { id, locale, colorScheme, steps, route: result.pathname, exports: result.exports };
 }
 

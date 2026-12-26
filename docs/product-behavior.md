@@ -12,7 +12,7 @@ switcher. User-facing changes must stay synchronized across all three locales.
 
 ## Workflow
 
-The four paths below describe 1.7.5. The [2.0.0 specification](../.scratch/qpbc-2-0-0/spec.md)
+The [2.0.0 specification](../.scratch/qpbc-2-0-0/spec.md)
 retires Default and adds a [one-time upgrade choice](adr/0001-qpbc-2-reset.md).
 The 2.0 interface follows device appearance independently of identifier colors.
 
@@ -46,22 +46,27 @@ CTA, and production-only build metadata) and mounts `UpdateDialogCoordinator`:
   strictly non-dismissible, block duplicate starts and editing, and restart
   automatically when ready; failures (`L5`) allow **Try again** or **Not now**.
 
-Landing -> mode selection -> calibration when needed -> background selection
--> image adjustment -> export result. Saved calibration lets later sessions
-skip calibration. Recalibration remains available. Successful exports remember
-the main mode and Advanced target for subsequent preselection.
+**Start customizing** opens one looping carousel. The middle card starts on
+**Controls only** until the first successful 2.x export. After that the last
+successful target opens first. Browsing, dismissing Help, cancelling setup
+or abandoning an export leaves that preference unchanged. Swipe or use the
+chevrons to move between Buttons only, Controls only and Controls + Buttons.
+Help shows the three choices and returns to the same card.
 
-| Path | Calibration sequence |
+**Continue** reads only that target’s calibration. **Saved layout** goes to
+Choose background (P1) with recalibration available. **Needs setup** goes
+to Import screenshot (S1). Old `/calibration` links return to selection.
+
+| Target | Calibration sequence |
 | --- | --- |
-| Default | Import expanded screenshot -> confirm one outer Controls rectangle |
-| Advanced Controls only | Outer area -> Control selection -> grid -> enabled Controls -> review |
-| Advanced Buttons only | Outer area -> Button selection -> grid -> selected Buttons -> review |
-| Advanced Controls + Buttons | Outer area -> Control selection -> Button selection -> grid -> enabled Controls -> selected Buttons -> review |
+| Controls only | Import → Outer area → Controls → Grid → Alignment → Review |
+| Buttons only | Import → Outer area → Buttons → Grid → Alignment → Review |
+| Controls + Buttons | Import → Outer area → Controls → Buttons → Grid → Alignment → Review |
 
 Controls are Button box, Media player, Brightness, and Volume. Guided calibration
 order is Button box, Brightness, Volume, Media player. Disabled Controls retain
 geometry but do not participate in validation or export. Combined requires at
-least one Control and one Button. Each of the four paths stores calibration
+least one Control and one Button. Each of the three targets stores calibration
 independently.
 
 The [shared calibration header](../design/ui-revamp-progress.md#calibration-target)

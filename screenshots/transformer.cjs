@@ -11,7 +11,7 @@ const substitutes = {
 };
 
 const fields = {
-  SelectModeScreen: ["isChoosingTarget", "isHelpOpen"],
+  SelectModeScreen: ["isHelpOpen"],
   useAdvancedCalibrationScreen: ["phase", "grid", "isLeaveDialogOpen"],
   useCombinedCalibrationScreen: ["phase", "grid", "isLeaveDialogOpen"],
   CombinedCalibrationScreen: ["isGridHelpOpen", "isAlignmentHelpOpen", "isReviewHelpOpen"],
@@ -76,10 +76,6 @@ module.exports = {
       return expo.transform({...input, src});
     }
     if (input.src.includes("react-native-mmkv")) throw new Error("Unisolated preferences in "+name);
-    if (file === "ModeOptionCard") {
-      const src = input.src.replace("accessible={true}", 'accessible={true} accessibilityHint={"Carousel page " + (pageIndex + 1)}');
-      return expo.transform({...input,src});
-    }
     if (file === "useCustomizePreviewImage") {
       const src = input.src.replace("if (!image) {", "if (!image || globalThis.__qpbcInitial('holdPreview', false)) {");
       return expo.transform({...input, src});

@@ -4,7 +4,7 @@ const { locales, colorSchemes } = require("../inventory.ts");
 function destination(scene) {
   if (scene.interaction?.startsWith("export")) return "/result";
   if (scene.interaction === "recalibrate")
-    return scene.flow === "default" ? "/calibration" : "/advanced-calibration";
+    return "/advanced-calibration";
   return scene.route;
 }
 
@@ -22,13 +22,12 @@ function assertRender(scene, state, locale, colorScheme) {
     "/": "landing",
     "/select-mode": "landing",
     "/update-dialog-preview": "landing",
-    "/calibration": "calibration",
     "/advanced-calibration": "advancedCalibration",
     "/customize": scene.image ? "adjustBackground" : "imageSelection",
     "/result": "exported",
   };
   assert.equal(state.step, steps[route]);
-  if (scene.flow !== "default" && scene.flow !== "shared")
+  if (scene.flow !== "shared")
     assert.equal(state.selectedAdvancedTarget, scene.flow);
   assert.equal(state.keyboard, scene.interaction === "keyboard");
   assert.equal(state.isExporting, scene.loading === "export");

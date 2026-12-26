@@ -10,7 +10,6 @@ import type {
   AdvancedTarget,
   ButtonCalibrationItem,
   ControlPanelId,
-  CustomizationMode,
   GeneratedExport,
   ImageTransform,
   PanelRect,
@@ -30,7 +29,6 @@ import {
   getAdvancedButtonsCalibrationState,
   getAdvancedCombinedCalibrationState,
   getAdvancedCalibrationState,
-  getDefaultCalibrationState,
   getFailExportState,
   getFinishExportState,
   getImageState,
@@ -66,9 +64,7 @@ export interface QuickPanelState extends QuickPanelStateData {
   hydrateFromStorage: () => void;
   goToLanding: () => void;
   goToModeSelection: () => void;
-  selectMode: (mode: CustomizationMode) => boolean;
   selectAdvancedTarget: (target: AdvancedTarget) => boolean;
-  goToCalibration: () => void;
   goToAdvancedCalibration: () => void;
   setError: (error: string | null) => void;
   setScreenshot: (screenshot: PickedImage, rect: PanelRect) => void;
@@ -107,25 +103,15 @@ export const useQuickPanelStore = create<QuickPanelState>((set, get) => ({
   hydrateFromStorage: () => set(createInitialQuickPanelStateData()),
   goToLanding: () => set(getLandingState()),
   goToModeSelection: () => set(getModeSelectionState()),
-  selectMode: (mode) => {
-    const state = get();
-    const hasCalibration = mode === "default"
-      ? Boolean(state.defaultCalibration)
-      : false;
-    set(getModeState(mode, state.defaultCalibration, state.advancedCalibration, state.advancedButtonsCalibration, state.advancedCombinedCalibration, null));
-    return hasCalibration;
-  },
   selectAdvancedTarget: (target) => {
     const state = get();
-    const hasCalibration = target === "controls"
-      ? Boolean(state.advancedCalibration)
-      : target === "buttons"
-        ? Boolean(state.advancedButtonsCalibration)
-        : Boolean(state.advancedCombinedCalibration);
-    set(getModeState("advanced", state.defaultCalibration, state.advancedCalibration, state.advancedButtonsCalibration, state.advancedCombinedCalibration, target));
-    return hasCalibration;
+    const next = getModeState(
+      "advanced", state.defaultCalibration, state.advancedCalibration,
+      state.advancedButtonsCalibration, state.advancedCombinedCalibration, target,
+    );
+    set(next);
+    return next.step === "imageSelection";
   },
-  goToCalibration: () => set(getDefaultCalibrationState(get().defaultCalibration)),
   goToAdvancedCalibration: () => {
     const state = get();
     set(state.selectedAdvancedTarget === "buttons"
@@ -378,19 +364,17 @@ export const useQuickPanelStore = create<QuickPanelState>((set, get) => ({
   startExport: () => set(getStartExportState()),
   finishExport: (exports) => {
     const { selectedAdvancedTarget, selectedMode } = get();
-    if (exports.length > 0 && selectedMode) {
-      saveLastExportedMode(selectedMode);
-      if (selectedMode === "advanced" && selectedAdvancedTarget) {
-        saveLastExportedAdvancedTarget(selectedAdvancedTarget);
-      }
+    const result = getFinishExportState(exports);
+    if (!exports.length || selectedMode !== "advanced" || !selectedAdvancedTarget) {
+      set(result);
+      return;
     }
+    saveLastExportedAdvancedTarget(selectedAdvancedTarget);
+    saveLastExportedMode(selectedMode);
     set({
-      ...getFinishExportState(exports),
-      lastExportedAdvancedTarget:
-        exports.length > 0 && selectedMode === "advanced"
-          ? selectedAdvancedTarget
-          : get().lastExportedAdvancedTarget,
-      lastExportedMode: exports.length > 0 ? selectedMode : get().lastExportedMode,
+      ...result,
+      lastExportedAdvancedTarget: selectedAdvancedTarget,
+      lastExportedMode: selectedMode,
     });
   },
   failExport: (message) => set(getFailExportState(message)),

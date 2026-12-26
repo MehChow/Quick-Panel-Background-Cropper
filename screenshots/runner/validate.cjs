@@ -143,7 +143,7 @@ async function validate({
       } else {
         assert.equal(
           result.route,
-          result.id.startsWith("default-") ? "/calibration" : "/advanced-calibration",
+          "/advanced-calibration",
         );
       }
     }

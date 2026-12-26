@@ -27,12 +27,16 @@ for D2’s preset cards with inline Restore defaults Undo, and
 [D7b](../design/openpencil/appearance-matched-dark.png) for the Custom in Parts
 header cue and the change from three mixed percentages to one highlighted slider
 value with Undo. Check the same 50/50 footer split across all examples. Use existing [capture IDs](../screenshots/inventory.ts)
-for the released app. The new design rows have no device capture IDs.
+for the released app. For T1–T4 use the direct target cases below.
 Use the [grid proportions](../design/ui-revamp-progress.md#panel-grid) for
 illustrations, including the corners on the center and side cards in
 Mode selection. Compare the [Dark and Light target examples](../design/ui-revamp-progress.md#panel-grid)
 with the sunset on selected panels, including the dimmed Help backdrop.
-Preserve the dimensions of device screenshots.
+Use `target-controls-saved`, `target-buttons`, `target-combined` and `mode-help`
+for T1–T4. S02 covers fresh targets and `target-loop` (swipe left from
+Controls + Buttons to Buttons only). S03 covers the three saved variants
+on that same screen. O02 opens Help on saved Controls. Repeat with both
+navigation modes. Preserve the dimensions of device screenshots.
 
 Use the [Q6 and Q7 exports](../design/ui-revamp-progress.md#snapping-grid)
 to compare the `1 - 8` text, 4 × 8 grid over the S7 crop, five-dot divider
@@ -64,14 +68,14 @@ Give each run a fresh name made of letters, digits, underscores and hyphens. Run
 ```powershell
 npm run screenshots -- --run editor --group O12 --baseline first --scheme dark
 npm run screenshots -- --run combined --flow combined --scheme dark
-npm run screenshots -- --run pair --ids default-outer,default-positioned --scheme light
+npm run screenshots -- --run pair --ids target-controls-saved,target-buttons,target-combined,mode-help --scheme light
 npm run screenshots -- --run languages --locale zh --scheme dark
 npm run screenshots -- --run spanish-light --locale es --scheme light
 npm run screenshots:journeys -- --run combined-paths --flow combined --scheme dark
 npm run screenshots:report -- --run second --baseline first --locale en --scheme dark
 ```
 
-The default locale is English (`en`). The runner switches i18next in memory for Traditional Chinese (`zh`) and Spanish (`es`). Every run records the active device color scheme (`light` or `dark`) in `run.json`, `coverage.json`, `validation.json` and per-frame state evidence, storing Light and Dark baselines separately under `.screenshot-results/<run>/<scheme>/<locale>/`. Passing `--scheme light` or `--scheme dark` asserts that the phone matches the requested scheme before capture (omitting `--scheme` detects the active device scheme and locks it for the run). Use the same locale and color scheme when regenerating a report or validating a baseline; mismatched schemes or locales fail validation. The original panel screenshot and the phone keyboard retain their own language. Flow names are `shared`, `default`, `controls`, `buttons` and `combined`. Filters intersect. Journeys support a customization flow, color scheme and locale. Use the inventory JSON for exact IDs.
+The default locale is English (`en`). The runner switches i18next in memory for Traditional Chinese (`zh`) and Spanish (`es`). Every run records the active device color scheme (`light` or `dark`) in `run.json`, `coverage.json`, `validation.json` and per-frame state evidence, storing Light and Dark baselines separately under `.screenshot-results/<run>/<scheme>/<locale>/`. Passing `--scheme light` or `--scheme dark` asserts that the phone matches the requested scheme before capture (omitting `--scheme` detects the active device scheme and locks it for the run). Use the same locale and color scheme when regenerating a report or validating a baseline; mismatched schemes or locales fail validation. The original panel screenshot and the phone keyboard retain their own language. Flow names are `shared`, `controls`, `buttons` and `combined`. Filters intersect. Journeys support a customization flow, color scheme and locale. Use the inventory JSON for exact IDs.
 
 ### Recover a run
 
@@ -131,19 +135,20 @@ The dashed box in Too high should cross the top row of dots.
 
 ## Coverage and boundaries
 
-The [source inventory](../screenshots/inventory.ts) expands to 243 English scenarios. The generated `.screenshot-results/inventory.json` connects them to route owners, the 16 error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
+The [source inventory](../screenshots/inventory.ts) expands to 226 scenarios per locale and theme. The generated `.screenshot-results/inventory.json` connects them to route owners, the 16 error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
 
 | Path | States | Coverage |
 | --- | ---: | --- |
-| Shared | 20 | Home, announcement, update dialog states, update preview, mode carousel, help and target selection |
-| Default | 36 | Import, adjustment, tutorial examples and zoom, failure and loading states, placement, export, Good Lock fallback |
-| Controls only | 45 | Control selection, grid axes and limits, four active panel steps, snap strengths, tutorial zoom, validation and export |
+| Shared | 18 | Home, announcement, update dialog states, update preview, mode carousel, help and target selection |
+| Controls only | 66 | Shared picker and export errors, Good Lock fallback, Control selection, grid axes and limits, four active panel steps, snap strengths, tutorial zoom, validation and export |
 | Buttons only | 67 | Search, chips, keyboard, custom icons, five active Button steps, label combinations, editor, result sizes |
 | Controls + Buttons | 75 | Both selections, all nine active steps, validation, tutorials, placement, editor and scrollable result |
 
 The screenshot runner mounts the actual Expo Router screens in QPBC Dev. A dedicated Metro transformer substitutes the root coordinator, a fixture picker, memory-backed preferences, temporary export storage and external links. Local hook initializers can open individual states. A token tied to the request, an active app report, Android focus, the accessibility tree and PNG checks guard capture identity. The runner masks the live status bar and keyboard suggestion area on the host and uses agent-device without Android screenshot stabilization or a test IME.
 
-Each customization flow has a fresh and a saved-calibration journey. These use agent-device taps, real navigation and app validation. Precise coordinates replace manual rectangle dragging. Fresh paths go through the actual sequential capture renderer, verify Good Lock order and keep the output in temporary app files. Saved paths verify the shortcut to Customize and the recalibration route. Direct error and busy captures demonstrate UI states. They do not test an actual failed update, permission request or media operation.
+The SDK 58 capture launch hides the floating Expo tools button for that process only. The reporter reads the same theme and safe-area providers as the screen so it can observe changes while Help is open.
+
+Each customization flow has a fresh and a saved-calibration journey. Fresh runs dismiss target Help with Android Back and verify the exported target. These use agent-device taps, real navigation and app validation. Precise coordinates replace manual rectangle dragging. Fresh paths go through the actual sequential capture renderer, verify Good Lock order and keep the output in temporary app files. Saved paths verify the shortcut to Customize and the recalibration route. Direct error and busy captures demonstrate UI states. They do not test an actual failed update, permission request or media operation.
 
 The system picker, permission UI, external Good Lock and Samsung Store, applied system panel, production version label, native startup splash and `__DEV__`-only inspection routes (`/theme-reference`, `/expo-ui-probe`, `/component-gallery`) are excluded. The development launcher and startup transition cannot represent a released cold start reliably. No system UI is opened for these cases. The user-supplied fixture remains visible in calibration. Test manual device integration separately if needed.
 
@@ -153,12 +158,11 @@ The fixture mapping in [geometry.ts](../screenshots/runtime/geometry.ts) is expr
 
 | Path | Zoom | Target inside the customization area |
 | --- | ---: | --- |
-| Default | 1.09 | (0.49, 0.20) |
 | Controls only | 1.13 | (0.49, 0.20) |
 | Buttons only | 1.46 | (0.50, 0.057) |
 | Controls + Buttons | 1.08 | (0.49, 0.25) |
 
-The eye line falls inside the Button box for layouts with Controls and across the upper Buttons in Buttons only. When swapping fixtures, measure the new rectangles, adjust these anchors, then review all four positioned and result screens. Keep a new baseline name.
+The eye line falls inside the Button box for layouts with Controls and across the upper Buttons in Buttons only. When swapping fixtures, measure the new rectangles, adjust these anchors, then review all three positioned and result screens. Keep a new baseline name.
 
 1. Inspect changed screens, hooks and dialogs. Add a stable scenario ID, inventory code, starting route, localized assertion and any required state to `screenshots/inventory.ts`. Keep existing IDs for unchanged concepts. Update the route and surface map in `runner/inventory.cjs`. The audit detects file names and literal error keys. It cannot infer new states within an existing component.
 2. Use real actions for interactive behavior. Add selector handling in `runner/actions.cjs` and destination checks in `runner/identity.cjs`. If a state is otherwise difficult to hold, add only the necessary initializer to the dev transformer. Unapplied seeds must fail the run. Keep storage, external destinations, picker and export substitutions isolated during refactors.

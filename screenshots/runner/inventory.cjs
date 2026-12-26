@@ -7,7 +7,6 @@ const { destination } = require("./identity.cjs");
 const owners = {
   "/": "home/LandingScreen",
   "/select-mode": "select-mode/SelectModeScreen",
-  "/calibration": "calibration/default/CalibrationScreen",
   "/advanced-calibration": "calibration/advanced/AdvancedCalibrationScreen",
   "/customize": "customize/CustomizeScreen",
   "/result": "result/ResultScreen",
@@ -66,6 +65,7 @@ function audit() {
     .map((name) => "/" + name.replace(/\.[jt]sx?$/, "").replace(/^index$/, ""));
   const rows = fs.readFileSync("docs/screen-inventory.md", "utf8").matchAll(/^\| ([A-Z]\d{2}) \|/gm);
   for (const [, code] of rows) {
+    if (["D01", "D02"].includes(code)) continue; // Frozen legacy references only.
     if (!inventory.some((scene) => scene.inventory === code))
       throw new Error("Missing inventory row " + code);
   }
@@ -92,8 +92,8 @@ function audit() {
     "PanelOverlay",
   ];
   const unmapped = [
-    ...screens.filter((file) => ![...Object.values(owners), combined].includes(file)),
-    ...routes.filter((r) => !owners[r] && !devOnlyRoutes.includes(r)),
+    ...screens.filter((file) => ![...Object.values(owners), combined, "calibration/default/CalibrationScreen"].includes(file)),
+    ...routes.filter((r) => r !== "/calibration" && !owners[r] && !devOnlyRoutes.includes(r)),
     ...overlays.filter((o) => !surfaces[o] && !embedded.includes(o)),
   ];
   if (unmapped.length) throw new Error("Audit new screens before capture: " + unmapped.join(", "));
@@ -137,6 +137,7 @@ function audit() {
     colorSchemes,
     journeys: flows.flatMap((flow) => ["new", "saved"].map((kind) => flow + "-journey-" + kind)),
     exclusions: [
+      "Retired /calibration redirects to /select-mode",
       "System photo picker",
       "System permission prompts",
       "Good Lock and Store apps",

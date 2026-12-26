@@ -26,12 +26,17 @@ function Overlay() {
     state={overlay === "progress" ? "updating" : overlay === "disabled" ? "offer" : overlay}/>;
 }
 
+// Read the same live theme and safe-area context as the captured screen.
+function RenderReporter() {
+  useReport(usePathname());
+  return null;
+}
+
 export default function Layout() {
-  const pathname = usePathname();
-  useReport(pathname);
   return <GestureHandlerRootView style={{flex:1}}>
     <SafeAreaProvider>
       <ThemeProvider>
+        <RenderReporter />
         <BottomSheetModalProvider>
           <View style={{flex:1}} testID={"scene-" + request().scene.id}>
             <AppGradientBackground/>

@@ -1,5 +1,7 @@
 # Dark theme review · 24 December 2026
 
+Historical design notes. For the implemented T1–T4 carousel and Help, see the [frozen target references](ui-revamp-progress.md#panel-grid) and [current workflow](../docs/product-behavior.md#workflow).
+
 **Verdict — the visual system is coherent, but the screen library is only partly reusable.** Calibration is the strongest part. The main risks are how returning users enter the new flow, how Customize preserves edits across views, and how export reports failures. Several screens match a component visually while using local frames that will miss later library fixes.
 
 I reviewed the live [OpenPencil file](openpencil/qpbc-ui-revamp.fig) through MCP. The review covers all **89 Dark screens** (77 Normal Flow, 12 Error UIs), Foundation · Dark, Components · Dark, the read-only Legacy gallery’s 42 scenario sections and its transition notes, and the [1.7.5 app](../app.json). Screen codes below are the captions on Dark theme. Legacy numbers identify the comparison sections. This is a review of the current design and app, with proposed changes clearly marked.

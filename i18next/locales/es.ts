@@ -83,29 +83,27 @@ const es: Translations = {
       },
     },
     mode: {
-      title: "Seleccionar modo",
-      subtitle: "Elige el diseño del Panel rápido que coincida con el tuyo",
-      default: "Predeterminado",
-      defaultDescription:
-        "Para el diseño estándar de Controles:\nCuadro de Botones > Brillo > Volumen > Reproductor multimedia",
-      advanced: "Avanzado",
-      advancedDescription:
-        "Para diseños personalizados de Controles, Botones seleccionados del Panel rápido o una imagen en ambos. Después de elegir Avanzado, selecciona Solo Controles, Solo Botones o Controles + Botones.",
-      advancedTargetTitle: "Objetivo avanzado",
-      advancedTargetSubtitle:
-        "Elige un objetivo para esta exportación avanzada.",
-      advancedControlsOnly: "Solo Controles",
-      advancedControlsOnlyDescription:
-        "Cuadro de Botones, brillo, volumen y reproductor multimedia.",
-      advancedButtonsOnly: "Solo Botones",
-      advancedButtonsOnlyDescription:
-        "Botones seleccionados del Panel rápido de tu captura de pantalla.",
-      advancedCombined: "Controles + Botones",
-      advancedCombinedDescription:
-        "Una imagen para los Controles y Botones seleccionados del Panel rápido.",
-      helpTitle: "¿Qué modo debo elegir?",
-      helpSubtitle:
-        "Elige el que coincida con el diseño de tu Panel rápido y con lo que quieras exportar.",
+      title: "Elige tu objetivo",
+      subtitle: "Los paneles admiten cualquier diseño.",
+      controls: "Solo Controles",
+      buttons: "Solo Botones",
+      combined: "Controles + Botones",
+      saved: "Diseño guardado",
+      setup: "Requiere configuración",
+      previous: "Objetivo anterior",
+      next: "Objetivo siguiente",
+      continue: "Continuar",
+      help: "Ayuda",
+      helpTitle: "¿Qué objetivo elijo?",
+      helpSubtitle: "Elige qué quieres personalizar. Cada objetivo conserva su propia calibración.",
+      recommended: "Recomendado",
+      note: "Cada diseño se guarda por separado.",
+      gotIt: "Entendido",
+      summary: {
+        controls: "Caja de botones, brillo, volumen y multimedia",
+        buttons: "Botones con iconos y etiquetas",
+        combined: "Una imagen continua para ambos",
+      },
     },
     calibration: {
       title: "Calibración",
@@ -183,7 +181,7 @@ const es: Translations = {
       resetPosition: "Restablecer posición",
       exportPngs: "Exportar PNG",
       defaultCalibrated: "Diseño predeterminado calibrado.",
-      advancedCalibrated: "Diseño avanzado calibrado.",
+      advancedCalibrated: "Diseño calibrado.",
       recalibrate: "¿Quieres volver a calibrar?",
     },
     advancedCalibration: {

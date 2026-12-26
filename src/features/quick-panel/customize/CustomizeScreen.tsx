@@ -22,11 +22,11 @@ export function CustomizeScreen() {
   const router = useRouter();
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const {
-    selectedMode, selectedAdvancedTarget, activePreset, image, transform, setTransform,
+    selectedAdvancedTarget, activePreset, image, transform, setTransform,
     isExporting, isProcessingImage, errorKey, error,
     setIsPreviewAdjusting,
     pickImage, resetFit, canReset,
-    goToCalibration, goToAdvancedCalibration,
+    goToAdvancedCalibration,
   } = useCustomizeScreen();
   const buttonControls = useButtonCustomizeControls(
     activePreset,
@@ -40,13 +40,8 @@ export function CustomizeScreen() {
     buttonIdentifierContentMode: buttonControls.buttonIdentifierContentMode,
   });
   const recalibrate = () => {
-    if (selectedMode === "advanced") {
-      goToAdvancedCalibration();
-      router.push("/advanced-calibration" as Href);
-      return;
-    }
-    goToCalibration();
-    router.push("/calibration");
+    goToAdvancedCalibration();
+    router.push("/advanced-calibration" as Href);
   };
   const openHelp = () => {
     markHelpSeen("customize-image-placement");
@@ -109,7 +104,7 @@ export function CustomizeScreen() {
               transform={transform}
             />
           ) : (
-            <ImagePickerCard mode={selectedMode ?? "default"} onRecalibrate={recalibrate} preset={activePreset} />
+            <ImagePickerCard mode="advanced" onRecalibrate={recalibrate} preset={activePreset} />
           )}
         </View>
         {error || errorKey ? <Text accessibilityRole="alert" className="mt-2 text-sm text-red-100">{error ?? t(errorKey ?? "errors.unableToProcessImage")}</Text> : null}

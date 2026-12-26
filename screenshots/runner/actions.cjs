@@ -44,6 +44,14 @@ function checkScene(scene, state, tree, t) {
       scene.expect === "@button" ? labelForButton(scene.phase, t) : (labels[scene.expect] ?? t(scene.expect));
     visible(tree, expected);
   }
+  if (scene.route === "/select-mode") {
+    if (scene.inventory === "O02") {
+      for (const key of ["controls","buttons","combined","recommended","note","gotIt"]) visible(tree, t("mode." + key));
+    } else {
+      visible(tree, t(scene.saved ? "mode.saved" : "mode.setup"));
+      visible(tree, t("mode.continue"));
+    }
+  }
   if (scene.interaction === "keyboard") assert.ok(state.keyboard, "Keyboard did not open");
   else assert.ok(!state.keyboard, "Unexpected keyboard");
   if (scene.interaction === "intensity") visible(tree, "45%");
@@ -131,12 +139,12 @@ function actions(device, bridge, locale) {
         await swipe(545, 1880, 545, 730);
         break;
       case "carousel":
-        for (let i = 1; i < scene.page; i++) await swipe(931, 1030, 590, 1030);
+        await swipe(830, 1030, 260, 1030);
         break;
       case "recalibrate":
         press(tree, t("customize.recalibrate"));
         await bridge.wait(
-          (s) => s.pathname === (scene.flow === "default" ? "/calibration" : "/advanced-calibration"),
+          (s) => s.pathname === "/advanced-calibration",
         );
         break;
       case "export":

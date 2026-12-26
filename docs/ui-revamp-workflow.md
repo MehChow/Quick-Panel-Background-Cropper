@@ -103,7 +103,8 @@ that T1–T3 keep only the 1-line header note (`"Cards show panels — any layou
 target name and status cue (`Soft shadow beneath the carousel` aligned under the
 center card), and that T4 holds the 1-line per-target
 summaries, separate-layout note, `48 dp` bottom clearance and aligned T1 backdrop.
-Compare the [Back arrow](../design/ui-revamp-progress.md#calibration-navigation)
+On device, open T4 from all three cards. Preserve the invoking selection
+when closing with Got it, the backdrop or Android Back. Compare the [Back arrow](../design/ui-revamp-progress.md#calibration-navigation)
 in S1–S7, Q1–Q7 (including Q1b) and R1–R8 with and without Help.
 In [Step 6](../design/ui-revamp-progress.md#panel-alignment), compare R1,
 R1b and R2 at 1, 2 and 9 of 9. Check the count below the crop. Compare
@@ -152,12 +153,11 @@ in Section 10 of each Components page for illustrated Controls and Buttons. Scal
 In each theme’s T1–T4, link every center and side frame to that theme’s
 `Quick Panel card`. Set the target mode on the instance. Keep image fills on the master
 so future changes reach all 12 cards. Compare T4 with T1 before dimming.
-Switch the [Dark](../design/openpencil/quick-panel-card-dark.png) and
-[Light](../design/openpencil/quick-panel-card-light.png) masters through
-all four modes in their own target collections. Check that the sunset
+Read the four target modes on the [Dark](../design/openpencil/quick-panel-card-dark.png) and
+[Light](../design/openpencil/quick-panel-card-light.png) masters through MCP. Check that the sunset
 from Customize A1 lines up across panel gaps and appears only on selected
 panels. Neutral hides it everywhere. Check the Mini separately at Help size.
-After saving, check that the 4×2 and 2×2 instances retained their scaled
+In the implementation, check that the 4×2 and 2×2 instances retained their scaled
 corner radii. Check flat geometry before projection and keep calibration
 overlays aligned to the original capture.
 

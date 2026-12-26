@@ -21,7 +21,7 @@ const lifecycle = `${feature}/customize/hooks/useSequentialExportLifecycle.ts`;
 const primitive = "src/components/ani-ui/button.tsx";
 const sharedUiAction = "src/components/ui/ActionButton.tsx";
 const themeTokens = "src/theme/tokens.ts";
-const legacyAniUiScreen = `${feature}/select-mode/SelectModeScreen.tsx`;
+const legacyAniUiScreen = `${feature}/customize/CustomizeScreen.tsx`;
 const newFeatureScreen = `${feature}/shared/NewRevampScreen.tsx`;
 const galleryScreen = "src/dev/component-gallery/ComponentGalleryScreen.tsx";
 
@@ -47,6 +47,8 @@ const cases: BoundaryCase[] = [
   { file: "src/app/component-gallery.tsx", dependency: "@/components/ani-ui/text", forbidden: true },
   { file: `${feature}/store/storage.ts`, dependency: "@/components/ani-ui/text", forbidden: true },
   { file: legacyAniUiScreen, dependency: "@/components/ani-ui/button", forbidden: false },
+  { file: `${feature}/select-mode/SelectModeScreen.tsx`, dependency: "@/components/ani-ui/button", forbidden: true },
+  { file: `${feature}/select-mode/ModeHelpSheet.tsx`, dependency: "../../../components/ani-ui/text", forbidden: true },
   { file: legacyAniUiScreen, dependency: "@/features/quick-panel/store/persistence/storage-instance", forbidden: true },
   { file: newFeatureScreen, dependency: "@/components/ui", forbidden: false },
   { file: model, dependency: "../store/quick-panel-store", forbidden: true },

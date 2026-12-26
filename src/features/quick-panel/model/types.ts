@@ -147,7 +147,6 @@ export interface GeneratedExport {
 export type QuickPanelStep =
   | "landing"
   | "selectMode"
-  | "advancedTargetSelection"
   | "calibration"
   | "advancedCalibration"
   | "imageSelection"

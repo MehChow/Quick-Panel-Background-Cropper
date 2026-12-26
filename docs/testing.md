@@ -6,6 +6,11 @@ and jest.setup.ts for shared native/environment mocks.
 
 ## Routine checks
 
+Run [target tests](../__tests__/select-mode-screen-layout.test.tsx) for the
+T1–T4 masks, swipe and chevron wrap, Help dismissal, saved and fresh routes,
+legacy links and successful-export preselection. Repeat with the [device
+runner](screenshot-reference.md) across all locales and navigation modes.
+
 Compare all 89 matching codes in Dark theme and Light theme. Check the
 seven-step Controls + Buttons example and the six consecutive steps in
 each single-family target. Verify that the Back arrow stays aligned as Help
@@ -102,8 +107,7 @@ width, height and radius. Confirm the Button box has twice their height
 and equal center spacing along both axes. Verify mixed Button spans against
 the same cell size. For Mode selection, divide the 4×2 and 2×2 corner
 radii by the cell size after reopening the file. Both should give 0.45.
-On a copy, change each theme’s `Quick Panel card` image in turn. Verify
-that all 12 T1–T4 cards in that theme update and the other theme stays unchanged. The photo should appear on four Controls, five Buttons or all
+Inspect the linked instances read-only and switch the device theme with Help open. The photo should appear on four Controls, five Buttons or all
 nine panels according to the target. Compare the Help backdrop with T1.
 
 For visual review on the paired S25+, follow the [screenshot runbook](screenshot-reference.md).

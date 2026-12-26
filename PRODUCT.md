@@ -29,7 +29,7 @@ Unlike generic photo croppers or manual image editors that force users to measur
 
 ## Capabilities and Constraints
 
-- **Three independent targets (legacy Default mode deprecated in UI revamp):**
+- **Three independent targets (legacy Default retired):**
   - **Controls only** (default preselection): any selected subset of `Button box`, `Media player`, `Brightness`, and `Volume`.
   - **Buttons only:** one or more manually chosen built-in (32 labels) or custom Buttons (with preset or 28 generic icons).
   - **Controls + Buttons** (unified naming): requires at least one Control and one Button sharing one calibrated outer area, grid, coordinate system, and image transform.
@@ -50,7 +50,7 @@ Unlike generic photo croppers or manual image editors that force users to measur
 - **Localization:** English (`en`), Traditional Chinese (`zh-TW`), and Spanish (`es`) copy must stay synchronized. Language resolves from the device locale with English fallback (no in-app switcher).
 - **In-app updates:** The Play in-app update downloading state intentionally omits a dismiss button because Play restarts the app automatically on download completion; copy instructs users to keep the app open. In the UI revamp, when a release announcement (`What's new`) is queued for the newly installed version, `Update complete` is suppressed so users see one launch dialog instead of two sequential confirmations (`Update complete` remains as the warm fallback when no release notes exist).
 - **Appearance in 2.0.** The app follows the device's light or dark setting automatically. Identifier presets and exported artwork are independent of the app palette.
-- **Target selection in 2.0.** T1–T3 use `Continue` with a `Saved layout` or `Needs setup` cue. The cards illustrate panel types. The `Which target should I choose?` Help sheet (T4) summarizes the three targets, recommends Controls only and explains independent layouts.
+- **Target selection in 2.0.** T1–T3 use `Continue` with a `Saved layout` or `Needs setup` cue. Continue opens Choose background for a saved target or Import screenshot otherwise. The looping cards illustrate panel types. Only a successful export changes the next preselection. The `Which target should I choose?` Help sheet (T4) summarizes the three targets, recommends Controls only and explains independent layouts.
 - **Terminology:** Follow `GLOSSARY.md` consistently — distinguish `Panel`, `Control`, `Button`, `Button box`, `Identifier`, `Controls + Buttons` (never "Combined mode" or "Buttons + Controls"), `Working image`, and `Preview proxy`.
 
 The [Customize 3 design](design/ui-revamp-progress.md#customize-3) keeps

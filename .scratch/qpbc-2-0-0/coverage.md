@@ -98,6 +98,8 @@ Use these node IDs with the matching page and document in OpenPencil MCP at `aa1
 
 ## Checks beyond the artboards
 
+T1–T4 map to [target captures](../../docs/screenshot-reference.md) including the three saved and three fresh variants, swipe wrap and Help.
+
 - [06 Protect the one-time 1.x data reset](issues/06-reset.md) covers the additional first-upgrade decision. Exercise fresh install, Continue, Exit, Back, repeated launch, inaccessible storage, restored data and interrupted cleanup.
 - [09 Guide screenshot import and the outer crop](issues/09-setup.md) applies the seven-step example to both six-step journeys. Check each target with no layout, a saved layout and abandoned recalibration.
 - [14 Choose, replace and position one background](issues/14-photo.md) also covers initial pickup failure, photo picker restart, no selection, proxy fallback and stale completion. [19 Report progress and recover from export failures](issues/19-export.md) adds permission denial and failure after a partial write.

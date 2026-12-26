@@ -44,16 +44,18 @@ and one calibrated outer area. It is retired in 2.0.
 
 **Target**: The panel families chosen for calibration and export. The three
 targets are Controls only, Buttons only and Controls + Buttons. In 1.x the
-same choice is called **Advanced target**.
+same choice is called **Advanced target**. In 2.0, choose it directly in the
+[carousel](design/ui-revamp-progress.md#panel-grid).
 
 **Saved layout**: A confirmed calibration for one target. **Needs setup**
-means the target has no saved layout.
+means the target has no saved layout. Continue opens Choose background
+for a saved layout or Import screenshot for a new one.
 
 The [shared calibration header](design/ui-revamp-progress.md#calibration-target)
 repeats the selected target name beside the Back arrow. In 2.0, each
 single-family target has six steps and Controls + Buttons has seven.
 
-**Combined**: The Advanced Controls + Buttons target.
+**Combined**: The Controls + Buttons target.
 _Avoid_: Combined mode.
 
 **Grid**: The rows and columns dividing an Advanced outer area into alignment

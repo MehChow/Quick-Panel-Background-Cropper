@@ -2,7 +2,8 @@ const { execFileSync } = require("node:child_process");
 const path = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
 const pkg = "com.meh_chow.quickpanelbackgroundcropper.dev";
-const url = "quickpanelbackgroundcropper-dev://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8173";
+// SDK 58 process-only flag keeps the dev tools button off the Help hit area.
+const url = "quickpanelbackgroundcropper-dev://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8173&__expo_disable_fab=1";
 function run(bin, args) {
   return execFileSync(bin, args, {
     encoding: "utf8",

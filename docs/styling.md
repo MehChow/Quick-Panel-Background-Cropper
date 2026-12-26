@@ -126,7 +126,7 @@ The photo and identifier settings still determine the exported artwork.
 
 These sources govern visual migration; [product behavior](product-behavior.md)
 and [architecture](architecture.md) remain the behavioral contracts (noting
-that legacy Default mode is being deprecated in favor of Controls only, Buttons
+that legacy Default mode has been retired in favor of Controls only, Buttons
 only, and Controls + Buttons). Repository PNGs are static references; inspect
 live variables, components, and exports via OpenPencil MCP and verify on device.
 
@@ -408,7 +408,7 @@ In Position and Appearance, split the footer equally after the 12 px gap. With
 reduce horizontal padding or wrap the text and grow both buttons to the same
 height. Keep both labels centered.
 
-Use `QuickPanelScreenShell` for normal app screens.
+Use `ScreenShell` for migrated screens. The following rules apply to legacy `QuickPanelScreenShell` callers.
 
 - Outer screen: `SafeAreaView` with `style={{ flex: 1 }}`.
 - Horizontal padding: `px-5`.
@@ -528,8 +528,10 @@ represent a new semantic state used in more than one place.
 
 Use cards for actual content containers, not for whole page sections.
 
-- Mode cards: dark image frame, `rounded-2xl border border-white/15
-  bg-zinc-900/80`, unselected `opacity-55`.
+- T1–T3 use `ScreenShell` with a full-width carousel, 24 dp header and footer
+  insets, `SurfaceElevated` frames and 54% side opacity. Scale the 390 × 260
+  stage uniformly on small phones. Keep both `IconAction` chevrons at 48 dp
+  and the dots at 7 dp (9 selected). T4 uses `AppBottomSheet`.
 - Image picker card: `rounded-2xl border border-zinc-800 bg-zinc-900 px-6 py-8`.
 - Calibration empty card: `rounded-2xl border-zinc-800 bg-zinc-900`, responsive
   max width from the existing classes.

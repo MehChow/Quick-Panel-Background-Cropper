@@ -1,5 +1,7 @@
 # Brief: Polish the QPBC revamp design system and Phase 1 screens
 
+Historical design notes. For the implemented T1–T4 carousel and Help, see the [frozen target references](ui-revamp-progress.md#panel-grid) and [current workflow](../docs/product-behavior.md#workflow).
+
 ## Scope of this earlier brief
 
 This brief records the first dark design pass. Use the

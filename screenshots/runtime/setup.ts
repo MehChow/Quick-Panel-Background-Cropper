@@ -54,19 +54,32 @@ export async function setup(job: Request) {
   seeds = {...scene.seeds};
   if (scene.zoom) seeds.isOpen = true;
   if (seeds.error === "invalid") seeds.error = i18n.t("customize.invalidButtonIdentifierHex");
-  store.setState({...createInitialQuickPanelStateData(), lastExportedMode: scene.selected ?? null,
-    lastExportedAdvancedTarget: scene.target ?? null});
-  if (scene.flow === "shared") return;
+  store.setState(createInitialQuickPanelStateData());
   const state = store.getState();
+  if (scene.flow === "shared") {
+    if (scene.target) {
+      const target = scene.target;
+      if (scene.saved) {
+        const {outerRect,grid,panels,enabled,buttons} = layout({...scene,flow:target}, screenshot);
+        const common = {outerRect,grid,screenshotWidth:screenshot.width,screenshotHeight:screenshot.height};
+        const controls = {controlPanels:panels,enabledControls:enabled};
+        store.setState({
+          advancedCalibration: target === "controls" ? {...common,panels,enabledPanels:enabled} : null,
+          advancedButtonsCalibration: target === "buttons" ? {...common,buttons} : null,
+          advancedCombinedCalibration: target === "combined" ? {...common,...controls,buttons} : null,
+        });
+      }
+      store.setState({lastExportedMode:"advanced",lastExportedAdvancedTarget:target});
+    }
+    return;
+  }
   const {flow} = scene;
-  const advanced = flow !== "default";
   const {outerRect, grid, panels, buttons, enabled} = layout(scene,screenshot);
   const customize = scene.route === "/customize";
   if (scene.journey === "new") {
     // Replace manual dragging with the measured rectangles. Selection, validation,
     // Next, save, import and sequential export still go through the app's handlers.
     unsubscribe = store.subscribe((next,prev)=>{
-      if (next.screenshot && !prev.screenshot) state.setCalibrationRect(outerRect);
       if (next.advancedDraft?.screenshot && !prev.advancedDraft?.screenshot) {
         store.setState({advancedDraft:{...next.advancedDraft,outerRect,panels}});
       }
@@ -84,28 +97,24 @@ export async function setup(job: Request) {
     });
     return;
   }
-  state.selectMode(advanced ? "advanced" : "default");
-  if (advanced) state.selectAdvancedTarget(flow);
+  state.selectAdvancedTarget(flow);
   if (scene.phase || customize || scene.journey === "saved") {
-    if (!advanced) state.setScreenshot(screenshot, outerRect);
-    else {
-      if (!customize && !scene.journey) Object.assign(seeds,{phase:scene.phase,grid});
-      if (flow === "combined") {
-        store.setState({advancedCombinedDraft: {screenshot,outerRect,controlPanels:panels,enabledControls:enabled,buttons}});
-      } else if (flow === "buttons") {
-        store.setState({advancedButtonsDraft: {screenshot,outerRect,buttons}});
-      } else {
-        store.setState({advancedDraft: {screenshot,outerRect,panels,enabledPanels:enabled}});
-      }
+    if (!customize && !scene.journey) Object.assign(seeds,{phase:scene.phase,grid});
+    if (flow === "combined") {
+      store.setState({advancedCombinedDraft: {screenshot,outerRect,controlPanels:panels,enabledControls:enabled,buttons}});
+    } else if (flow === "buttons") {
+      store.setState({advancedButtonsDraft: {screenshot,outerRect,buttons}});
+    } else {
+      store.setState({advancedDraft: {screenshot,outerRect,panels,enabledPanels:enabled}});
     }
   }
   if (customize || scene.journey === "saved") {
-    const valid = !advanced ? state.acceptCalibration() : flow === "combined"
+    const valid = flow === "combined"
       ? state.acceptCombinedCalibration(grid) : state.acceptAdvancedCalibration(grid);
     if (!valid) throw new Error("Invalid calibration for " + scene.id);
     if (scene.journey) {
       state.goToLanding();
-      store.setState({lastExportedMode: advanced ? "advanced" : "default", lastExportedAdvancedTarget: advanced ? flow : null});
+      store.setState({lastExportedMode: "advanced", lastExportedAdvancedTarget: flow});
       return;
     }
     if (scene.image) {

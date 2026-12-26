@@ -80,28 +80,27 @@ const en = {
       },
     },
     mode: {
-      title: "Select mode",
-      subtitle: "Choose the Quick Panel layout that matches yours",
-      default: "Default",
-      defaultDescription:
-        "For the standard Controls layout:\nButton box > Brightness > Volume > Media player",
-      advanced: "Advanced",
-      advancedDescription:
-        "For customized Controls layouts, selected Quick Panel Buttons, or one image across both. After choosing Advanced, pick Controls only, Buttons only, or Controls + Buttons.",
-      advancedTargetTitle: "Advanced target",
-      advancedTargetSubtitle: "Choose one target for this Advanced export.",
-      advancedControlsOnly: "Controls only",
-      advancedControlsOnlyDescription:
-        "Button box, brightness, volume, and media player.",
-      advancedButtonsOnly: "Buttons only",
-      advancedButtonsOnlyDescription:
-        "Selected Quick Panel Buttons from your screenshot.",
-      advancedCombined: "Controls + Buttons",
-      advancedCombinedDescription:
-        "One image across selected Controls and Quick Panel Buttons.",
-      helpTitle: "Which mode should I choose?",
-      helpSubtitle:
-        "Pick the one that matches your Quick Panel layout and what you want to export.",
+      title: "Choose your target",
+      subtitle: "Cards show panels — any layout works.",
+      controls: "Controls only",
+      buttons: "Buttons only",
+      combined: "Controls + Buttons",
+      saved: "Saved layout",
+      setup: "Needs setup",
+      previous: "Previous target",
+      next: "Next target",
+      continue: "Continue",
+      help: "Help",
+      helpTitle: "Which target should I choose?",
+      helpSubtitle: "Pick what you want to theme. Each target stores its own calibration layout.",
+      recommended: "Recommended",
+      note: "Each target saves its own layout separately.",
+      gotIt: "Got it",
+      summary: {
+        controls: "Button box, Brightness, Volume & Media",
+        buttons: "Individual Buttons with icons & labels",
+        combined: "One continuous image across both",
+      },
     },
     calibration: {
       title: "Calibration",
@@ -173,7 +172,7 @@ const en = {
       resetPosition: "Reset position",
       exportPngs: "Export PNGs",
       defaultCalibrated: "Default layout calibrated.",
-      advancedCalibrated: "Advanced layout calibrated.",
+      advancedCalibrated: "Layout calibrated.",
       recalibrate: "Wanna recalibrate?",
     },
     advancedCalibration: {

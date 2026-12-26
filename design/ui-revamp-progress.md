@@ -114,7 +114,8 @@ The sun and horizon sit in the Media player panel. The large example shows
 Controls + Buttons. The three linked examples reveal the image on four Controls,
 five Buttons or all nine panels. Neutral hides the image. Each master supplies
 12 carousel cards, including both side cards and the dimmed T1 backdrop in Help.
-The Mini diagrams in the Help rows keep their solid highlights.
+The Mini diagrams in the Help rows keep their solid highlights. On device,
+T4 retains the card that opened it. The reference illustrates T1.
 
 | Choose target | Dark | Light |
 | --- | --- | --- |
@@ -603,7 +604,8 @@ parity still need implementation tests.
 - [ ] Establish the 1.7.5 baseline, then upgrade the current UI to stable Expo SDK 58 and verify a rebuilt Android client.
 - [ ] Follow device appearance automatically. Build both foundations and shared controls, verify Expo UI on Android and retire AniUI as callers move.
 - [ ] Apply the [consent decision](../docs/adr/0001-qpbc-2-reset.md) before hydration. Include the warning in Play notes. Use a separate real 2.0.0 announcement and omit any reassurance that the old layouts will survive.
-- [ ] Implement the three direct targets. Retire Default. Number the six steps in each single-family target consecutively. The seven-step example in both galleries shows Controls + Buttons.
+- [x] [Ticket 08](../.scratch/qpbc-2-0-0/issues/08-targets.md) implements T1–T4 with one direct carousel, independent saved cues and Help. Default links redirect to selection.
+- [ ] Number the six steps in each single-family target consecutively. The seven-step example in both galleries shows Controls + Buttons.
 - [ ] Migrate calibration, Customize 3, export and Result with all recovery states. Keep capture failures distinct from possibly partial Gallery saves.
 - [ ] Localize the [selected wording](#design-verification) and all dynamic labels and errors in English, Traditional Chinese and Spanish with each change. Update affected documentation and tests.
 - [ ] Run `npm run verify`, screenshot checks and manual acceptance on Samsung, including narrow, short and wide screens, regular text size, both themes, Play update and QuickStar. Profile calibration separately after parity.

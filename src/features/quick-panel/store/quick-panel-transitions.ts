@@ -42,38 +42,22 @@ export function getModeState(
   advancedCombinedCalibration: AdvancedCombinedCalibration | null,
   advancedTarget: AdvancedTarget | null,
 ): QuickPanelStatePatch {
-  const hasCalibration = mode === "default"
-    ? Boolean(defaultCalibration)
-    : advancedTarget === "buttons"
-      ? Boolean(advancedButtonsCalibration)
-      : advancedTarget === "combined"
-        ? Boolean(advancedCombinedCalibration)
-        : Boolean(advancedCalibration);
+  if (mode !== "advanced" || !advancedTarget) return getModeSelectionState();
+  const hasCalibration = advancedTarget === "buttons"
+    ? Boolean(advancedButtonsCalibration)
+    : advancedTarget === "combined"
+      ? Boolean(advancedCombinedCalibration)
+      : Boolean(advancedCalibration);
   return {
     selectedMode: mode,
-    selectedAdvancedTarget: mode === "advanced" ? advancedTarget : null,
+    selectedAdvancedTarget: advancedTarget,
     activePreset: getPresetForMode(mode, defaultCalibration, advancedCalibration, advancedButtonsCalibration, advancedCombinedCalibration, advancedTarget),
-    step: mode === "advanced" && !advancedTarget
-      ? "advancedTargetSelection"
-      : hasCalibration ? "imageSelection" : mode === "default" ? "calibration" : "advancedCalibration",
+    step: hasCalibration ? "imageSelection" : "advancedCalibration",
     screenshot: null,
-    calibrationRect: mode === "default" ? defaultCalibration?.rect ?? null : null,
+    calibrationRect: null,
     advancedDraft: null,
     advancedButtonsDraft: null,
     advancedCombinedDraft: null,
-    ...createResetWorkState(),
-    error: null,
-  };
-}
-
-export function getDefaultCalibrationState(
-  defaultCalibration: DefaultCalibration | null,
-): QuickPanelStatePatch {
-  return {
-    selectedMode: "default",
-    step: "calibration",
-    screenshot: null,
-    calibrationRect: defaultCalibration?.rect ?? null,
     ...createResetWorkState(),
     error: null,
   };

@@ -2,7 +2,7 @@ import type { AdvancedTarget, ControlPanelId, PanelId } from "../src/features/qu
 import type { ButtonCustomizeSettings } from "../src/features/quick-panel/model/button-customize-settings";
 import type { SnapSensitivity } from "../src/features/quick-panel/model/snap-sensitivity";
 
-export type Flow = "default" | AdvancedTarget;
+export type Flow = AdvancedTarget;
 export const locales = ["en", "zh", "es"] as const;
 export type Locale = (typeof locales)[number];
 export const colorSchemes = ["light", "dark"] as const;
@@ -11,13 +11,13 @@ type Phase = "outer" | "panelSelection" | "controlSelection" | "buttonSelection"
 export interface Scenario {
   id: string;
   flow: Flow | "shared";
-  route: "/" | "/select-mode" | "/calibration" | "/advanced-calibration" | "/customize" | "/update-dialog-preview";
+  route: "/" | "/select-mode" | "/advanced-calibration" | "/customize" | "/update-dialog-preview";
   inventory: string;
   expect: string;
   phase?: Phase;
   interaction?: "preview" | "horizontal" | "vertical" | "keyboard" | "other" | "intensity" | "scroll" | "export" | "export-scroll" | "carousel" | "recalibrate";
   overlay?: "announcement" | "offer" | "disabled" | "updating" | "progress" | "error" | "success" | "resetWarning";
-  selected?: "advanced" | "default";
+  saved?: boolean;
   target?: AdvancedTarget;
   seeds?: Record<string, string | boolean | number>;
   error?: string;
@@ -30,11 +30,10 @@ export interface Scenario {
   image?: "fit" | "positioned";
   settings?: Partial<ButtonCustomizeSettings>;
   shape?: "single" | "vertical" | "one" | "unavailable";
-  page?: number;
   journey?: "new" | "saved";
 }
 
-export const flows: Flow[] = ["default", "controls", "buttons", "combined"];
+export const flows: Flow[] = ["controls", "buttons", "combined"];
 export const controls: ControlPanelId[] = ["buttonBox", "brightness", "volume", "mediaPlayer"];
 export const buttons = ["wifi", "bluetooth", "shazam", "quick-share", "mobile-data"];
 export const inventory: Scenario[] = [];
@@ -51,34 +50,29 @@ for (const [overlay, expect] of [
 ] as const) shared("home-" + overlay, overlay === "announcement" ? "O01" : "O15", expect, {overlay});
 shared("home-reset-warning", "O16", "resetUpgrade.title", {overlay: "resetWarning"});
 shared("update-preview", "S04", "playUpdate.previewPage", {route: "/update-dialog-preview"});
-for (const selected of [undefined, "default", "advanced"] as const) {
-  shared("mode-" + (selected ?? "empty"), "S02", "mode.title", {route: "/select-mode", selected});
+for (const target of flows) {
+  for (const saved of [false, true]) {
+    shared("target-" + target + (saved ? "-saved" : ""), saved ? "S03" : "S02", "mode." + target,
+      {route: "/select-mode", target, saved});
+  }
 }
-for (const page of [2,3,4]) shared("mode-carousel-" + page, "S02", "mode.title", {
-  route: "/select-mode", selected: "advanced", interaction: "carousel", page,
-});
-shared("mode-help", "O02", "mode.helpTitle", {route: "/select-mode", seeds: {isHelpOpen: true}});
-for (const target of [undefined, "controls", "buttons", "combined"] as const) {
-  shared("target-" + (target ?? "empty"), "S03", "mode.advancedTargetTitle", {
-    route: "/select-mode", selected: "advanced", target, seeds: {isChoosingTarget: true},
-  });
-}
+shared("target-loop", "S02", "mode.buttons", {route: "/select-mode", target: "combined", interaction: "carousel"});
+shared("mode-help", "O02", "mode.helpTitle", {route: "/select-mode", target: "controls", saved: true, seeds: {isHelpOpen: true}});
 
 for (const flow of flows) {
-  const basic = flow === "default";
   const combined = flow === "combined";
   const hasButtons = combined || flow === "buttons";
-  const hasControls = !basic && flow !== "buttons";
-  const route = basic ? "/calibration" : "/advanced-calibration";
+  const hasControls = flow !== "buttons";
+  const route = "/advanced-calibration";
   const scene = (name: string, inventory: string, expect: string, options: Partial<Scenario> = {}) =>
     add({id: flow + "-" + name, flow, route, inventory, expect, ...options});
-  const outer = basic ? "D02" : "A02";
-  scene("import", basic ? "D01" : "A01", "calibration.importTitle");
+  const outer = "A02";
+  scene("import", "A01", "calibration.importTitle");
   scene("import-busy", "loading", "calibration.importTitle", {loading: "import"});
   scene("outer", outer, "calibration.reImport", {phase: "outer"});
   scene("reimport-busy", "loading", "calibration.helpButton", {phase: "outer", loading: "import"});
   scene("outer-help", "O03", "calibration.helpTitle", {phase: "outer", seeds: {isHelpOpen: true}});
-  if (basic) {
+  if (flow === "controls") {
     scene("outer-help-examples", "O03", "landing.example", {phase: "outer", seeds: {isHelpOpen: true}, interaction: "scroll"});
     for (const zoom of ["calibrateGood","calibrateBad","calibrateOuterExample1","calibrateOuterExample2"]) {
       scene("zoom-" + zoom, "O08", "@zoom", {phase: "outer", seeds: {isHelpOpen: true}, zoom});
@@ -111,38 +105,36 @@ for (const flow of flows) {
       other ? "advancedCalibration.customIconOtherTab" : "advancedCalibration.customIconPresetTab",
       {phase, seeds: {query: "Aurora", pendingCustomLabel: "Aurora"}, interaction: other ? "other" : undefined});
   }
-  if (!basic) {
-    scene("grid", "A05", "advancedCalibration.gridControlsTitle", {phase: "grid"});
-    scene("grid-rows", "A05", "advancedCalibration.gridControlsTitle", {phase: "grid", seeds: {activeAxis: "rows"}});
-    for (const bound of [1,8]) scene("grid-" + bound, "A05", "advancedCalibration.gridControlsTitle", {phase: "grid", grid: [bound,bound]});
-    scene("grid-help", "O04", "advancedCalibration.gridSheetTitle", {phase: "grid", seeds: {isGridHelpOpen: true}});
-    scene("leave", "O11", "advancedCalibration.leaveTitle", {phase: "grid", seeds: {isLeaveDialogOpen: true}});
-    if (hasControls) controls.forEach((phase, i) => scene("adjust-" + phase, "A0" + (6+i), "panels." + phase, {phase}));
-    if (hasButtons) buttons.forEach((label, i) => scene("adjust-" + label, "A10", "@button", {phase: `button-${i+1}`}));
-    const first = hasControls ? "buttonBox" : "button-1";
-    for (const snap of ["low","strong"] as const) scene("snap-" + snap, "panel", "advancedCalibration.snapStrengthTitle", {phase: first, snap});
-    scene("gesture-pending", "disabled", "advancedCalibration.snapStrengthTitle", {phase: first, seeds: {isPanelGesturePending: true}});
-    const help = combined ? "isAlignmentHelpOpen" : "isHelpOpen";
-    for (const phase of [hasControls && "buttonBox", hasButtons && "button-1"] as const) {
-      if (phase) scene("align-help-" + phase, "O05", "advancedCalibration.panelHelpTitle", {phase, seeds: {[help]: true}});
-    }
-    scene("review", "A11", "common.confirm", {phase: "confirm"});
-    scene("review-help", "O06", "advancedCalibration.reviewHelpTitle", {phase: "confirm", seeds: {[combined ? "isReviewHelpOpen" : "isHelpOpen"]: true}});
-    const error = combined ? "invalidCombinedPanels" : "invalidAdvancedPanels";
-    scene("bounds-error", "error", "errors." + error, {phase: "confirm", error});
-    scene("overlap", "error", combined ? "errors.combinedPanelOverlap" : "errors.invalidAdvancedPanels",
-      {phase: combined ? "brightness" : "confirm", error: combined ? "combinedPanelOverlap" : error});
-    if (flow === "controls") {
-      for (const zoom of ["calibrateGridCountExample1","calibrateGridCountExample2"]) {
-        scene("zoom-" + zoom, "O08", "@zoom", {phase: "grid", seeds: {isGridHelpOpen: true}, zoom});
-      }
-      for (const zoom of ["calibratePanelBoxGood","calibratePanelBoxBad","calibratePanelBoxReview"]) {
-        scene("zoom-" + zoom, "O08", "@zoom", {phase: zoom.endsWith("Review") ? "confirm" : "buttonBox", seeds: {isHelpOpen: true}, zoom});
-      }
-    }
-    scene("import-failed", "error", "errors.unableToProcessImage", {error: "unableToProcessImage"});
-    scene("outer-unconfirmed", "error", "errors.confirmOuterFirst", {phase: "outer", error: "confirmOuterFirst"});
+  scene("grid", "A05", "advancedCalibration.gridControlsTitle", {phase: "grid"});
+  scene("grid-rows", "A05", "advancedCalibration.gridControlsTitle", {phase: "grid", seeds: {activeAxis: "rows"}});
+  for (const bound of [1,8]) scene("grid-" + bound, "A05", "advancedCalibration.gridControlsTitle", {phase: "grid", grid: [bound,bound]});
+  scene("grid-help", "O04", "advancedCalibration.gridSheetTitle", {phase: "grid", seeds: {isGridHelpOpen: true}});
+  scene("leave", "O11", "advancedCalibration.leaveTitle", {phase: "grid", seeds: {isLeaveDialogOpen: true}});
+  if (hasControls) controls.forEach((phase, i) => scene("adjust-" + phase, "A0" + (6+i), "panels." + phase, {phase}));
+  if (hasButtons) buttons.forEach((label, i) => scene("adjust-" + label, "A10", "@button", {phase: `button-${i+1}`}));
+  const first = hasControls ? "buttonBox" : "button-1";
+  for (const snap of ["low","strong"] as const) scene("snap-" + snap, "panel", "advancedCalibration.snapStrengthTitle", {phase: first, snap});
+  scene("gesture-pending", "disabled", "advancedCalibration.snapStrengthTitle", {phase: first, seeds: {isPanelGesturePending: true}});
+  const help = combined ? "isAlignmentHelpOpen" : "isHelpOpen";
+  for (const phase of [hasControls && "buttonBox", hasButtons && "button-1"] as const) {
+    if (phase) scene("align-help-" + phase, "O05", "advancedCalibration.panelHelpTitle", {phase, seeds: {[help]: true}});
   }
+  scene("review", "A11", "common.confirm", {phase: "confirm"});
+  scene("review-help", "O06", "advancedCalibration.reviewHelpTitle", {phase: "confirm", seeds: {[combined ? "isReviewHelpOpen" : "isHelpOpen"]: true}});
+  const error = combined ? "invalidCombinedPanels" : "invalidAdvancedPanels";
+  scene("bounds-error", "error", "errors." + error, {phase: "confirm", error});
+  scene("overlap", "error", combined ? "errors.combinedPanelOverlap" : "errors.invalidAdvancedPanels",
+    {phase: combined ? "brightness" : "confirm", error: combined ? "combinedPanelOverlap" : error});
+  if (flow === "controls") {
+    for (const zoom of ["calibrateGridCountExample1","calibrateGridCountExample2"]) {
+      scene("zoom-" + zoom, "O08", "@zoom", {phase: "grid", seeds: {isGridHelpOpen: true}, zoom});
+    }
+    for (const zoom of ["calibratePanelBoxGood","calibratePanelBoxBad","calibratePanelBoxReview"]) {
+      scene("zoom-" + zoom, "O08", "@zoom", {phase: zoom.endsWith("Review") ? "confirm" : "buttonBox", seeds: {isHelpOpen: true}, zoom});
+    }
+  }
+  scene("import-failed", "error", "errors.unableToProcessImage", {error: "unableToProcessImage"});
+  scene("outer-unconfirmed", "error", "errors.confirmOuterFirst", {phase: "outer", error: "confirmOuterFirst"});
   const customize = (name: string, inventory: string, expect: string, options: Partial<Scenario> = {}) =>
     scene(name, inventory, expect, {route: "/customize", image: "positioned", ...options});
   customize("background", "C01", "customize.pickerTitle", {image: undefined});
@@ -154,7 +146,7 @@ for (const flow of flows) {
   customize("placement-help", "O07", "customize.imagePlacementHelpTitle", {seeds:{isHelpOpen:true}});
   customize("replacing", "loading", "common.preparingImage", {loading: "import"});
   customize("exporting", "loading", "customize.resetPosition", {loading: "export"});
-  if (basic) {
+  if (flow === "controls") {
     for (const error of ["unableToOpenImagePicker","imagePickerRestartRequired","unableToProcessImage","mustCalibrate"]) {
       customize("background-" + error, "error", "errors." + error, {image: undefined, error});
     }
@@ -185,9 +177,9 @@ for (const flow of flows) {
     for (const focusedIndex of [1,2,3,4]) appearance("focus-" + buttons[focusedIndex], {seeds:{focusedIndex}});
   }
   customize("result", "R01", "export.successTitle", {interaction:"export"});
-  if (!basic) customize("result-bottom", "R01", "export.successTitle", {interaction:"export-scroll"});
+  customize("result-bottom", "R01", "export.successTitle", {interaction:"export-scroll"});
   if (flow === "buttons") customize("result-one", "R01", "export.successTitle", {shape:"one", interaction:"export"});
-  if (basic) {
+  if (flow === "controls") {
     customize("good-lock-opening", "R02", "export.openingGoodLock", {interaction:"export",seeds:{isOpeningGoodLock:true}});
     customize("good-lock-unavailable", "O14", "export.goodLockUnavailableTitle", {interaction:"export",seeds:{isGoodLockDialogOpen:true}});
     customize("store-opening", "O14", "export.openingSamsungStore", {interaction:"export",seeds:{isGoodLockDialogOpen:true,isOpeningSamsungStore:true}});

@@ -17,8 +17,13 @@
   the development-only `/component-gallery` (`src/dev/component-gallery`).
 - `src/features/quick-panel/model`: panel definitions, geometry, icons, identifier
   metrics, color normalization and customization setting types/defaults.
-- `calibration/default`, `calibration/advanced`, `calibration/advanced/combined`:
-  controllers and views for independent calibration branches.
+- `select-mode` owns the T1–T3 carousel and T4 Help. Browsing stays local to
+  `useTargetSelection`. Continue calls `selectAdvancedTarget` once and uses
+  the resulting step to route to setup or Customize. Only a nonempty successful
+  export writes the active target to versioned storage.
+- `calibration/advanced` and `calibration/advanced/combined` own setup. The
+  retired `/calibration` route redirects to selection. Direct entries into setup
+  and Customize require an active target, and Customize requires its layout.
 - `src/dev/component-gallery` & `src/dev/reset-probe`: development-only (`__DEV__`-guarded)
   `/component-gallery` shared 2.0 UI gallery and `/reset-probe` isolated 1.x → 2.x storage
   fixture probe.
@@ -73,12 +78,13 @@ decorative insets must not change the stored coordinate surface.
 
 The [mockup grid](../design/ui-revamp-progress.md#panel-grid) describes
 illustrations, including the scaled corners in Mode selection. Each theme’s
-carousel shares one card design and one fixed photo crop across targets. Real
+carousel shares one card design and one fixed photo crop across targets.
+`QuickPanelCard` uses the 304 × 550 example coordinate space and clips the
+same sunset at each active rectangle. Mini diagrams use solid fills. Real
 preview and export geometry comes from calibrated rectangles, including
 any differences in aspect ratio or spacing.
 
-Default scales the preset panels from the preset union into the calibrated
-outer rectangle. Advanced starts from preset-derived or restored geometry.
+The retired 1.x Default preset is isolated from target selection. Setup starts from preset-derived or restored geometry.
 Disabled Controls retain their rectangles; validation and export consider only
 enabled panels. Preserve the small inside-edge tolerance in panel constraints.
 

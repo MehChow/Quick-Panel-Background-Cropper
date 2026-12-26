@@ -92,12 +92,16 @@ test("all routes, overlays, translations (en/zh/es) and adjustment steps have ow
   assert.deepEqual(locales, ["en", "zh", "es"]);
   assert.deepEqual(colorSchemes, ["light", "dark"]);
   const ids = new Set(scenes.map((s) => s.id));
+  assert.deepEqual(flows, ["controls", "buttons", "combined"]);
+  assert.ok(ids.has("mode-help") && ids.has("target-loop"));
+  assert.ok(scenes.every((s) => s.route !== "/calibration"));
   assert.equal(journeys.length, flows.length * 2);
   for (const flow of flows) {
     for (const state of ["import", "outer", "recalibrate", "positioned", "exporting", "result"]) {
       assert.ok(ids.has(flow + "-" + state));
     }
-    if (flow === "default") continue;
+    assert.ok(ids.has("target-" + flow));
+    assert.ok(ids.has("target-" + flow + "-saved"));
     const panels = [...(flow === "buttons" ? [] : controls), ...(flow === "controls" ? [] : buttons)];
     for (const panel of panels) assert.ok(ids.has(flow + "-adjust-" + panel));
   }

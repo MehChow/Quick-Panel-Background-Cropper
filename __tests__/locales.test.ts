@@ -410,9 +410,10 @@ describe("customize locale strings", () => {
 
 describe("combined Advanced locale strings", () => {
   it("defines the same combined-mode keys in both locales", () => {
+    expect(enLocale.translation.mode.summary.combined).toBeTruthy();
+    expect(zhLocale.translation.mode.summary.combined).toBeTruthy();
     const paths = [
-      ["mode", "advancedCombined"],
-      ["mode", "advancedCombinedDescription"],
+      ["mode", "combined"],
       ["advancedCalibration", "combinedOuterSubtitle"],
       ["advancedCalibration", "combinedControlSelectionSubtitle"],
       ["advancedCalibration", "combinedButtonSelectionSubtitle"],

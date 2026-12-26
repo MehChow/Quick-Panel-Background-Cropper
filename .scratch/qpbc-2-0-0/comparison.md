@@ -33,7 +33,7 @@ Replace the left-aligned full-phone example and burgundy diagonal background wit
 | --- | --- | --- |
 | ![Choosing a target · legacy](images/t1-legacy.png) | ![Choosing a target · dark](images/t1-dark.png) | ![Choosing a target · light](images/t1-light.png) |
 
-The old mode card leads to a second decision. One looping carousel now selects the target. Keep side previews in sync with swipe, arrows, dots and Help. T1 happens to show a saved layout. On a clean install Controls only needs setup. The action always reads **Continue**.
+The old mode card leads to a second decision. One looping carousel now selects the target. Keep side previews in sync with swipe, arrows, dots and Help. T1 happens to show a saved layout. On a clean install Controls only needs setup. The action always reads **Continue**. [Target tests](../../__tests__/select-mode-screen-layout.test.tsx) cover both states for all three cards.
 
 [08 Choose a target directly and reuse its layout](issues/08-targets.md)
 

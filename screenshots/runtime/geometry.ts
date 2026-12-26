@@ -38,7 +38,7 @@ export function layout(scene: Scenario, screenshot: PickedImage) {
 
 // Anchor the wallpaper's eye line inside the Button box or across Wi-Fi and Bluetooth.
 const framing = {
-  default: [1.09,0.49,0.20], controls: [1.13,0.49,0.20],
+  controls: [1.13,0.49,0.20],
   combined: [1.08,0.49,0.25], buttons: [1.46,0.5,0.057],
 };
 export function placement(flow: Flow, image: PickedImage, preset: QuickPanelPreset) {
