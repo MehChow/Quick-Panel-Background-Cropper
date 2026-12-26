@@ -60,6 +60,17 @@ function checkScene(scene, state, tree, t) {
     visible(tree, t("errors.selectControl"));
     for (const panel of ["buttonBox", "brightness", "volume", "mediaPlayer"]) visible(tree, t("panels." + panel));
   }
+  if (scene.inventory === "A04") {
+    visible(tree, t("setup.peek"));
+    if (scene.empty) visible(tree, t("errors.selectAdvancedButton"));
+    if (scene.id.endsWith("-duplicate")) visible(tree, t("advancedCalibration.duplicateButtonHint"));
+  }
+  if (scene.inventory === "O10") {
+    visible(tree, t("advancedCalibration.customIconDialogTitle"));
+    visible(tree, t("advancedCalibration.customIconPresetTab"));
+    visible(tree, t("advancedCalibration.customIconOtherTab"));
+    if (scene.interaction === "other") visible(tree, t("advancedCalibration.customIconMusic"));
+  }
   if (scene.inventory === "O03") {
     visible(tree, t("setup.good"));
     visible(tree, t("setup.avoid"));
@@ -146,6 +157,14 @@ function actions(device, bridge, locale) {
     device.agent("swipe", ...coords.map(String));
     await delay(800);
   };
+  const fill = (tree, text) => {
+    const line = tree
+      .split("\n")
+      .find((entry) => entry.includes("@e") && entry.includes("[text-field]") && !entry.includes("[covered]"));
+    if (!line) throw new Error("No actionable text-field");
+    device.guard();
+    device.agent("fill", line.match(/@e\d+/)[0], text);
+  };
   async function interact(scene, tree) {
     switch (scene.interaction) {
       case "keyboard":
@@ -188,6 +207,6 @@ function actions(device, bridge, locale) {
     }
     await delay(470);
   }
-  return { press, swipe, t, interact };
+  return { press, fill, swipe, t, interact };
 }
 module.exports = { actions, checkScene, translate, visible, contains, labelForButton };

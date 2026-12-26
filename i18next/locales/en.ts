@@ -209,12 +209,13 @@ const en = {
       combinedOuterSubtitle:
         "Wrap every Control and Button you want to calibrate",
       combinedButtonSelectionSubtitle:
-        "Choose the Quick Panel Buttons in this region",
+        "Pick Quick Settings tiles in QuickStar export order.",
       combinedGridSubtitle:
         "Set one grid for every selected Control and Button",
       combinedConfirmSubtitle:
         "Review all Control and Button boxes before saving",
-      buttonSelectionSubtitle: "Choose the Quick Panel Buttons in this region",
+      buttonSelectionSubtitle:
+        "Pick Quick Settings tiles in QuickStar export order.",
       gridSubtitle: "Set the grid before aligning the enabled panel boxes",
       buttonGridSubtitle:
         "Set the grid before aligning the selected Button boxes",
@@ -257,14 +258,21 @@ const en = {
         "Choose the row and column counts that make the grid dots fall into the gaps between your Buttons. Use the examples below to decide which grid matches your screenshot more closely.",
       combinedGridSheetSubtitle:
         "Choose row and column counts that place the grid dots in the gaps around both Controls and Buttons.",
-      buttonSearchPlaceholder: "Search or custom label",
+      buttonSearchPlaceholder: "Search or add…",
+      clearSearch: "Clear search",
       selectedButtons: "Selected {{count}}",
-      noButtonsSelected: "Tap labels below to add them.",
-      addCustomButtonLabel: 'Add "{{label}}"',
+      noButtonsSelected:
+        "Tap Buttons below to add them, or search to create a custom Button.",
+      duplicateButtonNotice:
+        "“{{label}}” is already selected. Duplicate labels can’t be added twice.",
+      duplicateButtonHint: "Use a different name for a custom Button.",
+      addCustomButtonLabel: "Add “{{label}}”",
       customIconDialogTitle: "Choose a Button icon",
-      customIconDialogBody: 'Choose an icon for "{{label}}".',
-      customIconPresetTab: "Preset buttons",
-      customIconOtherTab: "Other icons",
+      customIconDialogBody:
+        "Pick an icon for “{{label}}” to identify it during alignment and customization.",
+      customIconPresetTab: "Preset",
+      customIconOtherTab: "Generic",
+      customIconGridCount: "SHOWING {{visible}} OF {{total}}",
       customIconStar: "Star",
       customIconZap: "Zap",
       customIconSparkles: "Sparkles",

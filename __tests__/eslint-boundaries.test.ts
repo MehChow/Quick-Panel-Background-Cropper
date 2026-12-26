@@ -29,7 +29,10 @@ const cases: BoundaryCase[] = [
   ...["AdvancedCalibrationScreen", "AdvancedCalibrationControls", "combined/CombinedCalibrationScreen",
     "components/AdvancedCalibrationLeaveDialog", "components/CalibrationHeader", "CalibrationFlow",
     "components/AdvancedPanelSelection", "components/CalibrationAreaPreview",
-    "components/CalibrationAreaPreviewOverlay", "components/CalibrationAreaPreviewCard"]
+    "components/CalibrationAreaPreviewOverlay", "components/CalibrationAreaPreviewCard",
+    "components/ButtonPanelSelection", "components/ButtonCatalogList",
+    "components/SelectedButtonChips", "components/SelectedButtonChip", "components/CustomButtonAddRow",
+    "components/CustomButtonIconDialog", "components/ButtonIconChoiceGrid"]
     .map((name) => ({
       file: `${feature}/calibration/advanced/${name}.tsx`,
       dependency: "@/components/ani-ui/button", forbidden: true,

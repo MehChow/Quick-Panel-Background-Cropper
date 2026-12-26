@@ -16,6 +16,8 @@ export type {
   IconActionSurface,
   IconActionTone,
 } from "./IconAction";
+export { InlineNotice } from "./InlineNotice";
+export type { InlineNoticeProps } from "./InlineNotice";
 export {
   COMPACT_ACTION_VIEWPORT_BREAKPOINT,
   DIALOG_MAX_WIDTH,
@@ -34,4 +36,18 @@ export { QuietToolbar } from "./QuietToolbar";
 export type { QuietToolbarProps } from "./QuietToolbar";
 export { ScreenShell } from "./ScreenShell";
 export type { ScreenShellProps } from "./ScreenShell";
+export {
+  computeScrollFadeOpacity,
+  SCROLL_FADE_RANGE,
+  ScrollFadeOverlay,
+  useScrollFade,
+} from "./ScrollFadeOverlay";
+export type { ScrollFadeOverlayProps } from "./ScrollFadeOverlay";
+export { SearchInput } from "./SearchInput";
+export type { SearchInputProps } from "./SearchInput";
+export { SegmentedControl } from "./SegmentedControl";
+export type {
+  SegmentedControlProps,
+  SegmentedOption,
+} from "./SegmentedControl";
 export { ToggleRow, type ToggleRowProps } from "./ToggleRow";

@@ -23,6 +23,7 @@ export function AppBottomSheet({
   dismissible = true,
   footer,
   onDismiss,
+  scrollable = true,
   scrollTestID,
   sheetGesturesEnabled = true,
   testID,
@@ -93,6 +94,7 @@ export function AppBottomSheet({
                 body={body}
                 bottomPadding={bottomPadding}
                 footer={footer}
+                scrollable={scrollable}
                 scrollTestID={scrollTestID}
                 testID={testID}
                 title={title}

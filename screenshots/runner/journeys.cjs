@@ -14,7 +14,7 @@ const selectedControls = ["buttonBox", "brightness", "mediaPlayer"];
 // album I/O are substituted. Each Next, selection, reset and export is a real tap.
 async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
   const id = flow + "-journey-" + kind;
-  const { press, swipe, t } = actions(dev, link, locale);
+  const { press, fill, swipe, t } = actions(dev, link, locale);
   const hasButtons = flow === "buttons" || flow === "combined";
   const hasControls = flow === "controls" || flow === "combined";
   const scene = { id, route: "/" };
@@ -102,6 +102,15 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
       assert.ok(!contains(tree, t("setup.controlsSection")));
     }
     if (hasButtons) {
+      const buttonInitial = await link.wait((s) => s.crop && Array.isArray(s.selectedButtons));
+      visible(tree, t("errors.selectAdvancedButton"));
+      // Disabled Next must not advance with 0 Buttons selected.
+      dev.guard();
+      dev.agent("press", "810", "2100");
+      await delay(500);
+      tree = dev.snapshot();
+      visible(tree, selection);
+      steps.push({ tap: "Empty button selection", verified: selection });
       for (const label of ["wi-fi", "bluetooth"]) {
         await tap(t("buttonLabels." + label), "checkbox", selection);
         const selected = tree
@@ -109,11 +118,66 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
           .find((line) => line.includes("[checkbox]") && contains(line, t("buttonLabels." + label)));
         assert.ok(selected?.includes("[checked]"), "Expected a checked " + label);
       }
+      // Search Shazam, open Q5, pick Generic -> Music, cancel via Back -> search & selections survive
+      fill(tree, "Shazam");
+      await delay(500);
+      tree = dev.snapshot();
+      const addShazam = t("advancedCalibration.addCustomButtonLabel").replace("{{label}}", "Shazam");
+      visible(tree, addShazam);
+      await tap(addShazam, "button", t("advancedCalibration.customIconDialogTitle"));
+      await tap(t("advancedCalibration.customIconOtherTab"), undefined, t("advancedCalibration.customIconMusic"));
+      await tap(t("advancedCalibration.customIconMusic"), "button", addShazam);
+      dev.guard();
+      dev.agent("back");
+      await delay(600);
+      tree = dev.snapshot();
+      assert.ok(!contains(tree, t("advancedCalibration.customIconDialogTitle")));
+      visible(tree, addShazam);
+      const afterCancel = await link.wait((s) => s.selectedButtons?.length === 2);
+      assert.deepEqual(afterCancel.selectedButtons.map((b) => b.label), ["Wi-Fi", "Bluetooth"]);
+      steps.push({ back: "Icon picker cancel", verified: addShazam });
+      // Reopen Q5, pick Generic -> Music and confirm Add “Shazam”
+      await tap(addShazam, "button", t("advancedCalibration.customIconDialogTitle"));
+      await tap(t("advancedCalibration.customIconOtherTab"), undefined, t("advancedCalibration.customIconMusic"));
+      await tap(t("advancedCalibration.customIconMusic"), "button", addShazam);
+      await tap(addShazam, "button", selection);
+      // Select Quick Share and Mobile Data to complete the 5-chip Q1b example
+      for (const label of ["quick-share", "mobile-data"]) {
+        fill(tree, t("buttonLabels." + label));
+        await delay(450);
+        tree = dev.snapshot();
+        await tap(t("buttonLabels." + label), "checkbox", selection);
+      }
+      const five = await link.wait((s) => s.selectedButtons?.length === 5);
+      assert.deepEqual(five.selectedButtons, [
+        { id: "button-1", label: "Wi-Fi", customIconId: null },
+        { id: "button-2", label: "Bluetooth", customIconId: null },
+        { id: "button-3", label: "Shazam", customIconId: "music" },
+        { id: "button-4", label: "Quick Share", customIconId: null },
+        { id: "button-5", label: "Mobile Data", customIconId: null },
+      ]);
+      // Peek on exact confirmed crop preserves all 5 selections
+      await tap(t("setup.peek"), "button", t("setup.closePeek"));
+      dev.guard();
+      dev.agent("back");
+      await delay(550);
+      tree = dev.snapshot();
+      visible(tree, selection);
+      const afterPeek = await link.wait((s) => s.elapsed > five.elapsed);
+      assert.deepEqual(afterPeek.crop, buttonInitial.crop);
+      assert.deepEqual(afterPeek.selectedButtons, five.selectedButtons);
+      steps.push({ dismiss: "Buttons Peek", verified: selection });
       await tap(next, "button", grid);
     }
     const order = [
       ...(hasControls ? selectedControls.map((key) => t("panels." + key)) : []),
-      ...(hasButtons ? [t("buttonLabels.wi-fi"), t("buttonLabels.bluetooth")] : []),
+      ...(hasButtons ? [
+        t("buttonLabels.wi-fi"),
+        t("buttonLabels.bluetooth"),
+        "Shazam",
+        t("buttonLabels.quick-share"),
+        t("buttonLabels.mobile-data"),
+      ] : []),
     ];
     for (const panel of order) {
       await tap(next, "button", t("advancedCalibration.panelSubtitle", panel));
@@ -201,7 +265,7 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
   visible(dev.snapshot(), t("export.successTitle"));
   const expected = [
     ...(flow !== "buttons" ? ["buttonBox", "mediaPlayer", "brightness"] : []),
-    ...(hasButtons ? ["button-1", "button-2"] : []),
+    ...(hasButtons ? ["button-1", "button-2", "button-3", "button-4", "button-5"] : []),
   ];
   assert.equal(result.locale, locale, "Journey locale mismatch");
   assert.equal(result.colorScheme, colorScheme, "Journey color scheme mismatch");

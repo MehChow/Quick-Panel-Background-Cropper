@@ -424,3 +424,39 @@ test("Control captures require the selected subset and a confirmed crop in both 
   }
   assert.equal(inventory.some((s) => s.flow === "buttons" && s.inventory === "A03"), false);
 });
+
+test("Button selection, Peek and icon picker captures require the confirmed crop and ordered Buttons", () => {
+  const fiveButtons = [
+    { id: "button-1", label: "Wi-Fi", customIconId: null },
+    { id: "button-2", label: "Bluetooth", customIconId: null },
+    { id: "button-3", label: "Shazam", customIconId: "music" },
+    { id: "button-4", label: "Quick Share", customIconId: null },
+    { id: "button-5", label: "Mobile Data", customIconId: null },
+  ];
+  for (const flow of ["buttons", "combined"]) {
+    for (const suffix of ["buttons", "buttons-empty", "buttons-duplicate", "buttons-preview", "icon-preset", "icon-other"]) {
+      const scene = inventory.find((item) => item.id === flow + "-" + suffix);
+      const state = {
+        id: scene.id,
+        token: "mounted",
+        elapsed: 600,
+        locale: "es",
+        colorScheme: "dark",
+        pathname: scene.route,
+        step: "advancedCalibration",
+        selectedAdvancedTarget: flow,
+        unapplied: [],
+        keyboard: false,
+        isExporting: false,
+        crop: { x: 30, y: 77, width: 213, height: 395 },
+        ...(flow === "combined" ? { enabledControls: controls } : {}),
+        selectedButtons: scene.empty ? [] : fiveButtons,
+      };
+      assertRender(scene, state, "es", "dark");
+      assert.throws(() => assertRender(scene, { ...state, crop: null }, "es", "dark"));
+      assert.throws(() =>
+        assertRender(scene, { ...state, selectedButtons: scene.empty ? fiveButtons : [] }, "es", "dark"),
+      );
+    }
+  }
+});

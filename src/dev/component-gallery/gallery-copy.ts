@@ -3,7 +3,12 @@ export type GalleryLocale = "en" | "zh" | "es";
 export interface GalleryCopy {
   backLabel: string;
   brightness: string;
+  clearSearchLabel: string;
+  genericTabLabel: string;
+  noticeErrorText: string;
   peek: string;
+  presetTabLabel: string;
+  searchPlaceholder: string;
   buildLabel: string;
   busyLabel: string;
   cancelAction: string;
@@ -43,7 +48,13 @@ export interface GalleryCopy {
 
 const COPY: Record<GalleryLocale, GalleryCopy> = {
   en: {
-    brightness: "Brightness", peek: "Peek",
+    brightness: "Brightness",
+    clearSearchLabel: "Clear search",
+    genericTabLabel: "Generic (28)",
+    noticeErrorText: "Select at least one Button to continue.",
+    peek: "Peek",
+    presetTabLabel: "Preset (32)",
+    searchPlaceholder: "Search or add…",
     backLabel: "Back",
     buildLabel: "Build: 1.7.5 (30000051)",
     busyLabel: "Busy",
@@ -91,7 +102,13 @@ const COPY: Record<GalleryLocale, GalleryCopy> = {
     whatsNewTitle: "What's new",
   },
   zh: {
-    brightness: "亮度", peek: "預覽",
+    brightness: "亮度",
+    clearSearchLabel: "清除搜尋",
+    genericTabLabel: "一般 (28)",
+    noticeErrorText: "請至少選擇一個按鈕再繼續。",
+    peek: "預覽",
+    presetTabLabel: "預設 (32)",
+    searchPlaceholder: "搜尋或新增…",
     backLabel: "返回",
     buildLabel: "版本：1.7.5 (30000051)",
     busyLabel: "忙碌中",
@@ -139,7 +156,13 @@ const COPY: Record<GalleryLocale, GalleryCopy> = {
     whatsNewTitle: "最新功能",
   },
   es: {
-    brightness: "Brillo", peek: "Ver",
+    brightness: "Brillo",
+    clearSearchLabel: "Borrar búsqueda",
+    genericTabLabel: "Genéricos (28)",
+    noticeErrorText: "Selecciona al menos un Botón para continuar.",
+    peek: "Ver",
+    presetTabLabel: "Predefinidos (32)",
+    searchPlaceholder: "Buscar o añadir…",
     backLabel: "Atrás",
     buildLabel: "Compilación: 1.7.5 (30000051)",
     busyLabel: "Ocupado",

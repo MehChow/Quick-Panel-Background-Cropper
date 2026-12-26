@@ -11,6 +11,7 @@ export interface AppBottomSheetProps {
   dismissible?: boolean;
   footer?: ReactNode;
   onDismiss: () => void;
+  scrollable?: boolean;
   scrollTestID?: string;
   sheetGesturesEnabled?: boolean;
   testID?: string;
@@ -24,6 +25,7 @@ export function AppBottomSheet({
   dismissible = true,
   footer,
   onDismiss,
+  scrollable = true,
   scrollTestID,
   testID,
   title,
@@ -97,6 +99,7 @@ export function AppBottomSheet({
             body={body}
             bottomPadding={resolveSheetBottomPadding(insets.bottom, theme)}
             footer={footer}
+            scrollable={scrollable}
             scrollTestID={scrollTestID}
             testID={testID}
             title={title}

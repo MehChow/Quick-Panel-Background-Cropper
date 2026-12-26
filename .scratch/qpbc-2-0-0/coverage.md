@@ -106,6 +106,12 @@ For S6 and S7 use the `controls-` and `combined-` capture prefixes with
 `controls`, `controls-some`, `controls-empty` and `controls-preview`. Compare
 each preview against its own `outer` crop and `controls-some` backdrop.
 
+For Q1, Q1b and Q2–Q5 use the `buttons-` and `combined-` capture prefixes with
+`buttons`, `buttons-empty`, `buttons-error`, `buttons-preview`, `buttons-search`,
+`buttons-keyboard`, `buttons-custom`, `buttons-duplicate`, `icon-preset` and
+`icon-other`. Compare each `buttons-preview` against its own `outer` crop and
+five-chip `buttons` selection.
+
 T1–T4 map to [target captures](../../docs/screenshot-reference.md) including the three saved and three fresh variants, swipe wrap and Help.
 
 - [06 Protect the one-time 1.x data reset](issues/06-reset.md) covers the additional first-upgrade decision. Exercise fresh install, Continue, Exit, Back, repeated launch, inaccessible storage, restored data and interrupted cleanup.

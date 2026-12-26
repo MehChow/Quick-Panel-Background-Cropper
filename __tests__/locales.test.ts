@@ -82,19 +82,22 @@ describe("release announcement locale strings", () => {
     }
   });
 
-  it("defines the custom icon picker tabs", () => {
-    expect(enLocale.translation.advancedCalibration.customIconPresetTab).toBe(
-      "Preset buttons",
-    );
-    expect(enLocale.translation.advancedCalibration.customIconOtherTab).toBe(
-      "Other icons",
-    );
-    expect(zhLocale.translation.advancedCalibration.customIconPresetTab).toBe(
-      "預設按鈕",
-    );
-    expect(zhLocale.translation.advancedCalibration.customIconOtherTab).toBe(
-      "其他圖示",
-    );
+  it("defines the custom icon picker tabs and Button selection copy across all three locales", () => {
+    expect(enLocale.translation.advancedCalibration.customIconPresetTab).toBe("Preset");
+    expect(enLocale.translation.advancedCalibration.customIconOtherTab).toBe("Generic");
+    expect(zhLocale.translation.advancedCalibration.customIconPresetTab).toBe("預設");
+    expect(zhLocale.translation.advancedCalibration.customIconOtherTab).toBe("一般");
+    expect(esLocale.translation.advancedCalibration.customIconPresetTab).toBe("Predefinidos");
+    expect(esLocale.translation.advancedCalibration.customIconOtherTab).toBe("Genéricos");
+
+    for (const locale of [enLocale, zhLocale, esLocale]) {
+      const adv = locale.translation.advancedCalibration;
+      expect(adv.clearSearch).toBeTruthy();
+      expect(adv.duplicateButtonNotice).toContain("{{label}}");
+      expect(adv.duplicateButtonHint).toBeTruthy();
+      expect(adv.customIconGridCount).toContain("{{visible}}");
+      expect(adv.customIconGridCount).toContain("{{total}}");
+    }
   });
 
   it("defines the 1.x to 2.x reset warning copy across English, Traditional Chinese, and Spanish", () => {

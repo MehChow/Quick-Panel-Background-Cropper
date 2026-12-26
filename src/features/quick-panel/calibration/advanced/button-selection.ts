@@ -1,4 +1,10 @@
-import type { CustomButtonIconId } from "../../model/button-labels";
+import {
+  buttonLabelCatalog,
+  getButtonDisplayLabel,
+  type BuiltInButtonLabel,
+  type ButtonLabelTranslator,
+  type CustomButtonIconId,
+} from "../../model/button-labels";
 import type {
   ButtonCalibrationItem,
   ButtonPanelId,
@@ -8,6 +14,47 @@ import type {
 export interface ButtonSelectionChoice {
   customIconId: CustomButtonIconId | null;
   label: string;
+}
+
+export function normalizeButtonQuery(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+export function findDuplicateSelectedButton(
+  buttons: ButtonCalibrationItem[],
+  query: string,
+  translate: ButtonLabelTranslator,
+): ButtonCalibrationItem | null {
+  const needle = normalizeButtonQuery(query);
+  if (!needle) {
+    return null;
+  }
+  return (
+    buttons.find((button) => {
+      const canonical = normalizeButtonQuery(button.label);
+      const display = normalizeButtonQuery(
+        getButtonDisplayLabel(button.label, translate),
+      );
+      return canonical === needle || display === needle;
+    }) ?? null
+  );
+}
+
+export function findExactBuiltInButton(
+  query: string,
+  translate: ButtonLabelTranslator,
+): BuiltInButtonLabel | null {
+  const needle = normalizeButtonQuery(query);
+  if (!needle) {
+    return null;
+  }
+  return (
+    buttonLabelCatalog.find((item) => {
+      const canonical = normalizeButtonQuery(item.label);
+      const display = normalizeButtonQuery(translate(item.translationKey));
+      return canonical === needle || display === needle;
+    }) ?? null
+  );
 }
 
 export function createButtonItems(

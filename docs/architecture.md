@@ -12,9 +12,11 @@
   and React Native gesture/capture boundaries outside `NativeSurfaceHost`.
 - `src/components/ui`: shared 2.0 UI primitives and responsive layout shell
   (`AppText`, `IconAction`, `ActionButton`, `PairedActionFooter`, `QuietToolbar`,
-  `ToggleRow`, `ScreenShell`, `AppDialog`, `AppBottomSheet`) wrapping verified Android Compose
-  controls and React Native fallbacks behind typed QPBC interfaces, paired with
-  the development-only `/component-gallery` (`src/dev/component-gallery`).
+  `ToggleRow`, `SearchInput`, `SegmentedControl`, `InlineNotice`,
+  `ScrollFadeOverlay`, `ScreenShell`, `AppDialog`, `AppBottomSheet`) wrapping
+  verified Android Compose controls and React Native fallbacks behind typed QPBC
+  interfaces, paired with the development-only `/component-gallery`
+  (`src/dev/component-gallery`).
 - `src/features/quick-panel/model`: panel definitions, geometry, icons, identifier
   metrics, color normalization and customization setting types/defaults.
 - `select-mode` owns the T1–T3 carousel and T4 Help. Browsing stays local to
@@ -95,6 +97,16 @@ modal owns taps and Android Back. The clip has no border or padding.
 Scale the working screenshot and translate its origin by the negative
 scaled S4 offset. Draw the green stroke outside the clip. The modal
 never writes crop or selection state.
+
+Q1–Q5 (`ButtonPanelSelection`, `ButtonCatalogList`, `SelectedButtonChips`,
+`SelectedButtonChip`, `CustomButtonAddRow`, `CustomButtonIconDialog`,
+`ButtonIconChoiceGrid`) keep Search and Peek pinned above the keyboard, render
+compact 32 dp pills inside non-overlapping 48 dp hit targets (blue built-in vs.
+amber custom tokens), match duplicates across canonical and localized labels
+case-insensitively (`button-selection.ts`), and host the 4-column icon grid
+inside `AppBottomSheet` (`scrollable={false}`) with `Preset (32)` /
+`Generic (28)` tabs and an `Add “...”` CTA so dismissing preserves search and
+selections.
 
 Persist panel rectangles in full screenshot coordinates, even when Advanced
 editing displays a viewport cropped to the outer rectangle. Convert between

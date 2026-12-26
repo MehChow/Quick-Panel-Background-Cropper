@@ -17,6 +17,13 @@ the four localized switches, exact crop and both dismissal paths. Check
 [disabled geometry](../__tests__/control-selection.test.ts) through
 save, reload and re-enabling, including out-of-bounds and overlapping boxes.
 
+Run [Button selection tests](../__tests__/button-panel-selection.test.tsx),
+[selection helpers](../__tests__/button-selection.test.ts) and
+[Q5 icon picker tests](../__tests__/custom-button-icon-dialog.test.tsx) for
+localized and canonical search, stable selection order, blue built-in vs. amber
+custom chips with 48 dp hit targets, duplicate handling, empty validation,
+Shazam/Music custom icon selection and picker cancellation.
+
 Run [target tests](../__tests__/select-mode-screen-layout.test.tsx) for the
 T1–T4 masks, swipe and chevron wrap, Help dismissal, saved and fresh routes,
 legacy links and successful-export preselection. Repeat with the [device

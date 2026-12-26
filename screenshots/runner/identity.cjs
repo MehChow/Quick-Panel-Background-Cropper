@@ -35,6 +35,19 @@ function assertRender(scene, state, locale, colorScheme) {
     assert.ok(state.crop?.width > 0 && state.crop.height > 0, "Missing confirmed crop");
     if (scene.flow !== "buttons") assert.deepEqual(state.enabledControls, scene.controls ?? controls);
   }
+  if (scene.inventory === "A04" || scene.inventory === "O10" || scene.id.endsWith("-buttons-preview")) {
+    assert.ok(state.crop?.width > 0 && state.crop.height > 0, "Missing confirmed crop");
+    const expectedButtons = scene.empty
+      ? []
+      : [
+          { id: "button-1", label: "Wi-Fi", customIconId: null },
+          { id: "button-2", label: "Bluetooth", customIconId: null },
+          { id: "button-3", label: "Shazam", customIconId: "music" },
+          { id: "button-4", label: "Quick Share", customIconId: null },
+          { id: "button-5", label: "Mobile Data", customIconId: null },
+        ];
+    assert.deepEqual(state.selectedButtons, expectedButtons);
+  }
   if (scene.image) {
     const { scale, x, y } = state.transform;
     assert.ok(scale > 0 && [scale, x, y].every(Number.isFinite), "Missing placement");

@@ -1,21 +1,21 @@
-import { Text } from "@/components/ani-ui/text";
-import { Lucide } from "@react-native-vector-icons/lucide";
+import { AppText, InlineNotice, SearchInput } from "@/components/ui";
+import { useAppTheme } from "@/theme";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, TextInput, View } from "react-native";
+import { ScrollView, View } from "react-native";
+import { getButtonDisplayLabel, searchButtonLabels } from "../../../model/button-labels";
+import type { ButtonCalibrationItem, PanelRect, PickedImage } from "../../../model/types";
 import {
-  getButtonDisplayLabel,
-  searchButtonLabels,
-} from "../../../model/button-labels";
-import type {
-  ButtonCalibrationItem,
-  PanelRect,
-  PickedImage,
-} from "../../../model/types";
-import { createButtonItems } from "../button-selection";
+  createButtonItems,
+  findDuplicateSelectedButton,
+  findExactBuiltInButton,
+} from "../button-selection";
+import { useKeyboardVisible } from "../hooks/useKeyboardVisible";
+import { ButtonCatalogList } from "./ButtonCatalogList";
 import { CalibrationAreaPreview } from "./CalibrationAreaPreview";
+import { CustomButtonAddRow } from "./CustomButtonAddRow";
 import { CustomButtonIconDialog } from "./CustomButtonIconDialog";
-import { SelectedButtonChip } from "./SelectedButtonChip";
+import { SelectedButtonChips } from "./SelectedButtonChips";
 
 interface Props {
   buttons: ButtonCalibrationItem[];
@@ -31,18 +31,22 @@ export function ButtonPanelSelection({
   onButtonsChange,
 }: Props) {
   const { t } = useTranslation();
+  const { spacing } = useAppTheme();
   const [query, setQuery] = useState("");
-  const [pendingCustomLabel, setPendingCustomLabel] = useState<string | null>(
-    null,
-  );
+  const [pendingCustomLabel, setPendingCustomLabel] = useState<string | null>(null);
+  const keyboardVisible = useKeyboardVisible();
   const selectedLabels = buttons.map((button) => button.label);
   const translateLabel = (key: string) => t(key);
-  const labels = searchButtonLabels(query, translateLabel).slice(0, 12);
-  const setChoices = (
-    nextButtons: Pick<ButtonCalibrationItem, "customIconId" | "label">[],
-  ) => {
+  const trimmedQuery = query.trim();
+  const labels = searchButtonLabels(query, translateLabel);
+  const duplicateButton = findDuplicateSelectedButton(buttons, query, translateLabel);
+  const canAddCustomLabel = Boolean(trimmedQuery) && !duplicateButton && !findExactBuiltInButton(query, translateLabel);
+  const duplicateDisplayLabel = duplicateButton ? getButtonDisplayLabel(duplicateButton.label, translateLabel) : null;
+  const contentGap = keyboardVisible ? 12 : buttons.length === 0 || duplicateButton ? 14 : spacing.md;
+
+  const setChoices = (nextButtons: Pick<ButtonCalibrationItem, "customIconId" | "label">[]) =>
     onButtonsChange(createButtonItems(nextButtons, outerRect));
-  };
+
   const toggleLabel = (label: string) => {
     setChoices(
       selectedLabels.includes(label)
@@ -51,111 +55,85 @@ export function ButtonPanelSelection({
     );
     setQuery("");
   };
-  const selectCustomIcon = (
-    customIconId: ButtonCalibrationItem["customIconId"],
-  ) => {
+
+  const selectCustomIcon = (customIconId: ButtonCalibrationItem["customIconId"]) => {
     if (!pendingCustomLabel || !customIconId) return;
     setChoices([...buttons, { label: pendingCustomLabel, customIconId }]);
     setPendingCustomLabel(null);
     setQuery("");
   };
-  const canAddCustomLabel =
-    Boolean(query.trim()) && !selectedLabels.includes(query.trim());
+
+  const selectionBody = (
+    <>
+      {duplicateDisplayLabel ? (
+        <InlineNotice
+          message={t("advancedCalibration.duplicateButtonNotice", { label: duplicateDisplayLabel })}
+          testID="button-duplicate-notice"
+          tone="error"
+        />
+      ) : null}
+      {buttons.length > 0 ? (
+        <SelectedButtonChips
+          buttons={buttons}
+          keyboardVisible={keyboardVisible}
+          onRemove={toggleLabel}
+          removeLabel={t("advancedCalibration.remove")}
+          translateLabel={translateLabel}
+        />
+      ) : !trimmedQuery ? (
+        <InlineNotice message={t("advancedCalibration.noButtonsSelected")} testID="button-empty-hint" tone="info" />
+      ) : null}
+      {labels.length > 0 ? (
+        <ButtonCatalogList
+          labels={labels}
+          onToggleLabel={toggleLabel}
+          selectedLabels={selectedLabels}
+          translateLabel={translateLabel}
+        />
+      ) : null}
+      {canAddCustomLabel ? (
+        <CustomButtonAddRow label={t("advancedCalibration.addCustomButtonLabel", { label: trimmedQuery })} onPress={() => setPendingCustomLabel(trimmedQuery)} />
+      ) : null}
+      {duplicateDisplayLabel ? (
+        <AppText style={{ fontWeight: "400" }} testID="button-duplicate-hint" tone="muted" variant="caption">
+          {t("advancedCalibration.duplicateButtonHint")}
+        </AppText>
+      ) : null}
+      {buttons.length === 0 ? (
+        <InlineNotice message={t("errors.selectAdvancedButton")} testID="button-empty-error" tone="error" />
+      ) : null}
+    </>
+  );
 
   return (
-    <View className="min-h-0 flex-1 overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/80">
+    <View style={{ flex: 1, minHeight: 0, overflow: "hidden", width: "100%" }}>
       <CalibrationAreaPreview outerRect={outerRect} screenshot={screenshot}>
         {(previewTrigger) => (
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerClassName="gap-3 p-4 pb-6"
-          >
-            <View className="flex-row gap-3">
-              <TextInput
-                className="min-h-12 flex-1 rounded-xl border border-white/10 bg-zinc-950 px-4 text-white"
-                placeholder={t("advancedCalibration.buttonSearchPlaceholder")}
-                placeholderTextColor="#71717a"
-                value={query}
+          <View style={{ flex: 1, gap: contentGap, minHeight: 0 }}>
+            <View style={{ alignItems: "center", flexDirection: "row", gap: spacing.compact }}>
+              <SearchInput
+                clearAccessibilityLabel={t("advancedCalibration.clearSearch")}
                 onChangeText={setQuery}
+                placeholder={t("advancedCalibration.buttonSearchPlaceholder")}
+                testID="button-search-input"
+                value={query}
               />
               {previewTrigger}
             </View>
-            <View className="gap-2 rounded-xl border border-white/10 bg-zinc-950/70 p-3">
-              <Text className="text-sm font-semibold text-white">
-                {t("advancedCalibration.selectedButtons", {
-                  count: selectedLabels.length,
-                })}
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {selectedLabels.length ? (
-                  buttons.map((button) => {
-                    const displayLabel = getButtonDisplayLabel(
-                      button.label,
-                      translateLabel,
-                    );
-                    return (
-                      <SelectedButtonChip
-                        key={button.label}
-                        button={button}
-                        displayLabel={displayLabel}
-                        onRemove={() => toggleLabel(button.label)}
-                        removeLabel={t("advancedCalibration.remove")}
-                      />
-                    );
-                  })
-                ) : (
-                  <Text className="text-sm text-zinc-500">
-                    {t("advancedCalibration.noButtonsSelected")}
-                  </Text>
-                )}
-              </View>
-            </View>
-            <View className="gap-2">
-              {labels.map((item) => {
-                const isSelected = selectedLabels.includes(item.label);
-                const displayLabel = getButtonDisplayLabel(
-                  item.label,
-                  translateLabel,
-                );
-                return (
-                  <Pressable
-                    key={item.id}
-                    accessibilityLabel={displayLabel}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: isSelected }}
-                    className={`min-h-11 flex-row items-center gap-2.5 rounded-xl border px-3 ${
-                      isSelected
-                        ? "border-emerald-300/40 bg-emerald-300/10"
-                        : "border-white/10 bg-zinc-800/70"
-                    }`}
-                    onPress={() => toggleLabel(item.label)}
-                  >
-                    <Lucide
-                      accessible={false}
-                      color={isSelected ? "#d1fae5" : "#ffffff"}
-                      name={item.iconName}
-                      size={18}
-                    />
-                    <Text className="font-semibold text-white flex-1">
-                      {displayLabel}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            {canAddCustomLabel ? (
-              <Pressable
-                className="min-h-11 justify-center rounded-xl border border-dashed border-white/20 bg-zinc-950 px-3"
-                onPress={() => setPendingCustomLabel(query.trim())}
+            {keyboardVisible ? (
+              <ScrollView
+                contentContainerStyle={{ gap: 12, paddingBottom: 4 }}
+                keyboardShouldPersistTaps="handled"
+                nestedScrollEnabled
+                showsVerticalScrollIndicator={false}
+                style={{ flex: 1, minHeight: 0 }}
               >
-                <Text className="font-semibold text-white">
-                  {t("advancedCalibration.addCustomButtonLabel", {
-                    label: query.trim(),
-                  })}
-                </Text>
-              </Pressable>
-            ) : null}
-          </ScrollView>
+                {selectionBody}
+              </ScrollView>
+            ) : (
+              selectionBody
+            )}
+          </View>
         )}
       </CalibrationAreaPreview>
       <CustomButtonIconDialog

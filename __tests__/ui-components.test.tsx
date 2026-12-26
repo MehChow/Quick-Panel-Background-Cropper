@@ -4,7 +4,9 @@ import {
   AppBottomSheet,
   AppDialog,
   AppText,
+  computeScrollFadeOpacity,
   IconAction,
+  InlineNotice,
   PairedActionFooter,
   QuietToolbar,
   resolveContentWidth,
@@ -12,6 +14,8 @@ import {
   resolveMaxContentWidth,
   resolveSheetBottomPadding,
   ScreenShell,
+  SearchInput,
+  SegmentedControl,
 } from "@/components/ui";
 import { ComponentGalleryScreen } from "@/dev/component-gallery/ComponentGalleryScreen";
 import { darkTheme, lightTheme, ThemeProvider } from "@/theme";
@@ -78,6 +82,46 @@ describe("Shared 2.0 UI library", () => {
     expect(resolveSheetBottomPadding(0, darkTheme)).toBe(48);
     expect(resolveSheetBottomPadding(15, darkTheme)).toBe(48);
     expect(resolveSheetBottomPadding(48, darkTheme)).toBe(72);
+
+    expect(computeScrollFadeOpacity(400, 200, 0)).toBe(1);
+    expect(computeScrollFadeOpacity(400, 200, 184)).toBe(0.5);
+    expect(computeScrollFadeOpacity(400, 200, 200)).toBe(0);
+    expect(computeScrollFadeOpacity(160, 200, 0)).toBe(0);
+  });
+
+  it("renders SearchInput, SegmentedControl and InlineNotice with typed callbacks", async () => {
+    const onSearch = jest.fn();
+    const onTab = jest.fn();
+
+    await render(
+      <ThemeProvider>
+        <SearchInput
+          clearAccessibilityLabel="Clear search"
+          onChangeText={onSearch}
+          placeholder="Search or add…"
+          testID="test-search"
+          value="Shazam"
+        />
+        <SegmentedControl
+          onValueChange={onTab}
+          options={[
+            { label: "Preset (32)", value: "preset" },
+            { label: "Generic (28)", value: "generic" },
+          ]}
+          testID="test-segmented"
+          value="preset"
+        />
+        <InlineNotice message="Select at least one Button to continue." testID="test-notice" tone="error" />
+      </ThemeProvider>,
+    );
+
+    await fireEvent.press(screen.getByTestId("test-search-clear"));
+    expect(onSearch).toHaveBeenCalledWith("");
+    await fireEvent.press(screen.getByRole("tab", { name: "Generic (28)" }));
+    expect(onTab).toHaveBeenCalledWith("generic");
+    expect(
+      screen.getByText("Select at least one Button to continue."),
+    ).toBeTruthy();
   });
 
   it("renders typography, icon action, actions and paired footer with state enforcement", async () => {

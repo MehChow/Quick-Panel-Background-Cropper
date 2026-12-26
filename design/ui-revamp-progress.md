@@ -287,6 +287,11 @@ Tap anywhere or press Android Back to return to S6 with selections intact.
 
 ### Button selection
 
+Ticket 11 implements Q1, Q1b and Q2–Q5 using the shared `SearchInput`,
+`SegmentedControl`, `InlineNotice`, `ScrollFadeOverlay` and `AppBottomSheet`
+primitives across both Button targets (`Buttons only` and `Controls + Buttons`)
+with zero AniUI dependencies.
+
 In [Dark Q1](openpencil/select-buttons-dark.png), place **Peek** to the right of
 search. Reuse the [outer area preview](#outer-area-preview). In Normal Flow
 (`Q1`, `Q1b`, `Q2`, `Q5`), let `Button selection` fill the center area between the

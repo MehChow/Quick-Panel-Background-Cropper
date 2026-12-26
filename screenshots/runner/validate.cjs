@@ -78,6 +78,10 @@ async function validate({
       if (partialSelection && id.endsWith("-controls-preview")) {
         assert.deepEqual(result.state.enabledControls, partialSelection.state.enabledControls, "Peek changed selection");
       }
+      const buttonSelection = record.results[scene.flow + "-buttons"];
+      if (buttonSelection && id.endsWith("-buttons-preview")) {
+        assert.deepEqual(result.state.selectedButtons, buttonSelection.state.selectedButtons, "Peek changed Button selection");
+      }
     }
     assert.ok(!tokens.has(result.state.token), "Repeated acknowledgement");
     tokens.add(result.state.token);

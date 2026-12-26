@@ -52,6 +52,16 @@ single note with Next disabled at zero. Include `buttons-buttons-keyboard`
 to check the shared trigger beside search. The report records draft crop
 and enabled IDs. Keep all fixture images and reports local.
 
+For Q1, Q1b and Q2–Q5, select `buttons-outer,buttons-buttons,buttons-buttons-empty,buttons-buttons-error,buttons-buttons-preview,buttons-buttons-search,buttons-buttons-keyboard,buttons-buttons-custom,buttons-buttons-duplicate,buttons-icon-preset,buttons-icon-other`
+plus the `combined-` equivalents (`combined-buttons`, `combined-buttons-empty`,
+`combined-buttons-preview`, `combined-buttons-keyboard`, `combined-buttons-duplicate`,
+`combined-icon-other`). The report records draft crop and ordered
+`selectedButtons` (`id`, `label`, `customIconId`). Fresh Button and Combined
+journeys exercise empty selection blocking, Wi-Fi/Bluetooth toggles, custom
+`Shazam` with Generic `Music` (including Back cancellation preserving search
+and selections before confirming), Quick Share and Mobile Data for the five-chip
+Q1b example, Peek on the confirmed crop, and ordered alignment through export.
+
 Use the [Q6 and Q7 exports](../design/ui-revamp-progress.md#snapping-grid)
 to compare the `1 - 8` text, 4 × 8 grid over the S7 crop, five-dot divider
 and Help backdrop. Check the four orange column guides and eight blue
@@ -187,6 +197,32 @@ The eye line falls inside the Button box for layouts with Controls and across th
 4. The Metro flag requires development mode, `APP_VARIANT=dev` and `QPBC_CAPTURE=1`. The transformer additionally checks Android and the dev transform option. The mounted runtime checks the application ID and `__DEV__`. Never import this harness or its fixtures from production code. Recheck bundle exclusion after changing Metro or Expo.
 
 ## S25+ verification record
+
+### Ticket 11
+
+QPBC Dev 1.7.5-dev (30000051) on the Galaxy S25+ at regular text size
+with agent-device 0.21.15. All 162 captures passed validation and visual
+review across all 12 combinations of system theme (Dark and Light),
+navigation mode (Gesture and Three-Button) and app language (`en`, `zh`,
+`es`): 54 Dark Gesture captures (`buttons` and `combined` outer, Q1b five-chip
+list, empty/error Q3, Peek S7, search, keyboard Q2, custom Add, duplicate Q4,
+and Q5 Preset/Generic icon picker) plus 36 captures each in Dark Three-Button,
+Light Three-Button and Light Gesture. Every Peek frame preserved the exact S4
+working crop and five-chip selection order; Search, Peek, chips, results and
+Back/Next stayed reachable above the keyboard without footer overlap; Q5
+cleared both Gesture and Three-Button bars cleanly.
+
+All six English Dark Gesture journeys passed on first attempt: `buttons-journey-new`
+(35 taps) and `combined-journey-new` (53 taps) verified empty Button blocking,
+canonical/localized search, `Shazam` with `Generic` → `Music` (first cancelling
+Q5 via Android Back to confirm search and selections remain intact, then
+reopening and confirming `Add “Shazam”`), the five-chip Q1b order (`Wi-Fi`,
+`Bluetooth`, `Shazam`, `Quick Share`, `Mobile Data`), exact-crop Peek, and
+ordered alignment through Good Lock export (`button-1`–`button-5`, plus
+`buttonBox`, `mediaPlayer`, `brightness` in Combined). `controls-journey-new`
+and all three saved recalibration journeys passed without regression. Original
+phone theme (Dark), Gesture navigation and development reverse tunnel were
+restored afterward.
 
 ### Ticket 10
 

@@ -1,20 +1,14 @@
 import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ani-ui/alert-dialog";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ani-ui/tabs";
+  ActionButton,
+  AppBottomSheet,
+  AppText,
+  SegmentedControl,
+} from "@/components/ui";
+import { useAppTheme } from "@/theme";
+import { Lucide } from "@react-native-vector-icons/lucide";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useWindowDimensions } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import {
   buttonLabelCatalog,
   customButtonIconChoices,
@@ -29,14 +23,38 @@ interface CustomButtonIconDialogProps {
   open: boolean;
 }
 
+type IconCatalogTab = "preset" | "other";
+
 export function CustomButtonIconDialog({
   label,
   onClose,
   onSelect,
   open,
 }: CustomButtonIconDialogProps) {
+  return (
+    <CustomButtonIconPickerSheet
+      key={`${label}-${open ? "open" : "closed"}`}
+      label={label}
+      onClose={onClose}
+      onSelect={onSelect}
+      open={open}
+    />
+  );
+}
+
+function CustomButtonIconPickerSheet({
+  label,
+  onClose,
+  onSelect,
+  open,
+}: CustomButtonIconDialogProps) {
   const { t } = useTranslation();
+  const { colors } = useAppTheme();
   const { height } = useWindowDimensions();
+  const [tab, setTab] = useState<IconCatalogTab>("preset");
+  const [selectedIconId, setSelectedIconId] = useState<CustomButtonIconId | null>(
+    null,
+  );
   const presetChoices = buttonLabelCatalog.map((item) => ({
     id: item.iconName,
     label: t(item.translationKey),
@@ -45,61 +63,82 @@ export function CustomButtonIconDialog({
     id: item.id,
     label: t(item.translationKey),
   }));
-  const maxGridHeight = Math.min(320, height * 0.45);
+  const activeChoices = tab === "preset" ? presetChoices : otherChoices;
+  const maxGridHeight = Math.min(204, Math.max(132, Math.round(height * 0.28)));
 
   return (
-    <AlertDialog open={open} onOpenChange={onClose}>
-      <AlertDialogContent className="border border-slate-700 bg-slate-950">
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {t("advancedCalibration.customIconDialogTitle")}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            {t("advancedCalibration.customIconDialogBody", { label })}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <Tabs key={label} defaultValue="preset" size="sm">
-          <TabsList className="w-full border border-white/15 bg-zinc-800/95">
-            <TabsTrigger
-              activeClassName="bg-black"
-              activeTextClassName="text-white"
-              textClassName="text-center"
-              value="preset"
-            >
-              {t("advancedCalibration.customIconPresetTab")}
-            </TabsTrigger>
-            <TabsTrigger
-              activeClassName="bg-black"
-              activeTextClassName="text-white"
-              textClassName="text-center"
-              value="other"
-            >
-              {t("advancedCalibration.customIconOtherTab")}
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="preset">
-            <ButtonIconChoiceGrid
-              choices={presetChoices}
-              maxHeight={maxGridHeight}
-              onSelect={onSelect}
-              testID="preset-button-icon-grid"
-            />
-          </TabsContent>
-          <TabsContent value="other">
-            <ButtonIconChoiceGrid
-              choices={otherChoices}
-              maxHeight={maxGridHeight}
-              onSelect={onSelect}
-              testID="other-button-icon-grid"
-            />
-          </TabsContent>
-        </Tabs>
-        <AlertDialogFooter>
-          <AlertDialogCancel onPress={onClose} className="border-0">
-            {t("common.cancel")}
-          </AlertDialogCancel>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <AppBottomSheet
+      body={t("advancedCalibration.customIconDialogBody", { label })}
+      footer={
+        <ActionButton
+          disabled={!selectedIconId}
+          fullWidth
+          label={t("advancedCalibration.addCustomButtonLabel", { label })}
+          onPress={() => {
+            if (selectedIconId) {
+              onSelect(selectedIconId);
+            }
+          }}
+          size="large"
+          testID="custom-button-icon-confirm"
+        />
+      }
+      onDismiss={onClose}
+      scrollable={false}
+      testID="custom-button-icon-sheet"
+      title={t("advancedCalibration.customIconDialogTitle")}
+      visible={open}
+    >
+      <SegmentedControl
+        onValueChange={setTab}
+        options={[
+          {
+            label: `${t("advancedCalibration.customIconPresetTab")} (${presetChoices.length})`,
+            testID: "icon-tab-preset",
+            value: "preset",
+          },
+          {
+            label: `${t("advancedCalibration.customIconOtherTab")} (${otherChoices.length})`,
+            testID: "icon-tab-other",
+            value: "other",
+          },
+        ]}
+        testID="custom-button-icon-tabs"
+        value={tab}
+      />
+      <View
+        style={{
+          alignItems: "center",
+          flexDirection: "row",
+          justifyContent: "space-between",
+          width: "100%",
+        }}
+      >
+        <AppText
+          style={{ letterSpacing: 0.5 }}
+          tone="muted"
+          variant="micro"
+        >
+          {t("advancedCalibration.customIconGridCount", {
+            total: activeChoices.length,
+            visible: Math.min(12, activeChoices.length),
+          })}
+        </AppText>
+        <Lucide
+          accessible={false}
+          color={colors.muted}
+          name="chevrons-up-down"
+          size={16}
+        />
+      </View>
+      <ButtonIconChoiceGrid
+        key={tab}
+        choices={activeChoices}
+        maxHeight={maxGridHeight}
+        onSelect={setSelectedIconId}
+        selectedIconId={selectedIconId}
+        testID={tab === "preset" ? "preset-button-icon-grid" : "other-button-icon-grid"}
+      />
+    </AppBottomSheet>
   );
 }

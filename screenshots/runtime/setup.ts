@@ -87,12 +87,31 @@ export async function setup(job: Request) {
       const picked = next.advancedButtonsDraft;
       if (picked?.screenshot && (!prev.advancedButtonsDraft?.screenshot ||
         picked.buttons.length !== prev.advancedButtonsDraft.buttons.length)) {
-        store.setState({advancedButtonsDraft:{...picked,outerRect,buttons:buttons.slice(0,picked.buttons.length)}});
+        store.setState({
+          advancedButtonsDraft: {
+            ...picked,
+            outerRect,
+            buttons: picked.buttons.map((item, index) => ({
+              ...item,
+              rect: buttons[index]?.rect ?? item.rect,
+            })),
+          },
+        });
       }
       const both = next.advancedCombinedDraft;
       if (both?.screenshot && (!prev.advancedCombinedDraft?.screenshot ||
           both.buttons.length !== prev.advancedCombinedDraft.buttons.length)) {
-        store.setState({advancedCombinedDraft:{...both,outerRect,controlPanels:panels,buttons:buttons.slice(0,both.buttons.length)}});
+        store.setState({
+          advancedCombinedDraft: {
+            ...both,
+            outerRect,
+            controlPanels: panels,
+            buttons: both.buttons.map((item, index) => ({
+              ...item,
+              rect: buttons[index]?.rect ?? item.rect,
+            })),
+          },
+        });
       }
       if (next.image && !prev.image) state.setTransform(placement(flow,next.image,next.activePreset));
     });

@@ -1,4 +1,11 @@
-import { AppText, IconAction, ToggleRow } from "@/components/ui";
+import {
+  AppText,
+  IconAction,
+  InlineNotice,
+  SearchInput,
+  SegmentedControl,
+  ToggleRow,
+} from "@/components/ui";
 import { useAppTheme } from "@/theme";
 import { useState } from "react";
 import { View } from "react-native";
@@ -14,8 +21,10 @@ export function GalleryIconActionsSection({
   onLog,
 }: GalleryIconActionsSectionProps) {
   const { colors, radii, spacing } = useAppTheme();
-
   const [checked, setChecked] = useState(true);
+  const [searchValue, setSearchValue] = useState("");
+  const [tab, setTab] = useState<"preset" | "generic">("preset");
+
   return (
     <View
       style={{
@@ -100,6 +109,23 @@ export function GalleryIconActionsSection({
         />
       </View>
       <ToggleRow icon="sun" label={copy.brightness} value={checked} onValueChange={setChecked} />
+      <SearchInput
+        clearAccessibilityLabel={copy.clearSearchLabel}
+        onChangeText={setSearchValue}
+        placeholder={copy.searchPlaceholder}
+        testID="gallery-search-input"
+        value={searchValue}
+      />
+      <SegmentedControl
+        onValueChange={setTab}
+        options={[
+          { label: copy.presetTabLabel, value: "preset" },
+          { label: copy.genericTabLabel, value: "generic" },
+        ]}
+        testID="gallery-segmented-control"
+        value={tab}
+      />
+      <InlineNotice message={copy.noticeErrorText} testID="gallery-inline-notice" tone="error" />
     </View>
   );
 }

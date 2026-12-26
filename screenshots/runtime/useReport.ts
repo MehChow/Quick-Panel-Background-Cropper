@@ -23,10 +23,18 @@ export function useReport(pathname: string) {
       const {step,transform,exports,lastExportedAdvancedTarget,selectedAdvancedTarget,activePreset,image,isExporting} = useQuickPanelStore.getState();
       const state = useQuickPanelStore.getState();
       const draft = state.advancedDraft ?? state.advancedButtonsDraft ?? state.advancedCombinedDraft;
+      const buttonDraft = state.advancedButtonsDraft ?? state.advancedCombinedDraft;
       void report({
         ...(draft?.outerRect && {
           crop: draft.outerRect,
           enabledControls: state.advancedDraft?.enabledPanels ?? state.advancedCombinedDraft?.enabledControls,
+          ...(buttonDraft && {
+            selectedButtons: buttonDraft.buttons.map((item) => ({
+              id: item.id,
+              label: item.label,
+              customIconId: item.customIconId,
+            })),
+          }),
         }),
         ...(scene.journey && {
           attempts: setupAttempts(), busy: state.isProcessingImage,

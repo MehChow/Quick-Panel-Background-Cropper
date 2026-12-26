@@ -78,6 +78,19 @@ The photo and identifier settings still determine the exported artwork.
     SurfaceActive and BorderStrong when off. Scale the track to about
     44 × 26 dp. Keep the Lucide icon at 18 dp, the label at 15/21 medium
     and the minimum row height at 56 dp. Allow wrapped labels.
+  - `SearchInput`: `48 dp` tall (`ActionRadius: 16`), inset `Canvas` fill,
+    `1 px` `Border` or `2 px` `Focus` ring, leading `18 px` search glyph,
+    vertically centered `15/20` Inter `TextInput`, and `48 × 48 dp` clear
+    trigger (`lucide:x`) visible while non-empty.
+  - `SegmentedControl`: `48 dp` container (`SurfaceElevated`, `1 px` `Border`,
+    `ActionRadius: 16`, `4 dp` inset) with equal-width `RadiusSmall` (`10 dp`)
+    tabs (`SurfaceActive` + `BorderStrong` + `Highlight` label when selected).
+  - `InlineNotice`: full-width rounded notice card for `error` (`ErrorSurface`,
+    `1 px` `Error` stroke, `18 px` `circle-alert`, `13/18` `Ink`) and `info`
+    (`Surface`, `1 px` `Border`, `13/18` `Secondary`) feedback states.
+  - `ScrollFadeOverlay` & `useScrollFade`: non-interactive bottom gradient
+    interpolating opacity from `clamp(remainingScroll / 32, 0, 1)` (or `150 ms`
+    cross-fade under Reduce Motion) for bounded lists and icon grids.
   - `ActionButton`: `primary`, `secondary`, and `destructive` variants at
     `56 dp` (`large`) and `48 dp` (`compact`) with `16 dp` radius; uses Jetpack
     Compose `Button`/`OutlinedButton` inside `NativeSurfaceHost` on Android for
@@ -104,8 +117,9 @@ The photo and identifier settings still determine the exported artwork.
     `onBackPress`, used by `StartupResetDialog`) modes.
   - `AppBottomSheet`: `28 dp` top-radius scrollable sheet hosted in Jetpack
     Compose `ModalBottomSheet` on Android with custom `40 × 4` `BorderStrong`
-    drag handle, bounded scrollable content, anchored footer CTA, and automatic
-    Gesture / Three-Button navigation and IME insets.
+    drag handle, bounded scrollable content (or `scrollable={false}` when an
+    inner viewport such as Q5's `204 px` icon grid owns scrolling), anchored
+    footer CTA, and automatic Gesture / Three-Button navigation and IME insets.
 - Development builds include `/component-gallery` (`src/app/component-gallery.tsx`,
   `src/dev/component-gallery/*`, `__DEV__`-guarded) to exercise every shared
   control, state (`default`, `pressed`, `focused`, `disabled`, `busy`,

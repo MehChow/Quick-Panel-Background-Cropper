@@ -147,13 +147,23 @@ Selection order determines calibration and export order; at least one Button
 is required for either Button-containing target.
 
 In [Q1–Q5](../design/ui-revamp-progress.md#button-selection) (including
-`Q1b`), **Peek** beside search shows the confirmed outer area. Select a catalog
-row to add its Button. Selected rows show a checkmark. Tap a selected row or its
-chip’s × to remove it. Chips stay in selection order, cannot be dragged, and use
-distinct colors for built-in (blue) vs. custom (amber) Buttons. In the gallery,
-Q1b shows Wi-Fi, Bluetooth, custom Shazam, Quick Share and Mobile Data.
-Together with the four S6 Controls, they give nine panels for alignment and
-[review](../design/ui-revamp-progress.md#layout-review). R5 keeps the R2
+`Q1b`), **Peek** stays pinned beside search (including when the keyboard is
+open) and opens the confirmed outer area preview. Search filters the full
+32-item catalog across both localized and canonical English names. Select a
+catalog row to add its Button; selected rows show a checkmark and highlight.
+Tap a selected row or its chip’s × to remove it. Chips stay in selection order,
+cannot be dragged, keep non-overlapping 48 dp touch targets, and use distinct
+colors for built-in (blue) vs. custom (amber) Buttons. With zero Buttons
+selected, empty guidance and an inline error notice stay visible while **Next**
+remains disabled. Searching an already-selected canonical, localized, or custom
+label shows duplicate feedback without offering a duplicate custom row;
+non-built-in queries offer a single-line `"Add “…”"` row that opens the Q5
+icon sheet (`Preset (32)` / `Generic (28)`, peeking 4-column grid with bottom
+scroll fade, and `"Add “…”"` primary CTA). Dismissing Q5 via scrim, swipe, or
+Android Back preserves the search query and existing selections. In the gallery,
+Q1b shows Wi-Fi, Bluetooth, custom Shazam (Music icon), Quick Share and Mobile
+Data. Together with the four S6 Controls, they give nine panels for alignment
+and [review](../design/ui-revamp-progress.md#layout-review). R5 keeps the R2
 crop and shows all nine panels in orange once Mobile Data is confirmed.
 R7 Help shows how to check that grid dots are fully visible and centered
 between orange panel boxes. It illustrates how to correct a box that sits too high.

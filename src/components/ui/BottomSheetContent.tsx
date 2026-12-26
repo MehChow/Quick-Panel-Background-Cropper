@@ -8,6 +8,7 @@ export interface BottomSheetContentProps {
   bottomPadding: number;
   children?: ReactNode;
   footer?: ReactNode;
+  scrollable?: boolean;
   scrollTestID?: string;
   testID?: string;
   title: string;
@@ -18,6 +19,7 @@ export function BottomSheetContent({
   bottomPadding,
   children,
   footer,
+  scrollable = true,
   scrollTestID,
   testID,
   title,
@@ -48,16 +50,22 @@ export function BottomSheetContent({
       </View>
 
       {children ? (
-        <ScrollView
-          contentContainerStyle={{ gap: spacing.compact }}
-          keyboardShouldPersistTaps="handled"
-          nestedScrollEnabled
-          showsVerticalScrollIndicator={false}
-          style={{ maxHeight: Math.max(140, Math.round(height * 0.45)), width: "100%" }}
-          testID={scrollTestID}
-        >
-          {children}
-        </ScrollView>
+        scrollable ? (
+          <ScrollView
+            contentContainerStyle={{ gap: spacing.compact }}
+            keyboardShouldPersistTaps="handled"
+            nestedScrollEnabled
+            showsVerticalScrollIndicator={false}
+            style={{ maxHeight: Math.max(140, Math.round(height * 0.45)), width: "100%" }}
+            testID={scrollTestID}
+          >
+            {children}
+          </ScrollView>
+        ) : (
+          <View style={{ gap: spacing.compact, width: "100%" }} testID={scrollTestID}>
+            {children}
+          </View>
+        )
       ) : null}
 
       {footer ? <View style={{ width: "100%" }}>{footer}</View> : null}

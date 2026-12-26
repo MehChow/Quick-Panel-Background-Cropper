@@ -218,13 +218,13 @@ const es: Translations = {
       combinedOuterSubtitle:
         "Rodea todos los Controles y Botones que quieras calibrar",
       combinedButtonSelectionSubtitle:
-        "Elige los Botones del Panel rápido de esta región",
+        "Elige los botones de Ajustes rápidos en el orden de exportación de QuickStar.",
       combinedGridSubtitle:
         "Configura una cuadrícula para todos los Controles y Botones seleccionados",
       combinedConfirmSubtitle:
         "Revisa todos los cuadros de Controles y Botones antes de guardar",
       buttonSelectionSubtitle:
-        "Elige los Botones del Panel rápido de esta región",
+        "Elige los botones de Ajustes rápidos en el orden de exportación de QuickStar.",
       gridSubtitle:
         "Configura la cuadrícula antes de alinear los cuadros de paneles activados",
       buttonGridSubtitle:
@@ -270,14 +270,22 @@ const es: Translations = {
         "Elige el número de filas y columnas que coloque los puntos de la cuadrícula en los espacios entre tus Botones. Usa los ejemplos siguientes para decidir qué cuadrícula se ajusta mejor a tu captura de pantalla.",
       combinedGridSheetSubtitle:
         "Elige el número de filas y columnas que coloque los puntos de la cuadrícula en los espacios alrededor de los Controles y Botones.",
-      buttonSearchPlaceholder: "Buscar o crear etiqueta",
+      buttonSearchPlaceholder: "Buscar o añadir…",
+      clearSearch: "Borrar búsqueda",
       selectedButtons: "Seleccionados: {{count}}",
-      noButtonsSelected: "Toca las etiquetas de abajo para añadirlas.",
-      addCustomButtonLabel: 'Añadir "{{label}}"',
+      noButtonsSelected:
+        "Toca los Botones de abajo para añadirlos o busca para crear uno personalizado.",
+      duplicateButtonNotice:
+        "«{{label}}» ya está seleccionado. No se pueden añadir etiquetas duplicadas.",
+      duplicateButtonHint:
+        "Usa un nombre diferente para un Botón personalizado.",
+      addCustomButtonLabel: "Añadir «{{label}}»",
       customIconDialogTitle: "Elegir un icono de Botón",
-      customIconDialogBody: 'Elige un icono para "{{label}}".',
-      customIconPresetTab: "Botones predefinidos",
-      customIconOtherTab: "Otros iconos",
+      customIconDialogBody:
+        "Elige un icono para «{{label}}» para identificarlo al alinear y personalizar.",
+      customIconPresetTab: "Predefinidos",
+      customIconOtherTab: "Genéricos",
+      customIconGridCount: "MOSTRANDO {{visible}} DE {{total}}",
       customIconStar: "Estrella",
       customIconZap: "Rayo",
       customIconSparkles: "Destellos",
