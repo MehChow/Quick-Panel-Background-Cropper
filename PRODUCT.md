@@ -37,6 +37,7 @@ Unlike generic photo croppers or manual image editors that force users to measur
   - Number six consecutive calibration steps for either single-family target and seven for Controls + Buttons. The numbered design examples below use Controls + Buttons.
   - The [shared calibration header](design/ui-revamp-progress.md#calibration-target) keeps the chosen target above the step count from screenshot import through review.
     The [Back arrow](design/ui-revamp-progress.md#calibration-navigation) stays visible from import through layout review.
+  - Re-import keeps the previous screenshot and crop through cancellation or failure. Footer Back revisits steps. After confirming the outer area, the Back arrow and Android Back offer Stay or Leave calibration. Leaving preserves the target’s saved layout.
   - **Peek** on Select Controls opens the [S7 preview](design/ui-revamp-progress.md#outer-area-preview) over the unchanged S6 layout. The preview shows only the green outline and the area inside it. Individual Control positions are determined during alignment.
   - [Select Buttons](design/ui-revamp-progress.md#button-selection) places **Peek** next to search. Chips follow selection order, which determines export order. Drag reordering is unavailable.
   - [Set snapping grid](design/ui-revamp-progress.md#snapping-grid) in both themes shows 4 columns and 8 rows over the same crop as Peek. Help uses numbered examples to count spaces across and down (1 - 8 each). Each count has separate − and + controls above Back and Next.

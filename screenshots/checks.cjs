@@ -97,7 +97,7 @@ test("all routes, overlays, translations (en/zh/es) and adjustment steps have ow
   assert.ok(scenes.every((s) => s.route !== "/calibration"));
   assert.equal(journeys.length, flows.length * 2);
   for (const flow of flows) {
-    for (const state of ["import", "outer", "recalibrate", "positioned", "exporting", "result"]) {
+    for (const state of ["import", "import-busy", "import-failed", "outer", "outer-help", "reimport-busy", "leave", "recalibrate", "positioned", "exporting", "result"]) {
       assert.ok(ids.has(flow + "-" + state));
     }
     assert.ok(ids.has("target-" + flow));
@@ -365,4 +365,42 @@ test("capture rejects refresh UI, masks private areas and invalidates corrupted 
   assert.equal(pixels[3 * 1080 * 1490], 21);
   fs.writeFileSync(file, "damaged");
   assert.equal(await reusable(file, result), false);
+});
+
+test("Compose labels resolve to their nested button and footer Back wins over the header", () => {
+  const pressed = [];
+  const { press } = require("./runner/actions.cjs").actions({
+    guard() {}, agent: (_, ref) => pressed.push(ref),
+  }, {}, "en");
+  const tree = '@e1 [button] "Back"\n@e2 [group] "Back"\n  @e3 [button]\n@e4 [group] "Next"\n  @e5 [button]';
+  press(tree, "Back", "button");
+  press(tree, "Next", "button");
+  assert.deepEqual(pressed, ["@e3", "@e5"]);
+  assert.throws(() => press('@e1 [group] "Next"\n@e2 [button]', "Next", "button"));
+});
+
+test("saved journeys must exit recalibration and match the captured source", async (t) => {
+  const options = { resultsRoot: temp(t), run: "setup", locale: "es", colorScheme: "light" };
+  const dir = await writeFixtureRun({ ...options, scene: inventory.find((s) => s.id === "home") });
+  await report(options);
+  const source = { locale: "es", colorScheme: "light", flow: "all", source: "fixture-source-hash" };
+  const results = audit().journeys.map((id) => ({
+    id, locale: "es", colorScheme: "light", steps: [{}],
+    ...(id.endsWith("-new") ? { route: "/result", exports: ["buttonBox"] } : { route: "/customize" }),
+  }));
+  const save = () => {
+    fs.writeFileSync(path.join(dir, "journeys.json"), JSON.stringify(results));
+    fs.writeFileSync(path.join(dir, "journey-source.json"), JSON.stringify(source));
+  };
+  const check = () => validate({ ...options, partial: true, journeys: options.run });
+  save();
+  assert.equal((await check()).journeys.length, 6);
+  const saved = results.find((r) => r.id.endsWith("-saved"));
+  saved.route = "/advanced-calibration";
+  save();
+  await assert.rejects(check, /Saved layout/);
+  saved.route = "/customize";
+  source.source = "stale";
+  save();
+  await assert.rejects(check, /stale/);
 });

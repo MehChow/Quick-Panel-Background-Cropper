@@ -12,11 +12,10 @@ const substitutes = {
 
 const fields = {
   SelectModeScreen: ["isHelpOpen"],
-  useAdvancedCalibrationScreen: ["phase", "grid", "isLeaveDialogOpen"],
-  useCombinedCalibrationScreen: ["phase", "grid", "isLeaveDialogOpen"],
-  CombinedCalibrationScreen: ["isGridHelpOpen", "isAlignmentHelpOpen", "isReviewHelpOpen"],
-  AdvancedCalibrationScreen: ["isGridHelpOpen", "isHelpOpen"],
-  OuterCalibrationStep: ["isHelpOpen"],
+  useAdvancedCalibrationScreen: ["phase", "grid"],
+  useCombinedCalibrationScreen: ["phase", "grid"],
+  CalibrationFlow: ["isGridHelpOpen", "isHelpOpen"],
+  useCalibrationSetup: ["isLeaveDialogOpen"],
   HelpSheetZoomImage: ["isOpen"],
   AdvancedGridControls: ["activeAxis"],
   ButtonPanelSelection: ["query", "pendingCustomLabel"],

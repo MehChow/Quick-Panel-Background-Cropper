@@ -57,7 +57,7 @@ describe("advanced calibration leave guard", () => {
   });
 
   it("leaves on the outer step, then opens the dialog after the green rect is confirmed", async () => {
-    await render(<HookProbe />);
+    const firstVisit = await render(<HookProbe />);
 
     await act(async () => {
       await getHook().importScreenshot();
@@ -70,7 +70,10 @@ describe("advanced calibration leave guard", () => {
     expect(mockBack).toHaveBeenCalledTimes(1);
     expect(mockTrack).toHaveBeenCalledWith(screenshot);
     expect(getHook().isLeaveDialogOpen).toBe(false);
+    await firstVisit.unmount();
     mockBack.mockClear();
+    await render(<HookProbe />);
+    await act(async () => getHook().importScreenshot());
 
     await act(() => {
       getHook().goForward();

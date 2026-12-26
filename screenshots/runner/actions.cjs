@@ -44,6 +44,27 @@ function checkScene(scene, state, tree, t) {
       scene.expect === "@button" ? labelForButton(scene.phase, t) : (labels[scene.expect] ?? t(scene.expect));
     visible(tree, expected);
   }
+  if (scene.route === "/advanced-calibration" && !scene.inventory.startsWith("O") && !scene.zoom) {
+    visible(tree, t("mode." + scene.flow));
+    const total = scene.flow === "combined" ? 7 : 6;
+    const step = !scene.phase ? 1 : scene.phase === "outer" ? 2 :
+      scene.phase === "buttonSelection" ? 4 : scene.phase.endsWith("Selection") ? 3 :
+      scene.phase === "grid" ? total - 2 : scene.phase === "confirm" ? total : total - 1;
+    visible(tree, t("setup.step").replace("{{current}}", step).replace("{{total}}", total));
+    if (scene.expect === "setup.failed") {
+      visible(tree, t("setup.retry"));
+      visible(tree, t("calibration.chooseFromAlbum"));
+    }
+  }
+  if (scene.inventory === "O03") {
+    visible(tree, t("setup.good"));
+    visible(tree, t("setup.avoid"));
+    visible(tree, t("mode.gotIt"));
+  }
+  if (scene.inventory === "O11") {
+    visible(tree, t("setup.stay"));
+    visible(tree, t("advancedCalibration.leaveConfirm"));
+  }
   if (scene.route === "/select-mode") {
     if (scene.inventory === "O02") {
       for (const key of ["controls","buttons","combined","recommended","note","gotIt"]) visible(tree, t("mode." + key));
@@ -61,7 +82,7 @@ function checkScene(scene, state, tree, t) {
     scene.phase &&
     /^(button-\d+|brightness|volume|mediaPlayer|buttonBox)$/.test(scene.phase) &&
     !scene.zoom &&
-    scene.inventory !== "O05"
+    scene.inventory !== "O05" && scene.inventory !== "O11"
   ) {
     const panel = scene.phase.startsWith("button-")
       ? labelForButton(scene.phase, t)
@@ -95,16 +116,23 @@ function checkScene(scene, state, tree, t) {
 function actions(device, bridge, locale) {
   const t = translate(locale);
   const press = (tree, label, role) => {
-    const matches = tree
-      .split("\n")
-      .filter(
+    // Compose can expose the label on a parent group and the action on its sole button.
+    const lines = tree.split("\n");
+    const matches = lines.map((line, i) => {
+      const parent = lines[i - 1];
+      if (role === "button" && line.trimEnd().endsWith("[button]") &&
+          parent?.includes("[group]") && parent.search(/\S/) < line.search(/\S/)) {
+        return line + " " + parent;
+      }
+      return line;
+    }).filter(
         (line) =>
           line.includes("@e") &&
           (!role || line.includes("[" + role + "]")) &&
           (!label || contains(line, label)) &&
           !line.includes("[covered]"),
       );
-    const match = matches.find((line) => line.includes('"' + label + '"')) ?? matches.at(-1);
+    const match = matches.findLast((line) => line.includes('"' + label + '"')) ?? matches.at(-1);
     if (!match) throw new Error("No actionable target: " + (label || role));
     device.guard();
     device.agent("press", match.match(/@e\d+/)[0]);

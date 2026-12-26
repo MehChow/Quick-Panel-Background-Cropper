@@ -131,6 +131,11 @@ across S1–S3. Verify that
 the only spinner in S2 replaces the button label. In S3 the error and
 retry prompt replace the instruction in the same column. Compare S1 and
 S3 for identical header, screenshot, shadow and button positions.
+Use the bundled tutorial screenshot in the shipped guide. Keep the private
+capture fixture in the isolated runner. Compare the six-step variants with
+the seven-step gallery and check that R8 keeps the alignment counter
+under the scrim. Check both card edges in S5 visually even if both labels
+are present in the device tree.
 
 In [S5](../design/ui-revamp-progress.md#outer-area-tutorial), check both
 examples under “Get the best crop” against the same panel bounds. The green box touches all four outer edges.

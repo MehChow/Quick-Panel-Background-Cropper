@@ -1,3 +1,4 @@
+import { setupAttempts } from "./picker";
 import { useEffect } from "react";
 import { AppState, Keyboard, PixelRatio } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -20,7 +21,13 @@ export function useReport(pathname: string) {
     const timer = setInterval(() => {
       if (AppState.currentState !== "active") return;
       const {step,transform,exports,lastExportedAdvancedTarget,selectedAdvancedTarget,activePreset,image,isExporting} = useQuickPanelStore.getState();
+      const state = useQuickPanelStore.getState();
+      const draft = state.advancedDraft ?? state.advancedButtonsDraft ?? state.advancedCombinedDraft;
       void report({
+        ...(scene.journey && {
+          attempts: setupAttempts(), crop: draft?.outerRect, busy: state.isProcessingImage,
+          savedCrop: activePreset.customizationArea,
+        }),
         token, id:scene.id, locale:i18n.resolvedLanguage, colorScheme, pathname, step, isExporting,
         lastExportedAdvancedTarget, selectedAdvancedTarget, transform:image ? transform : null, order:activePreset.goodLockOrder,
         exports:exports.map(item=>item.id), unapplied:unapplied(), elapsed:Date.now()-mounted,

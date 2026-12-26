@@ -1,3 +1,4 @@
+import { validOuterRect } from "../calibration/shared/calibration-rect";
 import { create } from "zustand";
 import {
   getInitialAdvancedPanels,
@@ -72,7 +73,7 @@ export interface QuickPanelState extends QuickPanelStateData {
   acceptCalibration: () => boolean;
   setAdvancedScreenshot: (screenshot: PickedImage, suggestedOuter: PanelRect) => void;
   setAdvancedOuterRect: (rect: PanelRect) => void;
-  confirmAdvancedOuterRect: () => void;
+  confirmAdvancedOuterRect: () => boolean;
   setAdvancedEnabledPanels: (enabledPanels: ControlPanelId[]) => void;
   setAdvancedPanel: (id: ControlPanelId, rect: PanelRect) => void;
   setAdvancedButtons: (buttons: ButtonCalibrationItem[]) => void;
@@ -80,7 +81,7 @@ export interface QuickPanelState extends QuickPanelStateData {
   acceptAdvancedCalibration: (grid: AdvancedSnapGrid) => boolean;
   setCombinedScreenshot: (screenshot: PickedImage, suggestedOuter: PanelRect) => void;
   setCombinedOuterRect: (rect: PanelRect) => void;
-  confirmCombinedOuterRect: () => void;
+  confirmCombinedOuterRect: () => boolean;
   setCombinedEnabledControls: (ids: ControlPanelId[]) => void;
   setCombinedButtons: (buttons: ButtonCalibrationItem[]) => void;
   setCombinedPanel: (id: ControlPanelId | ButtonCalibrationItem["id"], rect: PanelRect) => void;
@@ -174,25 +175,20 @@ export const useQuickPanelStore = create<QuickPanelState>((set, get) => ({
       error: null,
     };
   }),
-  confirmAdvancedOuterRect: () => set((state) => {
-    if (state.selectedAdvancedTarget === "buttons") {
-      const draft = state.advancedButtonsDraft;
-      return draft?.outerRect
-        ? { error: null }
-        : { error: translate("errors.confirmOuterFirst") };
+  confirmAdvancedOuterRect: () => {
+    const state = get();
+    const draft = state.selectedAdvancedTarget === "buttons" ? state.advancedButtonsDraft : state.advancedDraft;
+    if (!draft || !validOuterRect(draft.outerRect, draft.screenshot)) {
+      set({ error: translate("errors.confirmOuterFirst"), errorKey: null });
+      return false;
     }
-    const draft = state.advancedDraft;
-    if (!draft?.outerRect) {
-      return { error: translate("errors.confirmOuterFirst") };
-    }
-    return {
-      advancedDraft: {
-        ...draft,
-        panels: draft.panels ?? getInitialAdvancedPanels(draft.outerRect),
-      },
-      error: null,
-    };
-  }),
+    const clearError = { error: null, errorKey: null };
+    set("panels" in draft ? {
+      ...clearError,
+      advancedDraft: { ...draft, panels: draft.panels ?? getInitialAdvancedPanels(draft.outerRect) },
+    } : clearError);
+    return true;
+  },
   setAdvancedEnabledPanels: (enabledPanels) => set((state) => ({
     advancedDraft: state.advancedDraft
       ? { ...state.advancedDraft, enabledPanels }
@@ -239,16 +235,15 @@ export const useQuickPanelStore = create<QuickPanelState>((set, get) => ({
       : null,
     error: null,
   })),
-  confirmCombinedOuterRect: () => set((state) => {
-    const draft = state.advancedCombinedDraft;
-    if (!draft?.outerRect) {
-      return { error: translate("errors.confirmOuterFirst") };
+  confirmCombinedOuterRect: () => {
+    const draft = get().advancedCombinedDraft;
+    if (!draft || !validOuterRect(draft.outerRect, draft.screenshot)) {
+      set({ error: translate("errors.confirmOuterFirst"), errorKey: null });
+      return false;
     }
-    return {
-      advancedCombinedDraft: initializeCombinedControlPanels(draft),
-      error: null,
-    };
-  }),
+    set({ advancedCombinedDraft: initializeCombinedControlPanels(draft), error: null, errorKey: null });
+    return true;
+  },
   setCombinedEnabledControls: (ids) => set((state) => ({
     advancedCombinedDraft: state.advancedCombinedDraft
       ? { ...state.advancedCombinedDraft, enabledControls: ids }

@@ -16,14 +16,16 @@ export function useImageImport(onSelected: (image: PickedImage) => void) {
   const operation = useRef<object | null>(null);
   const mounted = useRef(true);
   const isImporting = useQuickPanelStore((state) => state.isProcessingImage);
+  const cancelImport = () => {
+    if (!operation.current) return;
+    operation.current = null;
+    useQuickPanelStore.setState({ isProcessingImage: false });
+  };
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
-      if (operation.current) {
-        operation.current = null;
-        useQuickPanelStore.setState({ isProcessingImage: false });
-      }
+      cancelImport();
     };
   }, []);
 
@@ -33,6 +35,14 @@ export function useImageImport(onSelected: (image: PickedImage) => void) {
     const token = {};
     operation.current = token;
     state.startImageProcessing();
+    // Navigation can reset the processing flag before the old route unmounts.
+    // Relinquish this operation immediately so its finally cannot unlock a newer picker.
+    const unsubscribe = useQuickPanelStore.subscribe((latest) => {
+      if (operation.current === token && (!latest.isProcessingImage ||
+          latest.selectedAdvancedTarget !== state.selectedAdvancedTarget || latest.step !== state.step)) {
+        operation.current = null;
+      }
+    });
     try {
       const image = await pickImageFromLibrary();
       if (!image) return;
@@ -50,6 +60,7 @@ export function useImageImport(onSelected: (image: PickedImage) => void) {
         error instanceof Error && importErrorKeys.has(error.message)
           ? error.message : "errors.unableToProcessImage");
     } finally {
+      unsubscribe();
       if (operation.current === token) {
         operation.current = null;
         useQuickPanelStore.setState({ isProcessingImage: false });
@@ -57,5 +68,5 @@ export function useImageImport(onSelected: (image: PickedImage) => void) {
     }
   };
 
-  return { importImage, isImporting };
+  return { cancelImport, importImage, isImporting };
 }

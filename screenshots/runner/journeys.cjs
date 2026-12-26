@@ -13,7 +13,7 @@ const controlOrder = ["buttonBox", "brightness", "volume", "mediaPlayer"];
 // album I/O are substituted. Each Next, selection, reset and export is a real tap.
 async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
   const id = flow + "-journey-" + kind;
-  const { press, t } = actions(dev, link, locale);
+  const { press, swipe, t } = actions(dev, link, locale);
   const hasButtons = flow === "buttons" || flow === "combined";
   const hasControls = flow === "controls" || flow === "combined";
   const scene = { id, route: "/" };
@@ -33,7 +33,7 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
   const next = t("advancedCalibration.next");
   const picker = t("calibration.chooseFromAlbum");
   const choose = t("customize.pickerTitle");
-  const importTitle = t("calibration.importTitle");
+  const importTitle = t("setup.importTitle");
   const entry = kind === "new" ? importTitle : choose;
   visible(tree, t("landing.startCustomizing"));
   await tap(t("landing.startCustomizing"), "button", t("mode.title"));
@@ -55,6 +55,11 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
   visible(tree, t(kind === "new" ? "mode.setup" : "mode.saved"));
   await tap(t("mode.continue"), "button", entry);
   if (kind === "new") {
+    if (flow === "controls") {
+      await tap(t("advancedCalibration.back"), "button", t("mode.title"));
+      visible(tree, t("mode.controls"));
+      await tap(t("mode.continue"), "button", importTitle);
+    }
     await tap(picker, "button", t("calibration.reImport"));
     const selection = t("advancedCalibration.buttonSearchPlaceholder");
     const grid = t("advancedCalibration.gridControlsTitle");
@@ -91,7 +96,61 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
       (s) => s.pathname === "/advanced-calibration",
     );
     assert.equal(recalibrated.colorScheme, colorScheme, "Journey color scheme mismatch");
-    return { id, locale, colorScheme, steps, route: recalibrated.pathname };
+    const reimport = t("calibration.reImport");
+    const back = t("advancedCalibration.back");
+    const outer = t("setup.outerTitle");
+    const dialog = t("advancedCalibration.leaveTitle");
+    const selection = t(hasControls ? "setup.controlsTitle" : "setup.buttonsTitle");
+    const hardwareBack = async (expected) => {
+      dev.guard();
+      dev.agent("back");
+      await delay(700);
+      tree = dev.snapshot();
+      visible(tree, expected);
+      steps.push({ back: "Android", verified: expected });
+    };
+    await tap(picker, "button", t("setup.retry"));
+    await tap(picker, "button", outer);
+    await tap(t("mode.help"), "button", t("setup.tutorial"));
+    await hardwareBack(outer);
+    const initial = await link.wait((s) => s.crop && s.attempts === 2 && !s.busy);
+    // Exercise the crop gesture on the 1080 × 2340 S25+ in the saved draft only.
+    await swipe(540, 1200, 540, 1110);
+    const moved = await link.wait((s) => s.crop && s.crop.y < initial.crop.y);
+    assert.equal(moved.crop.width, initial.crop.width);
+    await swipe(245, 1200, 340, 1200);
+    const resized = await link.wait((s) => s.crop && s.crop.width < moved.crop.width);
+    assert.ok(resized.crop.x > moved.crop.x);
+    assert.equal(resized.crop.y, moved.crop.y);
+    tree = dev.snapshot();
+    steps.push({ swipe: "move and resize", verified: "smaller crop" });
+    await tap(reimport, "button", outer);
+    const cancelled = await link.wait((s) => s.attempts === 3 && !s.busy);
+    assert.deepEqual(cancelled.crop, resized.crop);
+    await tap(reimport, "button", t("errors.unableToProcessImage"));
+    const failed = await link.wait((s) => s.attempts === 4 && !s.busy);
+    assert.deepEqual(failed.crop, resized.crop);
+    await tap(reimport, "button", outer);
+    const replaced = await link.wait((s) => s.attempts === 5 && !s.busy);
+    assert.deepEqual(replaced.crop, initial.crop);
+    await tap(next, "button", selection);
+    await tap(back, "button", outer);
+    await tap(next, "button", selection);
+    await hardwareBack(dialog);
+    await tap(t("setup.stay"), "button", selection);
+    // The header precedes the identically labelled footer Back in the tree.
+    const header = tree.split("\n").find((line) => line.includes("[button]") && contains(line, back));
+    assert.ok(header, "Missing top-left Back");
+    press(header, back, "button");
+    await delay(600);
+    tree = dev.snapshot();
+    visible(tree, dialog);
+    steps.push({ tap: "Header Back", verified: dialog });
+    await tap(t("advancedCalibration.leaveConfirm"), "button", choose);
+    const restored = await link.wait((s) => s.pathname === "/customize" && s.step === "imageSelection");
+    assert.deepEqual(restored.savedCrop, entryState.savedCrop);
+    assert.equal(restored.selectedAdvancedTarget, flow);
+    return { id, locale, colorScheme, steps, route: restored.pathname };
   }
   await tap(picker, "button", "quick-panel-preview-stage");
   const positioned = await link.wait((s) => s.step === "adjustBackground" && s.transform);

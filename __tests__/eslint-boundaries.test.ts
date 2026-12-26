@@ -26,6 +26,12 @@ const newFeatureScreen = `${feature}/shared/NewRevampScreen.tsx`;
 const galleryScreen = "src/dev/component-gallery/ComponentGalleryScreen.tsx";
 
 const cases: BoundaryCase[] = [
+  ...["AdvancedCalibrationScreen", "AdvancedCalibrationControls", "combined/CombinedCalibrationScreen",
+    "components/AdvancedCalibrationLeaveDialog", "components/CalibrationHeader", "CalibrationFlow"]
+    .map((name) => ({
+      file: `${feature}/calibration/advanced/${name}.tsx`,
+      dependency: "@/components/ani-ui/button", forbidden: true,
+    })),
   { file: themeTokens, dependency: "../features/quick-panel/store/quick-panel-store", forbidden: true },
   { file: themeTokens, dependency: "@/features/quick-panel/model/types", forbidden: true },
   { file: themeTokens, dependency: "../components/ani-ui/button", forbidden: true },

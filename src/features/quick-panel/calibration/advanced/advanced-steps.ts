@@ -1,4 +1,4 @@
-import type { ControlPanelId, PanelId } from "../../model/types";
+import type { AdvancedTarget, ControlPanelId, PanelId } from "../../model/types";
 
 export type AdvancedCalibrationPhase =
   | "outer"
@@ -21,24 +21,6 @@ export function isPanelPhase(
     !["outer", "panelSelection", "grid", "confirm"].includes(phase);
 }
 
-export function getNextPhase(
-  phase: AdvancedCalibrationPhase,
-  enabledPanels: PanelId[],
-): AdvancedCalibrationPhase | null {
-  const phaseOrder = getPhaseOrder(enabledPanels);
-  const index = phaseOrder.indexOf(phase);
-  return phaseOrder[index + 1] ?? null;
-}
-
-export function getPreviousPhase(
-  phase: AdvancedCalibrationPhase,
-  enabledPanels: PanelId[],
-): AdvancedCalibrationPhase | null {
-  const phaseOrder = getPhaseOrder(enabledPanels);
-  const index = phaseOrder.indexOf(phase);
-  return phaseOrder[index - 1] ?? null;
-}
-
 export function getVisiblePanelIds(
   phase: AdvancedCalibrationPhase,
   enabledPanels: PanelId[],
@@ -53,11 +35,32 @@ export function getVisiblePanelIds(
   return enabledPanels.slice(0, index + 1);
 }
 
-export function getPhaseOrder(
-  enabledPanels: PanelId[],
-): AdvancedCalibrationPhase[] {
-  const panelPhases = enabledPanels.every((id) => advancedPanelPhases.includes(id as ControlPanelId))
-    ? advancedPanelPhases.filter((id) => enabledPanels.includes(id))
-    : enabledPanels;
-  return ["outer", "panelSelection", "grid", ...panelPhases, "confirm"];
+export type CalibrationStep =
+  | "import" | "outer" | "controls" | "buttons" | "grid" | "alignment" | "confirm";
+
+export function calibrationSteps(target: AdvancedTarget): CalibrationStep[] {
+  const families: CalibrationStep[] = target === "combined" ? ["controls", "buttons"] : [target];
+  return ["import", "outer", ...families, "grid", "alignment", "confirm"];
+}
+
+export type CalibrationPhase = AdvancedCalibrationPhase | "controlSelection" | "buttonSelection";
+
+export function calibrationStep(target: AdvancedTarget, phase: CalibrationPhase, hasImage: boolean): CalibrationStep {
+  if (!hasImage) return "import";
+  if (phase === "controlSelection") return "controls";
+  if (phase === "buttonSelection") return "buttons";
+  if (phase === "panelSelection") return target === "buttons" ? "buttons" : "controls";
+  return isPanelPhase(phase) ? "alignment" : phase;
+}
+
+// The picker owns the import → outer transition. Each alignment panel is a
+// separate navigation stop, but shares the same step in the header.
+export function phaseOrder(target: AdvancedTarget, panelOrder: PanelId[]): CalibrationPhase[] {
+  return calibrationSteps(target).flatMap<CalibrationPhase>((step) => {
+    if (step === "import") return [];
+    if (step === "alignment") return panelOrder;
+    if (step === "controls") return target === "combined" ? "controlSelection" : "panelSelection";
+    if (step === "buttons") return target === "combined" ? "buttonSelection" : "panelSelection";
+    return step;
+  });
 }

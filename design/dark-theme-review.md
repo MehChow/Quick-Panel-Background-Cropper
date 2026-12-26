@@ -45,6 +45,10 @@ In either case, preserve all [storage keys and compatibility rules](../docs/arch
 
 ### Entry, calibration and review
 
+Implementation note for Ticket 09. The frozen gallery wording governs S1–S5 and R8.
+Use **Continue** for both target states and **Leave calibration** for R8.
+See the [current behavior](../docs/product-behavior.md#workflow) for the six and seven steps.
+
 | Dark screens | Legacy and current behavior | New design and implementation impact |
 | --- | --- | --- |
 | L1–L6 | 01.01, 01.03. Home already has a preview, release notes and Play updates. The [coordinator](../src/features/quick-panel/home/play-update/UpdateDialogCoordinator.tsx) gives update completion priority. | One hero preview and a shared dialog family. If notes are queued for the installed release, show **What’s new** once and consume the pending completion. Otherwise show L6. Keep downloading non-dismissible, support unknown progress, prevent repeat starts and retain retry/postpone. The sample release notes describe existing features. |

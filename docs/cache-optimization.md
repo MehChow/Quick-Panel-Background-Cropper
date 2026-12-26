@@ -15,6 +15,9 @@ QPBC follows an ownership-based cleanup policy:
 - ImagePicker copies and ImageManipulator results are tracked as app-owned
   cache files. They are deleted when replaced or when their calibration or
   Customize screen finishes using them.
+  Re-import keeps the prior screenshot on cancellation or failure.
+  A successful replacement releases only owned URIs absent from its successor.
+  Leaving during preparation invalidates the request and discards late output.
 - Preview proxies remain temporary and are deleted when Customize changes
   source or unmounts.
 - In [Customize 3](../design/ui-revamp-progress.md#customize-3), switching

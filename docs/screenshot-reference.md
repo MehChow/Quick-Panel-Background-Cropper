@@ -38,6 +38,13 @@ Controls + Buttons to Buttons only). S03 covers the three saved variants
 on that same screen. O02 opens Help on saved Controls. Repeat with both
 navigation modes. Preserve the dimensions of device screenshots.
 
+For S1–S5 and R8 select `combined-import,combined-import-busy,combined-import-failed,combined-outer,combined-outer-help,combined-leave`.
+Repeat with the `controls-` and `buttons-` prefixes for six-step headers.
+Check both diagrams and their full captions in S5. The old outer zoom and
+scrolled-example IDs are retired. Use `controls-reimport-busy` and
+`controls-reimport-error` to compare the retained crop. R8 opens on the
+second alignment panel in each flow. Check Stay and Leave calibration.
+
 Use the [Q6 and Q7 exports](../design/ui-revamp-progress.md#snapping-grid)
 to compare the `1 - 8` text, 4 × 8 grid over the S7 crop, five-dot divider
 and Help backdrop. Check the four orange column guides and eight blue
@@ -135,12 +142,12 @@ The dashed box in Too high should cross the top row of dots.
 
 ## Coverage and boundaries
 
-The [source inventory](../screenshots/inventory.ts) expands to 226 scenarios per locale and theme. The generated `.screenshot-results/inventory.json` connects them to route owners, the 16 error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
+The [source inventory](../screenshots/inventory.ts) expands to 221 scenarios per locale and theme. The generated `.screenshot-results/inventory.json` connects them to route owners, the 16 error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
 
 | Path | States | Coverage |
 | --- | ---: | --- |
 | Shared | 18 | Home, announcement, update dialog states, update preview, mode carousel, help and target selection |
-| Controls only | 66 | Shared picker and export errors, Good Lock fallback, Control selection, grid axes and limits, four active panel steps, snap strengths, tutorial zoom, validation and export |
+| Controls only | 61 | Shared picker and export errors, Good Lock fallback, Control selection, grid axes and limits, four active panel steps, snap strengths, tutorial zoom, validation and export |
 | Buttons only | 67 | Search, chips, keyboard, custom icons, five active Button steps, label combinations, editor, result sizes |
 | Controls + Buttons | 75 | Both selections, all nine active steps, validation, tutorials, placement, editor and scrollable result |
 
@@ -148,7 +155,7 @@ The screenshot runner mounts the actual Expo Router screens in QPBC Dev. A dedic
 
 The SDK 58 capture launch hides the floating Expo tools button for that process only. The reporter reads the same theme and safe-area providers as the screen so it can observe changes while Help is open.
 
-Each customization flow has a fresh and a saved-calibration journey. Fresh runs dismiss target Help with Android Back and verify the exported target. These use agent-device taps, real navigation and app validation. Precise coordinates replace manual rectangle dragging. Fresh paths go through the actual sequential capture renderer, verify Good Lock order and keep the output in temporary app files. Saved paths verify the shortcut to Customize and the recalibration route. Direct error and busy captures demonstrate UI states. They do not test an actual failed update, permission request or media operation.
+Each customization flow has a fresh and a saved-calibration journey. Fresh runs dismiss target Help with Android Back and verify the exported target. These use agent-device taps, real navigation and app validation. Precise coordinates replace manual rectangle dragging. Fresh paths go through the actual sequential capture renderer, verify Good Lock order and keep the output in temporary app files. Saved paths return to Customize after recalibration. The fixture picker simulates a failed first attempt, successful retry, cancelled replacement, failed replacement and successful replacement. The runner moves and resizes the actual crop, compares the committed bounds, dismisses S5 with Android Back and checks footer Back, Android Back, Stay, header Back and Leave calibration. The original preset must be active again. Direct error and busy captures demonstrate UI states. They do not test an actual failed update, permission request or media operation.
 
 The system picker, permission UI, external Good Lock and Samsung Store, applied system panel, production version label, native startup splash and `__DEV__`-only inspection routes (`/theme-reference`, `/expo-ui-probe`, `/component-gallery`) are excluded. The development launcher and startup transition cannot represent a released cold start reliably. No system UI is opened for these cases. The user-supplied fixture remains visible in calibration. Test manual device integration separately if needed.
 
@@ -170,6 +177,25 @@ The eye line falls inside the Button box for layouts with Controls and across th
 4. The Metro flag requires development mode, `APP_VARIANT=dev` and `QPBC_CAPTURE=1`. The transformer additionally checks Android and the dev transform option. The mounted runtime checks the application ID and `__DEV__`. Never import this harness or its fixtures from production code. Recheck bundle exclusion after changing Metro or Expo.
 
 ## S25+ verification record
+
+### Ticket 09
+
+QPBC Dev 1.7.5-dev (30000051) on the Galaxy S25+ at regular text size,
+using agent-device 0.21.15. All 84 captures passed validation and visual
+review. Each combination of Light and Dark, gesture and three-button navigation,
+and English, Traditional Chinese and Spanish covered S1–S5 and R8 for
+Controls + Buttons plus the Buttons-only keyboard. The Spanish crop tutorial
+and exit dialog stayed open across live changes from Dark to Light and back.
+Open Help from S4 for this check. A separate cold-start probe did not reliably
+expose the seeded sheet to the automation tree.
+
+All six English Dark gesture journeys passed. The three fresh fixtures
+exported 4, 2 and 6 panels in order. The three saved journeys returned to
+Customize with the previous crop intact. These checks used the fixture picker
+and temporary output described above. Component tests simulated 320, 390 and
+600 dp widths. The phone retained its normal display size.
+
+### Initial reference library
 
 The initial local library was captured on 12–13 December 2026 with QPBC Dev 1.7.5-dev on the paired S25+. The two full English runs used the same fixture and rendering inputs. Outputs below are local to this checkout and have not been promoted.
 

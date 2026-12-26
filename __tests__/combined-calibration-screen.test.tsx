@@ -1,6 +1,11 @@
 import { render, screen } from "@testing-library/react-native";
 import { CombinedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/combined/CombinedCalibrationScreen";
 
+jest.mock("@/data/images", () => ({ images: { tutorialCorrect: "guide" } }));
+jest.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 34, bottom: 24, left: 0, right: 0 }),
+}));
+
 const mockUseCombinedCalibrationScreen = jest.fn();
 const mockAdvancedCalibrationControls = jest.fn((_props: unknown) => null);
 const mockAdvancedPanelCanvas = jest.fn((_props: unknown) => null);
@@ -55,10 +60,6 @@ jest.mock("@/features/quick-panel/shared/QuickPanelScreenShell", () => ({
   }: { children: React.ReactNode; footer: React.ReactNode }) => <>{footer}{children}</>,
 }));
 
-jest.mock("@/features/quick-panel/shared/SubPageHeader", () => ({
-  SubPageHeader: ({ title, subtitle }: { title: string; subtitle: string }) => <>{title}{subtitle}</>,
-}));
-
 jest.mock("@/features/quick-panel/calibration/advanced/combined/CombinedSelectionStep", () => ({
   CombinedSelectionStep: () => null,
 }));
@@ -106,8 +107,8 @@ describe("CombinedCalibrationScreen", () => {
 
   it("renders the combined calibration title and outer subtitle", async () => {
     await render(<CombinedCalibrationScreen />);
-    expect(screen.getByText("advancedCalibration.title")).toBeTruthy();
-    expect(screen.getByText("advancedCalibration.combinedOuterSubtitle")).toBeTruthy();
+    expect(screen.getByText("setup.importTitle")).toBeTruthy();
+    expect(screen.getByText("setup.importBody")).toBeTruthy();
   });
 
   it("passes snap sensitivity to the panel footer and canvas", async () => {

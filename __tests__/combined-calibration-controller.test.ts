@@ -105,6 +105,8 @@ describe("combined calibration controller", () => {
     expect(mockBack).toHaveBeenCalledTimes(1);
     expect(getHook().isLeaveDialogOpen).toBe(false);
 
+    await render(createElement(HookProbe));
+    await act(async () => getHook().importScreenshot());
     await act(() => getHook().goForward());
     await act(() => getHook().requestLeaveCalibration());
     expect(mockBack).toHaveBeenCalledTimes(1);

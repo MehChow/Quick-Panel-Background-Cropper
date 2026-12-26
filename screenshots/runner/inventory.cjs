@@ -22,7 +22,8 @@ const combined = "calibration/advanced/combined/CombinedCalibrationScreen";
 const surfaces = {
   ReleaseAnnouncementDialog: "O01",
   ModeHelpSheet: "O02",
-  CalibrationHelpSheet: "O03",
+  CalibrationHelpSheet: "O03", // retired Default only
+  OuterCropHelpSheet: "O03",
   AdvancedGridSheet: "O04",
   PanelAlignmentHelpSheet: "O05",
   PanelReviewHelpSheet: "O06",
@@ -78,7 +79,9 @@ function audit() {
   for (const file of files) {
     const src = fs.readFileSync("src/features/quick-panel/" + file, "utf8");
     for (const key of new Set(src.match(/\berrors\.\w+/g) ?? [])) {
-      if (!inventory.some((scene) => scene.expect === key)) throw new Error("Missing error " + key);
+      const covered = inventory.some((scene) => scene.expect === key ||
+        (scene.expect === "setup.failed" && "errors." + scene.error === key));
+      if (!covered) throw new Error("Missing error " + key);
       (errors[key] ??= []).push(file);
     }
   }

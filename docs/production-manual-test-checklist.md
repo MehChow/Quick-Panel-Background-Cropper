@@ -52,6 +52,12 @@ QuickStar. Repeat entry with a saved layout for each target.
   maintain one continuous background across both families.
 - [ ] Each path retains independent calibration and Advanced grid counts.
 - [ ] Reimport/recalibrate, back navigation and leave confirmation work.
+  Cancel a replacement and try a failing one. Verify the original crop remains
+  editable, then replace it successfully. Move the box and resize each edge
+  and corner. Try Next during a drag and just after release. Return from selection
+  using footer Back and check the exact bounds. Close S5 with Android Back.
+  From selection, try header and Android Back, Stay, then Leave calibration.
+  Reopen each saved target and verify all three layouts are unchanged.
 - [ ] In [both themes](../design/ui-revamp-progress.md#calibration-target),
   follow each target from mode selection through review and recalibration.
   Verify the name above the counter, including during panel alignment.

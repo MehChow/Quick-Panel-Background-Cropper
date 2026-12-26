@@ -18,8 +18,20 @@ async function load() {
   return {screenshot, image};
 }
 export function fixtures() { return pending ??= load(); }
+let attempt = 0;
+let testRecalibration = false;
+export function resetSetupPicker(saved: boolean) { attempt = 0; testRecalibration = saved; }
+export function setupAttempts() { return attempt; }
+
 export async function pickImageFromLibrary() {
   const {step} = useQuickPanelStore.getState();
   const {screenshot, image} = await fixtures();
-  return step === "calibration" || step === "advancedCalibration" ? screenshot : image;
+  if (step !== "advancedCalibration" && step !== "calibration") return image;
+  attempt++;
+  // Saved journeys exercise initial retry, cancellation, failure and replacement.
+  if (testRecalibration) {
+    if (attempt === 1 || attempt === 4) throw new Error("errors.unableToProcessImage");
+    if (attempt === 3) return null;
+  }
+  return screenshot;
 }

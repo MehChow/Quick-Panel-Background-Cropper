@@ -11,7 +11,7 @@ import i18n from "../../i18next/i18next";
 import { type Locale, type Scenario } from "../inventory";
 import { layout, placement } from "./geometry";
 import { resetPreferences } from "./memory";
-import { fixtures } from "./picker";
+import { fixtures, resetSetupPicker } from "./picker";
 
 export interface Request {
   token: string;
@@ -45,6 +45,7 @@ export async function setup(job: Request) {
   s25PlusOneUi85Preset.label = i18n.t("preset.defaultLabel");
   const {screenshot,image} = await fixtures();
   resetPreferences();
+  resetSetupPicker(scene.journey === "saved");
   helpEntryIds.forEach(markHelpSeen);
   saveSnapSensitivity(scene.snap ?? "balanced");
   const settings = {...defaultButtonCustomizeSettings,...scene.settings};

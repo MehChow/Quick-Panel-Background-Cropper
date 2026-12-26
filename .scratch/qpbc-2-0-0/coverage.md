@@ -98,6 +98,10 @@ Use these node IDs with the matching page and document in OpenPencil MCP at `aa1
 
 ## Checks beyond the artboards
 
+S1–S5 and R8 use [setup captures](../../docs/screenshot-reference.md) for each target.
+Check `import`, `import-busy`, `import-failed`, `outer`, `outer-help` and `leave`,
+then use the saved journeys for retry and abandoned recalibration.
+
 T1–T4 map to [target captures](../../docs/screenshot-reference.md) including the three saved and three fresh variants, swipe wrap and Help.
 
 - [06 Protect the one-time 1.x data reset](issues/06-reset.md) covers the additional first-upgrade decision. Exercise fresh install, Continue, Exit, Back, repeated launch, inaccessible storage, restored data and interrupted cleanup.

@@ -6,6 +6,12 @@ and jest.setup.ts for shared native/environment mocks.
 
 ## Routine checks
 
+Run [calibration setup tests](../__tests__/calibration-setup.test.tsx)
+and [header tests](../__tests__/calibration-header.test.tsx) for the
+target sequences, crop coordinate conversion, stale callbacks, retry,
+URI ownership and abandoned recalibration. Follow with the fresh and saved
+[device journeys](screenshot-reference.md) to exercise both Back actions and R8.
+
 Run [target tests](../__tests__/select-mode-screen-layout.test.tsx) for the
 T1–T4 masks, swipe and chevron wrap, Help dismissal, saved and fresh routes,
 legacy links and successful-export preselection. Repeat with the [device

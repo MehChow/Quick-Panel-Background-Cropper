@@ -32,12 +32,10 @@ const baseProps = {
   isConfirmPhase: false,
   isGridPhase: false,
   isNextDisabled: false,
-  isOuterPhase: false,
   isPanelPhase: true,
   onBack: jest.fn(),
   onColumnsChange: jest.fn(),
   onGridHelpPress: jest.fn(),
-  onImport: jest.fn(),
   onNext: jest.fn(),
   onRowsChange: jest.fn(),
   onSave: jest.fn(),
@@ -67,15 +65,6 @@ describe("AdvancedCalibrationControls", () => {
         {...baseProps}
         isGridPhase={true}
         isPanelPhase={false}
-      />,
-    );
-    expect(screen.queryByTestId("snap-sensitivity-control-mock")).toBeNull();
-
-    await view.rerender(
-      <AdvancedCalibrationControls
-        {...baseProps}
-        isPanelPhase={false}
-        isOuterPhase={true}
       />,
     );
     expect(screen.queryByTestId("snap-sensitivity-control-mock")).toBeNull();

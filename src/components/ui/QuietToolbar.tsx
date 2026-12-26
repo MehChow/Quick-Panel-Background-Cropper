@@ -1,5 +1,5 @@
 import { useAppTheme } from "@/theme";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { View, type ViewStyle } from "react-native";
 import { AppText } from "./AppText";
 import { IconAction } from "./IconAction";
@@ -30,6 +30,7 @@ export function QuietToolbar({
   trailing,
 }: QuietToolbarProps) {
   const { touch } = useAppTheme();
+  const [trailingWidth, setTrailingWidth] = useState(0);
   const hasCenter = Boolean(title || subtitle);
 
   return (
@@ -46,7 +47,7 @@ export function QuietToolbar({
       ]}
       testID={testID}
     >
-      <View style={{ alignItems: "flex-start", minWidth: touch.minTarget }}>
+      <View style={{ alignItems: "flex-start", minWidth: Math.max(touch.minTarget, trailingWidth) }}>
         {onBack ? (
           <IconAction
             accessibilityLabel={backAccessibilityLabel}
@@ -60,7 +61,7 @@ export function QuietToolbar({
       </View>
 
       {hasCenter ? (
-        <View style={{ alignItems: "center", flex: 1, gap: 2, paddingHorizontal: 8 }}>
+        <View style={{ alignItems: "center", flex: 1, gap: 2 }}>
           {title ? (
             <AppText align="center" numberOfLines={2} tone="highlight" variant="bodyStrong">
               {title}
@@ -74,13 +75,16 @@ export function QuietToolbar({
         </View>
       ) : null}
 
-      <View style={{ alignItems: "flex-end", minWidth: touch.minTarget }}>
+      <View
+        style={{ alignItems: "flex-end", minWidth: touch.minTarget }}
+        onLayout={hasCenter ? (event) => setTrailingWidth(event.nativeEvent.layout.width) : undefined}
+      >
         {trailing ??
           (onHelp ? (
             <IconAction
               accessibilityLabel={helpAccessibilityLabel ?? helpLabel ?? "Help"}
               icon="message-circle-question-mark"
-              iconSize={20}
+              iconSize={18}
               label={helpLabel}
               onPress={onHelp}
               testID={testID ? `${testID}-help` : undefined}

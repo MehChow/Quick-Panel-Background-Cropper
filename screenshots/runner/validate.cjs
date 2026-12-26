@@ -129,22 +129,22 @@ async function validate({
     evidence.resumedWithoutRecapture = ids;
   }
   if (journeys) {
-    const verified = load(locate(journeys, locale, colorScheme, resultsRoot), "journeys");
+    const journeyDir = locate(journeys, locale, colorScheme, resultsRoot);
+    assert.deepEqual(load(journeyDir, "journey-source"), { locale, colorScheme, flow: "all", source: record.source });
+    const verified = load(journeyDir, "journeys");
     assert.deepEqual(
       verified.map((v) => v.id),
       paths,
     );
     for (const result of verified) {
       assert.ok(!result.error && result.steps.length && result.route);
+      assert.equal(result.locale, locale, "Journey locale mismatch");
       assert.equal(result.colorScheme, colorScheme, "Journey color scheme mismatch");
       if (result.id.endsWith("-new")) {
         assert.equal(result.route, "/result");
         assert.ok(result.exports?.length);
       } else {
-        assert.equal(
-          result.route,
-          "/advanced-calibration",
-        );
+        assert.equal(result.route, "/customize", "Saved layout was not restored after Leave");
       }
     }
     evidence.journeys = verified.map((item) => ({ id: item.id, taps: item.steps.length }));

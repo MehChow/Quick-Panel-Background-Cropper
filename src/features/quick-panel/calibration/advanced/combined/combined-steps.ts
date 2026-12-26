@@ -1,4 +1,4 @@
-import { advancedPanelPhases } from "../advanced-steps";
+import { advancedPanelPhases, phaseOrder } from "../advanced-steps";
 import { arePanelsValid } from "../advanced-geometry";
 import type {
   ButtonCalibrationItem,
@@ -32,14 +32,7 @@ export function getCombinedPhaseOrder(
   enabledControls: ControlPanelId[],
   buttons: ButtonCalibrationItem[],
 ): CombinedCalibrationPhase[] {
-  return [
-    "outer",
-    "controlSelection",
-    "buttonSelection",
-    "grid",
-    ...getCombinedPanelOrder(enabledControls, buttons),
-    "confirm",
-  ];
+  return getCombinedPhaseOrderFromPanelOrder(getCombinedPanelOrder(enabledControls, buttons));
 }
 
 export function getNextCombinedPhase(
@@ -95,12 +88,5 @@ export function getCombinedActivePanelError(
 function getCombinedPhaseOrderFromPanelOrder(
   panelOrder: PanelId[],
 ): CombinedCalibrationPhase[] {
-  return [
-    "outer",
-    "controlSelection",
-    "buttonSelection",
-    "grid",
-    ...panelOrder,
-    "confirm",
-  ];
+  return phaseOrder("combined", panelOrder) as CombinedCalibrationPhase[];
 }

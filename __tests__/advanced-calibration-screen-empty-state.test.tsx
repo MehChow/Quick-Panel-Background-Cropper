@@ -1,6 +1,11 @@
 import { render, screen } from "@testing-library/react-native";
 import { AdvancedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/AdvancedCalibrationScreen";
 
+jest.mock("@/data/images", () => ({ images: { tutorialCorrect: "guide" } }));
+jest.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 34, bottom: 24, left: 0, right: 0 }),
+}));
+
 const mockUseAdvancedCalibrationScreen = jest.fn();
 const mockAdvancedCalibrationControls = jest.fn((_props: unknown) => null);
 const mockAdvancedPanelCanvas = jest.fn((_props: unknown) => null);
@@ -10,23 +15,6 @@ jest.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => key,
   }),
-}));
-
-jest.mock("@/features/quick-panel/shared/SubPageHeader", () => ({
-  SubPageHeader: ({ title, subtitle }: { title: string; subtitle: string }) => {
-    const React = jest.requireActual("react");
-    const { Text } = jest.requireActual("react-native");
-    return React.createElement(
-      React.Fragment,
-      null,
-      React.createElement(Text, null, title),
-      React.createElement(Text, null, subtitle),
-    );
-  },
-}));
-
-jest.mock("@/features/quick-panel/shared/CalibrationHelpSheet", () => ({
-  CalibrationHelpSheet: () => null,
 }));
 
 jest.mock("@/features/quick-panel/shared/PanelAlignmentHelpSheet", () => ({
@@ -60,22 +48,6 @@ jest.mock("@/features/quick-panel/calibration/advanced/components/AdvancedCalibr
 jest.mock("@/features/quick-panel/calibration/advanced/AdvancedCalibrationControls", () => ({
   AdvancedCalibrationControls: (props: unknown) =>
     mockAdvancedCalibrationControls(props),
-}));
-
-jest.mock("@/features/quick-panel/calibration/shared/CalibrationCanvas", () => ({
-  CalibrationCanvas: ({
-    showImportButton,
-  }: {
-    showImportButton?: boolean;
-  }) => {
-    const React = jest.requireActual("react");
-    const { Text } = jest.requireActual("react-native");
-    return React.createElement(
-      React.Fragment,
-      null,
-      React.createElement(Text, null, `import:${String(showImportButton)}`),
-    );
-  },
 }));
 
 jest.mock("@/features/quick-panel/calibration/advanced/hooks/useAdvancedCalibrationScreen", () => ({
@@ -131,7 +103,7 @@ describe("AdvancedCalibrationScreen empty state", () => {
   it("renders the import footer without showing the canvas import button", async () => {
     await render(<AdvancedCalibrationScreen />);
 
-    expect(screen.getByText("import:false")).toBeTruthy();
+    expect(screen.getByText("setup.guide")).toBeTruthy();
     expect(screen.getByTestId("advanced-calibration-footer")).toBeTruthy();
     expect(screen.getByText("calibration.chooseFromAlbum")).toBeTruthy();
   });

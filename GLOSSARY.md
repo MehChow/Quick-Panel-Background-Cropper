@@ -32,6 +32,8 @@ _Avoid_: Label when referring to the entire overlay.
 expanded Quick Panel screenshot.
 
 **Outer area**: The screenshot rectangle enclosing the panels being calibrated.
+Confirm outer area (S4) records its bounds in full working screenshot coordinates.
+Re-import replaces the screenshot only on success.
 In S6, **Peek** shows the [outer area preview](design/ui-revamp-progress.md#outer-area-preview)
 over the dimmed Select Controls screen. The preview contains only the
 selected area and its green outline. [Step 6](design/ui-revamp-progress.md#panel-alignment)

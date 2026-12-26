@@ -160,6 +160,12 @@ Keep the top bar and progress track in place.
 
 All seven calibration steps use a 22 px `lucide:arrow-left` in a
 48 × 48 px Back trigger. Keep the arrow in place with or without Help.
+The shared `QuietToolbar` reserves the measured trailing width on both sides
+of a centered title. Below 370 dp the calibration Help trigger keeps its
+localized action name and shows the icon alone. `CalibrationHeader` uses
+a 4 dp progress track and one number for all alignment panels. Use the bright
+outer overlay in both schemes. Keep S5 diagrams inside two equal-width cards
+with a 12 dp gap, and bound their height inside the sheet scroll area.
 
 In S6, use **Peek** with a 16 px eye icon, a 6 px gap and 12 px
 side padding. Keep the 48 px height and let the width fit the label.

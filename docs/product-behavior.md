@@ -76,6 +76,19 @@ individual panels, reviewing the layout and recalibrating.
 The [Back arrow](../design/ui-revamp-progress.md#calibration-navigation)
 stays at the top left from import through layout review.
 
+**Re-import** keeps the existing screenshot and outer area until a new
+screenshot is ready. Cancelling or failing leaves both editable. Drag inside
+the green box to move it, or drag an edge or corner to resize it. **Next**
+waits for the gesture to finish and requires a valid box inside the screenshot.
+The same bounds carry through selection, grid, alignment and review.
+
+Footer **Back** returns to the previous panel or step. Header and Android
+Back close an open overlay first. On import or the outer area they exit
+directly. On later steps they open **Leave calibration?** (R8). **Stay**
+keeps the draft. **Leave calibration** returns to target selection for a
+fresh layout, or to Choose background with the original layout when recalibrating.
+Neither path changes the last successful export.
+
 In S6, **Peek** opens the [outer area preview](../design/ui-revamp-progress.md#outer-area-preview).
 The centered Controls section stays in place behind the dimming layer,
 including the heading, Peek button, switches and explanatory note.

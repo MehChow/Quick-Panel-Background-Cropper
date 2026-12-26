@@ -214,6 +214,13 @@ Localize these labels in all three languages.
 
 ### Calibration navigation
 
+Ticket 09 implements S1–S5, R8 and the shared header in both schemes.
+The app uses the existing bundled tutorial example for S1–S3.
+The frozen examples illustrate seven steps. Each single-family target
+omits the other selection and shows six. Footer Back revisits a panel or
+step. The exit guard starts after the outer area. Stay preserves edits,
+and leaving recalibration returns to the previously saved layout.
+
 All seven steps in both themes use the `Exit=Back` variant of `Navigation / Calibration header`.
 Keep the same top-left arrow from [import](openpencil/import-dark.png) through
 layout review, including error states and dimmed headers behind overlays.

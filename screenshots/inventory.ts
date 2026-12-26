@@ -67,18 +67,14 @@ for (const flow of flows) {
   const scene = (name: string, inventory: string, expect: string, options: Partial<Scenario> = {}) =>
     add({id: flow + "-" + name, flow, route, inventory, expect, ...options});
   const outer = "A02";
-  scene("import", "A01", "calibration.importTitle");
-  scene("import-busy", "loading", "calibration.importTitle", {loading: "import"});
+  scene("import", "A01", "setup.importTitle");
+  scene("import-busy", "loading", "setup.busy", {loading: "import"});
   scene("outer", outer, "calibration.reImport", {phase: "outer"});
-  scene("reimport-busy", "loading", "calibration.helpButton", {phase: "outer", loading: "import"});
-  scene("outer-help", "O03", "calibration.helpTitle", {phase: "outer", seeds: {isHelpOpen: true}});
+  scene("reimport-busy", "loading", "setup.outerTitle", {phase: "outer", loading: "import"});
+  scene("outer-help", "O03", "setup.tutorial", {phase: "outer", seeds: {isHelpOpen: true}});
   if (flow === "controls") {
-    scene("outer-help-examples", "O03", "landing.example", {phase: "outer", seeds: {isHelpOpen: true}, interaction: "scroll"});
-    for (const zoom of ["calibrateGood","calibrateBad","calibrateOuterExample1","calibrateOuterExample2"]) {
-      scene("zoom-" + zoom, "O08", "@zoom", {phase: "outer", seeds: {isHelpOpen: true}, zoom});
-    }
     for (const error of ["unableToOpenImagePicker","imagePickerRestartRequired","unableToProcessImage","importScreenshotFirst"]) {
-      scene("import-" + error, "error", "errors." + error, {error});
+      scene("import-" + error, "error", "setup.failed", {error});
     }
     scene("reimport-error", "error", "errors.unableToProcessImage", {phase: "outer", error: "unableToProcessImage"});
   }
@@ -109,18 +105,17 @@ for (const flow of flows) {
   scene("grid-rows", "A05", "advancedCalibration.gridControlsTitle", {phase: "grid", seeds: {activeAxis: "rows"}});
   for (const bound of [1,8]) scene("grid-" + bound, "A05", "advancedCalibration.gridControlsTitle", {phase: "grid", grid: [bound,bound]});
   scene("grid-help", "O04", "advancedCalibration.gridSheetTitle", {phase: "grid", seeds: {isGridHelpOpen: true}});
-  scene("leave", "O11", "advancedCalibration.leaveTitle", {phase: "grid", seeds: {isLeaveDialogOpen: true}});
+  scene("leave", "O11", "advancedCalibration.leaveTitle", {phase: hasControls ? "brightness" : "button-2", seeds: {isLeaveDialogOpen: true}});
   if (hasControls) controls.forEach((phase, i) => scene("adjust-" + phase, "A0" + (6+i), "panels." + phase, {phase}));
   if (hasButtons) buttons.forEach((label, i) => scene("adjust-" + label, "A10", "@button", {phase: `button-${i+1}`}));
   const first = hasControls ? "buttonBox" : "button-1";
   for (const snap of ["low","strong"] as const) scene("snap-" + snap, "panel", "advancedCalibration.snapStrengthTitle", {phase: first, snap});
   scene("gesture-pending", "disabled", "advancedCalibration.snapStrengthTitle", {phase: first, seeds: {isPanelGesturePending: true}});
-  const help = combined ? "isAlignmentHelpOpen" : "isHelpOpen";
   for (const phase of [hasControls && "buttonBox", hasButtons && "button-1"] as const) {
-    if (phase) scene("align-help-" + phase, "O05", "advancedCalibration.panelHelpTitle", {phase, seeds: {[help]: true}});
+    if (phase) scene("align-help-" + phase, "O05", "advancedCalibration.panelHelpTitle", {phase, seeds: {isHelpOpen: true}});
   }
   scene("review", "A11", "common.confirm", {phase: "confirm"});
-  scene("review-help", "O06", "advancedCalibration.reviewHelpTitle", {phase: "confirm", seeds: {[combined ? "isReviewHelpOpen" : "isHelpOpen"]: true}});
+  scene("review-help", "O06", "advancedCalibration.reviewHelpTitle", {phase: "confirm", seeds: {isHelpOpen: true}});
   const error = combined ? "invalidCombinedPanels" : "invalidAdvancedPanels";
   scene("bounds-error", "error", "errors." + error, {phase: "confirm", error});
   scene("overlap", "error", combined ? "errors.combinedPanelOverlap" : "errors.invalidAdvancedPanels",
@@ -133,12 +128,12 @@ for (const flow of flows) {
       scene("zoom-" + zoom, "O08", "@zoom", {phase: zoom.endsWith("Review") ? "confirm" : "buttonBox", seeds: {isHelpOpen: true}, zoom});
     }
   }
-  scene("import-failed", "error", "errors.unableToProcessImage", {error: "unableToProcessImage"});
+  scene("import-failed", "error", "setup.failed", {error: "unableToProcessImage"});
   scene("outer-unconfirmed", "error", "errors.confirmOuterFirst", {phase: "outer", error: "confirmOuterFirst"});
   const customize = (name: string, inventory: string, expect: string, options: Partial<Scenario> = {}) =>
     scene(name, inventory, expect, {route: "/customize", image: "positioned", ...options});
   customize("background", "C01", "customize.pickerTitle", {image: undefined});
-  customize("recalibrate", "C01", "calibration.importTitle", {image: undefined, interaction: "recalibrate"});
+  customize("recalibrate", "C01", "setup.importTitle", {image: undefined, interaction: "recalibrate"});
   customize("preparing", "loading", "customize.pickerTitle", {image: undefined, loading: "import"});
   customize("preview-busy", "loading", "common.preparingImage", {loading: "preview", seeds: {holdPreview: true}});
   customize("fit", "C02", "customize.resetPosition", {image: "fit"});

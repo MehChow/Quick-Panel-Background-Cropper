@@ -71,6 +71,20 @@ for how features request new shared 2.0 component variants.
 
 ## Geometry and gestures
 
+`calibration/advanced/advanced-steps.ts` supplies one sequence per target.
+`CalibrationFlow` derives the header and footer from the same phases as the
+controllers. Import ends when the picker installs a prepared screenshot.
+Alignment expands to one navigation stop per enabled panel and retains one
+step number. The two controllers share `useCalibrationSetup` for import,
+crop commits and route exit. Abandoning a saved layout rebuilds its previous
+preset in memory. The save path still runs only on review confirmation.
+
+`OuterCropCanvas` fits the full working screenshot to its measured stage.
+A pan captures its starting rectangle once, converts total translation by
+the display scale and updates the draft on the UI thread. Finalization commits
+one matching token, including on cancellation. The store validates finite,
+positive bounds against the screenshot before advancing and again on save.
+
 Persist panel rectangles in full screenshot coordinates, even when Advanced
 editing displays a viewport cropped to the outer rectangle. Convert between
 local display and stored coordinates at the canvas boundary. Borders and
