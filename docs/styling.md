@@ -73,6 +73,11 @@ The photo and identifier settings still determine the exported artwork.
   - `IconAction`: `48 × 48 dp` minimum touch target (`8 dp` minimum gap),
     optional hug-contents label (e.g. `Help`), Lucide icon, and
     `default`/`pressed`/`focused`/`disabled`/`busy`/`selected`/`error` states.
+  - `ToggleRow` gives the entire labeled row one switch action. Its
+    passive Android Compose switch uses Highlight and OnAction when on,
+    SurfaceActive and BorderStrong when off. Scale the track to about
+    44 × 26 dp. Keep the Lucide icon at 18 dp, the label at 15/21 medium
+    and the minimum row height at 56 dp. Allow wrapped labels.
   - `ActionButton`: `primary`, `secondary`, and `destructive` variants at
     `56 dp` (`large`) and `48 dp` (`compact`) with `16 dp` radius; uses Jetpack
     Compose `Button`/`OutlinedButton` inside `NativeSurfaceHost` on Android for
@@ -169,6 +174,10 @@ with a 12 dp gap, and bound their height inside the sheet scroll area.
 
 In S6, use **Peek** with a 16 px eye icon, a 6 px gap and 12 px
 side padding. Keep the 48 px height and let the width fit the label.
+Use the compact label on `IconAction`. Place the four switches in a shared
+16 dp radius SurfaceElevated group with 1 dp dividers. Keep 12 dp above
+and below the group. The 13/18 minimum-selection note changes from Muted
+to Error in place when the last Control is turned off.
 Center the whole Controls section between the header and footer. At 390 × 844,
 the available region spans y = 200–748. The 317 px section spans
 y = 315.5–632.5 in S6 and behind the S7 scrim.
@@ -178,7 +187,7 @@ confirmed crop over the scrim. S4 and S5 show a 233 × 504 px screenshot
 with a 213 × 395 px selection at (10, 73). Clip S7 and Q6 to that selection
 with `RadiusSmall` corners. Preserve its aspect ratio and draw the green
 `Calibration / Outer` stroke outside the crop. At 390 × 844, S7 fits the
-crop and its 2.5 px stroke into 504 px of height. Omit handles and labels.
+crop and its 2.5 px stroke into 504 px of height. Use the theme scrim at 74% opacity. Omit handles and labels.
 
 In [Q1–Q5](../design/ui-revamp-progress.md#button-selection), keep search
 and Peek on one 48 px row with a 12 px gap. At 390 px wide, allocate 252 px

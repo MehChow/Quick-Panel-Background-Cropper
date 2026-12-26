@@ -30,7 +30,7 @@ describe("Quick Panel calibration errors", () => {
     );
     store.setCombinedEnabledControls([]);
     expect(useQuickPanelStore.getState().error).toBe(
-      "Select at least one Control to continue.",
+      "At least one Control is required.",
     );
     store.setCombinedEnabledControls(["buttonBox"]);
     store.setCombinedButtons([]);

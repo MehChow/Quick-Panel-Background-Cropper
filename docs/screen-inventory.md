@@ -14,7 +14,7 @@ The legacy gallery contains 243 captures including repeated paths. The 89 frames
 | D02 | Default preset rectangle | Retire this path. No automatic conversion to Controls only |
 | A01 | Screenshot import | S1–S3 · Choose from album, prepare, retry |
 | A02 | Outer area | S4 · Re-import, adjust and validate |
-| A03 | Control selection | S6 · Retain at least one Control when applicable |
+| A03 | Control selection | S6 · Four switches, partial and empty states, Next requires one Control |
 | A04 | Button selection | Q1, Q1b, Q2–Q4 · Preserve selection order, search, empty and duplicate states |
 | A05 | Snapping grid | Q6 · Two independent steppers from 1 to 8 |
 | A06 | Button box alignment | R1 · First enabled Control in the example |
@@ -39,7 +39,7 @@ The legacy gallery contains 243 captures including repeated paths. The 89 frames
 | O06 | Review help | R7 · Return to unchanged review |
 | O07 | Image placement help | A8 · Preserve the current transform |
 | O08 | Enlarged tutorial example | No separate frame. Preserve readable detail, dismissal and return to Help |
-| O09 | Area preview | S7 · Peek from either selection family |
+| O09 | Area preview | S7 · Peek at S4 from either selection family, tap anywhere or Back to dismiss |
 | O10 | Custom icon dialog | Q5 · Preset and generic tabs in a sheet |
 | O11 | Leave calibration | R8 · Stay preserves the draft. Leave calibration preserves the prior save |
 | O12 | Identifier appearance | D1–D7c, E1–E2, E4–E5b, E7, G1–G6 · Quick and Parts share a draft |

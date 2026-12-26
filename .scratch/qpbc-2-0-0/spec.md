@@ -79,6 +79,7 @@ Read the system scheme at launch, on resume and during use. Use a deterministic 
 - Derive counter, progress, previous and next from the active sequence. Keep the target above the count and the panel count below the crop. Footer Back revisits a panel or step. Header and Android Back dismiss the top overlay first, then request exit with R8 where a guarded draft exists. Leaving recalibration preserves the previous saved layout until a valid review is confirmed.
 - Keep screenshot coordinates authoritative. Reuse the exact confirmed crop for Peek, grid, alignment and review. Require at least one selected panel per included family. Keep disabled Control rectangles out of validation and export. Select Buttons by stable identity in selection order, including custom labels and icons.
 - Require integer columns and rows from 1 to 8 per target. Preserve edge snapping, interior gaps, global Low/Balanced/Strong, haptics and atomic commits. An active gesture blocks advance. Reject stale callbacks. Check preceding panels on Next, then every selected rectangle for bounds and overlap on save. A repair goes to the named panel with the rest of the draft intact.
+- On [Select Controls](issues/10-controls.md), keep the minimum-selection note in place when Next is disabled. Tap anywhere or use Android Back to close Peek without changing the switches.
 - Guide Controls in Button box, Brightness, Volume, Media player order. Align Buttons after Controls in selection order. The guided and export orders differ.
 
 ### Customize and export

@@ -404,3 +404,23 @@ test("saved journeys must exit recalibration and match the captured source", asy
   save();
   await assert.rejects(check, /stale/);
 });
+
+test("Control captures require the selected subset and a confirmed crop in both paths", () => {
+  for (const flow of ["controls", "combined"]) {
+    for (const suffix of ["controls", "controls-some", "controls-empty", "controls-preview"]) {
+      const scene = inventory.find((item) => item.id === flow + "-" + suffix);
+      const state = {
+        id: scene.id, token: "mounted", elapsed: 600, locale: "zh", colorScheme: "light",
+        pathname: scene.route, step: "advancedCalibration", selectedAdvancedTarget: flow,
+        unapplied: [], keyboard: false, isExporting: false,
+        crop: { x: 30, y: 77, width: 213, height: 395 },
+        enabledControls: suffix === "controls" ? controls : suffix === "controls-empty" ? [] : controls.slice(0, 3),
+      };
+      assertRender(scene, state, "zh", "light");
+      for (const change of [{ crop: null }, { enabledControls: ["volume"] }]) {
+        assert.throws(() => assertRender(scene, { ...state, ...change }, "zh", "light"));
+      }
+    }
+  }
+  assert.equal(inventory.some((s) => s.flow === "buttons" && s.inventory === "A03"), false);
+});

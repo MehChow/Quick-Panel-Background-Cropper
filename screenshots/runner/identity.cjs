@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { locales, colorSchemes } = require("../inventory.ts");
+const { locales, colorSchemes, controls } = require("../inventory.ts");
 
 function destination(scene) {
   if (scene.interaction?.startsWith("export")) return "/result";
@@ -31,6 +31,10 @@ function assertRender(scene, state, locale, colorScheme) {
     assert.equal(state.selectedAdvancedTarget, scene.flow);
   assert.equal(state.keyboard, scene.interaction === "keyboard");
   assert.equal(state.isExporting, scene.loading === "export");
+  if (scene.inventory === "A03" || scene.inventory === "O09") {
+    assert.ok(state.crop?.width > 0 && state.crop.height > 0, "Missing confirmed crop");
+    if (scene.flow !== "buttons") assert.deepEqual(state.enabledControls, scene.controls ?? controls);
+  }
   if (scene.image) {
     const { scale, x, y } = state.transform;
     assert.ok(scale > 0 && [scale, x, y].every(Number.isFinite), "Missing placement");

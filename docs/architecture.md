@@ -12,7 +12,7 @@
   and React Native gesture/capture boundaries outside `NativeSurfaceHost`.
 - `src/components/ui`: shared 2.0 UI primitives and responsive layout shell
   (`AppText`, `IconAction`, `ActionButton`, `PairedActionFooter`, `QuietToolbar`,
-  `ScreenShell`, `AppDialog`, `AppBottomSheet`) wrapping verified Android Compose
+  `ToggleRow`, `ScreenShell`, `AppDialog`, `AppBottomSheet`) wrapping verified Android Compose
   controls and React Native fallbacks behind typed QPBC interfaces, paired with
   the development-only `/component-gallery` (`src/dev/component-gallery`).
 - `src/features/quick-panel/model`: panel definitions, geometry, icons, identifier
@@ -84,6 +84,17 @@ A pan captures its starting rectangle once, converts total translation by
 the display scale and updates the draft on the UI thread. Finalization commits
 one matching token, including on cancellation. The store validates finite,
 positive bounds against the screenshot before advancing and again on save.
+
+S6 changes only the draft's enabled IDs. Both store actions reject panel
+updates for disabled Controls. Saving retains all four rectangles alongside
+the enabled list. Validation uses the enabled IDs and each preset filters
+its visual and Good Lock orders independently.
+
+S7 shares `CalibrationAreaPreview` with Button selection. The transparent
+modal owns taps and Android Back. The clip has no border or padding.
+Scale the working screenshot and translate its origin by the negative
+scaled S4 offset. Draw the green stroke outside the clip. The modal
+never writes crop or selection state.
 
 Persist panel rectangles in full screenshot coordinates, even when Advanced
 editing displays a viewport cropped to the outer rectangle. Convert between

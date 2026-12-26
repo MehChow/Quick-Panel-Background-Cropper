@@ -192,6 +192,10 @@ const en = {
       avoid: "Avoid",
       avoidBody: "Don’t cut across any panel edges.",
       controlsTitle: "Select Controls",
+      controlsBody: "Turn off any Control missing from your outer area.",
+      controlsSection: "CONTROLS IN OUTER AREA",
+      peek: "Peek",
+      closePeek: "Close outer area preview",
       buttonsTitle: "Select Buttons",
       gridTitle: "Set snapping grid",
       alignmentTitle: "Align {{panel}}",
@@ -204,15 +208,12 @@ const en = {
       outerSubtitle: "Wrap the full region you want to calibrate",
       combinedOuterSubtitle:
         "Wrap every Control and Button you want to calibrate",
-      combinedControlSelectionSubtitle: "Choose the Controls in this region",
       combinedButtonSelectionSubtitle:
         "Choose the Quick Panel Buttons in this region",
       combinedGridSubtitle:
         "Set one grid for every selected Control and Button",
       combinedConfirmSubtitle:
         "Review all Control and Button boxes before saving",
-      panelSelectionSubtitle:
-        "Turn off the unwanted panels that are missing from this region",
       buttonSelectionSubtitle: "Choose the Quick Panel Buttons in this region",
       gridSubtitle: "Set the grid before aligning the enabled panel boxes",
       buttonGridSubtitle:
@@ -249,11 +250,6 @@ const en = {
       snapStrengthLow: "Low",
       snapStrengthBalanced: "Balanced",
       snapStrengthStrong: "Strong",
-      panelSelectionTitle: "Which panels are in this region?",
-      panelSelectionBody:
-        "Turn off any unwanted Controls panel that is missing from this region. Disabled panels will not be aligned or exported.",
-      panelEnabled: "On",
-      panelDisabled: "Off",
       gridSheetTitle: "How to set the grid",
       gridSheetSubtitle:
         "Choose the row and column counts that make the grid dots fall into the gaps between your controls. Use the examples below to decide which grid matches your screenshot more closely.",
@@ -372,9 +368,8 @@ const en = {
       confirmOuterFirst: "Confirm the outer customization area first.",
       invalidAdvancedPanels:
         "Keep selected panel boxes inside the outer area without overlapping.",
-      selectAdvancedPanel: "Select at least one panel to continue.",
+      selectControl: "At least one Control is required.",
       selectAdvancedButton: "Select at least one Button to continue.",
-      selectCombinedControl: "Select at least one Control to continue.",
       selectCombinedButton: "Select at least one Button to continue.",
       combinedPanelOverlap:
         "Move or resize the current box so it does not overlap a completed box.",

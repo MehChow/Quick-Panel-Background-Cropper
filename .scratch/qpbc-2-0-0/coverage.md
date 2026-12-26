@@ -102,6 +102,10 @@ S1–S5 and R8 use [setup captures](../../docs/screenshot-reference.md) for each
 Check `import`, `import-busy`, `import-failed`, `outer`, `outer-help` and `leave`,
 then use the saved journeys for retry and abandoned recalibration.
 
+For S6 and S7 use the `controls-` and `combined-` capture prefixes with
+`controls`, `controls-some`, `controls-empty` and `controls-preview`. Compare
+each preview against its own `outer` crop and `controls-some` backdrop.
+
 T1–T4 map to [target captures](../../docs/screenshot-reference.md) including the three saved and three fresh variants, swipe wrap and Help.
 
 - [06 Protect the one-time 1.x data reset](issues/06-reset.md) covers the additional first-upgrade decision. Exercise fresh install, Continue, Exit, Back, repeated launch, inaccessible storage, restored data and interrupted cleanup.

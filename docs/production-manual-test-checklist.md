@@ -64,6 +64,10 @@ QuickStar. Repeat entry with a saved layout for each target.
 - [ ] In both revamp themes, check that only selected panels show the sunset
   on center and side cards. Open Help and compare its backdrop with T1.
 - [ ] Check the top-left Back arrow from import through layout review.
+- [ ] In both Control targets, turn all four switches off. Verify one error
+  note and disabled Next. Enable just one and advance to Grid or Select
+  Buttons. Return with footer Back, then re-enable a previous Control
+  and check its rectangle. Buttons only must skip S6.
 - [ ] Check that the S6 Controls section sits midway between header and
   footer. Tap **Peek** and verify that the full section stays in place behind S7.
 - [ ] Check that S7 shows only S4’s selected area and green outline.

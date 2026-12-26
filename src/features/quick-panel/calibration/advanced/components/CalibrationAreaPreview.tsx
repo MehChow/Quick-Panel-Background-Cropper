@@ -1,15 +1,17 @@
-import { Lucide } from "@react-native-vector-icons/lucide";
+import { IconAction } from "@/components/ui";
+import { useAppTheme } from "@/theme";
 import * as Haptics from "expo-haptics";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, findNodeHandle, Pressable, type LayoutChangeEvent, View, type ViewInstance } from "react-native";
+import { useTranslation } from "react-i18next";
+import { AccessibilityInfo, findNodeHandle, useWindowDimensions, type ViewInstance } from "react-native";
 import { Easing, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { useReducedMotionEnabled } from "../../../shared/useReducedMotionEnabled";
 import type { PanelRect, PickedImage } from "../../../model/types";
 import { resetCalibrationAreaPreviewAnimation } from "../calibration-area-preview-animation";
 import {
-  clampCalibrationAreaRect,
+  previewStroke,
   fitCalibrationArea,
 } from "../calibration-area-geometry";
 import { CalibrationAreaPreviewOverlay } from "./CalibrationAreaPreviewOverlay";
@@ -26,7 +28,9 @@ export function CalibrationAreaPreview({ children, outerRect, screenshot }: Prop
   const isPreviewOpenRef = useRef(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isOverlayMounted, setIsOverlayMounted] = useState(false);
-  const [panelSize, setPanelSize] = useState({ height: 0, width: 0 });
+  const { width, height } = useWindowDimensions();
+  const { spacing } = useAppTheme();
+  const { t } = useTranslation();
   const progress = useSharedValue(0);
   const originX = useSharedValue(0);
   const originY = useSharedValue(0);
@@ -74,45 +78,32 @@ export function CalibrationAreaPreview({ children, outerRect, screenshot }: Prop
     });
     return () => cancelAnimationFrame(frame);
   }, [isOverlayMounted, isPreviewOpen, isReducedMotionEnabled, originX, originY, progress]);
-  const crop = clampCalibrationAreaRect(outerRect, screenshot);
   const previewSize = fitCalibrationArea(
-    crop,
-    Math.max(panelSize.width - 32, 0),
-    panelSize.height * 0.6,
+    outerRect,
+    width - 2 * (spacing.page + previewStroke),
+    Math.min(504, height * 0.8) - 2 * previewStroke,
   );
   const trigger = (
-    <Pressable
+    <IconAction
       ref={triggerRef}
-      accessibilityHint="Tap to open. Tap the dimmed background to close."
-      accessibilityLabel="Preview outlined area"
-      accessibilityRole="button"
-      className={`h-12 w-12 items-center justify-center rounded-xl border ${
-        isOverlayMounted
-          ? "border-emerald-300/60 bg-emerald-300/10"
-          : "border-white/10 bg-zinc-950"
-      }`}
+      accessibilityLabel={t("setup.peek")}
+      label={t("setup.peek")}
+      compactLabel
+      icon="eye"
+      iconSize={16}
+      surface="elevated"
+      tone="highlight"
       onPress={openPreview}
-    >
-      <Lucide color="#ffffff" name="eye" size={20} />
-    </Pressable>
+    />
   );
 
-  const handleLayout = (event: LayoutChangeEvent) => {
-    setPanelSize(event.nativeEvent.layout);
-  };
-
   return (
-    <View className="min-h-0 flex-1" onLayout={handleLayout}>
-      <View
-        className="min-h-0 flex-1"
-        importantForAccessibility={isOverlayMounted ? "no-hide-descendants" : "auto"}
-      >
-        {children(trigger)}
-      </View>
+    <>
+      {children(trigger)}
       {isOverlayMounted ? (
         <CalibrationAreaPreviewOverlay
           cardRef={cardRef}
-          crop={crop}
+          crop={outerRect}
           isReducedMotionEnabled={isReducedMotionEnabled}
           originX={originX}
           originY={originY}
@@ -122,6 +113,6 @@ export function CalibrationAreaPreview({ children, outerRect, screenshot }: Prop
           onDismiss={closePreview}
         />
       ) : null}
-    </View>
+    </>
   );
 }

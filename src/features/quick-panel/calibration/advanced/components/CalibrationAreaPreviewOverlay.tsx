@@ -1,3 +1,5 @@
+import { useAppTheme } from "@/theme";
+import { useTranslation } from "react-i18next";
 import type { RefObject } from "react";
 import { Modal, Pressable, View, type ViewInstance } from "react-native";
 import Animated, {
@@ -31,7 +33,9 @@ export function CalibrationAreaPreviewOverlay({
   screenshot,
   onDismiss,
 }: Props) {
-  const dimStyle = useAnimatedStyle(() => ({ opacity: progress.value * 0.45 }));
+  const { colors } = useAppTheme();
+  const { t } = useTranslation();
+  const dimStyle = useAnimatedStyle(() => ({ opacity: progress.value * 0.74 }));
   const cardStyle = useAnimatedStyle(() => ({
     opacity: progress.value,
     transform: isReducedMotionEnabled
@@ -48,6 +52,7 @@ export function CalibrationAreaPreviewOverlay({
       animationType="none"
       onRequestClose={onDismiss}
       presentationStyle="overFullScreen"
+      navigationBarTranslucent
       statusBarTranslucent
       transparent
       visible
@@ -58,15 +63,15 @@ export function CalibrationAreaPreviewOverlay({
         testID="calibration-area-preview-overlay"
       >
         <Pressable
-          accessibilityLabel="Close outlined area preview"
+          accessibilityLabel={t("setup.closePeek")}
           accessibilityRole="button"
           className="absolute inset-0"
           onPress={onDismiss}
         />
         <Animated.View
-          className="absolute inset-0 bg-black"
+          className="absolute inset-0"
           pointerEvents="none"
-          style={dimStyle}
+          style={[{ backgroundColor: colors.scrim }, dimStyle]}
         />
         <View className="absolute inset-0 items-center justify-center" pointerEvents="none">
           <Animated.View style={cardStyle}>

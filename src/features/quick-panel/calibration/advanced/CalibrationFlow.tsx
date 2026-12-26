@@ -34,10 +34,12 @@ export function CalibrationFlow({ controller: c, target, emptySelection, childre
   const step = calibrationStep(target, c.phase, Boolean(screenshot));
   const importing = step === "import";
   const outer = step === "outer";
+  const scrollable = importing || step === "controls";
   const aligning = step === "alignment";
   const panelIndex = c.panelItems.findIndex((item) => item.id === c.activePanelId);
   const panel = c.panelItems[panelIndex];
   const error = c.errorKey ? t(c.errorKey) : c.error;
+  const inlineControlError = step === "controls" && emptySelection;
   const helpId = outer ? "calibration-outer" : aligning ? "advanced-calibration-panel-alignment"
     : c.isConfirmPhase ? "advanced-calibration-panel-review" : null;
   const openHelp = () => {
@@ -86,9 +88,9 @@ export function CalibrationFlow({ controller: c, target, emptySelection, childre
           setIsGridHelpOpen(false);
           return true;
         } : undefined}
-        scrollable={importing}
+        scrollable={scrollable}
         contentGap={8}
-        contentStyle={importing ? undefined : { paddingVertical: 0 }}
+        contentStyle={scrollable ? undefined : { paddingVertical: 0 }}
         footer={footer}
         footerTestID="advanced-calibration-footer"
         header={
@@ -126,7 +128,7 @@ export function CalibrationFlow({ controller: c, target, emptySelection, childre
         {aligning && <AppText align="center" variant="caption" tone="muted">
           {t("setup.panelCount", { current: panelIndex + 1, total: c.panelItems.length })}
         </AppText>}
-        {!importing && error && <AppText tone="error">{error}</AppText>}
+        {!importing && !inlineControlError && error && <AppText tone="error">{error}</AppText>}
       </ScreenShell>
       {isHelpOpen && outer && <OuterCropHelpSheet onClose={closeHelp} />}
       {isHelpOpen && aligning && <PanelAlignmentHelpSheet family={panel?.family} onClose={closeHelp} />}

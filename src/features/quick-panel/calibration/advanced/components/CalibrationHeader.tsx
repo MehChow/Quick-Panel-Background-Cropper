@@ -23,7 +23,7 @@ export function CalibrationHeader({ target, step, panel, onBack, onHelp }: Props
   const subtitles = {
     import: "setup.importBody",
     outer: "setup.outerBody",
-    controls: target === "combined" ? "advancedCalibration.combinedControlSelectionSubtitle" : "advancedCalibration.panelSelectionSubtitle",
+    controls: "setup.controlsBody",
     buttons: "advancedCalibration.buttonSelectionSubtitle",
     grid: "advancedCalibration.gridSubtitle",
     alignment: "advancedCalibration.panelSubtitle",

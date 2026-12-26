@@ -1,5 +1,9 @@
 # Ticket 04: Expo UI Android Interaction Probe Findings
 
+[Ticket 10](issues/10-controls.md) adopted the Compose Switch palette in the
+shared ToggleRow. Its labeled row owns input and the passive indicator fits
+the 44 × 26 dp track. See [current UI guidance](../../docs/styling.md).
+
 **Fixture route:** `/expo-ui-probe` (`src/app/expo-ui-probe.tsx`, strictly `__DEV__`-guarded; components under `src/dev/expo-ui-probe/`)
 **Design authority:** Read-only OpenPencil MCP inspection of `design/openpencil/qpbc-ui-revamp.fig` (frozen at `aa150e0`, SHA-256 unchanged) across both `Components · Dark` (`1194966642:3864`) and `Components · Light` (`1194966642:3866`) plus `Dark theme` / `Light theme` galleries (`T4`, `O15`, `E2`).
 **Device verification environment (sanitized):** Samsung Galaxy S25+ (Android 16 / One UI 8.5), isolated `com.meh_chow.quickpanelbackgroundcropper.dev`, Expo SDK `58.1.5`, `@expo/ui` `58.2.1`, React Native `0.88.2`, regular text size (`fontScale: 1.00`), verified at `320 dp` and `390 dp` logical widths in English (`en`), Traditional Chinese (`zh-TW`), and Spanish (`es`), across Dark (`QPBC Revamp`) and Light (`QPBC · Caramel cream`) system appearances and both Gesture and Three-Button Android navigation modes.

@@ -2,6 +2,9 @@
 
 Sanitized verification record for upgrading the 1.7.5 runtime from Expo SDK 57 to stable Expo SDK 58 on `ticket/02-expo-58` (integrated into `ui/revamp`), keeping the existing 1.7.5 UI and 1.x storage behavior intact.
 
+The [Ticket 10 preview](../issues/10-controls.md) keeps the SDK 58
+`ViewInstance` ref on the shared Peek action and the crop surface.
+
 ## 1. Runtime, Toolchain, and Design Identity
 
 | Field | Value |

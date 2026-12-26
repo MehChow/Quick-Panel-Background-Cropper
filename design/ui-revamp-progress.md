@@ -268,6 +268,11 @@ the outer edges.” The dashed red example cuts 5 px into each side.
 
 ### Outer area preview
 
+Ticket 10 uses the shared ToggleRow for both Control targets. At zero
+selections the note changes to the error color and Next is disabled.
+Selecting a Control restores Next without moving the list. Buttons only
+skips this step. See the [device cases](../docs/screenshot-reference.md).
+
 Tap **Peek** beside the eye icon in [Dark S6](openpencil/select-controls-dark.png)
 to open [Dark S7 (O09)](openpencil/outer-area-preview-dark.png).
 Center the section heading and Peek, four toggles and the

@@ -80,11 +80,10 @@ for (const flow of flows) {
   }
   if (hasControls) {
     const phase = combined ? "controlSelection" : "panelSelection";
-    const error = combined ? "selectCombinedControl" : "selectAdvancedPanel";
-    scene("controls", "A03", "advancedCalibration.panelSelectionTitle", {phase});
-    scene("controls-some", "A03", "advancedCalibration.panelDisabled", {phase, controls: controls.slice(0,3)});
-    scene("controls-empty", "A03", "errors." + error, {phase, controls: [], error});
-    scene("controls-preview", "O09", "@area", {phase, interaction: "preview"});
+    scene("controls", "A03", "setup.controlsSection", {phase});
+    scene("controls-some", "A03", "setup.controlsSection", {phase, controls: controls.slice(0,3)});
+    scene("controls-empty", "A03", "errors.selectControl", {phase, controls: []});
+    scene("controls-preview", "O09", "setup.closePeek", {phase, interaction: "preview", controls: controls.slice(0,3)});
   }
   if (hasButtons) {
     const phase = combined ? "buttonSelection" : "panelSelection";
@@ -92,7 +91,7 @@ for (const flow of flows) {
     scene("buttons", "A04", "advancedCalibration.buttonSearchPlaceholder", {phase});
     scene("buttons-empty", "A04", "advancedCalibration.noButtonsSelected", {phase, empty: true});
     scene("buttons-error", "A04", "errors." + error, {phase, empty: true, error});
-    scene("buttons-preview", "O09", "@area", {phase, interaction: "preview"});
+    scene("buttons-preview", "O09", "setup.closePeek", {phase, interaction: "preview"});
     scene("buttons-search", "A04", "@wifi", {phase, seeds: {query: "Wi"}});
     scene("buttons-keyboard", "keyboard", "@query", {phase, seeds: {query: "Wi"}, interaction: "keyboard"});
     scene("buttons-custom", "A04", "@custom", {phase, seeds: {query: "Aurora"}});

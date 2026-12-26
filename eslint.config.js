@@ -19,7 +19,6 @@ const legacyAniUiCallers = [
   "src/features/quick-panel/calibration/advanced/AdvancedGridSheet.tsx",
   "src/features/quick-panel/calibration/advanced/components/AdvancedGridControls.tsx",
   "src/features/quick-panel/calibration/advanced/components/AdvancedPanelBox.tsx",
-  "src/features/quick-panel/calibration/advanced/components/AdvancedPanelSelection.tsx",
   "src/features/quick-panel/calibration/advanced/components/AdvancedSnapSensitivityControl.tsx",
   "src/features/quick-panel/calibration/advanced/components/ButtonPanelSelection.tsx",
   "src/features/quick-panel/calibration/advanced/components/CustomButtonIconDialog.tsx",

@@ -1,7 +1,7 @@
 import { useAppTheme } from "@/theme";
 import { Lucide, type LucideIconName } from "@react-native-vector-icons/lucide";
-import { useState } from "react";
-import { ActivityIndicator, Pressable, View, type ViewStyle } from "react-native";
+import { useState, type Ref } from "react";
+import { ActivityIndicator, Pressable, View, type ViewInstance, type ViewStyle } from "react-native";
 import { AppText } from "./AppText";
 
 export type IconActionTone = "ink" | "highlight" | "secondary" | "error";
@@ -11,6 +11,8 @@ export interface IconActionProps {
   accessibilityHint?: string;
   accessibilityLabel: string;
   busy?: boolean;
+  compactLabel?: boolean;
+  ref?: Ref<ViewInstance>;
   disabled?: boolean;
   error?: boolean;
   focused?: boolean;
@@ -30,6 +32,8 @@ export function IconAction({
   accessibilityHint,
   accessibilityLabel,
   busy = false,
+  compactLabel = false,
+  ref,
   disabled = false,
   error = false,
   focused = false,
@@ -73,7 +77,7 @@ export function IconAction({
 
   const foregroundColor = resolveForeground();
   const borderStyle = resolveBorder();
-  const radius = label ? radii.action : radii.full;
+  const radius = compactLabel ? radii.small : label ? radii.action : radii.full;
 
   return (
     <View style={[{ position: "relative" }, style]}>
@@ -94,6 +98,7 @@ export function IconAction({
         />
       ) : null}
       <Pressable
+        ref={ref}
         accessibilityHint={accessibilityHint}
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
@@ -112,7 +117,7 @@ export function IconAction({
           minHeight: touch.minTarget,
           minWidth: touch.minTarget,
           opacity: isDisabled ? states.disabledOpacity : 1,
-          paddingHorizontal: label ? 8 : 0,
+          paddingHorizontal: compactLabel ? 11 : label ? 8 : 0,
           ...borderStyle,
         })}
         testID={testID}
@@ -125,8 +130,8 @@ export function IconAction({
         {label ? (
           <AppText
             numberOfLines={1}
-            style={{ color: foregroundColor }}
-            variant="bodyStrong"
+            style={{ color: foregroundColor, fontWeight: "600" }}
+            variant={compactLabel ? "caption" : "bodyStrong"}
           >
             {label}
           </AppText>

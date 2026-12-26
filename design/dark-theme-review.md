@@ -45,6 +45,9 @@ In either case, preserve all [storage keys and compatibility rules](../docs/arch
 
 ### Entry, calibration and review
 
+Ticket 10 implements [S6 and S7](ui-revamp-progress.md#outer-area-preview)
+including the additional all-off state in both themes.
+
 Implementation note for Ticket 09. The frozen gallery wording governs S1–S5 and R8.
 Use **Continue** for both target states and **Leave calibration** for R8.
 See the [current behavior](../docs/product-behavior.md#workflow) for the six and seven steps.

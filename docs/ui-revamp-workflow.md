@@ -144,7 +144,10 @@ The dashed red box clips each edge slightly.
 Check [vertical centering](styling.md#shared-layout) across both themes.
 Measure the gaps around each content group at different heights. Compare
 the entire S6 layout with the background of S7 before dimming,
-including **Peek** and the note below the toggles.
+including **Peek** and the note below the toggles. Compare the grouped
+rows with each library’s `Control / Toggle row`. Check an off switch
+behind the scrim and verify the minimum-selection note stays in place
+when Next becomes disabled.
 Compare [S7](../design/ui-revamp-progress.md#outer-area-preview) with S4.
 Check that the preview shows only the content inside S4’s selection and
 its green outline. Keep both bottom panels intact and omit resize handles

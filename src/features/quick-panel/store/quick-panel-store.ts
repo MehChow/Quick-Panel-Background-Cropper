@@ -193,10 +193,11 @@ export const useQuickPanelStore = create<QuickPanelState>((set, get) => ({
     advancedDraft: state.advancedDraft
       ? { ...state.advancedDraft, enabledPanels }
       : null,
-    error: enabledPanels.length > 0 ? null : translate("errors.selectAdvancedPanel"),
+    error: enabledPanels.length > 0 ? null : translate("errors.selectControl"),
+    errorKey: null,
   })),
   setAdvancedPanel: (id, rect) => set((state) => ({
-    advancedDraft: state.advancedDraft?.panels
+    advancedDraft: state.advancedDraft?.panels && state.advancedDraft.enabledPanels.includes(id)
       ? {
           ...state.advancedDraft,
           panels: { ...state.advancedDraft.panels, [id]: rect },
@@ -248,7 +249,8 @@ export const useQuickPanelStore = create<QuickPanelState>((set, get) => ({
     advancedCombinedDraft: state.advancedCombinedDraft
       ? { ...state.advancedCombinedDraft, enabledControls: ids }
       : null,
-    error: ids.length > 0 ? null : translate("errors.selectCombinedControl"),
+    error: ids.length > 0 ? null : translate("errors.selectControl"),
+    errorKey: null,
   })),
   setCombinedButtons: (buttons) => set((state) => ({
     advancedCombinedDraft: state.advancedCombinedDraft
@@ -324,7 +326,7 @@ export const useQuickPanelStore = create<QuickPanelState>((set, get) => ({
     const state = get();
     const draft = state.advancedCombinedDraft;
     if (!draft || draft.enabledControls.length === 0) {
-      set({ error: translate("errors.selectCombinedControl") });
+      set({ error: translate("errors.selectControl") });
       return false;
     }
     if (draft.buttons.length === 0) {

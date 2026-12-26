@@ -27,7 +27,9 @@ const galleryScreen = "src/dev/component-gallery/ComponentGalleryScreen.tsx";
 
 const cases: BoundaryCase[] = [
   ...["AdvancedCalibrationScreen", "AdvancedCalibrationControls", "combined/CombinedCalibrationScreen",
-    "components/AdvancedCalibrationLeaveDialog", "components/CalibrationHeader", "CalibrationFlow"]
+    "components/AdvancedCalibrationLeaveDialog", "components/CalibrationHeader", "CalibrationFlow",
+    "components/AdvancedPanelSelection", "components/CalibrationAreaPreview",
+    "components/CalibrationAreaPreviewOverlay", "components/CalibrationAreaPreviewCard"]
     .map((name) => ({
       file: `${feature}/calibration/advanced/${name}.tsx`,
       dependency: "@/components/ani-ui/button", forbidden: true,

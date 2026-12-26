@@ -24,8 +24,12 @@ export function useReport(pathname: string) {
       const state = useQuickPanelStore.getState();
       const draft = state.advancedDraft ?? state.advancedButtonsDraft ?? state.advancedCombinedDraft;
       void report({
+        ...(draft?.outerRect && {
+          crop: draft.outerRect,
+          enabledControls: state.advancedDraft?.enabledPanels ?? state.advancedCombinedDraft?.enabledControls,
+        }),
         ...(scene.journey && {
-          attempts: setupAttempts(), crop: draft?.outerRect, busy: state.isProcessingImage,
+          attempts: setupAttempts(), busy: state.isProcessingImage,
           savedCrop: activePreset.customizationArea,
         }),
         token, id:scene.id, locale:i18n.resolvedLanguage, colorScheme, pathname, step, isExporting,

@@ -1,5 +1,6 @@
-import { AppText, IconAction } from "@/components/ui";
+import { AppText, IconAction, ToggleRow } from "@/components/ui";
 import { useAppTheme } from "@/theme";
+import { useState } from "react";
 import { View } from "react-native";
 import type { GalleryCopy } from "./gallery-copy";
 
@@ -14,6 +15,7 @@ export function GalleryIconActionsSection({
 }: GalleryIconActionsSectionProps) {
   const { colors, radii, spacing } = useAppTheme();
 
+  const [checked, setChecked] = useState(true);
   return (
     <View
       style={{
@@ -86,7 +88,18 @@ export function GalleryIconActionsSection({
           surface="elevated"
           testID="gallery-icon-error"
         />
+        <IconAction
+          accessibilityLabel={copy.peek}
+          compactLabel
+          label={copy.peek}
+          icon="eye"
+          iconSize={16}
+          surface="elevated"
+          tone="highlight"
+          onPress={() => onLog("icon:peek")}
+        />
       </View>
+      <ToggleRow icon="sun" label={copy.brightness} value={checked} onValueChange={setChecked} />
     </View>
   );
 }

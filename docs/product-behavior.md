@@ -89,7 +89,13 @@ keeps the draft. **Leave calibration** returns to target selection for a
 fresh layout, or to Choose background with the original layout when recalibrating.
 Neither path changes the last successful export.
 
-In S6, **Peek** opens the [outer area preview](../design/ui-revamp-progress.md#outer-area-preview).
+In S6, tap anywhere on a labeled row to change its switch. All four start
+on for a fresh layout. Recalibration starts from that target’s saved choices.
+With all four off, the note turns red and Next is disabled. Enabling one
+restores Next. Controls only proceeds to Grid and Controls + Buttons proceeds
+to Select Buttons. Buttons only skips S6.
+
+**Peek** opens the [outer area preview](../design/ui-revamp-progress.md#outer-area-preview).
 The centered Controls section stays in place behind the dimming layer,
 including the heading, Peek button, switches and explanatory note.
 The preview shows only the green rectangle drawn in S4 and the screenshot

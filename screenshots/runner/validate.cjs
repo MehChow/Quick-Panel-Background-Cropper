@@ -71,6 +71,14 @@ async function validate({
     const row = gallery.rows[index];
     const result = record.results[id];
     assertRender(scene, result.state, locale, colorScheme);
+    if (scene.inventory === "O09") {
+      const outer = record.results[scene.flow + "-outer"];
+      if (outer) assert.deepEqual(result.state.crop, outer.state.crop, "Peek crop differs from S4");
+      const partialSelection = record.results[scene.flow + "-controls-some"];
+      if (partialSelection && id.endsWith("-controls-preview")) {
+        assert.deepEqual(result.state.enabledControls, partialSelection.state.enabledControls, "Peek changed selection");
+      }
+    }
     assert.ok(!tokens.has(result.state.token), "Repeated acknowledgement");
     tokens.add(result.state.token);
     assert.equal(row.image, "images/" + id + ".png");

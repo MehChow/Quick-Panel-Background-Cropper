@@ -34,7 +34,6 @@ function checkScene(scene, state, tree, t) {
     visible(tree, "Expanded tutorial");
   } else {
     const labels = {
-      "@area": "Close outlined area preview",
       "@wifi": t("buttonLabels.wi-fi"),
       "@query": "Wi",
       "@duplicate": "Shazam",
@@ -55,6 +54,11 @@ function checkScene(scene, state, tree, t) {
       visible(tree, t("setup.retry"));
       visible(tree, t("calibration.chooseFromAlbum"));
     }
+  }
+  if (scene.inventory === "A03") {
+    visible(tree, t("setup.peek"));
+    visible(tree, t("errors.selectControl"));
+    for (const panel of ["buttonBox", "brightness", "volume", "mediaPlayer"]) visible(tree, t("panels." + panel));
   }
   if (scene.inventory === "O03") {
     visible(tree, t("setup.good"));
@@ -149,7 +153,7 @@ function actions(device, bridge, locale) {
         await bridge.wait((s) => s.keyboard, 4500);
         break;
       case "preview":
-        press(tree, "Preview outlined area", "button");
+        press(tree, t("setup.peek"), "button");
         break;
       case "other":
         press(tree, t("advancedCalibration.customIconOtherTab"));

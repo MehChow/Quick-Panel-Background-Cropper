@@ -9,6 +9,8 @@ image. This glossary names the concepts used across its customization paths.
 the Control or Button family.
 
 **Control**: One of Button box, Media player, Brightness or Volume.
+Turning a Control off in S6 keeps its rectangle for later use. Only enabled
+Controls take part in alignment, validation and export.
 _Avoid_: Button when referring to this family.
 
 **Button**: An individual Quick Settings tile identified by a built-in or custom

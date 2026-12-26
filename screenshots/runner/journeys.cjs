@@ -8,6 +8,7 @@ const { diagnose } = require("./device.cjs");
 const { fingerprint } = require("./inventory.cjs");
 
 const controlOrder = ["buttonBox", "brightness", "volume", "mediaPlayer"];
+const selectedControls = ["buttonBox", "brightness", "mediaPlayer"];
 
 // A journey starts at Home. Only the picker, precise calibration coordinates and
 // album I/O are substituted. Each Next, selection, reset and export is a real tap.
@@ -63,8 +64,43 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
     await tap(picker, "button", t("calibration.reImport"));
     const selection = t("advancedCalibration.buttonSearchPlaceholder");
     const grid = t("advancedCalibration.gridControlsTitle");
-    await tap(next, "button", hasControls ? t("advancedCalibration.panelSelectionTitle") : selection);
-    if (hasControls) await tap(next, "button", hasButtons ? selection : grid);
+    await tap(next, "button", hasControls ? t("setup.controlsSection") : selection);
+    if (hasControls) {
+      const initial = await link.wait((s) => s.crop && s.enabledControls?.length === 4);
+      const section = t("setup.controlsSection");
+      const toggle = (key) => tap(t("panels." + key), undefined, section);
+      for (const key of controlOrder) await toggle(key);
+      await link.wait((s) => s.enabledControls?.length === 0);
+      visible(tree, t("errors.selectControl"));
+      // The disabled footer must not advance, even with no actionable Next node.
+      dev.guard();
+      dev.agent("press", "810", "2100");
+      await delay(500);
+      tree = dev.snapshot();
+      visible(tree, section);
+      steps.push({ tap: "Empty selection", verified: section });
+      for (const key of selectedControls) await toggle(key);
+      const selected = await link.wait((s) => s.enabledControls?.length === selectedControls.length);
+      assert.deepEqual(selected.enabledControls, selectedControls);
+      assert.deepEqual(selected.crop, initial.crop);
+      for (const dismiss of ["image", "backdrop", "Back"]) {
+        await tap(t("setup.peek"), "button", t("setup.closePeek"));
+        dev.guard();
+        if (dismiss === "Back") dev.agent("back");
+        else dev.agent("press", dismiss === "image" ? "540" : "40", "1170");
+        await delay(550);
+        tree = dev.snapshot();
+        visible(tree, section);
+        assert.ok(!contains(tree, t("setup.closePeek")));
+        const current = await link.wait((s) => s.elapsed > selected.elapsed);
+        assert.deepEqual(current.enabledControls, selectedControls);
+        assert.deepEqual(current.crop, initial.crop);
+        steps.push({ dismiss, verified: section });
+      }
+      await tap(next, "button", hasButtons ? selection : grid);
+    } else {
+      assert.ok(!contains(tree, t("setup.controlsSection")));
+    }
     if (hasButtons) {
       for (const label of ["wi-fi", "bluetooth"]) {
         await tap(t("buttonLabels." + label), "checkbox", selection);
@@ -76,7 +112,7 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
       await tap(next, "button", grid);
     }
     const order = [
-      ...(hasControls ? controlOrder.map((key) => t("panels." + key)) : []),
+      ...(hasControls ? selectedControls.map((key) => t("panels." + key)) : []),
       ...(hasButtons ? [t("buttonLabels.wi-fi"), t("buttonLabels.bluetooth")] : []),
     ];
     for (const panel of order) {
@@ -164,7 +200,7 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
   const result = await link.wait((s) => s.pathname === "/result" && s.elapsed >= 650, 30000);
   visible(dev.snapshot(), t("export.successTitle"));
   const expected = [
-    ...(flow !== "buttons" ? ["buttonBox", "mediaPlayer", "brightness", "volume"] : []),
+    ...(flow !== "buttons" ? ["buttonBox", "mediaPlayer", "brightness"] : []),
     ...(hasButtons ? ["button-1", "button-2"] : []),
   ];
   assert.equal(result.locale, locale, "Journey locale mismatch");

@@ -2,6 +2,8 @@ export type GalleryLocale = "en" | "zh" | "es";
 
 export interface GalleryCopy {
   backLabel: string;
+  brightness: string;
+  peek: string;
   buildLabel: string;
   busyLabel: string;
   cancelAction: string;
@@ -41,6 +43,7 @@ export interface GalleryCopy {
 
 const COPY: Record<GalleryLocale, GalleryCopy> = {
   en: {
+    brightness: "Brightness", peek: "Peek",
     backLabel: "Back",
     buildLabel: "Build: 1.7.5 (30000051)",
     busyLabel: "Busy",
@@ -88,6 +91,7 @@ const COPY: Record<GalleryLocale, GalleryCopy> = {
     whatsNewTitle: "What's new",
   },
   zh: {
+    brightness: "亮度", peek: "預覽",
     backLabel: "返回",
     buildLabel: "版本：1.7.5 (30000051)",
     busyLabel: "忙碌中",
@@ -135,6 +139,7 @@ const COPY: Record<GalleryLocale, GalleryCopy> = {
     whatsNewTitle: "最新功能",
   },
   es: {
+    brightness: "Brillo", peek: "Ver",
     backLabel: "Atrás",
     buildLabel: "Compilación: 1.7.5 (30000051)",
     busyLabel: "Ocupado",

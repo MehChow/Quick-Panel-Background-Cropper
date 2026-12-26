@@ -43,7 +43,7 @@ The old mode card leads to a second decision. One looping carousel now selects t
 | --- | --- | --- |
 | ![Inspecting the crop · legacy](images/s7-legacy.png) | ![Inspecting the crop · dark](images/s7-dark.png) | ![Inspecting the crop · light](images/s7-light.png) |
 
-The new Peek is larger and has no resize handles. It must reveal exactly the area selected in S4 on top of the unchanged selection screen. The same crop drives the grid and alignment. Never derive saved coordinates from the size of this overlay.
+Compare the same partly enabled switches in S6 and S7 using the [capture pairs](coverage.md#checks-beyond-the-artboards). The new Peek is larger and has no resize handles. It must reveal exactly the area selected in S4 on top of the unchanged selection screen. The same crop drives the grid and alignment. Never derive saved coordinates from the size of this overlay.
 
 [10 Select Controls and inspect the outer area](issues/10-controls.md)
 

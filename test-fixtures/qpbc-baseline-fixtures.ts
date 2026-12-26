@@ -236,7 +236,7 @@ export const baselineFailureFixtures: readonly BaselineFailureFixture[] = [
   {
     id: "calibration-empty-controls",
     category: "calibration",
-    errorKey: "errors.selectCombinedControl",
+    errorKey: "errors.selectControl",
     description: "Combined target rejects advancing with zero enabled Controls.",
   },
   {

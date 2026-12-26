@@ -12,6 +12,11 @@ target sequences, crop coordinate conversion, stale callbacks, retry,
 URI ownership and abandoned recalibration. Follow with the fresh and saved
 [device journeys](screenshot-reference.md) to exercise both Back actions and R8.
 
+Run [S6 and S7 tests](../__tests__/advanced-panel-selection.test.tsx) for
+the four localized switches, exact crop and both dismissal paths. Check
+[disabled geometry](../__tests__/control-selection.test.ts) through
+save, reload and re-enabling, including out-of-bounds and overlapping boxes.
+
 Run [target tests](../__tests__/select-mode-screen-layout.test.tsx) for the
 T1–T4 masks, swipe and chevron wrap, Help dismissal, saved and fresh routes,
 legacy links and successful-export preselection. Repeat with the [device

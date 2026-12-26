@@ -292,7 +292,11 @@ describe("Shared 2.0 UI library", () => {
       </ThemeProvider>,
     );
 
+    const toggle = screen.getByRole("switch", { name: "Brightness", checked: true });
+    await fireEvent.press(toggle);
     await fireEvent.press(screen.getByTestId("gallery-locale-es"));
+    expect(screen.getByRole("switch", { name: "Brillo", checked: false })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ver" })).toBeTruthy();
     expect(screen.getByTestId("gallery-pair-reset")).toHaveTextContent("Restablecer ajuste");
     await fireEvent.press(screen.getByTestId("gallery-viewport-short"));
     expect(screen.getByText("Short-height bounded scroll overflow")).toBeTruthy();

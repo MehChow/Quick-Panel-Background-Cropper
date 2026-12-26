@@ -201,6 +201,10 @@ const es: Translations = {
       avoid: "Evita esto",
       avoidBody: "No recortes los bordes de los paneles.",
       controlsTitle: "Seleccionar Controles",
+      controlsBody: "Desactiva los Controles que no aparezcan en el área exterior.",
+      controlsSection: "CONTROLES DEL ÁREA EXTERIOR",
+      peek: "Ver",
+      closePeek: "Cerrar la vista previa del área exterior",
       buttonsTitle: "Seleccionar Botones",
       gridTitle: "Configurar cuadrícula",
       alignmentTitle: "Alinear {{panel}}",
@@ -213,16 +217,12 @@ const es: Translations = {
       outerSubtitle: "Rodea toda la región que quieras calibrar",
       combinedOuterSubtitle:
         "Rodea todos los Controles y Botones que quieras calibrar",
-      combinedControlSelectionSubtitle:
-        "Elige los Controles de esta región",
       combinedButtonSelectionSubtitle:
         "Elige los Botones del Panel rápido de esta región",
       combinedGridSubtitle:
         "Configura una cuadrícula para todos los Controles y Botones seleccionados",
       combinedConfirmSubtitle:
         "Revisa todos los cuadros de Controles y Botones antes de guardar",
-      panelSelectionSubtitle:
-        "Desactiva los paneles que no quieras y que falten en esta región",
       buttonSelectionSubtitle:
         "Elige los Botones del Panel rápido de esta región",
       gridSubtitle:
@@ -263,11 +263,6 @@ const es: Translations = {
       snapStrengthLow: "Baja",
       snapStrengthBalanced: "Equilibrada",
       snapStrengthStrong: "Alta",
-      panelSelectionTitle: "¿Qué paneles hay en esta región?",
-      panelSelectionBody:
-        "Desactiva cualquier panel de Controles que no quieras y que falte en esta región. Los paneles desactivados no se alinearán ni se exportarán.",
-      panelEnabled: "Activado",
-      panelDisabled: "Desactivado",
       gridSheetTitle: "Cómo configurar la cuadrícula",
       gridSheetSubtitle:
         "Elige el número de filas y columnas que coloque los puntos de la cuadrícula en los espacios entre tus Controles. Usa los ejemplos siguientes para decidir qué cuadrícula se ajusta mejor a tu captura de pantalla.",
@@ -391,10 +386,8 @@ const es: Translations = {
         "Confirma primero el área exterior de personalización.",
       invalidAdvancedPanels:
         "Mantén los cuadros de paneles seleccionados dentro del área exterior y sin superponerlos.",
-      selectAdvancedPanel: "Selecciona al menos un panel para continuar.",
+      selectControl: "Selecciona al menos un Control.",
       selectAdvancedButton: "Selecciona al menos un Botón para continuar.",
-      selectCombinedControl:
-        "Selecciona al menos un Control para continuar.",
       selectCombinedButton:
         "Selecciona al menos un Botón para continuar.",
       combinedPanelOverlap:
