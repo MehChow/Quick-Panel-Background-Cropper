@@ -212,15 +212,15 @@ The dashed box in Too high should cross the top row of dots.
 
 ## Coverage and boundaries
 
-The [source inventory](../screenshots/inventory.ts) expands to 282 scenarios per locale and theme. Both Button targets have 23 Appearance cases plus four focused cycling examples.
+The [source inventory](../screenshots/inventory.ts) expands to 291 scenarios per locale and theme. Both Button targets have 23 Appearance cases plus four focused cycling examples, and all three targets cover F5 capturing/saving progress plus F6–F7 and Gallery permission/pre-write failure dialogs.
 The generated `.screenshot-results/inventory.json` connects them to route owners, the active error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
 
 | Path | States | Coverage |
 | --- | ---: | --- |
 | Shared | 18 | Home, announcement, update dialog states, update preview, mode carousel, help and target selection |
-| Controls only | 58 | Shared picker and export errors, Good Lock fallback, Control selection, grid axes and 1–8 limits, four active panel steps, snap strengths, R4/R7 diagrams, validation and export |
-| Buttons only | 99 | Search, chips, keyboard, custom icons, grid axes and 1–8 limits, five active Button steps, identifier content modes, Position sheet (A5–A6, B1–B7, C1–C7, G7), 2.0 per-part Appearance sheet (D1–D7c, E1–E2, E4–E7, E5b, G2–G6), editor, result sizes |
-| Controls + Buttons | 107 | Both selections, grid axes and 1–8 limits, all nine active steps, validation, tutorials, placement, identifier content modes, Position sheet (A5–A7, B2–B7, C1–C7, G7), 2.0 per-part Appearance sheet (D1–D7c, E1–E2, E4–E7, E5b, G2–G6), editor and scrollable result |
+| Controls only | 60 | Shared picker and export errors (F5 capturing/saving, F6 capture failed, permission denied, pre-write Gallery failure, F7 partial save), Good Lock fallback, Control selection, grid axes and 1–8 limits, four active panel steps, snap strengths, R4/R7 diagrams, validation and export |
+| Buttons only | 102 | Search, chips, keyboard, custom icons, grid axes and 1–8 limits, five active Button steps, identifier content modes, Position sheet (A5–A6, B1–B7, C1–C7, G7), 2.0 per-part Appearance sheet (D1–D7c, E1–E2, E4–E7, E5b, G2–G6), editor, F5–F7 export progress and recovery, result sizes |
+| Controls + Buttons | 111 | Both selections, grid axes and 1–8 limits, all nine active steps, validation, tutorials, placement, identifier content modes, Position sheet (A5–A7, B2–B7, C1–C7, G7), 2.0 per-part Appearance sheet (D1–D7c, E1–E2, E4–E7, E5b, G2–G6), editor, F5–F7 export progress and permission/failure recovery, scrollable result |
 
 The screenshot runner mounts the actual Expo Router screens in QPBC Dev. A dedicated Metro transformer substitutes the root coordinator, a fixture picker, memory-backed preferences, temporary export storage and external links. Local hook initializers can open individual states. A token tied to the request, an active app report, Android focus, the accessibility tree and PNG checks guard capture identity. The runner masks the live status bar and keyboard suggestion area on the host and uses agent-device without Android screenshot stabilization or a test IME.
 
@@ -251,6 +251,39 @@ The eye line falls inside the Button box for layouts with Controls and across th
 4. The Metro flag requires development mode, `APP_VARIANT=dev` and `QPBC_CAPTURE=1`. The transformer additionally checks Android and the dev transform option. The mounted runtime checks the application ID and `__DEV__`. Never import this harness or its fixtures from production code. Recheck bundle exclusion after changing Metro or Expo.
 
 ## S25+ verification record
+
+### Ticket 19
+
+Galaxy S25+ running QPBC Dev 1.7.5-dev (30000051) at regular text size,
+using agent-device 0.21.15. All 84 export progress and failure-recovery
+captures passed validation and visual review across all 12 combinations of
+Dark and Light themes, Gesture and Three-Button navigation, and `en`, `zh`
+and `es`: 30 Dark Gesture captures (10 per locale covering `exporting`,
+`exporting-saving`, `export-capture-failed`, `export-gallery-failed`,
+`export-permission-denied` and `controls-export-gallery-write-failed` across
+Controls, Buttons and Combined) plus 18 captures each in Dark Three-Button,
+Light Three-Button and Light Gesture. Visual review confirmed crisp F5
+**Creating images** vs. **Saving to Gallery** phase headers, real tabular
+completed/total counters, proportional progress bars, static calibrated
+previews, generous Gesture and Three-Button clearance below the guidance note,
+and exact F6/F7/permission-denied/pre-write `AppDialog` (`Tone=Error`) cards
+with equal-width `Close` and `Try again` actions over the dimmed editor.
+
+All 6 English Dark Gesture journeys passed on first attempt
+(`controls-journey-new` 52 taps, `controls-journey-saved` 18 taps,
+`buttons-journey-new` 79 taps, `buttons-journey-saved` 18 taps,
+`combined-journey-new` 97 taps, and `combined-journey-saved` 18 taps). Every
+fresh journey exercised four real sequential export runs on device: (1) capture
+failure after panel #1 -> F6 (`Export interrupted`), zero Gallery writes,
+owned temporary capture cleaned (`ownedCount === 0`), unchanged transform and
+last-success target, dismissed with `Close`; (2) permission denial ->
+`Gallery access needed` without a partial-save warning and `ownedCount === 0`;
+(3) `Try again` -> Gallery write failure after the first write -> F7
+(`Couldn’t save images` partial-save warning), `ownedCount === 0`, no Result
+navigation or last-success update; and (4) `Try again` -> clean sequential
+1024 × 1024 PNG capture into Result in Good Lock order with the remembered
+target updated. Original Dark theme, Samsung Gesture navigation, and reverse
+tunnel state were verified and restored afterward.
 
 ### Ticket 18
 

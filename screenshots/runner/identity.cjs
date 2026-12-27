@@ -31,6 +31,13 @@ function assertRender(scene, state, locale, colorScheme) {
     assert.equal(state.selectedAdvancedTarget, scene.flow);
   assert.equal(state.keyboard, scene.interaction === "keyboard");
   assert.equal(state.isExporting, scene.loading === "export");
+  if (scene.loading === "export") {
+    assert.equal(state.exportProgress?.phase, scene.exportPhase ?? "capturing");
+    assert.ok(state.exportProgress?.total > 0 && state.exportProgress?.completed > 0);
+  }
+  if (scene.exportFailureKind) {
+    assert.equal(state.exportFailure?.kind, scene.exportFailureKind);
+  }
   if (scene.inventory === "A03" || scene.inventory === "O09") {
     assert.ok(state.crop?.width > 0 && state.crop.height > 0, "Missing confirmed crop");
     if (scene.flow !== "buttons") assert.deepEqual(state.enabledControls, scene.controls ?? controls);

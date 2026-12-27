@@ -152,4 +152,7 @@ appearance editor.
 **Export**: A square PNG background prepared for one panel and later applied
 with QuickStar. In [Customize 3](design/ui-revamp-progress.md#customize-3),
 **Export PNGs** is the primary action below the secondary actions
-**Change photo** and **Reset fit** in the image editor.
+**Change photo** and **Reset fit** in the image editor. Export reports real
+completed/total progress across **Creating images** and **Saving to Gallery**
+(F5), and distinguishes capture failure (F6), Gallery permission denial,
+pre-write Gallery failure, and possible partial Gallery saves (F7).

@@ -4,6 +4,7 @@ import { createCombinedPreset } from "../calibration/advanced/combined/combined-
 import { getCalibratedPreset } from "../calibration/shared/calibration-preset";
 import { clampTransform, getFitTransform } from "../model/image-placement";
 import { translate } from "../model/i18n";
+import type { ExportFailure, ExportProgress } from "../model/export-status";
 import type {
   AdvancedCalibration,
   AdvancedButtonsCalibration,
@@ -184,11 +185,11 @@ export function getStartCustomizingResult(isCalibrated: boolean) {
 }
 
 export function getImageState(image: PickedImage, activePreset: QuickPanelPreset): QuickPanelStatePatch {
-  return { image, transform: getFitTransform(image, activePreset), exports: [], step: "adjustBackground", error: null };
+  return { image, transform: getFitTransform(image, activePreset), exports: [], exportFailure: null, step: "adjustBackground", error: null };
 }
 
 export function getStartImageProcessingState(): QuickPanelStatePatch {
-  return { error: null, errorKey: null, isProcessingImage: true };
+  return { error: null, errorKey: null, exportFailure: null, isProcessingImage: true };
 }
 
 export function getFinishImageProcessingState(
@@ -214,17 +215,29 @@ export function getTransformState(transform: ImageTransform, image: PickedImage 
 }
 
 export function getResetFitState(image: PickedImage | null, activePreset: QuickPanelPreset): QuickPanelStatePatch | null {
-  return image ? { transform: getFitTransform(image, activePreset), error: null } : null;
+  return image ? { transform: getFitTransform(image, activePreset), error: null, exportFailure: null } : null;
 }
 
-export function getStartExportState(): QuickPanelStatePatch {
-  return { isExporting: true, error: null, exports: [] };
+export function getStartExportState(progress: ExportProgress | null = null): QuickPanelStatePatch {
+  return { isExporting: true, exportProgress: progress, exportFailure: null, error: null, exports: [] };
+}
+
+export function getExportProgressState(progress: ExportProgress | null): QuickPanelStatePatch {
+  return { exportProgress: progress };
 }
 
 export function getFinishExportState(exports: GeneratedExport[]): QuickPanelStatePatch {
-  return { isExporting: false, exports, step: "exported" };
+  return { isExporting: false, exportProgress: null, exportFailure: null, exports, step: "exported" };
 }
 
-export function getFailExportState(message: string): QuickPanelStatePatch {
-  return { isExporting: false, error: message };
+export function getFailExportState(message: string, failure: ExportFailure | null = null): QuickPanelStatePatch {
+  return { isExporting: false, exportProgress: null, exportFailure: failure, error: message };
+}
+
+export function getCancelExportState(): QuickPanelStatePatch {
+  return { isExporting: false, exportProgress: null };
+}
+
+export function getClearExportFailureState(): QuickPanelStatePatch {
+  return { exportFailure: null, error: null };
 }

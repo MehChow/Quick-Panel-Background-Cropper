@@ -19,7 +19,10 @@ const mockActivePreset = {
 
 const mockScreenState = {
   activePreset: mockActivePreset,
+  clearExportFailure: jest.fn(),
+  exportFailure: null,
   exportImages: jest.fn(),
+  exportProgress: null,
   goToAdvancedCalibration: jest.fn(),
   goToCalibration: jest.fn(),
   image: null,
@@ -63,6 +66,13 @@ jest.mock("@/features/quick-panel/customize/components/QuickPanelPreview", () =>
   },
 }));
 
+jest.mock("@/features/quick-panel/customize/components/StaticQuickPanelPreview", () => ({
+  StaticQuickPanelPreview: ({ previewUri }: { previewUri: string }) => {
+    const { View } = jest.requireActual("react-native");
+    return <View accessibilityLabel={previewUri} testID="static-quick-panel-preview" />;
+  },
+}));
+
 jest.mock("@/features/quick-panel/customize/hooks/useCustomizeScreen", () => ({
   useCustomizeScreen: () => mockUseCustomizeScreen(),
 }));
@@ -87,6 +97,7 @@ describe("CustomizeScreen", () => {
       exportRef: { current: null },
       markIdentifierReady: jest.fn(),
       markImageReady: jest.fn(),
+      progress: null,
       startExport: jest.fn(),
     });
   });
@@ -174,18 +185,100 @@ describe("CustomizeScreen", () => {
       exportRef: { current: null },
       markIdentifierReady: jest.fn(),
       markImageReady: jest.fn(),
+      progress: { phase: "capturing", completed: 1, total: 2 },
       startExport: jest.fn(),
     });
 
     await render(<CustomizeScreen />);
 
-    expect(screen.getByTestId("quick-panel-preview").props.accessibilityLabel).toBe(
+    expect(
+      screen.getByTestId("quick-panel-preview", { includeHiddenElements: true })
+        .props.accessibilityLabel,
+    ).toBe("file:///preview.png");
+    expect(screen.getByTestId("static-quick-panel-preview").props.accessibilityLabel).toBe(
       "file:///preview.png",
     );
     expect(screen.getByTestId("export-surfaces").props.accessibilityLabel).toBe(
       "file:///normalized-original.png",
     );
   });
+
+  it("renders F5 progress overlay across capturing and Gallery-saving phases", async () => {
+    mockUseCustomizeScreen.mockReturnValue({
+      ...mockScreenState,
+      exportProgress: { phase: "capturing", completed: 3, total: 6 },
+      image: { uri: "file:///working.png", width: 1920, height: 1080 },
+      isExporting: true,
+      selectedAdvancedTarget: "combined",
+    });
+
+    const view = await render(<CustomizeScreen />);
+    expect(screen.getByTestId("export-progress-overlay")).toBeTruthy();
+    expect(screen.getByText("export.progressTitle")).toBeTruthy();
+    expect(screen.getByText("mode.combined")).toBeTruthy();
+    expect(screen.getByText("export.creatingImages")).toBeTruthy();
+    expect(screen.getByText("export.keepAppOpen")).toBeTruthy();
+    expect(screen.getByTestId("export-progress-track").props.accessibilityValue).toEqual({
+      max: 6,
+      min: 0,
+      now: 3,
+    });
+
+    mockUseCustomizeScreen.mockReturnValue({
+      ...mockScreenState,
+      exportProgress: { phase: "saving", completed: 4, total: 6 },
+      image: { uri: "file:///working.png", width: 1920, height: 1080 },
+      isExporting: true,
+      selectedAdvancedTarget: "combined",
+    });
+    await view.rerender(<CustomizeScreen />);
+    expect(screen.getByText("export.savingToGallery")).toBeTruthy();
+    expect(screen.getByTestId("export-progress-track").props.accessibilityValue).toEqual({
+      max: 6,
+      min: 0,
+      now: 4,
+    });
+  });
+
+  it.each([
+    ["capture", "export.captureFailedTitle", "export.captureFailedBody"],
+    ["permissionDenied", "export.permissionDeniedTitle", "export.permissionDeniedBody"],
+    ["galleryWrite", "export.galleryFailedTitle", "export.galleryWriteNoneBody"],
+    ["galleryPartialWrite", "export.galleryFailedTitle", "export.galleryPartialBody"],
+  ] as const)(
+    "renders distinct failure dialog for %s with Close and Try again",
+    async (kind, expectedTitle, expectedBody) => {
+      const startExport = jest.fn();
+      const clearExportFailure = jest.fn();
+      mockUseCustomizeScreen.mockReturnValue({
+        ...mockScreenState,
+        clearExportFailure,
+        exportFailure: { kind, savedCount: kind === "galleryPartialWrite" ? 1 : 0, totalCount: 4 },
+        image: { uri: "file:///working.png", width: 1920, height: 1080 },
+        selectedAdvancedTarget: "combined",
+      });
+      mockUseSequentialExport.mockReturnValue({
+        activePanel: null,
+        activeToken: null,
+        exportRef: { current: null },
+        markIdentifierReady: jest.fn(),
+        markImageReady: jest.fn(),
+        progress: null,
+        startExport,
+      });
+
+      await render(<CustomizeScreen />);
+      expect(screen.getByTestId("export-failure-dialog")).toBeTruthy();
+      expect(screen.getByText(expectedTitle)).toBeTruthy();
+      expect(screen.getByText(expectedBody)).toBeTruthy();
+      expect(screen.getByTestId("quick-panel-preview", { includeHiddenElements: true })).toBeTruthy();
+
+      await fireEvent.press(screen.getByText("common.close"));
+      expect(clearExportFailure).toHaveBeenCalledTimes(1);
+      await fireEvent.press(screen.getByText("export.tryAgain"));
+      expect(startExport).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("exports immediately from either tab after rapid identifier content switches", async () => {
     const startExport = jest.fn();

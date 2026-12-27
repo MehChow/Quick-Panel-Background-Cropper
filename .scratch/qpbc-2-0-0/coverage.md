@@ -163,6 +163,16 @@ Icon before the first change, opacity-only Undo after matching at 70%,
 and in-place Undo after either reset scope. Use the two `-narrow` variants
 for 320 dp button reachability.
 
+F5–F7 and Gallery permission / pre-write failure use `exporting`,
+`exporting-saving`, `export-capture-failed`, `export-gallery-failed`,
+`export-permission-denied` and `export-gallery-write-failed` across the
+applicable target prefixes. Verify real completed/total counts across
+**Creating images** and **Saving to Gallery**, locked controls and Back
+blocking during F5, distinct F6 capture-failed vs. permission-denied vs.
+pre-write Gallery failure vs. F7 possible partial-save dialogs, owned
+temporary file cleanup, and fresh retries across both themes, both
+navigation modes and all three languages.
+
 T1–T4 map to [target captures](../../docs/screenshot-reference.md) including the three saved and three fresh variants, swipe wrap and Help.
 
 - [06 Protect the one-time 1.x data reset](issues/06-reset.md) covers the additional first-upgrade decision. Exercise fresh install, Continue, Exit, Back, repeated launch, inaccessible storage, restored data and interrupted cleanup.

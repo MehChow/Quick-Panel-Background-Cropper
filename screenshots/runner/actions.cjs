@@ -229,6 +229,7 @@ function checkScene(scene, state, tree, t) {
     !scene.seeds?.isAppearanceDialogOpen &&
     !scene.seeds?.isPositionSheetOpen &&
     !scene.seeds?.isHelpOpen &&
+    !scene.exportFailureKind &&
     scene.expect !== "customize.replacementFailed"
   ) {
     visible(tree, "quick-panel-preview-stage");
@@ -284,7 +285,37 @@ function checkScene(scene, state, tree, t) {
       visible(tree, t("customize.appearanceRowTitle"));
     }
   }
-  if (scene.loading === "export") assert.ok(state.isExporting);
+  if (scene.loading === "export") {
+    assert.ok(state.isExporting);
+    visible(tree, t("export.progressTitle"));
+    visible(tree, t("mode." + scene.flow));
+    visible(
+      tree,
+      t(scene.exportPhase === "saving" ? "export.savingToGallery" : "export.creatingImages"),
+    );
+    const keepOpen = t("export.keepAppOpen");
+    visible(tree, keepOpen.length > 34 ? keepOpen.slice(0, 34).trim() : keepOpen);
+    if (state.exportProgress) {
+      visible(
+        tree,
+        t("export.progressCount")
+          .replace("{{completed}}", String(state.exportProgress.completed))
+          .replace("{{total}}", String(state.exportProgress.total)),
+      );
+    }
+  }
+  if (scene.exportFailureKind) {
+    const bodyKeys = {
+      capture: "export.captureFailedBody",
+      permissionDenied: "export.permissionDeniedBody",
+      galleryWrite: "export.galleryWriteNoneBody",
+      galleryPartialWrite: "export.galleryPartialBody",
+    };
+    const body = t(bodyKeys[scene.exportFailureKind]);
+    visible(tree, body.length > 34 ? body.slice(0, 34).trim() : body);
+    visible(tree, t("common.close"));
+    visible(tree, t("export.tryAgain"));
+  }
 }
 function actions(device, bridge, locale) {
   const t = translate(locale);

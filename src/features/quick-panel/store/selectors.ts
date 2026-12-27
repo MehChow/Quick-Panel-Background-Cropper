@@ -67,8 +67,11 @@ export const quickPanelSelectors = {
     transform: state.transform,
     setTransform: state.setTransform,
     exports: state.exports,
+    exportProgress: state.exportProgress,
+    exportFailure: state.exportFailure,
     isExporting: state.isExporting,
     isProcessingImage: state.isProcessingImage,
+    clearExportFailure: state.clearExportFailure,
     goToAdvancedCalibration: state.goToAdvancedCalibration,
   }),
   customizeActions: (state: QuickPanelState) => ({

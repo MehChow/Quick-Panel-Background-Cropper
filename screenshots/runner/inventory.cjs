@@ -34,6 +34,8 @@ const surfaces = {
   ButtonPositionSheet: "C05",
   ButtonAppearanceSheet: "O12",
   ButtonAppearanceOverallPreviewOverlay: "O13",
+  ExportProgressOverlay: "loading",
+  ExportFailureDialog: "error",
   GoodLockUnavailableDialog: "O14",
   PlayUpdateDialog: "O15",
   PlayUpdateSuccessDialog: "O15",
@@ -80,7 +82,14 @@ function audit() {
     const src = fs.readFileSync("src/features/quick-panel/" + file, "utf8");
     for (const key of new Set(src.match(/\berrors\.\w+/g) ?? [])) {
       const covered = inventory.some((scene) => scene.expect === key ||
-        ((scene.expect === "setup.failed" || scene.expect === "@fix" || scene.expect === "advancedCalibration.overlapPill") &&
+        (([
+          "setup.failed",
+          "@fix",
+          "advancedCalibration.overlapPill",
+          "export.captureFailedTitle",
+          "export.galleryFailedTitle",
+          "export.permissionDeniedTitle",
+        ].includes(scene.expect)) &&
           "errors." + scene.error === key));
       if (!covered) throw new Error("Missing error " + key);
       (errors[key] ??= []).push(file);

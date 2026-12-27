@@ -5,6 +5,7 @@ import {
   scaleControlPanelsToOuter,
   scalePanelsToOuter,
 } from "../calibration/advanced/advanced-geometry";
+import type { ExportFailure, ExportProgress } from "../model/export-status";
 import type {
   AdvancedButtonsDraft,
   AdvancedSnapGrid,
@@ -30,6 +31,9 @@ import {
   getAdvancedButtonsCalibrationState,
   getAdvancedCombinedCalibrationState,
   getAdvancedCalibrationState,
+  getCancelExportState,
+  getClearExportFailureState,
+  getExportProgressState,
   getFailExportState,
   getFinishExportState,
   getImageState,
@@ -92,9 +96,12 @@ export interface QuickPanelState extends QuickPanelStateData {
   setImage: (image: PickedImage) => void;
   setTransform: (transform: ImageTransform) => void;
   resetFit: () => void;
-  startExport: () => void;
+  startExport: (progress?: ExportProgress | null) => void;
+  setExportProgress: (progress: ExportProgress | null) => void;
   finishExport: (exports: GeneratedExport[]) => void;
-  failExport: (message: string) => void;
+  failExport: (message: string, failure?: ExportFailure | null) => void;
+  cancelExport: () => void;
+  clearExportFailure: () => void;
 }
 
 const initialState = createEmptyQuickPanelStateData();
@@ -358,7 +365,8 @@ export const useQuickPanelStore = create<QuickPanelState>((set, get) => ({
     const nextState = getResetFitState(get().image, get().activePreset);
     if (nextState) set(nextState);
   },
-  startExport: () => set(getStartExportState()),
+  startExport: (progress = null) => set(getStartExportState(progress)),
+  setExportProgress: (progress) => set(getExportProgressState(progress)),
   finishExport: (exports) => {
     const { selectedAdvancedTarget, selectedMode } = get();
     const result = getFinishExportState(exports);
@@ -374,7 +382,9 @@ export const useQuickPanelStore = create<QuickPanelState>((set, get) => ({
       lastExportedMode: selectedMode,
     });
   },
-  failExport: (message) => set(getFailExportState(message)),
+  failExport: (message, failure = null) => set(getFailExportState(message, failure)),
+  cancelExport: () => set(getCancelExportState()),
+  clearExportFailure: () => set(getClearExportFailureState()),
 }));
 
 function scaleButtonRects(

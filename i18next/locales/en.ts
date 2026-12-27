@@ -393,6 +393,22 @@ const en = {
       remove: "Remove",
     },
     export: {
+      progressTitle: "Exporting PNGs",
+      creatingImages: "Creating images",
+      savingToGallery: "Saving to Gallery",
+      progressCount: "{{completed}} of {{total}}",
+      keepAppOpen: "Keep the app open until export finishes.",
+      captureFailedTitle: "Export interrupted",
+      captureFailedBody: "No images were saved. Your edits are safe.",
+      galleryFailedTitle: "Couldn’t save images",
+      galleryPartialBody:
+        "Some images may already be in your gallery. Check before trying again.",
+      galleryWriteNoneBody:
+        "No images were saved to your gallery. Your edits are safe.",
+      permissionDeniedTitle: "Gallery access needed",
+      permissionDeniedBody:
+        "Allow Gallery access to save your PNGs. No images were saved, and your edits are safe.",
+      tryAgain: "Try again",
       successTitle: "Exported successfully",
       successSubtitle: "Apply them in QuickStar in the shown order",
       openGoodLock: "Open Good Lock",

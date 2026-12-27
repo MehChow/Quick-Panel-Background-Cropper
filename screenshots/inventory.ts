@@ -27,6 +27,8 @@ export interface Scenario {
   snap?: SnapSensitivity;
   zoom?: string;
   loading?: "import" | "preview" | "export";
+  exportPhase?: "capturing" | "saving";
+  exportFailureKind?: "capture" | "permissionDenied" | "galleryWrite" | "galleryPartialWrite";
   image?: "fit" | "positioned";
   contrast?: boolean;
   settings?: Partial<ButtonCustomizeSettings>;
@@ -136,14 +138,19 @@ for (const flow of flows) {
   customize("contrast", "C02", "customize.exportPngs", {contrast: true});
   customize("replacement-failed", "error", "customize.replacementFailed", {error: "unableToProcessImage"});
   customize("replacing", "loading", "customize.replacingPhoto", {loading: "import"});
-  customize("exporting", "loading", "customize.resetPosition", {loading: "export"});
+  customize("exporting", "loading", "export.creatingImages", {loading: "export", exportPhase: "capturing"});
+  customize("exporting-saving", "loading", "export.savingToGallery", {loading: "export", exportPhase: "saving"});
+  customize("export-capture-failed", "error", "export.captureFailedTitle", {error: "exportSurfaceMissing", exportFailureKind: "capture"});
+  customize("export-gallery-failed", "error", "export.galleryFailedTitle", {error: "unableToExport", exportFailureKind: "galleryPartialWrite"});
   if (flow === "controls") {
     for (const error of ["unableToOpenImagePicker","imagePickerRestartRequired","unableToProcessImage","mustCalibrate"]) {
       customize("background-" + error, "error", "errors." + error, {image: undefined, error});
     }
-    for (const error of ["mediaLibraryPermission","exportSurfaceMissing","unableToExport"]) {
-      customize("adjust-" + error, "error", "errors." + error, {error});
-    }
+    customize("export-permission-denied", "error", "export.permissionDeniedTitle", {error: "mediaLibraryPermission", exportFailureKind: "permissionDenied"});
+    customize("export-gallery-write-failed", "error", "export.galleryFailedTitle", {error: "unableToExport", exportFailureKind: "galleryWrite"});
+  }
+  if (flow === "combined") {
+    customize("export-permission-denied", "error", "export.permissionDeniedTitle", {error: "mediaLibraryPermission", exportFailureKind: "permissionDenied"});
   }
   if (hasButtons) {
     customize("identifiers", "C04", "customize.buttonIdentifierContentTitle", {seeds:{identifiers:true}});

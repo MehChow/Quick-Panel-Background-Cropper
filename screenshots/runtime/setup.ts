@@ -9,6 +9,7 @@ import {
 } from "@/features/quick-panel/store/storage";
 import i18n from "../../i18next/i18next";
 import { type Locale, type Scenario } from "../inventory";
+import { resetExportHarness } from "./exports";
 import { layout, placement } from "./geometry";
 import { resetPreferences } from "./memory";
 import { fixtures, resetSetupPicker } from "./picker";
@@ -48,6 +49,7 @@ export async function setup(job: Request) {
   const image = scene.contrast ? inputs.contrast : inputs.image;
   resetPreferences();
   resetSetupPicker(scene.journey === "saved");
+  resetExportHarness(scene.journey === "new");
   helpEntryIds.forEach(markHelpSeen);
   saveSnapSensitivity(scene.snap ?? "balanced");
   const settings = {...defaultButtonCustomizeSettings,...scene.settings};
@@ -150,10 +152,26 @@ export async function setup(job: Request) {
       }
     }
   }
+  const orderTotal = Math.max(1, store.getState().activePreset.goodLockOrder.length);
   store.setState({
-    isExporting:scene.loading === "export", isProcessingImage:scene.loading === "import",
+    isExporting: scene.loading === "export",
+    exportProgress: scene.loading === "export"
+      ? {
+          completed: Math.ceil(orderTotal / 2),
+          phase: scene.exportPhase ?? "capturing",
+          total: orderTotal,
+        }
+      : null,
+    exportFailure: scene.exportFailureKind
+      ? {
+          kind: scene.exportFailureKind,
+          savedCount: scene.exportFailureKind === "galleryPartialWrite" ? 1 : 0,
+          totalCount: orderTotal,
+        }
+      : null,
+    isProcessingImage: scene.loading === "import",
     errorKey: scene.expect === "customize.replacementFailed" ? "errors." + scene.error : null,
-    error:scene.expect !== "customize.replacementFailed" && scene.error && !scene.id.endsWith("-overlap") && !scene.id.endsWith("-bounds-error")
-      ? i18n.t("errors." + scene.error,{panel:i18n.t("panels.buttonBox")}) : null,
+    error: scene.expect !== "customize.replacementFailed" && scene.error && !scene.id.endsWith("-overlap") && !scene.id.endsWith("-bounds-error")
+      ? i18n.t("errors." + scene.error, { panel: i18n.t("panels.buttonBox") }) : null,
   });
 }

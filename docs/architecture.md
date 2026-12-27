@@ -232,16 +232,32 @@ dismissal, and Android Back discard. The tab, selector, rows, and Position
 sheet stay outside the capture surface. Both app themes use the same image
 transform and identifier colors. The UI palette stays outside exported PNGs.
 
-`customize/hooks/useSequentialExport.ts` connects Zustand and routing to the
-internal `useSequentialExportLifecycle.ts` hook. The lifecycle owns readiness,
-scheduling, capture and cleanup; it reports start/success/failure through
-callbacks. The wrapper owns the successful store update and Result navigation.
-The lifecycle and `ExportSurfaceHost` mount one surface at a time, snapshot
-the active `buttonIdentifierContentMode` onto `ExportSurfaceToken`, and key
-`ExportSurface` by run, panel, and content mode.
+`model/export-status.ts` defines the typed export lifecycle contract
+(`ExportPhase`: `"capturing" | "saving"`, `ExportProgress`: `{ phase, completed, total }`,
+`ExportFailureKind`: `"capture" | "permissionDenied" | "galleryWrite" | "galleryPartialWrite"`,
+`ExportFailure`, and `ExportStageError` with structural `isExportStageError` detection so
+recovery never infers failure type by matching error text).
+`customize/hooks/useSequentialExport.ts` connects Zustand (`exportProgress`,
+`exportFailure`, `setExportProgress`, `cancelExport`, `clearExportFailure`) and
+routing to the internal `useSequentialExportLifecycle.ts` hook. The lifecycle owns
+readiness, scheduling, capture, real completed/total progress reporting across both
+capturing and Gallery-saving phases (`saveCapturedExports` reports per-file `onSaved`
+progress and throws typed `ExportStageError` values distinguishing permission denial,
+pre-write failure with `savedCount === 0`, and partial-save failure with `savedCount > 0`),
+duplicate-run locking, and cleanup; it reports start/progress/success/failure/cancel
+through callbacks. The wrapper owns the successful store update and Result navigation.
+The lifecycle and `ExportSurfaceHost` mount one surface at a time, snapshot the active
+`preset` and `buttonIdentifierContentMode` onto each run and `ExportSurfaceToken`, and
+key `ExportSurface` by run, panel, and content mode.
 Wait for image load and any required identifier measurement; use run/panel/mode
-tokens to reject stale callbacks. Capture every panel before media saving.
-On failure, clean run-owned captures and do not navigate to a partial Result.
+tokens to reject stale callbacks. Capture every panel before media saving so any
+capture failure produces zero Gallery writes. On failure or unmount interruption,
+clean only run-owned captures, keep all user edits and last-success target intact,
+and do not navigate to a partial Result. `ExportProgressOverlay` (F5) renders the
+non-interactive static preview, phase label, tabular completed/total counter, and
+proportional progress bar while locking controls and blocking Android Back;
+`ExportFailureDialog` (F6–F7 and permission/pre-write variants) renders the matching
+shared `AppDialog` (`tone="error"`) with equal-width `Close` and `Try again` actions.
 Media writes themselves are sequential and are not a rollback transaction.
 
 Keep interactive image motion transform-only. Static focused/overall appearance

@@ -1,3 +1,4 @@
+import { exportHarnessStats } from "./exports";
 import { photoAttempts, setupAttempts } from "./picker";
 import { useEffect } from "react";
 import { AppState, Keyboard, PixelRatio } from "react-native";
@@ -39,8 +40,10 @@ export function useReport(pathname: string) {
         ...(scene.journey && {
           attempts: setupAttempts(), photos: photoAttempts(), imageWidth: image?.width, imageHeight: image?.height, busy: state.isProcessingImage,
           savedCrop: activePreset.customizationArea,
+          exportStats: exportHarnessStats(),
         }),
         token, id:scene.id, locale:i18n.resolvedLanguage, colorScheme, pathname, step, isExporting,
+        exportProgress: state.exportProgress, exportFailure: state.exportFailure,
         lastExportedAdvancedTarget, selectedAdvancedTarget, transform:image ? transform : null, order:activePreset.goodLockOrder,
         exports:exports.map(item=>item.id), unapplied:unapplied(), elapsed:Date.now()-mounted,
         keyboard:Keyboard.isVisible(), keyboardHeight:Math.round((Keyboard.metrics()?.height ?? 0)*PixelRatio.get()),

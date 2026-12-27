@@ -146,7 +146,17 @@ At 320–430 px, check the header, wheel and footer
 in English, Traditional Chinese and Spanish at regular text size, including
 E1–E2 with the keyboard. Both footer buttons must keep equal widths and
 show their complete labels.
-F separates capture and gallery errors. Use G to test existing settings,
+F separates capture and gallery errors. Run
+[export lifecycle tests](../src/features/quick-panel/customize/hooks/__tests__/useSequentialExportLifecycle.test.tsx),
+[export wrapper tests](../__tests__/sequential-export.test.tsx),
+[export files tests](../__tests__/export-files.test.ts) and
+[export progress and recovery tests](../__tests__/export-progress-and-recovery.test.tsx)
+for real completed/total counts across capture and Gallery-saving phases,
+duplicate-run locking, structural failure classification (capture, permission
+denial, pre-write Gallery failure and partial Gallery save without matching
+error text), owned temporary file cleanup, Back blocking during F5, identical
+inputs across Image and Identifiers tabs, immediate export after edits, and
+fresh retries. Use G to test existing settings,
 zero brightness and cancellation once the revamp is implemented.
 
 For [grid illustrations](../design/ui-revamp-progress.md#panel-grid),

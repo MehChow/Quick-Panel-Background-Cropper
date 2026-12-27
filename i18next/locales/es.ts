@@ -403,6 +403,24 @@ const es: Translations = {
       remove: "Eliminar",
     },
     export: {
+      progressTitle: "Exportando PNG",
+      creatingImages: "Creando imágenes",
+      savingToGallery: "Guardando en la Galería",
+      progressCount: "{{completed}} de {{total}}",
+      keepAppOpen:
+        "Mantén la aplicación abierta hasta que termine la exportación.",
+      captureFailedTitle: "Exportación interrumpida",
+      captureFailedBody:
+        "No se guardó ninguna imagen. Tus cambios están a salvo.",
+      galleryFailedTitle: "No se pudieron guardar las imágenes",
+      galleryPartialBody:
+        "Es posible que algunas imágenes ya estén en tu galería. Compruébalo antes de volver a intentarlo.",
+      galleryWriteNoneBody:
+        "No se guardó ninguna imagen en tu galería. Tus cambios están a salvo.",
+      permissionDeniedTitle: "Se necesita acceso a la Galería",
+      permissionDeniedBody:
+        "Permite el acceso a la Galería para guardar tus PNG. No se guardó ninguna imagen y tus cambios están a salvo.",
+      tryAgain: "Reintentar",
       successTitle: "Exportación completada",
       successSubtitle: "Aplícalos en QuickStar en el orden indicado",
       openGoodLock: "Abrir Good Lock",

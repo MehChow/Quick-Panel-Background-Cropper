@@ -192,9 +192,17 @@ QuickStar. Repeat entry with a saved layout for each target.
   has one contiguous Controls-then-Buttons filename sequence.
 - [ ] First export and immediate export after identifier changes wait for image
   and label readiness. No black tiles, clipped labels or stale appearance.
-- [ ] Capture failure prevents a partial Result and cleans temporary captures.
-- [ ] Permission denial/save failure reports an error. Check gallery behavior
-  separately: media writes are not rolled back if a later write fails.
+- [ ] During export, F5 shows **Exporting PNGs**, the active target, a static
+  calibrated preview, real completed/total progress across **Creating images**
+  and **Saving to Gallery**, and locks controls and Android Back against
+  duplicate runs.
+- [ ] Capture failure shows F6 (**Export interrupted** / no images saved),
+  prevents any Gallery writes or partial Result, cleans temporary captures,
+  keeps edits intact, and retries cleanly from a fresh run.
+- [ ] Permission denial shows **Gallery access needed** without a partial-save
+  warning; a Gallery failure after the first write shows F7 (**Couldn’t save
+  images**) warning that some images may already be in Gallery, without
+  rolling back earlier media writes or navigating to Result.
 - [ ] Result images remain usable until leaving; opening Good Lock works or
   presents the unavailable-app fallback.
 - [ ] Repeated imports/exports and cold restart clean only owned cache files;

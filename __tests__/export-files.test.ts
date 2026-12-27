@@ -143,11 +143,14 @@ describe("export files", () => {
     );
   });
 
-  it("saves captures into an existing Android album in order", async () => {
+  it("saves captures into an existing Android album in order and reports saved counts", async () => {
     const album = { id: "album-id" };
+    const savedCounts: number[] = [];
     mockAlbumGet.mockResolvedValue(album);
 
-    await saveCapturedExports(generatedFiles);
+    await saveCapturedExports(generatedFiles, {
+      onSaved: (count) => savedCounts.push(count),
+    });
 
     expect(mockRequestPermissionsAsync).toHaveBeenCalledWith(true);
     expect(mockAlbumGet).toHaveBeenCalledWith("Quick Panel Exports");
@@ -162,10 +165,15 @@ describe("export files", () => {
       generatedFiles[1].uri,
       album,
     );
+    expect(savedCounts).toEqual([1, 2]);
   });
 
-  it("creates the Android album from the first capture", async () => {
-    await saveCapturedExports(generatedFiles);
+  it("creates the Android album from the first capture and reports saved counts", async () => {
+    const savedCounts: number[] = [];
+
+    await saveCapturedExports(generatedFiles, {
+      onSaved: (count) => savedCounts.push(count),
+    });
 
     expect(mockAlbumCreate).toHaveBeenCalledWith("Quick Panel Exports", [
       generatedFiles[0].uri,
@@ -174,14 +182,51 @@ describe("export files", () => {
       generatedFiles[1].uri,
       { id: "created-album" },
     );
+    expect(savedCounts).toEqual([1, 2]);
   });
 
-  it("throws when media-library permission is denied", async () => {
+  it("throws a typed permissionDenied error when media-library permission is denied", async () => {
     mockRequestPermissionsAsync.mockResolvedValue({ status: "denied" });
 
-    await expect(saveCapturedExports(generatedFiles)).rejects.toThrow(
-      "Media library permission is required to save exports.",
-    );
+    await expect(saveCapturedExports(generatedFiles)).rejects.toMatchObject({
+      kind: "permissionDenied",
+      message: "Media library permission is required to save exports.",
+      name: "ExportStageError",
+      savedCount: 0,
+      totalCount: 2,
+    });
+    expect(mockAlbumGet).not.toHaveBeenCalled();
+    expect(mockAlbumCreate).not.toHaveBeenCalled();
+    expect(mockAssetCreate).not.toHaveBeenCalled();
+  });
+
+  it("throws galleryWrite without partial-save flag when failure happens before the first write", async () => {
+    mockAlbumGet.mockResolvedValue({ id: "album-id" });
+    mockAssetCreate.mockRejectedValueOnce(new Error("storage full"));
+
+    await expect(saveCapturedExports(generatedFiles)).rejects.toMatchObject({
+      kind: "galleryWrite",
+      name: "ExportStageError",
+      savedCount: 0,
+      totalCount: 2,
+    });
+  });
+
+  it("throws galleryPartialWrite when a Gallery write fails after the first write succeeds", async () => {
+    const savedCounts: number[] = [];
+    mockAssetCreate.mockRejectedValueOnce(new Error("disk write failed"));
+
+    await expect(
+      saveCapturedExports(generatedFiles, {
+        onSaved: (count) => savedCounts.push(count),
+      }),
+    ).rejects.toMatchObject({
+      kind: "galleryPartialWrite",
+      name: "ExportStageError",
+      savedCount: 1,
+      totalCount: 2,
+    });
+    expect(savedCounts).toEqual([1]);
   });
 
   it("cleans only captures supplied by the failed run", async () => {

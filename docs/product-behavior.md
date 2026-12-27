@@ -309,10 +309,29 @@ Good Lock order: Button box, Media player, Brightness, Volume. Buttons follow
 selection order. Combined exports enabled Controls first, then Buttons, with
 one contiguous family-aware filename sequence.
 
-Capture is sequential. A capture failure prevents a partial result and media
-save begins only after all captures succeed. A media-library failure stops the
-run; already-created gallery assets are not rolled back by the current API loop.
-Result shows successful exports and supports opening Good Lock for manual use.
+Capture is sequential, mounting one off-screen surface at a time while F5
+(`ExportProgressOverlay`) locks controls, blocks Android Back, shows the static
+calibrated preview, and reports real completed/total progress across two
+distinct phases: **Creating images** and **Saving to Gallery**. All panels are
+captured before any Gallery writes start. Failures are classified structurally
+without matching error text and shown in `ExportFailureDialog` over the dimmed
+editor with equal-width **Close** and **Try again** actions while keeping all
+edits intact, cleaning only run-owned temporary captures, and leaving Result
+and the last-exported target unchanged:
+
+- **Capture failure (F6 — Export interrupted):** zero images were saved to
+  Gallery; all edits remain safe.
+- **Permission denied (Gallery access needed):** explains that Gallery access
+  is required and confirms no images were saved.
+- **Pre-write Gallery failure:** confirms no images were saved to Gallery
+  without a false partial-save warning.
+- **Gallery failure after at least one write (F7 — Couldn’t save images):**
+  warns that some images may already be in the user’s gallery and suggests
+  checking before trying again, since media writes are sequential and not
+  rolled back.
+
+Successful writes alone open Result and update the remembered target. Result
+shows successful exports and supports opening Good Lock for manual use.
 
 ## UI revamp boundary
 

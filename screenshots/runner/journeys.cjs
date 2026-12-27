@@ -361,9 +361,47 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
   await link.wait((s) => s.transform && s.transform.scale !== positioned.transform.scale);
   await tap(photo("chooseAnotherImage"), "button", photo("replacementFailed"));
   await tap(photo("tryAnother"), "button", "quick-panel-preview-stage");
-  await link.wait((s) => !s.busy && s.photos === 5 && s.imageWidth === 2048 && s.imageHeight === 1536);
+  const readyForExport = await link.wait(
+    (s) => !s.busy && s.photos === 5 && s.imageWidth === 2048 && s.imageHeight === 1536,
+  );
   if (hasButtons) visible(tree, "78%");
-  await tap(t("customize.exportPngs"), "button");
+  // Run 1: capture failure after panel #1 -> F6, zero Gallery writes, owned files cleaned, edits preserved.
+  await tap(t("customize.exportPngs"), "button", t("export.captureFailedTitle"));
+  visible(tree, t("export.captureFailedBody"));
+  const afterCaptureFail = await link.wait(
+    (s) => !s.isExporting && s.exportFailure?.kind === "capture",
+    20000,
+  );
+  assert.equal(afterCaptureFail.pathname, "/customize");
+  assert.equal(afterCaptureFail.exportStats.galleryWriteCount, 0);
+  assert.equal(afterCaptureFail.exportStats.ownedCount, 0);
+  assert.deepEqual(afterCaptureFail.transform, readyForExport.transform);
+  assert.equal(afterCaptureFail.lastExportedAdvancedTarget, null);
+  await tap(t("common.close"), "button", photo("exportPngs"));
+  // Run 2: permission denied -> distinct dialog without partial-save warning, owned files cleaned.
+  await tap(t("customize.exportPngs"), "button", t("export.permissionDeniedTitle"));
+  visible(tree, t("export.permissionDeniedBody").slice(0, 34).trim());
+  const afterPermissionFail = await link.wait(
+    (s) => !s.isExporting && s.exportFailure?.kind === "permissionDenied",
+    20000,
+  );
+  assert.equal(afterPermissionFail.pathname, "/customize");
+  assert.equal(afterPermissionFail.exportStats.galleryWriteCount, 0);
+  assert.equal(afterPermissionFail.exportStats.ownedCount, 0);
+  assert.equal(afterPermissionFail.lastExportedAdvancedTarget, null);
+  // Run 3: retry -> Gallery failure after 1st write -> F7 partial-save warning, no Result, owned files cleaned.
+  await tap(t("export.tryAgain"), "button", t("export.galleryFailedTitle"));
+  visible(tree, t("export.galleryPartialBody").slice(0, 34).trim());
+  const afterPartialFail = await link.wait(
+    (s) => !s.isExporting && s.exportFailure?.kind === "galleryPartialWrite",
+    20000,
+  );
+  assert.equal(afterPartialFail.pathname, "/customize");
+  assert.equal(afterPartialFail.exportStats.galleryWriteCount, 1);
+  assert.equal(afterPartialFail.exportStats.ownedCount, 0);
+  assert.equal(afterPartialFail.lastExportedAdvancedTarget, null);
+  // Run 4: retry -> fresh run succeeds and navigates to Result.
+  await tap(t("export.tryAgain"), "button");
   const result = await link.wait((s) => s.pathname === "/result" && s.elapsed >= 650, 30000);
   visible(dev.snapshot(), t("export.successTitle"));
   const expected = [

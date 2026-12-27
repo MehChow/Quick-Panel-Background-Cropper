@@ -24,21 +24,31 @@ export function useSequentialExport(
   params: UseSequentialExportParams,
 ): SequentialExportState {
   const router = useRouter();
-  const { failExport, finishExport, markExportStarted } = useQuickPanelStore(
+  const {
+    cancelExport,
+    failExport,
+    finishExport,
+    markExportStarted,
+    setExportProgress,
+  } = useQuickPanelStore(
     useShallow((state) => ({
+      cancelExport: state.cancelExport,
       failExport: state.failExport,
       finishExport: state.finishExport,
       markExportStarted: state.startExport,
+      setExportProgress: state.setExportProgress,
     })),
   );
 
   return useSequentialExportLifecycle({
     ...params,
     onStarted: markExportStarted,
+    onProgress: setExportProgress,
     onFinished: (files) => {
       finishExport(files);
       router.replace("/result");
     },
-    onFailed: failExport,
+    onFailed: (failure, message) => failExport(message, failure),
+    onCancelled: cancelExport,
   });
 }

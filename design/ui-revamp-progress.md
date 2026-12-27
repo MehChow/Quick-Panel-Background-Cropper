@@ -455,6 +455,19 @@ themes. The two inline Undo actions belong to the same Appearance draft.
 The matched slider restores individual opacities while keeping color edits.
 The footer restores the exact pre-reset draft, including picker hue and any
 earlier match. See [Appearance editing](../docs/architecture.md#appearance-editing).
+Ticket 19 implements F5–F7 (`ExportProgressOverlay`, `ExportFailureDialog`,
+`model/export-status.ts`, and real completed/total capture vs. Gallery-saving
+progress in `useSequentialExportLifecycle` and `export-files.ts`) with zero
+AniUI dependencies: F5 shows `Exporting PNGs`, the active target, a static
+calibrated preview, **Creating images** vs. **Saving to Gallery**, tabular
+completed/total counts, a proportional progress bar, and locked controls/Back;
+F6 (`Export interrupted`), permission denial (`Gallery access needed`),
+pre-write Gallery failure, and F7 (`Couldn’t save images` with partial-save
+guidance only when at least one Gallery write succeeded) use typed structured
+`ExportFailure` kinds (never matching error text) inside shared `AppDialog`
+`Tone=Error` cards with equal-width `Close` and `Try again` actions, preserving
+all edits and cleaning only owned temporary captures before retrying from a
+fresh run.
 See the [photo and identifier capture scenarios](../docs/screenshot-reference.md#photo-editor).
 
 In both themes, [P1 (`Image · Choose background (C01)`)](openpencil/choose-background-dark.png)

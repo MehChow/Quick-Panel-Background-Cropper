@@ -3,6 +3,7 @@ import {
   useSequentialExport,
   type SequentialExportState,
 } from "@/features/quick-panel/customize/hooks/useSequentialExport";
+import { ExportStageError } from "@/features/quick-panel/model/export-status";
 import type { QuickPanelPreset } from "@/features/quick-panel/model/types";
 import { createInitialQuickPanelStateData } from "@/features/quick-panel/store/quick-panel-defaults";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
@@ -493,5 +494,114 @@ describe("sequential export", () => {
     expect(mockSaveCapturedExports).not.toHaveBeenCalled();
     expect(mockReplace).not.toHaveBeenCalled();
     expect(useQuickPanelStore.getState().exports).toEqual([]);
+    expect(useQuickPanelStore.getState().exportFailure).toEqual({
+      kind: "capture",
+      savedCount: 0,
+      totalCount: 5,
+    });
+  });
+
+  it("tracks real progress in store, distinguishes permission denial from partial save, preserves edits and retries cleanly", async () => {
+    const savedTransform = { scale: 1.45, x: -32, y: 18 };
+    useQuickPanelStore.setState({
+      ...createInitialQuickPanelStateData(),
+      image,
+      lastExportedAdvancedTarget: "controls",
+      lastExportedMode: "advanced",
+      selectedAdvancedTarget: "buttons",
+      selectedMode: "advanced",
+      step: "adjustBackground",
+      transform: savedTransform,
+    });
+
+    // Run 1: permission denied during save
+    mockSaveCapturedExports.mockRejectedValueOnce(
+      new ExportStageError("permissionDenied", "Permission denied", {
+        savedCount: 0,
+        totalCount: 3,
+      }),
+    );
+
+    await render(<SequentialExportHarness />);
+    await fireEvent.press(screen.getByText("start"));
+    await screen.findByTestId("export-surface-button-1");
+    expect(useQuickPanelStore.getState().exportProgress).toEqual({
+      phase: "capturing",
+      completed: 0,
+      total: 3,
+    });
+    await signalReady("button-1", true);
+    await screen.findByTestId("export-surface-button-2");
+    expect(useQuickPanelStore.getState().exportProgress).toEqual({
+      phase: "capturing",
+      completed: 1,
+      total: 3,
+    });
+    await signalReady("button-2", false);
+    await screen.findByTestId("export-surface-button-3");
+    await signalReady("button-3", false);
+
+    await waitFor(() => expect(useQuickPanelStore.getState().isExporting).toBe(false));
+    expect(useQuickPanelStore.getState().exportFailure).toEqual({
+      kind: "permissionDenied",
+      savedCount: 0,
+      totalCount: 3,
+    });
+    expect(useQuickPanelStore.getState().exportProgress).toBeNull();
+    expect(useQuickPanelStore.getState().transform).toEqual(savedTransform);
+    expect(useQuickPanelStore.getState().lastExportedAdvancedTarget).toBe("controls");
+    expect(mockReplace).not.toHaveBeenCalled();
+
+    // Run 2: failure after first Gallery write -> partial save warning
+    mockSaveCapturedExports.mockImplementationOnce(
+      async (_files: unknown, options?: { onSaved?: (count: number) => void }) => {
+        options?.onSaved?.(1);
+        throw new ExportStageError("galleryPartialWrite", "Write interrupted", {
+          savedCount: 1,
+          totalCount: 3,
+        });
+      },
+    );
+
+    await fireEvent.press(screen.getByText("start"));
+    await screen.findByTestId("export-surface-button-1");
+    await signalReady("button-1", true);
+    await screen.findByTestId("export-surface-button-2");
+    await signalReady("button-2", false);
+    await screen.findByTestId("export-surface-button-3");
+    await signalReady("button-3", false);
+
+    await waitFor(() =>
+      expect(useQuickPanelStore.getState().exportFailure).toEqual({
+        kind: "galleryPartialWrite",
+        savedCount: 1,
+        totalCount: 3,
+      }),
+    );
+    expect(useQuickPanelStore.getState().lastExportedAdvancedTarget).toBe("controls");
+    expect(mockReplace).not.toHaveBeenCalled();
+
+    // Run 3: fresh retry succeeds -> navigates to /result and updates lastExportedAdvancedTarget
+    mockSaveCapturedExports.mockImplementationOnce(
+      async (
+        files: Array<{ id: string }>,
+        options?: { onSaved?: (count: number) => void },
+      ) => {
+        files.forEach((_, index) => options?.onSaved?.(index + 1));
+      },
+    );
+
+    await fireEvent.press(screen.getByText("start"));
+    await screen.findByTestId("export-surface-button-1");
+    await signalReady("button-1", true);
+    await screen.findByTestId("export-surface-button-2");
+    await signalReady("button-2", false);
+    await screen.findByTestId("export-surface-button-3");
+    await signalReady("button-3", false);
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/result"));
+    expect(useQuickPanelStore.getState().exportFailure).toBeNull();
+    expect(useQuickPanelStore.getState().exportProgress).toBeNull();
+    expect(useQuickPanelStore.getState().lastExportedAdvancedTarget).toBe("buttons");
   });
 });

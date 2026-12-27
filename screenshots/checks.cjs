@@ -688,3 +688,89 @@ test("appearance scenes cover D1-D7c, E1-E2, E4-E6, E5b and G2-G6 across Button 
     }
   }
 });
+
+test("export progress (F5) and failure recovery (F6-F7, permission denial) scenes cover all targets and locales", () => {
+  for (const flow of flows) {
+    const find = (id) => inventory.find((scene) => scene.id === flow + "-" + id);
+    assert.equal(find("exporting").exportPhase, "capturing");
+    assert.equal(find("exporting-saving").exportPhase, "saving");
+    assert.equal(find("export-capture-failed").exportFailureKind, "capture");
+    assert.equal(find("export-gallery-failed").exportFailureKind, "galleryPartialWrite");
+    if (flow === "controls") {
+      assert.equal(find("export-permission-denied").exportFailureKind, "permissionDenied");
+      assert.equal(find("export-gallery-write-failed").exportFailureKind, "galleryWrite");
+    }
+    if (flow === "combined") {
+      assert.equal(find("export-permission-denied").exportFailureKind, "permissionDenied");
+    }
+
+    const total = flow === "controls" ? 4 : flow === "buttons" ? 5 : 9;
+    const completed = Math.ceil(total / 2);
+    for (const locale of locales) {
+      const t = translate(locale);
+      for (const [suffix, phase, phaseKey] of [
+        ["exporting", "capturing", "export.creatingImages"],
+        ["exporting-saving", "saving", "export.savingToGallery"],
+      ]) {
+        const scene = find(suffix);
+        const state = {
+          id: scene.id,
+          token: "mounted",
+          elapsed: 600,
+          locale,
+          colorScheme: "dark",
+          pathname: "/customize",
+          step: "adjustBackground",
+          selectedAdvancedTarget: flow,
+          transform: { scale: 1, x: 0, y: 0 },
+          keyboard: false,
+          isExporting: true,
+          exportProgress: { completed, phase, total },
+          order: [],
+          unapplied: [],
+        };
+        assertRender(scene, state, locale, "dark");
+        const count = t("export.progressCount")
+          .replace("{{completed}}", String(completed))
+          .replace("{{total}}", String(total));
+        const tree = [
+          t("export.progressTitle"),
+          t("mode." + flow),
+          t(phaseKey),
+          count,
+          t("export.keepAppOpen"),
+          "quick-panel-preview-stage",
+        ].join(" ");
+        checkScene(scene, state, tree, t);
+        assert.throws(() => checkScene(scene, state, tree.replace(t(phaseKey), ""), t));
+      }
+
+      for (const [suffix, kind, titleKey, bodyKey] of [
+        ["export-capture-failed", "capture", "export.captureFailedTitle", "export.captureFailedBody"],
+        ["export-gallery-failed", "galleryPartialWrite", "export.galleryFailedTitle", "export.galleryPartialBody"],
+      ]) {
+        const scene = find(suffix);
+        const state = {
+          id: scene.id,
+          token: "mounted",
+          elapsed: 600,
+          locale,
+          colorScheme: "light",
+          pathname: "/customize",
+          step: "adjustBackground",
+          selectedAdvancedTarget: flow,
+          transform: { scale: 1, x: 0, y: 0 },
+          keyboard: false,
+          isExporting: false,
+          exportFailure: { kind, savedCount: kind === "galleryPartialWrite" ? 1 : 0, totalCount: total },
+          order: [],
+          unapplied: [],
+        };
+        assertRender(scene, state, locale, "light");
+        const tree = [t(titleKey), t(bodyKey), t("common.close"), t("export.tryAgain")].join(" ");
+        checkScene(scene, state, tree, t);
+        assert.throws(() => checkScene(scene, state, t(titleKey), t));
+      }
+    }
+  }
+});

@@ -2,6 +2,9 @@ import {
   getAcceptAdvancedCombinedCalibrationResult,
   getAdvancedCombinedCalibrationState,
   getAcceptCalibrationResult,
+  getCancelExportState,
+  getClearExportFailureState,
+  getExportProgressState,
   getFailExportState,
   getFinishExportState,
   getStartCustomizingResult,
@@ -50,10 +53,18 @@ describe("quick-panel transitions", () => {
   });
 
   it("tracks export lifecycle state changes", () => {
-    expect(getStartExportState()).toEqual({
+    const startProgress = { completed: 0, phase: "capturing" as const, total: 4 };
+    expect(getStartExportState(startProgress)).toEqual({
       error: null,
+      exportFailure: null,
+      exportProgress: startProgress,
       exports: [],
       isExporting: true,
+    });
+
+    const savingProgress = { completed: 2, phase: "saving" as const, total: 4 };
+    expect(getExportProgressState(savingProgress)).toEqual({
+      exportProgress: savingProgress,
     });
 
     expect(
@@ -67,6 +78,8 @@ describe("quick-panel transitions", () => {
         },
       ]),
     ).toEqual({
+      exportFailure: null,
+      exportProgress: null,
       exports: [
         {
           fileName: "01-button-box.png",
@@ -80,9 +93,22 @@ describe("quick-panel transitions", () => {
       step: "exported",
     });
 
-    expect(getFailExportState("Unable to export images.")).toEqual({
+    const failure = { kind: "galleryPartialWrite" as const, savedCount: 1, totalCount: 4 };
+    expect(getFailExportState("Unable to export images.", failure)).toEqual({
       error: "Unable to export images.",
+      exportFailure: failure,
+      exportProgress: null,
       isExporting: false,
+    });
+
+    expect(getCancelExportState()).toEqual({
+      exportProgress: null,
+      isExporting: false,
+    });
+
+    expect(getClearExportFailureState()).toEqual({
+      error: null,
+      exportFailure: null,
     });
   });
 

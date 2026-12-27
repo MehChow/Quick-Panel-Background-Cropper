@@ -3,6 +3,7 @@ import { createButtonsPreset } from "../calibration/advanced/buttons-geometry";
 import { createCombinedPreset } from "../calibration/advanced/combined/combined-preset";
 import { getCalibratedPreset } from "../calibration/shared/calibration-preset";
 import { s25PlusOneUi85Preset } from "../model/preset";
+import type { ExportFailure, ExportProgress } from "../model/export-status";
 import type {
   AdvancedCalibration,
   AdvancedButtonsCalibration,
@@ -45,6 +46,8 @@ export interface QuickPanelStateData {
   image: PickedImage | null;
   transform: ImageTransform;
   exports: GeneratedExport[];
+  exportProgress: ExportProgress | null;
+  exportFailure: ExportFailure | null;
   isExporting: boolean;
   isProcessingImage: boolean;
   errorKey: string | null;
@@ -60,6 +63,9 @@ export function createResetWorkState() {
     image: null,
     transform: createEmptyTransform(),
     exports: [] as GeneratedExport[],
+    exportProgress: null,
+    exportFailure: null,
+    isExporting: false,
     isProcessingImage: false,
     errorKey: null,
   };
@@ -108,6 +114,8 @@ export function createEmptyQuickPanelStateData(): QuickPanelStateData {
     image: null,
     transform: createEmptyTransform(),
     exports: [],
+    exportProgress: null,
+    exportFailure: null,
     isExporting: false,
     isProcessingImage: false,
     errorKey: null,
