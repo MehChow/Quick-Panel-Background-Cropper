@@ -143,11 +143,11 @@ labels), independent vertical positioning, Icon-only placement without an
 invisible label, and pixel-stable preview/Export bounds across both themes,
 both navigation modes and all three languages.
 
-D1–D6, E1, E2, E4–E7 (including E5b) and G1–G6 use `appearance`,
-`appearance-light`, `appearance-custom`, `appearance-part-circle`,
-`appearance-part-icon`, `appearance-part-label`, `appearance-part-hidden`,
-`appearance-hex`, `appearance-hex-invalid`, `appearance-icon-only`,
-`appearance-full-preview`, `appearance-multi-row`, `appearance-zero-brightness`
+D1–D6, E1, E2, E4–E7 (including E5b) and G1–G6 use `appearance-dark`,
+`appearance-light`, `appearance-saved-color`, `appearance-parts-circle`,
+`appearance-parts-icon`, `appearance-parts-label`, `appearance-transparent`,
+`appearance-keyboard`, `appearance-invalid`, `appearance-icon-only`,
+`appearance-overall`, `appearance-multirow`, `appearance-zero-brightness`
 and `appearance-unavailable` across `buttons-` and `combined-` prefixes to
 verify the 2.0 per-part Appearance sheet (Quick presets + Parts wheel,
 brightness slider preserving hue at `0%`, pencil-marked editable HEX field with
@@ -155,6 +155,13 @@ validation, checkerboard opacity tracks, `0% · Hidden` recovery cue, fixed
 `96 dp` preview stage for `2 × 2` multi-row panels, full-screen preview with
 Android Back dismissal, and Three-Button/IME footer clearance) across both
 themes, both navigation modes and all three languages.
+
+D7, the pending slider, D7b and D7c use `appearance-mixed`,
+`appearance-pending`, `appearance-matched`, `appearance-restored` and
+`appearance-restored-part` on both Button targets. Verify **Mixed** at
+Icon before the first change, opacity-only Undo after matching at 70%,
+and in-place Undo after either reset scope. Use the two `-narrow` variants
+for 320 dp button reachability.
 
 T1–T4 map to [target captures](../../docs/screenshot-reference.md) including the three saved and three fresh variants, swipe wrap and Help.
 

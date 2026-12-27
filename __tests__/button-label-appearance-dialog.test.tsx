@@ -1,3 +1,9 @@
+import { useButtonCustomizeControls } from "@/features/quick-panel/customize/hooks/useButtonCustomizeControls";
+import {
+  loadButtonCustomizeSettings,
+  saveButtonCustomizeSettings,
+  saveCombinedButtonImageIntensity,
+} from "@/features/quick-panel/store/storage";
 import { ButtonAppearanceSheet } from "@/features/quick-panel/customize/components/ButtonAppearanceSheet";
 import { useButtonAppearanceDraft } from "@/features/quick-panel/customize/hooks/useButtonAppearanceDraft";
 import {
@@ -25,6 +31,7 @@ jest.mock("@react-native-vector-icons/lucide", () => {
 });
 
 jest.mock("react-i18next", () => ({
+  ...jest.requireActual("react-i18next"),
   useTranslation: () => ({
     t: (key: string, values?: Record<string, string | number>) => {
       const strings: Record<string, string> = {
@@ -57,6 +64,14 @@ jest.mock("react-i18next", () => ({
           "Icon hidden — raise opacity to preview color",
         "customize.appearanceLabelHiddenHint":
           "Label hidden — raise opacity to preview color",
+        "customize.appearanceCustomInParts": "Custom in Parts",
+        "customize.appearanceOpacityByPart": "Opacity by part",
+        "customize.appearanceMatchOpacity": "Match opacity",
+        "customize.appearanceSetOpacity": "Set opacity for all",
+        "customize.appearanceMixed": "Mixed",
+        "customize.appearanceMatchBack": "Back",
+        "customize.appearanceUndo": "Undo",
+        "customize.appearanceDefaultsRestored": "Defaults restored",
         "customize.appearanceRestoreDefaults": "Restore defaults",
         "customize.appearanceHexHelper": "Use six digits from 0–9 and A–F.",
         "customize.appearanceHexInvalid": "Enter six digits from 0–9 and A–F.",
@@ -209,6 +224,12 @@ const emptyPreset: QuickPanelPreset = {
   goodLockOrder: [],
 };
 
+const mixedAppearance: ButtonIdentifierAppearance = {
+  circle: { color: "#D5BDF7", opacity: 82 },
+  icon: { color: "#2E1C45", opacity: 100 },
+  label: { color: "#FFDAA8", opacity: 95 },
+};
+
 const savedAppearance: ButtonIdentifierAppearance = {
   circle: { color: "#FFFFFF", opacity: 72 },
   icon: { color: "#13767F", opacity: 72 },
@@ -319,6 +340,170 @@ describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
     });
   });
 
+  it("keeps mixed values until a real adjustment, including no-op, interruption and both Back paths", async () => {
+    const screen = await render(<ButtonAppearanceSheet {...baseProps} appearance={mixedAppearance} />);
+    const back = () => act(() =>
+      screen.container.queryAll(node => node.type === "Modal")[0].props.onRequestClose(),
+    );
+    const preview = () => screen.getByTestId("focused-button-preview").props;
+    expect(screen.getByText("Custom in Parts")).toBeTruthy();
+    for (const preset of ["light", "dark"]) {
+      expect(screen.getByTestId("appearance-preset-" + preset).props.accessibilityState.selected).toBe(false);
+    }
+    await fireEvent.press(screen.getByText("Match opacity"));
+    expect(screen.getByText("Mixed")).toBeTruthy();
+    expect(screen.getByTestId("appearance-opacity-slider").props.accessibilityValue.now).toBe(100);
+    await slideOpacity(screen, 100);
+    expect(screen.queryByText("Undo")).toBeNull();
+    expect(preview().animatedAppearance.circleOpacity.value).toBe(0.82);
+    const slider = screen.getByTestId("appearance-opacity-slider");
+    const live = preview().animatedAppearance;
+    await fireEvent(slider, "responderGrant", { nativeEvent: { locationX: 82 } });
+    expect(live.labelOpacity.value).toBe(0.7);
+    await fireEvent(slider, "responderTerminate");
+    expect(preview().animatedAppearance.labelOpacity.value).toBe(0.95);
+    await fireEvent.press(screen.getByText("Back"));
+    await fireEvent.press(screen.getByText("Match opacity"));
+    await back();
+    expect(baseProps.onCancel).not.toHaveBeenCalled();
+    for (const value of ["82%", "100%", "95%"]) expect(screen.getByText(value)).toBeTruthy();
+    await fireEvent.press(screen.getByText("Confirm"));
+    expect(baseProps.onConfirm).toHaveBeenCalledWith(mixedAppearance);
+  });
+
+  it("undoes a reset to the matched draft, then restores only individual opacities after later color edits", async () => {
+    const screen = await render(<ButtonAppearanceSheet {...baseProps} appearance={mixedAppearance} />);
+    await fireEvent.press(screen.getByText("Match opacity"));
+    await slideOpacity(screen, 70);
+    const preview = () => screen.getByTestId("focused-button-preview").props;
+    expect(Object.values<ButtonIdentifierAppearance["icon"]>(preview().appearance).map(p => p.opacity))
+      .toEqual([70, 70, 70]);
+    await slideOpacity(screen, 45);
+    await fireEvent.press(screen.getByTestId("appearance-preset-light"));
+    const before = preview().appearance;
+    await fireEvent.press(screen.getByText("Restore defaults"));
+    expect(preview().appearance).toEqual(defaultButtonIdentifierAppearance);
+    expect(screen.getByText("Defaults restored")).toBeTruthy();
+    await fireEvent.press(screen.getByText("Undo"));
+    expect(preview().appearance).toEqual(before);
+    await fireEvent.press(screen.getByText("Undo"));
+    expect(preview()).toMatchObject({
+      transform: baseProps.transform, identifierPositions: baseProps.identifierPositions,
+      buttonPanelOpacity: baseProps.imageOpacity,
+    });
+    await fireEvent.press(screen.getByText("Confirm"));
+    expect(baseProps.onConfirm).toHaveBeenCalledWith({
+      circle: { color: "#FFFFFF", opacity: 82 },
+      icon: mixedAppearance.icon,
+      label: { color: "#FFFFFF", opacity: 95 },
+    });
+  });
+
+  it("restores only the selected part and recovers unfinished HEX and zero brightness hue on Undo", async () => {
+    const hook = await renderHook(() => useButtonAppearanceDraft(mixedAppearance, "both"));
+    const draft = () => hook.result.current;
+    draft().pickerRef.current = { setColor: mockSetColor };
+    await act(() => draft().handleTabChange("parts"));
+    await act(() => draft().handlePartSelect("label"));
+    await act(() => draft().openHexEditor());
+    await act(() => draft().handleHexChange("#000000"));
+    const black = draft().readConfirmedAppearance();
+    const hsv = mockSetColor.mock.lastCall[0];
+    await act(() => draft().handleHexChange("#12"));
+    await act(() => draft().handleRestoreDefaults());
+    expect(draft().confirmDisabled).toBe(false);
+    expect(draft().draft).toEqual({ ...mixedAppearance, label: defaultButtonIdentifierAppearance.label });
+    await act(() => draft().undoDefaults?.());
+    expect(draft().draft).toEqual(black);
+    expect(draft().hexText).toBe("#12");
+    expect(draft().confirmDisabled).toBe(true);
+    expect(mockSetColor).toHaveBeenLastCalledWith(hsv, 0);
+    expect(draft().undoDefaults).toBeUndefined();
+  });
+
+  it.each(["cancel", "back", "backdrop"])("discards reset and match on %s", async exit => {
+    const screen = await render(<ButtonAppearanceSheet {...baseProps} appearance={mixedAppearance} />);
+    await fireEvent.press(screen.getByText("Match opacity"));
+    await slideOpacity(screen, 70);
+    await fireEvent.press(screen.getByText("Restore defaults"));
+    if (exit === "back") {
+      await act(() => screen.container.queryAll(node => node.type === "Modal")[0].props.onRequestClose());
+    } else {
+      await fireEvent.press(screen.getByTestId("button-appearance-" + exit));
+    }
+    expect(baseProps.onConfirm).not.toHaveBeenCalled();
+    expect(baseProps.onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores hidden Label differences and keeps the current preset when only opacity differs", async () => {
+    const appearance = {
+      ...defaultButtonIdentifierAppearance,
+      label: { color: "#123456", opacity: 14 },
+    };
+    const screen = await render(
+      <ButtonAppearanceSheet {...baseProps} buttonIdentifierContentMode="icon" appearance={appearance} />,
+    );
+    expect(screen.queryByText("Match opacity")).toBeNull();
+    expect(screen.queryByText("Custom in Parts")).toBeNull();
+    await fireEvent.press(screen.getByText("Parts"));
+    await slideOpacity(screen, 47);
+    await fireEvent.press(screen.getByText("Quick"));
+    expect(screen.getByText("Match opacity")).toBeTruthy();
+    expect(screen.queryByText("Custom in Parts")).toBeNull();
+    expect(screen.getByTestId("appearance-preset-dark").props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(screen.getByText("Match opacity"));
+    expect(screen.getByTestId("appearance-opacity-slider").props.accessibilityValue.now).toBe(70);
+    await fireEvent.press(screen.getByText("Restore defaults"));
+    await fireEvent.press(screen.getByText("Undo"));
+    expect(screen.getByText("Mixed")).toBeTruthy();
+    await fireEvent.press(screen.getByText("Confirm"));
+    expect(baseProps.onConfirm).toHaveBeenCalledWith({
+      ...appearance, circle: { color: "#666666", opacity: 47 },
+    });
+  });
+
+  it("persists matched visible values only on Confirm across targets without changing hidden Label, placement or intensity", async () => {
+    const initial = {
+      buttonIdentifierAppearance: mixedAppearance,
+      buttonIdentifierContentMode: "icon" as const,
+      buttonIdentifierArrangement: "apart" as const,
+      horizontalIdentifierPadding: 42,
+      horizontalIdentifierPosition: 23,
+      verticalIdentifierPosition: 77,
+      buttonPanelOpacity: 84,
+    };
+    saveButtonCustomizeSettings(initial);
+    saveCombinedButtonImageIntensity(32);
+    const buttons = await renderHook(() => useButtonCustomizeControls(preset, "buttons"));
+    const controls = buttons.result.current;
+    const screen = await render(
+      <ButtonAppearanceSheet
+        {...baseProps}
+        appearance={controls.buttonIdentifierAppearance}
+        buttonIdentifierContentMode={controls.buttonIdentifierContentMode}
+        onConfirm={controls.setButtonIdentifierAppearance}
+      />,
+    );
+    expect(screen.queryByText("95%")).toBeNull();
+    await fireEvent.press(screen.getByText("Match opacity"));
+    await slideOpacity(screen, 70);
+    expect(loadButtonCustomizeSettings()).toEqual(initial);
+    await fireEvent.press(screen.getByText("Confirm"));
+    const combined = await renderHook(() => useButtonCustomizeControls(preset, "combined"));
+    expect(combined.result.current).toMatchObject({
+      buttonPanelOpacity: 32,
+      identifierPositions: controls.identifierPositions,
+      buttonIdentifierAppearance: {
+        circle: { ...mixedAppearance.circle, opacity: 70 },
+        icon: { ...mixedAppearance.icon, opacity: 70 },
+        label: mixedAppearance.label,
+      },
+    });
+    expect(loadButtonCustomizeSettings()).toEqual({
+      ...initial, buttonIdentifierAppearance: combined.result.current.buttonIdentifierAppearance,
+    });
+  });
+
   it("shows 0% hidden circle with checkerboard swatch, dimmed controls and inline recovery cue (D6)", async () => {
     const screen = await render(<ButtonAppearanceSheet {...baseProps} />);
     await fireEvent.press(screen.getByTestId("appearance-tab-parts"));
@@ -361,7 +546,7 @@ describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
     );
 
     // G6: Quick shows "Circle" instead of "Circle and label"
-    expect(screen.getByText("Circle")).toBeTruthy();
+    expect(screen.getAllByText("Circle")).toHaveLength(2);
     expect(screen.queryByText("Circle and label")).toBeNull();
 
     // E5: Parts exposes only Circle and Icon

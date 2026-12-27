@@ -450,8 +450,11 @@ validation, checkerboard opacity tracks (`0% · Hidden` with checkerboard swatch
 dimmed controls and inline recovery cue), fixed `96 dp` preview stage for wide
 and `2 × 2` multi-row panels (`E5b`), cycling arrows, Full preview (`E6`), and
 equal-width `Cancel`/`Confirm` above the keyboard and Android navigation bars.
-Mixed-opacity Match/Undo and inline Restore defaults Undo (`D7`/`D7b`/`D7c`)
-follow next in Ticket 18.
+Ticket 18 adds D7, the library’s pending slider, D7b and D7c in both
+themes. The two inline Undo actions belong to the same Appearance draft.
+The matched slider restores individual opacities while keeping color edits.
+The footer restores the exact pre-reset draft, including picker hue and any
+earlier match. See [Appearance editing](../docs/architecture.md#appearance-editing).
 See the [photo and identifier capture scenarios](../docs/screenshot-reference.md#photo-editor).
 
 In both themes, [P1 (`Image · Choose background (C01)`)](openpencil/choose-background-dark.png)

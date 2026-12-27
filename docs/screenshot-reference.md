@@ -103,6 +103,23 @@ source dimensions and runs the existing sequential PNG capture pipeline.
 Button journeys switch tabs before the photo checks. The picker outcomes
 are scripted and captures stay in the app cache.
 
+### Appearance
+
+Use the `buttons-` or `combined-` prefix. Compare `appearance-mixed` (D7)
+with `appearance-pending` (the library’s **Set opacity for all** slider)
+and `appearance-matched` (D7b). The runner taps Match opacity, then
+uses the measured slider bounds to set 70%. Check that only the first
+adjustment changes the focused sample. The two neutral presets stay
+unselected for custom colors throughout.
+
+Compare `appearance-restored` (D7c) with `appearance-restored-part` after
+tapping Restore defaults. Quick restores all visible parts, Parts restores
+only Circle in this fixture. The fixed footer offers Undo immediately.
+For `appearance-matched-narrow` and `appearance-restored-narrow` the
+capture transformer constrains the sheet to 320 dp. The runner scrolls
+the stacked picker, taps Undo, verifies the original 82%, 100%, 95% and
+repeats the edit for the screenshot. Leave system display settings unchanged.
+
 ## Run a refresh
 
 Use Node 24 (native TypeScript stripping), the project dependencies from `npm ci`, Android platform tools, the global agent-device CLI (tested with 0.21.15) and the installed debuggable QPBC Dev. On Windows the runner uses the npm global installation under `%APPDATA%\npm`. Run from the repository root in PowerShell.
@@ -195,14 +212,15 @@ The dashed box in Too high should cross the top row of dots.
 
 ## Coverage and boundaries
 
-The [source inventory](../screenshots/inventory.ts) expands to 268 scenarios per locale and theme (updating Appearance coverage to 16 dedicated 2.0 scenarios per Button target — `appearance-dark`, `appearance-light`, `appearance-parts-circle`, `appearance-parts-icon`, `appearance-parts-label`, `appearance-transparent`, `appearance-keyboard`, `appearance-invalid`, `appearance-icon-only`, `appearance-multirow`, `appearance-overall`, `appearance-saved-color`, `appearance-zero-brightness`, `appearance-icon-quick`, `appearance-only`, and `appearance-unavailable`, plus focused cycling — alongside the Position sheet scenarios). The generated `.screenshot-results/inventory.json` connects them to route owners, the active error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
+The [source inventory](../screenshots/inventory.ts) expands to 282 scenarios per locale and theme. Both Button targets have 23 Appearance cases plus four focused cycling examples.
+The generated `.screenshot-results/inventory.json` connects them to route owners, the active error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
 
 | Path | States | Coverage |
 | --- | ---: | --- |
 | Shared | 18 | Home, announcement, update dialog states, update preview, mode carousel, help and target selection |
 | Controls only | 58 | Shared picker and export errors, Good Lock fallback, Control selection, grid axes and 1–8 limits, four active panel steps, snap strengths, R4/R7 diagrams, validation and export |
-| Buttons only | 92 | Search, chips, keyboard, custom icons, grid axes and 1–8 limits, five active Button steps, identifier content modes, Position sheet (A5–A6, B1–B7, C1–C7, G7), 2.0 per-part Appearance sheet (D1–D6, E1–E2, E4–E7, E5b, G2–G6), editor, result sizes |
-| Controls + Buttons | 100 | Both selections, grid axes and 1–8 limits, all nine active steps, validation, tutorials, placement, identifier content modes, Position sheet (A5–A7, B2–B7, C1–C7, G7), 2.0 per-part Appearance sheet (D1–D6, E1–E2, E4–E7, E5b, G2–G6), editor and scrollable result |
+| Buttons only | 99 | Search, chips, keyboard, custom icons, grid axes and 1–8 limits, five active Button steps, identifier content modes, Position sheet (A5–A6, B1–B7, C1–C7, G7), 2.0 per-part Appearance sheet (D1–D7c, E1–E2, E4–E7, E5b, G2–G6), editor, result sizes |
+| Controls + Buttons | 107 | Both selections, grid axes and 1–8 limits, all nine active steps, validation, tutorials, placement, identifier content modes, Position sheet (A5–A7, B2–B7, C1–C7, G7), 2.0 per-part Appearance sheet (D1–D7c, E1–E2, E4–E7, E5b, G2–G6), editor and scrollable result |
 
 The screenshot runner mounts the actual Expo Router screens in QPBC Dev. A dedicated Metro transformer substitutes the root coordinator, a fixture picker, memory-backed preferences, temporary export storage and external links. Local hook initializers can open individual states. A token tied to the request, an active app report, Android focus, the accessibility tree and PNG checks guard capture identity. The runner masks the live status bar and keyboard suggestion area on the host and uses agent-device without Android screenshot stabilization or a test IME.
 
@@ -233,6 +251,28 @@ The eye line falls inside the Button box for layouts with Controls and across th
 4. The Metro flag requires development mode, `APP_VARIANT=dev` and `QPBC_CAPTURE=1`. The transformer additionally checks Android and the dev transform option. The mounted runtime checks the application ID and `__DEV__`. Never import this harness or its fixtures from production code. Recheck bundle exclusion after changing Metro or Expo.
 
 ## S25+ verification record
+
+### Ticket 18
+
+Galaxy S25+ running QPBC Dev 1.7.5-dev (30000051) at regular text size,
+using agent-device 0.21.15. The five Appearance states above passed in all
+12 combinations of Dark and Light, Gesture and Three-Button, and English,
+Traditional Chinese and Spanish. In every pair the sampled preview pixels
+matched between D7 and the pending slider and changed at 70%. The image
+transform stayed identical through matching and both reset scopes.
+
+The 73 validated captures comprise those 60, four Combined cross-checks
+(Dark Gesture, English and Traditional Chinese), three HEX keyboard checks
+(Dark Three-Button) and six 320 dp sheet checks (Dark Gesture). At 320 dp
+both Undo actions were tapped in each language. Spanish wrapped the reset
+status to two lines and kept **Deshacer** visible.
+
+An English Combined fixture also exercised Android Back from the pending
+slider, both Undo actions, Cancel after matching, Android Back after reset,
+and Confirm after each operation. Reopening recovered the expected draft
+values in memory and the image transform stayed unchanged. The test used
+isolated preferences. Dark mode, Samsung gestures and reverse mappings
+were verified against the starting state.
 
 ### Ticket 17
 

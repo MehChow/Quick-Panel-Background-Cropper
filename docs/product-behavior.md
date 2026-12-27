@@ -187,7 +187,7 @@ preserving saved hidden label color and opacity, and preserves safe dynamic
 horizontal positioning without the text. Exact grid spans determine applicable
 layouts and position controls; see the shared identifier-layout model.
 
-In the 2.0 Appearance sheet (`D1`–`D6`, `E1`, `E2`, `E4`–`E7`, `E5b`, `G1`–`G6`),
+In the 2.0 Appearance sheet (`D1`–`D7c`, `E1`, `E2`, `E4`–`E7`, `E5b`, `G1`–`G6`),
 Quick and Parts share one transactional draft across the fixed `96 dp` sample
 stage, cycling arrows, color wheel, brightness slider (preserving hue at zero
 brightness), pencil-marked HEX editor with six-digit validation, checkerboard
@@ -196,7 +196,7 @@ opacity tracks, Restore defaults, and Full preview (`E6`). Setting a part to
 color controls, and an inline recovery cue while keeping the other parts
 unaffected. Confirm saves across both Button targets; Cancel, backdrop
 dismissal, and Android Back discard (with Back closing Full preview, the
-keyboard, or the HEX editor before cancelling the sheet).
+keyboard, HEX editor or pending Match opacity slider before cancelling the sheet).
 
 Button image intensity defaults to 78%. Combined persists its intensity
 separately from Buttons-only, while the identifier settings remain shared.
@@ -234,13 +234,18 @@ Chinese and Spanish), independent vertical positioning, and Icon-only
 horizontal placement free of an invisible label; Confirm applies across both
 Button targets without altering the working-image transform, while Cancel,
 Android Back, and backdrop dismissal discard edits. **Appearance** opens the
-transactional 2.0 per-part Appearance sheet (`D1`–`D6`, `E1`, `E2`, `E4`–`E7`,
+transactional 2.0 per-part Appearance sheet (`D1`–`D7c`, `E1`, `E2`, `E4`–`E7`,
 `E5b`, `G1`–`G6`) with live per-part swatches on the Identifiers row (three
 swatches in `Both`, two in `Icon`, checkerboard at `0%`), sharing one draft
 across Quick presets, Parts, the wheel, brightness, pencil-marked HEX entry,
 checkerboard opacity sliders, cycling arrows, and Full preview (`E6`).
-Mixed-opacity Match/Undo and inline Restore defaults Undo (`D7`/`D7b`/`D7c`)
-follow in Ticket 18.
+In D7, Quick identifies custom neutrals independently of mixed opacity.
+Match opacity starts at Icon with a **Mixed** readout. The first changed
+percentage applies to all visible parts (D7b). Its Undo keeps later color
+edits. Restore defaults swaps immediately to **Defaults restored · Undo**
+(D7c) for the current scope. Undo returns to the pre-reset draft, including
+any earlier match action. Neither operation changes Position, image
+intensity or framing.
 
 The [Customize 3 mockups](../design/ui-revamp-progress.md#customize-3) in both themes
 keep the preview, tabs and export action in place when switching between
@@ -286,7 +291,6 @@ inline **Undo** (`Defaults restored · Undo`) in place so accidental resets can
 be reversed without cancelling the rest of the draft.
 Both footer actions have equal width in the editor, including during HEX entry.
 Switching modes keeps the draft. Only Confirm saves across Buttons.
-These are the approved design references. The released behavior is described above.
 
 All calibration and background selection use the same import pipeline. Images
 at or below a 2048-pixel long edge remain unchanged; larger inputs are decoded

@@ -42,7 +42,7 @@ The legacy gallery contains 243 captures including repeated paths. The 89 frames
 | O09 | Area preview | S7 · Peek at S4 from either selection family, tap anywhere or Back to dismiss |
 | O10 | Custom icon dialog | Q5 · Preset and generic tabs in a sheet |
 | O11 | Leave calibration | R8 · Stay preserves the draft. Leave calibration preserves the prior save |
-| O12 | Identifier appearance | D1–D7c, E1–E2, E4–E5b, E7, G1–G6 · Quick and Parts share a draft |
+| O12 | Identifier appearance | D1–D7c, E1–E2, E4–E5b, E7, G1–G6 · Quick and Parts share a draft with Match opacity and inline defaults Undo |
 | O13 | Overall preview | E6 · Return to the same sample, tab and draft |
 | O14 | Good Lock unavailable | X2 · Close, Galaxy Store or manual Gallery instructions |
 | O15 | Play update dialogs | L3–L6 · Offer, progress, failure and completion fallback |

@@ -168,14 +168,17 @@ QuickStar. Repeat entry with a saved layout for each target.
 - [ ] Return to Quick with custom part colors and different opacities. Verify
   the **Custom in Parts** swatch cue beside Circle and label, and that each muted
   part name stays next to its highlighted percentage. Check Match opacity and Back
-  without adjusting the slider. Match all parts at 70%, then Undo and verify
-  each original value. Check that only Confirm saves the result.
+  with the thumb at Icon and **Mixed** still visible. Try Android Back,
+  a same-step release and a cancelled drag. Match all parts at 70%, change
+  a color, then Undo and verify each original value and the new color. Check that only Confirm saves the result.
 - [ ] Check equal button widths and complete labels in Position with one
   and two sliders and in Appearance while editing and entering HEX.
 - [ ] Tap Restore defaults in Quick and in Parts. Verify that Quick directly
   restores all visible parts in the draft and Parts directly restores only the
-  selected part, swapping in place to `"Defaults restored · Undo"` so an
-  accidental reset can be undone. Check that the preset circles, labels and
+  selected part, swapping in place to `"Defaults restored · Undo"` so a
+  reset can be undone. At 320 dp, tap each localized Undo and verify
+  the complete action stays reachable. Repeat in Icon mode and check the
+  hidden Label after returning to Both. Check that the preset circles, labels and
   check mark keep their positions and label weights. Verify Cancel discards the draft and Confirm
   saves only the intended appearance changes.
 - [ ] Full-layout preview returns to the same hue/brightness/alpha and tab,

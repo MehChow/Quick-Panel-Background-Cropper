@@ -270,11 +270,13 @@ hides only the circle while keeping the icon glyph visible at its own opacity.
 
 `ButtonAppearanceSheet`, `ButtonAppearanceSheetFrame`,
 `ButtonAppearancePreviewStage`, `ButtonAppearanceModeTabs`,
+`ButtonAppearanceSheetActions`, `ButtonAppearanceEditor`,
+`AppearanceOpacityActions`, `OpacityTrack`,
 `ButtonAppearancePresetCards`, `ButtonAppearancePartSelector`,
 `ButtonAppearanceColorControls`, `ButtonAppearanceHexEditor`,
 `ButtonAppearanceSwatch`, `CheckerboardOpacitySlider`,
 `ButtonAppearanceOverallPreviewOverlay`, and `useButtonAppearanceDraft`
-implement D1–D6, E1, E2, E4–E7 (including fixed `96 dp` multi-row preview in
+implement D1–D7c, E1, E2, E4–E7 (including fixed `96 dp` multi-row preview in
 E5b), and G1–G6 with zero AniUI dependencies. One native `Modal` owns the draft
 and keeps the picker mounted (`display: "none"`, non-interactive, hidden from
 accessibility) while Full preview (`E6`) or HEX entry (`E1`–`E2`) is open so
@@ -284,8 +286,18 @@ HEX editing before cancelling the sheet. Picker and checkerboard opacity drags
 update Reanimated `SharedValue`s directly, lock outer scrolling until
 completion/cancellation, and never write persistently per frame; only Confirm
 persists across both Button targets while Cancel and dismissal discard.
-Mixed-opacity Match/Undo and inline Restore defaults Undo (`D7`/`D7b`/`D7c`)
-plug into `useButtonAppearanceDraft` in Ticket 18.
+
+The draft owns both Undo actions. Opening Match opacity sets a pending flag
+and reads Icon without changing the shared preview values. Releasing on the
+original step or cancelling a drag preserves mixed values. The first changed
+step records individual percentages. Further shared adjustments and color
+edits keep that snapshot. Undo merges those percentages into the current
+visible parts. A Parts opacity edit ends matching.
+
+Restore defaults snapshots the draft, per-part HSV, HEX field and matching
+state. Undo restores them together. Editing again or changing tab or selected
+part retires this reset action. Confirm passes only the appearance to storage.
+Neither history crosses the sheet boundary.
 
 ## Persistence contract
 

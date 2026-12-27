@@ -15,7 +15,7 @@ export interface Scenario {
   inventory: string;
   expect: string;
   phase?: Phase;
-  interaction?: "preview" | "horizontal" | "vertical" | "keyboard" | "other" | "intensity" | "scroll" | "export" | "export-scroll" | "carousel" | "recalibrate";
+  interaction?: "match" | "adjust-match" | "restore" | "preview" | "horizontal" | "vertical" | "keyboard" | "other" | "intensity" | "scroll" | "export" | "export-scroll" | "carousel" | "recalibrate";
   overlay?: "announcement" | "offer" | "disabled" | "updating" | "progress" | "error" | "success" | "resetWarning";
   saved?: boolean;
   target?: AdvancedTarget;
@@ -187,6 +187,17 @@ for (const flow of flows) {
       icon: { color: "#2E1C45", opacity: 100 },
       label: { color: "#FFDAA8", opacity: 95 },
     };
+    const mixed = { settings: { buttonIdentifierAppearance: customPartsAppearance } };
+    appearance("mixed", mixed, "customize.appearanceMatchOpacity");
+    appearance("pending", { ...mixed, interaction: "match" }, "customize.appearanceMixed");
+    appearance("matched", { ...mixed, interaction: "adjust-match" }, "customize.appearanceUndo");
+    appearance("restored", { ...mixed, interaction: "restore" }, "customize.appearanceDefaultsRestored");
+    appearance("restored-part", {
+      ...mixed, seeds: { activeTab: "parts", selectedPart: "circle" }, interaction: "restore",
+    }, "customize.appearanceDefaultsRestored");
+    const narrow = { ...mixed, seeds: { appearanceWidth: 320 } };
+    appearance("matched-narrow", { ...narrow, interaction: "adjust-match" }, "customize.appearanceUndo");
+    appearance("restored-narrow", { ...narrow, interaction: "restore" }, "customize.appearanceDefaultsRestored");
     appearance("dark");
     appearance("light", {settings:{buttonIdentifierAppearance:{
       circle: { color: "#FFFFFF", opacity: 100 },

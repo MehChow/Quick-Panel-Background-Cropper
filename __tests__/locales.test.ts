@@ -350,6 +350,9 @@ describe("customize locale strings", () => {
     expect(enLocale.translation.customize.appearanceOpacityHidden).toBe(
       "0% · Hidden",
     );
+    expect([enLocale, zhLocale, esLocale].map(locale =>
+      locale.translation.customize.appearanceUndo,
+    )).toEqual(["Undo", "復原", "Deshacer"]);
     expect(enLocale.translation.customize.appearanceRestoreDefaults).toBe(
       "Restore defaults",
     );

@@ -57,7 +57,7 @@ Check Full preview in the header, fixed preview bounds for multi-row Buttons in
 E5b (96 px square and 10 px above the dots), and Restore defaults above the actions, including in E1–E2. Check equal
 footer widths and the 12 px gap in the editor and keyboard states.
 In Appearance, Restore defaults directly restores the current page’s
-draft settings (all parts in Quick; the selected part in Parts) without an
+draft settings (all visible parts in Quick; the selected part in Parts) without an
 intermediate review screen (both omit E3 and E3b) and swaps in place to
 `Appearance / Defaults restored` with **Undo** (D7c).
 Compare the full-width part selectors with swatches in D3–D6 and E5.
@@ -66,7 +66,8 @@ header row. Compare its muted part names and mixed percentages with section 05 i
 [Dark](../design/openpencil/foundation-dark.png) and
 [Light](../design/openpencil/foundation-light.png).
 Match opacity and the slider values in D3–D5 use the theme highlight.
-Check Match opacity, the checkerboard pending slider and Undo in `Appearance · Opacity`
+Check the D7 mixed card and the pending **Set opacity for all** slider
+(Icon thumb, **Mixed**, Back) and the matched Undo state in `Appearance · Opacity`
 on each Components page. D7b below D7 shows all three parts at 70%, beside D7c
 (Defaults restored with Undo) and E5b (2×2 multi-row preview). Check the frames behind sheets as well.
 Compare A1 with A7 and A3 with B1 for fixed preview bounds and tab alignment.

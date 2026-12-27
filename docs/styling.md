@@ -447,9 +447,12 @@ Opacity by part group in D7 with a 48 px Match opacity target. Use `Muted`
 for the names and `Appearance / Mixed opacity` (`#FFDAA8` in Dark, `#A64700` in Light)
 only for the three semibold percentages. See the swatch and example in
 [Foundation · Dark, section 05](../design/openpencil/foundation-dark.png).
-Keep `Highlight` on Match opacity and
-the shared slider value in D7b. Wrap pairs together and stack the action
-on narrow screens or with larger type. Keep the preview and footer fixed
+Keep `Highlight` on Match opacity, Undo and the shared value in D7b.
+Give the pending slider a secondary **Mixed** readout and a 48 dp Back
+target beside its track. Undo replaces Back on adjustment. Keep the reset
+status flexible so the 48 dp Undo action always has room for its full label.
+Wrap each name and percentage together and let Match opacity move to its
+own row on narrow screens or with larger type. Keep the preview and footer fixed
 through the change to D7b. Announce the separate values before matching.
 Stack the picker columns when less than 342 px is available. Allow longer
 translated header actions to move to their own row.

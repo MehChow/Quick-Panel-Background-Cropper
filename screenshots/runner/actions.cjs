@@ -122,7 +122,27 @@ function checkScene(scene, state, tree, t) {
   if (scene.inventory === "O12") {
     visible(tree, t("customize.appearanceRowTitle"));
     visible(tree, t("customize.appearanceAllButtons"));
-    visible(tree, t("customize.appearanceRestoreDefaults"));
+    if (scene.interaction === "restore") {
+      visible(tree, t("customize.appearanceDefaultsRestored"));
+      visible(tree, t("customize.appearanceUndo"));
+      visible(tree, "70%");
+      assert.ok(!tree.split("\n").some(line =>
+        line.includes("[button]") && contains(line, t("customize.appearanceRestoreDefaults"))));
+    } else {
+      visible(tree, t("customize.appearanceRestoreDefaults"));
+    }
+    if (scene.id.endsWith("-mixed") || ["match", "adjust-match"].includes(scene.interaction)) {
+      if (!scene.seeds?.appearanceWidth) visible(tree, t("customize.appearanceCustomInParts"));
+      if (scene.interaction === "match") {
+        visible(tree, t("customize.appearanceMatchBack"));
+        visible(tree, t("customize.appearanceSetOpacity"));
+      } else if (scene.interaction === "adjust-match") {
+        visible(tree, "70%");
+      } else {
+        visible(tree, t("customize.appearanceOpacityByPart"));
+        for (const value of ["82%", "100%", "95%"]) visible(tree, value);
+      }
+    }
     visible(tree, t("common.cancel"));
     visible(tree, t("common.confirm"));
     if (scene.shape === "unavailable") {
@@ -132,7 +152,9 @@ function checkScene(scene, state, tree, t) {
     } else {
       visible(tree, t("customize.appearanceFullPreview"));
     }
-    if (scene.seeds?.isHexEditing) {
+    if (scene.seeds?.appearanceWidth) {
+      visible(tree, t("customize.appearanceOpacityAllParts"));
+    } else if (scene.seeds?.isHexEditing) {
       visible(tree, scene.seeds.hexError ? t("customize.appearanceHexInvalid") : t("customize.appearanceHexHelper"));
     } else {
       visible(tree, t("customize.appearanceTabQuick"));
@@ -302,7 +324,59 @@ function actions(device, bridge, locale) {
     device.agent("fill", line.match(/@e\d+/)[0], text);
   };
   async function interact(scene, tree) {
+    if (scene.seeds?.appearanceWidth === 320) {
+      // The top controls and the slider occupy different viewports.
+      const checkTop = snapshot => {
+        visible(snapshot, t("customize.appearanceTabQuick"));
+        visible(snapshot, t("customize.appearanceTabParts"));
+        visible(snapshot, t("customize.appearanceCustomInParts"));
+      };
+      checkTop(tree);
+      // Scroll the stacked picker from its left gutter, outside the gesture regions.
+      const scrollToOpacity = async () => {
+        await swipe(132, 1590, 132, 668);
+        return device.snapshot();
+      };
+      await performInteraction(scene, await scrollToOpacity());
+      const changed = device.snapshot();
+      visible(changed, "70%");
+      press(changed, t("customize.appearanceUndo"), "button");
+      await delay(500);
+      const reverted = await scrollToOpacity();
+      for (const value of ["82%", "100%", "95%"]) visible(reverted, value);
+      await swipe(132, 668, 132, 1590);
+      checkTop(device.snapshot());
+      tree = await scrollToOpacity();
+    }
+    await performInteraction(scene, tree);
+  }
+  async function performInteraction(scene, tree) {
     switch (scene.interaction) {
+      case "restore":
+        press(tree, t("customize.appearanceRestoreDefaults"), "button");
+        break;
+      case "match":
+      case "adjust-match":
+        press(tree, t("customize.appearanceMatchOpacity"), "button");
+        await delay(450);
+        if (scene.interaction === "adjust-match") {
+          const pending = device.snapshot();
+          visible(pending, t("customize.appearanceMixed"));
+          const line = pending.split("\n").find(l =>
+            l.includes("[seekbar]") && contains(l, t("customize.appearanceSetOpacity")));
+          const ref = line?.match(/@e\d+/)?.[0];
+          assert.ok(ref, "Missing pending slider");
+          const { node } = JSON.parse(device.agent("get", "attrs", ref, "--json")).data;
+          assert.equal(node.identifier, "appearance-opacity-slider");
+          assert.ok(node.hittable && node.visibleToUser);
+          // The 48 dp target has 12 dp of padding on each end.
+          const { x, y, width, height } = node.rect;
+          const left = x + height / 4;
+          const at70 = left + 0.7 * (width - height / 2);
+          device.guard();
+          device.agent("press", String(Math.round(at70)), String(Math.round(y + height / 2)));
+        }
+        break;
       case "keyboard":
         press(tree, "", "text-field");
         await bridge.wait((s) => s.keyboard, 4500);

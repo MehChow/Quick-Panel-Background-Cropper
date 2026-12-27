@@ -74,6 +74,15 @@ module.exports = {
       return expo.transform({...input, src});
     }
     if (input.src.includes("react-native-mmkv")) throw new Error("Unisolated preferences in "+name);
+    // Constrain only the dev sheet and its responsive picker, never the phone display.
+    if (file === "ButtonAppearanceSheetFrame") {
+      const src = input.src.replace("maxWidth: 520", "maxWidth: globalThis.__qpbcInitial('appearanceWidth', 520)");
+      return expo.transform({...input, src});
+    }
+    if (file === "ButtonAppearanceColorControls" || file === "ButtonAppearancePresetCards") {
+      const src = input.src.replace("width < 360", "globalThis.__qpbcInitial('appearanceWidth', width) < 360");
+      return expo.transform({...input, src});
+    }
     if (file === "useCustomizePreviewImage") {
       const src = input.src.replace("if (!image) {", "if (!image || globalThis.__qpbcInitial('holdPreview', false)) {");
       return expo.transform({...input, src});

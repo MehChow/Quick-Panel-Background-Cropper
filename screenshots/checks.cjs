@@ -605,16 +605,19 @@ test("identifier scenes cover A5-A7, B1, C4, C5 and C7 across Button targets onl
   }
 });
 
-test("appearance scenes cover D1-D6, E1-E2, E4-E6, E5b and G2-G6 across Button targets", () => {
+test("appearance scenes cover D1-D7c, E1-E2, E4-E6, E5b and G2-G6 across Button targets", () => {
   for (const flow of ["buttons", "combined"]) {
     const find = (id) => inventory.find((scene) => scene.id === flow + "-appearance-" + id);
     for (const suffix of [
+      "mixed", "pending", "matched", "restored", "restored-part", "matched-narrow", "restored-narrow",
       "dark", "light", "parts-circle", "parts-icon", "parts-label", "transparent",
       "keyboard", "invalid", "icon-only", "multirow", "overall",
       "saved-color", "zero-brightness", "icon-quick", "only", "unavailable",
     ]) {
       assert.ok(find(suffix), "Missing appearance scene " + flow + "-appearance-" + suffix);
     }
+    assert.equal(find("matched-narrow").seeds.appearanceWidth, 320);
+    assert.equal(find("restored-narrow").seeds.appearanceWidth, 320);
     assert.equal(find("multirow").shape, "corner-only");
     assert.equal(find("transparent").settings.buttonIdentifierAppearance.circle.opacity, 0);
     assert.equal(find("saved-color").settings.buttonIdentifierAppearance.icon.color, "#13767F");
@@ -633,6 +636,22 @@ test("appearance scenes cover D1-D6, E1-E2, E4-E6, E5b and G2-G6 across Button t
         t("common.cancel"),
         t("common.confirm"),
       ].join(" ");
+      for (const [id, expected] of Object.entries({
+        mixed: [t("customize.appearanceCustomInParts"), t("customize.appearanceMatchOpacity"),
+          t("customize.appearanceOpacityByPart"), "82%", "100%", "95%"],
+        pending: [t("customize.appearanceCustomInParts"), t("customize.appearanceSetOpacity"),
+          t("customize.appearanceMixed"), t("customize.appearanceMatchBack")],
+        matched: [t("customize.appearanceCustomInParts"), t("customize.appearanceUndo"), "70%"],
+        restored: [t("customize.appearanceDefaultsRestored"), t("customize.appearanceUndo"), "70%"],
+        "restored-part": [t("customize.appearanceDefaultsRestored"), t("customize.appearanceUndo"), "70%"],
+      })) {
+        const scene = find(id);
+        const state = { id: scene.id, unapplied: [], keyboard: false };
+        const base = scene.interaction === "restore"
+          ? sheetBase.replace(t("customize.appearanceRestoreDefaults"), "") : sheetBase;
+        checkScene(scene, state, [base, ...expected].join(" "), t);
+        assert.throws(() => checkScene(scene, state, base, t));
+      }
       checkScene(
         find("transparent"),
         { id: flow + "-appearance-transparent", unapplied: [], keyboard: false },

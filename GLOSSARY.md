@@ -138,7 +138,10 @@ in Parts — and offers in-place **Undo** (`Defaults restored · Undo`). Only
 sheet uses **Opacity for all parts** in Quick and names the selected part in
 Parts. **Opacity by part** pairs muted part names with highlighted percentages
 (`#FFDAA8` in Dark and `#A64700` in Light). **Match opacity** opens a
-shared slider and **Undo** restores the previous values.
+shared slider at Icon’s value. **Mixed** remains until a real adjustment.
+**Undo** beside that slider restores only the previous individual opacities.
+**Custom in Parts** describes Circle and Label colors outside either preset
+(Circle alone in Icon mode).
 
 **Identifier intensity** is the released name for the shared opacity of
 the complete identifier overlay. **Image intensity** adjusts the photo.

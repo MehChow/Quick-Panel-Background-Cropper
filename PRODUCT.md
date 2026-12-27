@@ -76,10 +76,11 @@ Appearance sheet lets users set the icon color with a wheel, editable HEX
 field and brightness slider in **Quick**. The same field stays in place in
 **Parts**, where users can inspect outlined color swatches and adjust color
 and checkerboard-backed opacity separately for each part
-(with hidden-part guidance at 0%). When custom part colors or differing
-opacities exist, Quick shows a **Custom in Parts** swatch cue beside Circle and
-label, uses the theme’s mixed opacity color for each percentage and offers Match opacity
-with Undo. Restore defaults directly resets the current page’s settings in
+(with hidden-part guidance at 0%). When the visible neutral colors differ from both
+presets, Quick shows **Custom in Parts** and leaves both cards unselected.
+Different opacities show individual percentages and **Match opacity**.
+The slider starts at Icon. Back preserves the individual values until the
+first adjustment, then Undo restores those values while keeping color edits. Restore defaults directly resets the current page’s settings in
 the draft (all visible parts in Quick, or the selected part in Parts) with
 in-place Undo before confirming. The fixed preview fits multi-row Buttons above the dots.
 One style applies across Buttons. Icons and labels scale with the

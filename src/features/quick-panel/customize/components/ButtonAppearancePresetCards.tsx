@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import { Pressable, useWindowDimensions, View } from "react-native";
 import {
   getButtonIdentifierBackgroundColor,
+  getMatchingNeutralPreset,
+  type ButtonIdentifierAppearance,
   type ButtonIdentifierBackgroundTheme,
 } from "../../model/button-identifier-color";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
@@ -13,7 +15,7 @@ import { ButtonAppearanceSwatch } from "./ButtonAppearanceSwatch";
 interface ButtonAppearancePresetCardsProps {
   contentMode: ButtonIdentifierContentMode;
   onSelect: (theme: ButtonIdentifierBackgroundTheme) => void;
-  selectedPreset: ButtonIdentifierBackgroundTheme | null;
+  appearance: ButtonIdentifierAppearance;
 }
 
 const presets: {
@@ -27,11 +29,12 @@ const presets: {
 export function ButtonAppearancePresetCards({
   contentMode,
   onSelect,
-  selectedPreset,
+  appearance,
 }: ButtonAppearancePresetCardsProps) {
   const { t } = useTranslation();
   const { colors, radii } = useAppTheme();
   const { width } = useWindowDimensions();
+  const selectedPreset = getMatchingNeutralPreset(appearance, contentMode);
   const compact = width < 360;
   const heading = t(
     contentMode === "icon"
@@ -41,9 +44,20 @@ export function ButtonAppearancePresetCards({
 
   return (
     <View style={{ gap: 10, width: "100%" }}>
-      <AppText tone="ink" variant="bodyStrong">
-        {heading}
-      </AppText>
+      <View style={{ alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: 6, justifyContent: "space-between" }}>
+        <AppText variant="bodyStrong">{heading}</AppText>
+        {!selectedPreset && (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <ButtonAppearanceSwatch color={appearance.circle.color} size={12} />
+            {contentMode !== "icon" && (
+              <ButtonAppearanceSwatch color={appearance.label.color} size={12} />
+            )}
+            <AppText tone="secondary" variant="caption">
+              {t("customize.appearanceCustomInParts")}
+            </AppText>
+          </View>
+        )}
+      </View>
       <View style={{ flexDirection: "row", gap: 12, width: "100%" }}>
         {presets.map((preset) => {
           const selected = selectedPreset === preset.key;

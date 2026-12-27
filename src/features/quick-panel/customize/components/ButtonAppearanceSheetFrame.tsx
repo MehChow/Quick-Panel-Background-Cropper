@@ -1,10 +1,7 @@
-import { AppText, PairedActionFooter } from "@/components/ui";
 import { useAppTheme } from "@/theme";
-import { Lucide } from "@react-native-vector-icons/lucide";
 import type { PropsWithChildren, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Pressable,
@@ -13,6 +10,8 @@ import {
 } from "react-native";
 import { GestureHandlerRootView, ScrollView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { AppearanceHeader, AppearanceFooter } from "./ButtonAppearanceSheetActions";
 
 interface ButtonAppearanceSheetFrameProps extends PropsWithChildren {
   confirmDisabled: boolean;
@@ -24,6 +23,7 @@ interface ButtonAppearanceSheetFrameProps extends PropsWithChildren {
   onOpenFullPreview: () => void;
   onRequestClose: () => void;
   onRestoreDefaults: () => void;
+  onUndoDefaults?: () => void;
   open: boolean;
   scrollEnabled: boolean;
 }
@@ -39,6 +39,7 @@ export function ButtonAppearanceSheetFrame({
   onOpenFullPreview,
   onRequestClose,
   onRestoreDefaults,
+  onUndoDefaults,
   open,
   scrollEnabled,
 }: ButtonAppearanceSheetFrameProps) {
@@ -92,63 +93,7 @@ export function ButtonAppearanceSheetFrame({
           }}
           testID="button-appearance-sheet"
         >
-          <View style={{ alignItems: "center", paddingBottom: 4, paddingTop: 10 }}>
-            <View
-              style={{
-                backgroundColor: colors.borderStrong,
-                borderRadius: radii.full,
-                height: 4,
-                width: 40,
-              }}
-            />
-          </View>
-          <View
-            style={{
-              alignItems: "center",
-              flexDirection: "row",
-              flexWrap: "wrap",
-              gap: 8,
-              justifyContent: "space-between",
-              paddingBottom: 10,
-              paddingHorizontal: spacing.page,
-              paddingTop: 4,
-            }}
-          >
-            <View style={{ flexShrink: 1 }}>
-              <AppText tone="ink" variant="title">
-                {t("customize.appearanceRowTitle")}
-              </AppText>
-              <AppText tone="muted" variant="caption">
-                {t("customize.appearanceAllButtons")}
-              </AppText>
-            </View>
-            {!hideFullPreview ? (
-              <Pressable
-                accessibilityHint={t("customize.buttonAppearanceOverallPreviewHint")}
-                accessibilityLabel={t("customize.appearanceFullPreview")}
-                accessibilityRole="button"
-                onPress={() => {
-                  Keyboard.dismiss();
-                  onOpenFullPreview();
-                }}
-                style={({ pressed }) => ({
-                  alignItems: "center",
-                  flexDirection: "row",
-                  gap: 6,
-                  minHeight: 48,
-                  opacity: pressed ? 0.65 : 1,
-                  paddingHorizontal: 8,
-                })}
-                testID="button-appearance-full-preview"
-              >
-                <Lucide color={colors.highlight} name="maximize-2" size={16} />
-                <AppText tone="highlight" variant="bodyStrong">
-                  {t("customize.appearanceFullPreview")}
-                </AppText>
-              </Pressable>
-            ) : null}
-          </View>
-
+          <AppearanceHeader hideFullPreview={hideFullPreview} onOpenFullPreview={onOpenFullPreview} />
           <ScrollView
             contentContainerStyle={{
               gap: 14,
@@ -163,48 +108,14 @@ export function ButtonAppearanceSheetFrame({
             {children}
           </ScrollView>
 
-          <View
-            style={{
-              gap: 8,
-              paddingBottom: bottomPadding,
-              paddingHorizontal: spacing.page,
-              paddingTop: 4,
-            }}
-            testID="button-appearance-footer"
-          >
-            <Pressable
-              accessibilityRole="button"
-              onPress={onRestoreDefaults}
-              style={({ pressed }) => ({
-                alignItems: "center",
-                flexDirection: "row",
-                gap: 8,
-                justifyContent: "center",
-                minHeight: 44,
-                opacity: pressed ? 0.65 : 1,
-              })}
-              testID="appearance-restore-defaults"
-            >
-              <Lucide color={colors.secondary} name="rotate-ccw" size={16} />
-              <AppText tone="secondary" variant="bodyStrong">
-                {t("customize.appearanceRestoreDefaults")}
-              </AppText>
-            </Pressable>
-            <PairedActionFooter
-              primaryAction={{
-                disabled: confirmDisabled,
-                label: t("common.confirm"),
-                onPress: onConfirm,
-                testID: "button-appearance-confirm",
-              }}
-              secondaryAction={{
-                label: t("common.cancel"),
-                onPress: onCancel,
-                testID: "button-appearance-cancel",
-              }}
-              size="large"
-            />
-          </View>
+          <AppearanceFooter
+            bottomPadding={bottomPadding}
+            confirmDisabled={confirmDisabled}
+            onCancel={onCancel}
+            onConfirm={onConfirm}
+            onRestoreDefaults={onRestoreDefaults}
+            onUndoDefaults={onUndoDefaults}
+          />
         </View>
       </KeyboardAvoidingView>
     </View>

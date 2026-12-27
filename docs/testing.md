@@ -136,7 +136,10 @@ above the dots and the tabs and wheel stay fixed. In D7 and D7b, check the **Cus
 cue on the Circle and label header row, plus Circle 82%, Icon 100% and Label 95%.
 Check contrast for the muted names and mixed opacity percentages. Match opacity
 and Back must preserve all three. Set 70% in D7b, then Undo and verify the
-original values. Test keyboard input and dragging.
+original values after a second slider adjustment and a color edit. Check
+a same-step tap and cancelled drag. Use the [sheet and draft tests](../__tests__/button-label-appearance-dialog.test.tsx)
+for pending Back, Undo after reset, incomplete HEX, hidden Label and
+cross-target persistence. Test keyboard input and dragging.
 Check that the photo, colors and hidden label remain unchanged. Check that the active dot follows the preview arrows. Verify
 that Restore defaults directly restores all visible parts in Quick or the selected part in Parts, offers inline Undo in place (D7c) and does not save until Confirm.
 At 320–430 px, check the header, wheel and footer

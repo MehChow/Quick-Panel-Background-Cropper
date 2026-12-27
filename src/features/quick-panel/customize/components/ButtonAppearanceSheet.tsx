@@ -1,11 +1,7 @@
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
-import { Keyboard, View } from "react-native";
-import {
-  getMatchingNeutralPreset,
-  type ButtonIdentifierAppearance,
-  type ButtonIdentifierPart,
-} from "../../model/button-identifier-color";
+import { Keyboard } from "react-native";
+import type { ButtonIdentifierAppearance } from "../../model/button-identifier-color";
+import { ButtonAppearanceEditor } from "./ButtonAppearanceEditor";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
 import type { ButtonIdentifierPositions } from "../../model/button-identifier-layout";
 import type {
@@ -19,15 +15,9 @@ import {
   getInspectableButtonPanels,
 } from "../focused-button-inspector";
 import { useButtonAppearanceDraft } from "../hooks/useButtonAppearanceDraft";
-import { ButtonAppearanceColorControls } from "./ButtonAppearanceColorControls";
-import { ButtonAppearanceHexEditor } from "./ButtonAppearanceHexEditor";
-import { ButtonAppearanceModeTabs } from "./ButtonAppearanceModeTabs";
 import { ButtonAppearanceOverallPreviewOverlay } from "./ButtonAppearanceOverallPreviewOverlay";
-import { ButtonAppearancePartSelector } from "./ButtonAppearancePartSelector";
-import { ButtonAppearancePresetCards } from "./ButtonAppearancePresetCards";
 import { ButtonAppearancePreviewStage } from "./ButtonAppearancePreviewStage";
 import { ButtonAppearanceSheetFrame } from "./ButtonAppearanceSheetFrame";
-import { CheckerboardOpacitySlider } from "./CheckerboardOpacitySlider";
 
 export interface ButtonAppearanceSheetProps {
   appearance: ButtonIdentifierAppearance;
@@ -43,20 +33,7 @@ export interface ButtonAppearanceSheetProps {
   transform: ImageTransform;
 }
 
-const partColorLabelKeys: Record<ButtonIdentifierPart, string> = {
-  circle: "customize.appearanceCircleColor",
-  icon: "customize.appearanceIconColor",
-  label: "customize.appearanceLabelColor",
-};
-
-const partOpacityLabelKeys: Record<ButtonIdentifierPart, string> = {
-  circle: "customize.appearanceCircleOpacity",
-  icon: "customize.appearanceIconOpacity",
-  label: "customize.appearanceLabelOpacity",
-};
-
 export function ButtonAppearanceSheet(props: ButtonAppearanceSheetProps) {
-  const { t } = useTranslation();
   const [focusedIndex, setFocusedIndex] = useState(0);
   const [isOverallPreviewOpen, setIsOverallPreviewOpen] = useState(false);
   const [isPickerInteracting, setIsPickerInteracting] = useState(false);
@@ -90,26 +67,12 @@ export function ButtonAppearanceSheet(props: ButtonAppearanceSheetProps) {
       draft.closeHexEditor();
       return;
     }
+    if (draft.match === "pending") {
+      draft.cancelMatching();
+      return;
+    }
     props.onCancel();
   };
-
-  const activePart = draft.editedPart;
-  const activePartState = draft.draft[activePart];
-  const colorLabel = t(partColorLabelKeys[activePart]);
-  const opacityLabel =
-    draft.activeTab === "quick"
-      ? t("customize.appearanceOpacityAllParts")
-      : t(partOpacityLabelKeys[draft.selectedPart]);
-  const opacityValue =
-    draft.activeTab === "quick"
-      ? draft.draft.icon.opacity
-      : draft.draft[draft.selectedPart].opacity;
-  const isHiddenPart =
-    draft.activeTab === "parts" && draft.draft[draft.selectedPart].opacity === 0;
-  const selectedPreset = getMatchingNeutralPreset(
-    draft.draft,
-    props.buttonIdentifierContentMode,
-  );
 
   const overallPreview = isOverallPreviewOpen ? (
     <ButtonAppearanceOverallPreviewOverlay
@@ -137,6 +100,7 @@ export function ButtonAppearanceSheet(props: ButtonAppearanceSheetProps) {
       onOpenFullPreview={() => setIsOverallPreviewOpen(true)}
       onRequestClose={handleRequestClose}
       onRestoreDefaults={draft.handleRestoreDefaults}
+      onUndoDefaults={draft.undoDefaults}
       open={props.open}
       scrollEnabled={!isPickerInteracting}
     >
@@ -158,66 +122,11 @@ export function ButtonAppearanceSheet(props: ButtonAppearanceSheetProps) {
         transform={props.transform}
       />
 
-      {draft.isHexEditing ? (
-        <ButtonAppearanceHexEditor
-          activeColor={activePartState.color}
-          colorLabel={colorLabel}
-          error={draft.hexError}
-          hexText={draft.hexText}
-          onChangeText={draft.handleHexChange}
-          onDone={draft.closeHexEditor}
-        />
-      ) : null}
-
-      <View
-        style={draft.isHexEditing ? { display: "none" } : { gap: 14, width: "100%" }}
-        accessibilityElementsHidden={draft.isHexEditing}
-        importantForAccessibility={draft.isHexEditing ? "no-hide-descendants" : "auto"}
-        pointerEvents={draft.isHexEditing ? "none" : "auto"}
-      >
-        <ButtonAppearanceModeTabs
-          activeTab={draft.activeTab}
-          onChange={draft.handleTabChange}
-        />
-        {draft.activeTab === "quick" ? (
-          <ButtonAppearancePresetCards
-            contentMode={props.buttonIdentifierContentMode}
-            onSelect={draft.handleQuickPresetSelect}
-            selectedPreset={selectedPreset}
-          />
-        ) : (
-          <ButtonAppearancePartSelector
-            appearance={draft.draft}
-            contentMode={props.buttonIdentifierContentMode}
-            onSelect={draft.handlePartSelect}
-            selectedPart={draft.selectedPart}
-          />
-        )}
-        <ButtonAppearanceColorControls
-          activeColor={activePartState.color}
-          colorLabel={colorLabel}
-          editedPart={activePart}
-          hidden={draft.isHexEditing}
-          initialPickerValue={draft.initialPickerValue}
-          isHiddenPart={isHiddenPart}
-          onChange={draft.handlePickerChange}
-          onComplete={draft.handlePickerComplete}
-          onInteractionEnd={() => setIsPickerInteracting(false)}
-          onInteractionStart={() => setIsPickerInteracting(true)}
-          onOpenHexEditor={draft.openHexEditor}
-          pickerRef={draft.pickerRef}
-        />
-        <CheckerboardOpacitySlider
-          label={opacityLabel}
-          onCancel={draft.handleOpacityCancel}
-          onComplete={draft.handleOpacityCommit}
-          onInteractionEnd={() => setIsPickerInteracting(false)}
-          onInteractionStart={() => setIsPickerInteracting(true)}
-          onLiveChange={draft.handleOpacityLiveChange}
-          testID="appearance-opacity-slider"
-          value={opacityValue}
-        />
-      </View>
+      <ButtonAppearanceEditor
+        contentMode={props.buttonIdentifierContentMode}
+        draft={draft}
+        setIsPickerInteracting={setIsPickerInteracting}
+      />
     </ButtonAppearanceSheetFrame>
   );
 }

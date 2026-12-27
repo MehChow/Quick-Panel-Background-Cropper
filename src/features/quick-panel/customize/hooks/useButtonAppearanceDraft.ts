@@ -10,6 +10,8 @@ import {
   applyNeutralPresetToAppearance,
   cloneButtonIdentifierAppearance,
   formatHsvString,
+  getVisibleIdentifierParts,
+  hasMixedVisibleOpacity,
   hexToHsv,
   normalizeButtonIdentifierColor,
   parseHsvString,
@@ -25,6 +27,16 @@ import type { AnimatedButtonIdentifierAppearance } from "../components/button-id
 
 export type AppearanceEditTab = "quick" | "parts";
 
+type OpacityMatch = "pending" | Record<ButtonIdentifierPart, number> | null;
+
+interface DefaultsSnapshot {
+  appearance: ButtonIdentifierAppearance;
+  hsv: Record<ButtonIdentifierPart, HsvColor>;
+  match: OpacityMatch;
+  hexText: string;
+  hexError: string | null;
+}
+
 export interface ButtonAppearanceDraftState {
   activeTab: AppearanceEditTab;
   animatedAppearance: AnimatedButtonIdentifierAppearance;
@@ -35,6 +47,11 @@ export interface ButtonAppearanceDraftState {
   hexText: string;
   initialPickerValue: string;
   isHexEditing: boolean;
+  match: OpacityMatch;
+  startMatching: () => void;
+  cancelMatching: () => void;
+  undoMatch: () => void;
+  undoDefaults?: () => void;
   pickerRef: React.RefObject<ColorPickerRef | null>;
   selectedPart: ButtonIdentifierPart;
   closeHexEditor: () => void;
@@ -71,6 +88,9 @@ export function useButtonAppearanceDraft(
   const [draft, setDraft] = useState<ButtonIdentifierAppearance>(() =>
     cloneButtonIdentifierAppearance(initialAppearance),
   );
+  const [match, setMatch] = useState<OpacityMatch>(null);
+  const [defaultsSnapshot, setDefaultsSnapshot] = useState<DefaultsSnapshot | null>(null);
+  const visibleParts = getVisibleIdentifierParts(contentMode);
   const latestDraftRef = useRef<ButtonIdentifierAppearance>(draft);
   const editedPartRef = useRef<ButtonIdentifierPart>(editedPart);
   const partHsvRef = useRef<Record<ButtonIdentifierPart, HsvColor>>({
@@ -140,6 +160,7 @@ export function useButtonAppearanceDraft(
   };
 
   const handlePickerComplete = (colors: ColorFormatsObject) => {
+    setDefaultsSnapshot(null);
     const part = editedPartRef.current;
     const prevHsv = partHsvRef.current[part];
     const nextColor =
@@ -173,6 +194,8 @@ export function useButtonAppearanceDraft(
     if (tab === activeTab) return;
     const nextPart: ButtonIdentifierPart =
       tab === "quick" ? "icon" : resolvedSelectedPart;
+    if (match === "pending") setMatch(null);
+    setDefaultsSnapshot(null);
     setActiveTab(tab);
     syncPickerToPart(nextPart, latestDraftRef.current);
   };
@@ -180,6 +203,7 @@ export function useButtonAppearanceDraft(
   const handlePartSelect = (part: ButtonIdentifierPart) => {
     const target: ButtonIdentifierPart =
       contentMode === "icon" && part === "label" ? "circle" : part;
+    if (target !== resolvedSelectedPart) setDefaultsSnapshot(null);
     setSelectedPart(target);
     if (activeTab === "parts") {
       syncPickerToPart(target, latestDraftRef.current);
@@ -187,6 +211,7 @@ export function useButtonAppearanceDraft(
   };
 
   const handleQuickPresetSelect = (theme: ButtonIdentifierBackgroundTheme) => {
+    setDefaultsSnapshot(null);
     const next = applyNeutralPresetToAppearance(
       latestDraftRef.current,
       theme,
@@ -205,6 +230,7 @@ export function useButtonAppearanceDraft(
   };
 
   const handleHexChange = (text: string) => {
+    setDefaultsSnapshot(null);
     setHexText(text);
     const normalized = normalizeButtonIdentifierColor(text);
     if (!normalized) {
@@ -230,7 +256,13 @@ export function useButtonAppearanceDraft(
   };
 
   const handleOpacityLiveChange = (value: number) => {
-    const alpha = Math.max(0, Math.min(100, Math.round(value))) / 100;
+    const step = Math.max(0, Math.min(100, Math.round(value)));
+    const current = latestDraftRef.current;
+    if (match === "pending" && step === current.icon.opacity) {
+      syncAllSharedValues(current);
+      return;
+    }
+    const alpha = step / 100;
     if (activeTab === "quick") {
       circleOpacity.value = alpha;
       iconOpacity.value = alpha;
@@ -242,52 +274,79 @@ export function useButtonAppearanceDraft(
     else iconOpacity.value = alpha;
   };
 
-  const handleOpacityCommit = (value: number) => {
-    const nextOpacity = Math.max(0, Math.min(100, Math.round(value)));
-    const current = cloneButtonIdentifierAppearance(latestDraftRef.current);
-    if (activeTab === "quick") {
-      current.circle.opacity = nextOpacity;
-      current.icon.opacity = nextOpacity;
-      if (contentMode !== "icon") {
-        current.label.opacity = nextOpacity;
-      }
-    } else {
-      current[resolvedSelectedPart].opacity = nextOpacity;
-    }
-    latestDraftRef.current = current;
-    syncAllSharedValues(current);
-    setDraft(current);
-  };
-
-  const handleOpacityCancel = () => {
-    syncAllSharedValues(latestDraftRef.current);
-  };
-
-  const handleRestoreDefaults = () => {
-    const next =
-      activeTab === "quick"
-        ? restoreDefaultAppearanceForQuick(latestDraftRef.current, contentMode)
-        : restoreDefaultAppearanceForPart(
-            latestDraftRef.current,
-            resolvedSelectedPart,
-          );
-    partHsvRef.current = {
-      circle: hexToHsv(next.circle.color),
-      icon: hexToHsv(next.icon.color),
-      label: hexToHsv(next.label.color),
-    };
+  const applyDraft = (next: ButtonIdentifierAppearance) => {
     latestDraftRef.current = next;
     syncAllSharedValues(next);
     setDraft(next);
-    setHexText(next[editedPartRef.current].color);
-    setHexError(null);
-    pickerRef.current?.setColor(
-      toPickerColorValue(
-        next[editedPartRef.current].color,
-        partHsvRef.current[editedPartRef.current],
-      ),
-      0,
-    );
+  };
+
+  const handleOpacityCommit = (value: number) => {
+    const step = Math.max(0, Math.min(100, Math.round(value)));
+    const current = latestDraftRef.current;
+    if (step === current[editedPart].opacity) {
+      syncAllSharedValues(current);
+      return;
+    }
+    const next = cloneButtonIdentifierAppearance(current);
+    if (activeTab === "quick") {
+      if (hasMixedVisibleOpacity(current, contentMode)) {
+        setMatch({
+          circle: current.circle.opacity,
+          icon: current.icon.opacity,
+          label: current.label.opacity,
+        });
+      }
+      for (const part of visibleParts) next[part].opacity = step;
+    } else {
+      setMatch(null);
+      next[editedPart].opacity = step;
+    }
+    setDefaultsSnapshot(null);
+    applyDraft(next);
+  };
+
+  const handleOpacityCancel = () => syncAllSharedValues(latestDraftRef.current);
+
+  const undoMatch = () => {
+    if (!match || match === "pending") return;
+    const next = cloneButtonIdentifierAppearance(latestDraftRef.current);
+    for (const part of visibleParts) next[part].opacity = match[part];
+    setMatch(null);
+    setDefaultsSnapshot(null);
+    applyDraft(next);
+  };
+
+  const handleRestoreDefaults = () => {
+    const current = latestDraftRef.current;
+    setDefaultsSnapshot({
+      appearance: current,
+      hsv: { ...partHsvRef.current },
+      match, hexText, hexError,
+    });
+    setMatch(null);
+    const quick = activeTab === "quick";
+    const next = quick
+      ? restoreDefaultAppearanceForQuick(current, contentMode)
+      : restoreDefaultAppearanceForPart(current, editedPart);
+    for (const part of quick ? visibleParts : [editedPart]) {
+      partHsvRef.current[part] = hexToHsv(next[part].color);
+    }
+    applyDraft(next);
+    syncPickerToPart(editedPart, next);
+  };
+
+  const undoDefaults = () => {
+    if (!defaultsSnapshot) return;
+    const { appearance, hsv, match, hexText, hexError } = defaultsSnapshot;
+    partHsvRef.current = hsv;
+    applyDraft(appearance);
+    syncPickerToPart(editedPart, appearance);
+    if (isHexEditing) {
+      setHexText(hexText);
+      setHexError(hexError);
+    }
+    setMatch(match);
+    setDefaultsSnapshot(null);
   };
 
   const openHexEditor = () => {
@@ -321,6 +380,11 @@ export function useButtonAppearanceDraft(
     hexText,
     initialPickerValue,
     isHexEditing,
+    match,
+    startMatching: () => setMatch("pending"),
+    cancelMatching: () => setMatch(null),
+    undoMatch,
+    undoDefaults: defaultsSnapshot ? undoDefaults : undefined,
     pickerRef,
     selectedPart: resolvedSelectedPart,
     closeHexEditor,
