@@ -390,9 +390,9 @@ const zh = {
       openingGoodLock: "正在開啟 Good Lock",
       goodLockUnavailableTitle: "無法開啟 Good Lock",
       goodLockUnavailableDescription:
-        "可能尚未安裝 Good Lock，或目前無法開啟。要前往 Samsung Store 安裝嗎？",
-      openSamsungStore: "開啟 Samsung Store",
-      openingSamsungStore: "正在開啟 Samsung Store",
+        "Good Lock 可能尚未安裝，或未在你的地區提供。請前往 Galaxy Store 安裝，或從「相簿 → Quick Panel 匯出」手動套用已編號的 PNG 圖片。",
+      openSamsungStore: "Galaxy Store",
+      openingSamsungStore: "正在開啟 Galaxy Store",
       backHome: "返回首頁",
       albumName: "Quick Panel 匯出",
     },

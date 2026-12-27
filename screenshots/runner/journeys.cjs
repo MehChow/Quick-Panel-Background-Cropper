@@ -403,7 +403,14 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
   // Run 4: retry -> fresh run succeeds and navigates to Result.
   await tap(t("export.tryAgain"), "button");
   const result = await link.wait((s) => s.pathname === "/result" && s.elapsed >= 650, 30000);
-  visible(dev.snapshot(), t("export.successTitle"));
+  tree = dev.snapshot();
+  visible(tree, t("export.successTitle"));
+  visible(tree, t("export.openGoodLock"));
+  visible(tree, t("export.backHome"));
+  visible(tree, "01");
+  if (hasControls) {
+    assert.ok(!contains(tree, t("panels.volume")), "Disabled Volume must not appear on Result");
+  }
   const expected = [
     ...(flow !== "buttons" ? ["buttonBox", "mediaPlayer", "brightness"] : []),
     ...(hasButtons ? ["button-1", "button-2", "button-3", "button-4", "button-5"] : []),
@@ -412,8 +419,23 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
   assert.equal(result.colorScheme, colorScheme, "Journey color scheme mismatch");
   assert.deepEqual(result.exports, expected);
   assert.deepEqual(result.order, expected);
+  assert.equal(result.exportStats.ownedCount, expected.length);
   assert.equal(result.lastExportedAdvancedTarget, flow);
-  return { id, locale, colorScheme, steps, route: result.pathname, exports: result.exports };
+  // Exercise X2 Good Lock unavailable fallback: Close and Galaxy Store both preserve Result.
+  await tap(t("export.openGoodLock"), "button", t("export.goodLockUnavailableTitle"));
+  const fallbackBody = t("export.goodLockUnavailableDescription");
+  visible(tree, fallbackBody.length > 34 ? fallbackBody.slice(0, 34).trim() : fallbackBody);
+  visible(tree, t("common.close"));
+  visible(tree, t("export.openSamsungStore"));
+  await tap(t("common.close"), "button", t("export.backHome"));
+  assert.ok(!contains(tree, t("export.goodLockUnavailableTitle")));
+  await tap(t("export.openGoodLock"), "button", t("export.goodLockUnavailableTitle"));
+  await tap(t("export.openSamsungStore"), "button", t("export.backHome"));
+  assert.ok(!contains(tree, t("export.goodLockUnavailableTitle")));
+  const afterHandoff = await link.wait((s) => s.pathname === "/result");
+  assert.deepEqual(afterHandoff.exports, expected);
+  assert.equal(afterHandoff.exportStats.ownedCount, expected.length);
+  return { id, locale, colorScheme, steps, route: afterHandoff.pathname, exports: afterHandoff.exports };
 }
 
 async function journeys(dev, link, dir, { locale, colorScheme, flow: selected, diagnose: diagnostics, retries, resume }) {

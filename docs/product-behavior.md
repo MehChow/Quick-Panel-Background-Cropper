@@ -331,7 +331,20 @@ and the last-exported target unchanged:
   rolled back.
 
 Successful writes alone open Result and update the remembered target. Result
-shows successful exports and supports opening Good Lock for manual use.
+(`X1`) renders the theme accent radial glow and concentric check emblem above a
+centered **Exported successfully** title (no subtitle or green card), a
+frameless two-column grid of `RadiusLarge` (`24 dp`) shadowed tiles with
+continuous zero-padded order badges (`01`, `02`, …) and panel-name-only labels
+(centered for a single tile and vertically centered when all rows fit; peeking
+under a seamless bottom scroll fade when scrollable), and equal-height `56 dp`
+**Open Good Lock** (with inline external-link icon) and **Back home** footer
+actions. External launches guard against duplicate taps while in flight and
+preserve the Result screen while external apps open. If Good Lock cannot open,
+the shared `Tone=Neutral` dialog (`X2`) offers **Close**, **Galaxy Store**, and
+localized manual Gallery guidance referencing the active album (`Gallery → Quick
+Panel Exports`, `相簿 → Quick Panel 匯出`, or `Galería → Exportaciones del Panel
+rápido`). **Back home** releases only Result-owned temporary captures on unmount
+while Gallery copies and the last-success target preselection survive.
 
 ## UI revamp boundary
 

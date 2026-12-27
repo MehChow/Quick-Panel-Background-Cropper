@@ -252,6 +252,49 @@ The eye line falls inside the Button box for layouts with Controls and across th
 
 ## S25+ verification record
 
+### Ticket 20
+
+Galaxy S25+ running QPBC Dev 1.7.5-dev (30000051) at regular text size,
+using agent-device 0.21.15. All 93 Result (X1) and Good Lock fallback (X2)
+captures passed validation and visual review on first attempt across all 12
+combinations of Dark and Light themes, Gesture and Three-Button navigation,
+and `en`, `zh`, and `es`: 30 Dark Gesture captures (10 per locale covering
+`controls-result`, `controls-result-bottom`, `buttons-result`,
+`buttons-result-bottom`, `buttons-result-one`, `combined-result`,
+`combined-result-bottom`, `controls-good-lock-opening`,
+`controls-good-lock-unavailable`, and `controls-store-opening`) plus 21
+captures each in Dark Three-Button, Light Three-Button, and Light Gesture (7
+scenarios × 3 locales). Visual review confirmed exact X1–X2 parity in both
+Dark and Caramel cream Light themes: accent radial glow and concentric check
+emblem above the centered `Exported successfully` title (no subtitle or green
+card), frameless `RadiusLarge` (`24 dp`) shadowed tiles with translucent
+`Canvas` `01..NN` tabular order pills (`Highlight`) and panel-name-only
+labels, centered layout for 1 tile (`buttons-result-one`) and 4 tiles
+(`controls-result`), odd-count 5-tile (`buttons-result`) and 9-tile
+(`combined-result`) lists peeking under the seamless bottom scroll fade and
+scrolling cleanly to `05` / `09` (`combined-result-bottom`) with the fade
+eased out, equal-height `56 dp` `Open Good Lock` (inline external-link icon
+and busy spinner state) and `Back home` actions clearing both Gesture and
+Three-Button bars, and X2 `AppDialog` (`Tone=Neutral`, `Icon / Info`, equal
+`Close` / `Galaxy Store` actions, busy `Opening Galaxy Store` spinner with
+`Close` disabled, and localized manual Gallery album guidance across all three
+locales).
+
+End-to-end Dark Gesture journeys verified `controls-journey-new` (56 taps —
+confirming disabled `Volume` exclusion, Good Lock order `01`–`03`, X2
+`Close` and `Galaxy Store` preserving Result and `ownedCount`) plus all three
+saved recalibration journeys (`controls`, `buttons`, `combined`, 18 taps
+each); `buttons-journey-new` and `combined-journey-new` were blocked only at
+the Step 3 Button search `fill("Shazam")` step by the device's active IME
+state (unchanged per runbook), while `buttons-result` / `buttons-result-bottom`
+/ `buttons-result-one` / `combined-result` / `combined-result-bottom` ran the
+real sequential capture renderer into `/result` on device. A dedicated live
+Combined 9-tile Result check on QPBC Dev verified `Open Good Lock` → X2
+`Close` (Result preserved) → `Back home` (returning to `/`, clearing exports,
+preserving `lastExportedAdvancedTarget = "combined"`) → `Start customizing`
+(preselecting `Controls + Buttons`). Original Dark theme, Samsung Gesture
+navigation, and reverse tunnel state were verified and restored afterward.
+
 ### Ticket 19
 
 Galaxy S25+ running QPBC Dev 1.7.5-dev (30000051) at regular text size,

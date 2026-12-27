@@ -531,3 +531,31 @@ describe("combined Advanced locale strings", () => {
     }
   });
 });
+
+describe("result and Good Lock fallback locale strings", () => {
+  it("synchronizes X1-X2 copy and localized Gallery album guidance across all three locales", () => {
+    expect(enLocale.translation.export).toMatchObject({
+      successTitle: "Exported successfully",
+      openGoodLock: "Open Good Lock",
+      backHome: "Back home",
+      goodLockUnavailableTitle: "Good Lock can’t be opened",
+      openSamsungStore: "Galaxy Store",
+      openingSamsungStore: "Opening Galaxy Store",
+      albumName: "Quick Panel Exports",
+    });
+
+    for (const locale of [enLocale, zhLocale, esLocale]) {
+      const exp = locale.translation.export;
+      expect(exp.successTitle).toBeTruthy();
+      expect(exp.openGoodLock).toBeTruthy();
+      expect(exp.openingGoodLock).toBeTruthy();
+      expect(exp.backHome).toBeTruthy();
+      expect(exp.goodLockUnavailableTitle).toBeTruthy();
+      expect(exp.goodLockUnavailableDescription).toContain(exp.albumName);
+      expect(exp.goodLockUnavailableDescription).toContain("Galaxy Store");
+      expect(exp.openSamsungStore).toBe("Galaxy Store");
+      expect(exp.openingSamsungStore).toBeTruthy();
+      expect(locale.translation.common.close).toBeTruthy();
+    }
+  });
+});

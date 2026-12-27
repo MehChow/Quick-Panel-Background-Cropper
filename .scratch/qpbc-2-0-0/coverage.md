@@ -173,6 +173,20 @@ pre-write Gallery failure vs. F7 possible partial-save dialogs, owned
 temporary file cleanup, and fresh retries across both themes, both
 navigation modes and all three languages.
 
+X1–X2 use `controls-result`, `controls-result-bottom`, `buttons-result`,
+`buttons-result-bottom`, `buttons-result-one`, `combined-result`,
+`combined-result-bottom`, `controls-good-lock-opening`,
+`controls-good-lock-unavailable` and `controls-store-opening`. Verify the
+accent radial glow and concentric check emblem above a centered title,
+continuous `01..NN` order badges, panel-name-only labels, frameless
+`RadiusLarge` (`24 dp`) tiles across one tile, odd counts (3 and 5), and long
+scrollable lists (9 tiles reaching `09`), seamless bottom scroll fade, equal
+`56 dp` footer actions, X2 `Tone=Neutral` dialog with `Close`, `Galaxy Store`
+and localized manual Gallery guidance, duplicate-launch prevention, Result
+preservation across external handoffs, and Result-owned cleanup on Back home
+while preserving Gallery copies and last-success target preselection across
+both themes, both navigation modes and all three languages.
+
 T1–T4 map to [target captures](../../docs/screenshot-reference.md) including the three saved and three fresh variants, swipe wrap and Help.
 
 - [06 Protect the one-time 1.x data reset](issues/06-reset.md) covers the additional first-upgrade decision. Exercise fresh install, Continue, Exit, Back, repeated launch, inaccessible storage, restored data and interrupted cleanup.

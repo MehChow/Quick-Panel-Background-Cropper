@@ -1,26 +1,33 @@
-import { Button } from "@/components/ani-ui/button";
+import { ActionButton, ScreenShell } from "@/components/ui";
 import { ExportSuccessPanel } from "@/features/quick-panel/customize/components/ExportSuccessPanel";
 import { GoodLockUnavailableDialog } from "@/features/quick-panel/customize/components/GoodLockUnavailableDialog";
 import { useGoodLockLink } from "@/features/quick-panel/customize/useGoodLockLink";
-import { QuickPanelScreenShell } from "@/features/quick-panel/shared/QuickPanelScreenShell";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
 import { quickPanelSelectors } from "@/features/quick-panel/store/selectors";
+import { useAppTheme } from "@/theme";
 import { Redirect, useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { StyleSheet, View } from "react-native";
+import Svg, { Defs, Ellipse, RadialGradient, Stop } from "react-native-svg";
 import { useShallow } from "zustand/react/shallow";
 import { cleanupCapturedExports } from "../customize/services/export-files";
 
 export function ResultScreen() {
   const { t } = useTranslation();
+  const { isDark, spacing } = useAppTheme();
   const router = useRouter();
-  const [contentSize, setContentSize] = useState({ height: 0, width: 0 });
   const { exports, goToLanding } = useQuickPanelStore(
     useShallow(quickPanelSelectors.resultScreen),
   );
   const exportsRef = useRef(exports);
+
+  useEffect(() => {
+    if (exports.length > 0) {
+      exportsRef.current = exports;
+    }
+  }, [exports]);
+
   const {
     closeGoodLockDialog,
     isGoodLockDialogOpen,
@@ -48,55 +55,90 @@ export function ResultScreen() {
     router.dismissTo("/");
   };
 
+  const glowStops = isDark
+    ? [
+        { color: "#503469", offset: "0", opacity: 0.43 },
+        { color: "#3D2754", offset: "0.54", opacity: 0.17 },
+        { color: "#21172D", offset: "1", opacity: 0 },
+      ]
+    : [
+        { color: "#F9AD48", offset: "0", opacity: 0.22 },
+        { color: "#FFB553", offset: "0.54", opacity: 0.11 },
+        { color: "#FFC77A", offset: "1", opacity: 0 },
+      ];
+
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <QuickPanelScreenShell
+    <View style={{ flex: 1 }}>
+      <View pointerEvents="none" style={StyleSheet.absoluteFill} testID="result-accent-glow">
+        <Svg
+          height="55%"
+          preserveAspectRatio="none"
+          style={{ left: "-4%", position: "absolute", top: "4%", width: "108%" }}
+          viewBox="0 0 420 460"
+        >
+          <Defs>
+            <RadialGradient cx="50%" cy="50%" id="resultGlow" rx="50%" ry="50%">
+              {glowStops.map((stop) => (
+                <Stop
+                  key={stop.offset}
+                  offset={stop.offset}
+                  stopColor={stop.color}
+                  stopOpacity={stop.opacity}
+                />
+              ))}
+            </RadialGradient>
+          </Defs>
+          <Ellipse cx={210} cy={230} fill="url(#resultGlow)" rx={210} ry={230} />
+        </Svg>
+      </View>
+
+      <ScreenShell
+        avoidKeyboard={false}
+        centerContent={false}
+        contentStyle={{ flex: 1, gap: 0, paddingBottom: 0, paddingTop: 0 }}
         footer={
-          <>
-            <Button
-              className="mb-3 mt-4 w-full bg-white"
-              loading={isOpeningGoodLock}
-              onPress={openGoodLockApp}
-              textClassName="font-semibold text-black"
-            >
-              {isOpeningGoodLock
-                ? t("export.openingGoodLock")
-                : t("export.openGoodLock")}
-            </Button>
-            <Button
-              className="mb-4 w-full bg-black"
+          <View style={{ gap: spacing.compact, width: "100%" }}>
+            <ActionButton
+              busy={isOpeningGoodLock}
+              disabled={isOpeningGoodLock}
+              fullWidth
+              label={
+                isOpeningGoodLock
+                  ? t("export.openingGoodLock")
+                  : t("export.openGoodLock")
+              }
+              onPress={() => {
+                void openGoodLockApp();
+              }}
+              size="large"
+              testID="result-open-good-lock"
+              trailingIcon="external-link"
+              trailingIconPlacement="inline"
+              variant="primary"
+            />
+            <ActionButton
+              fullWidth
+              label={t("export.backHome")}
               onPress={backHome}
-              textClassName="font-semibold text-white w-full"
-            >
-              {t("export.backHome")}
-            </Button>
-          </>
+              size="large"
+              testID="result-back-home"
+              variant="secondary"
+            />
+          </View>
         }
         footerTestID="result-footer"
-        header={null}
+        scrollable={false}
+        testID="result-screen"
       >
-        <View
-          className="flex-1 justify-center"
-          onLayout={(event) =>
-            setContentSize({
-              height: event.nativeEvent.layout.height,
-              width: event.nativeEvent.layout.width,
-            })
-          }
-        >
-          <ExportSuccessPanel
-            availableHeight={contentSize.height}
-            availableWidth={contentSize.width}
-            exports={exports}
-          />
-        </View>
-      </QuickPanelScreenShell>
+        <ExportSuccessPanel exports={exports} />
+      </ScreenShell>
+
       <GoodLockUnavailableDialog
         isOpeningSamsungStore={isOpeningSamsungStore}
         onClose={closeGoodLockDialog}
         onOpenSamsungStore={openSamsungStore}
         open={isGoodLockDialogOpen}
       />
-    </SafeAreaView>
+    </View>
   );
 }

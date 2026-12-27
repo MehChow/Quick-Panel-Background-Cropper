@@ -221,6 +221,29 @@ function checkScene(scene, state, tree, t) {
     assert.equal(state.pathname, "/result");
     assert.deepEqual(state.exports, state.order);
     assert.ok(state.exports.length > 0);
+    if (scene.inventory === "R01") {
+      visible(tree, t("export.openGoodLock"));
+      visible(tree, t("export.backHome"));
+      if (scene.interaction === "export-scroll") {
+        visible(tree, String(state.exports.length).padStart(2, "0"));
+      } else {
+        visible(tree, "01");
+      }
+    }
+    if (scene.inventory === "O14") {
+      visible(tree, t("export.goodLockUnavailableTitle"));
+      const body = t("export.goodLockUnavailableDescription");
+      visible(tree, body.length > 34 ? body.slice(0, 34).trim() : body);
+      visible(tree, t("common.close"));
+      visible(
+        tree,
+        t(
+          scene.seeds?.isOpeningSamsungStore
+            ? "export.openingSamsungStore"
+            : "export.openSamsungStore",
+        ),
+      );
+    }
   }
   if (
     scene.image &&
@@ -443,7 +466,10 @@ function actions(device, bridge, locale) {
       case "export-scroll":
         press(tree, t("customize.exportPngs"), "button");
         await bridge.wait((s) => s.pathname === "/result" && s.elapsed > 650, 25000);
-        if (scene.interaction === "export-scroll") await swipe(400, 1450, 400, 480);
+        if (scene.interaction === "export-scroll") {
+          await swipe(540, 1600, 540, 500);
+          if (scene.flow === "combined") await swipe(540, 1600, 540, 500);
+        }
         break;
     }
     await delay(470);

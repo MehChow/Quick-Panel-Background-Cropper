@@ -96,7 +96,8 @@ The photo and identifier settings still determine the exported artwork.
     interpolating opacity from `clamp(remainingScroll / 32, 0, 1)` (or `150 ms`
     cross-fade under Reduce Motion) for bounded lists and icon grids.
   - `ActionButton`: `primary`, `secondary`, and `destructive` variants at
-    `56 dp` (`large`) and `48 dp` (`compact`) with `16 dp` radius; uses Jetpack
+    `56 dp` (`large`) and `48 dp` (`compact`) with `16 dp` radius and edge or
+    inline (`trailingIconPlacement="inline"`) trailing icons; uses Jetpack
     Compose `Button`/`OutlinedButton` inside `NativeSurfaceHost` on Android for
     standard screen actions and delegates custom slots/states (`trailingIcon`,
     `busy` spinner, focus ring, `selected`, `error`, `destructive`, or actions
@@ -596,8 +597,12 @@ Use cards for actual content containers, not for whole page sections.
 - Image picker card: `rounded-2xl border border-zinc-800 bg-zinc-900 px-6 py-8`.
 - Calibration empty card: `rounded-2xl border-zinc-800 bg-zinc-900`, responsive
   max width from the existing classes.
-- Result success card: emerald-tinted only because it confirms completion:
-  `border-emerald-400/30 bg-emerald-800/10`.
+- Result screen (X1–X2): migrated to `ScreenShell`, `ActionButton` (`56 dp`
+  primary with inline `external-link` + `56 dp` secondary), `ScrollFadeOverlay`,
+  and `AppDialog` (`Tone=Neutral`), replacing the legacy emerald card with a
+  frameless `RadiusLarge` (`24 dp`) shadowed tile grid, translucent `Canvas`
+  `01..NN` order pills (`Highlight`), panel-name-only `13/18` labels, accent
+  radial glow, and concentric check emblem.
 - Preview images should use `expo-image`.
 - Preview frames should preserve aspect ratio with explicit `aspectRatio`,
   measured width, or the existing geometry helpers.

@@ -1,13 +1,4 @@
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ani-ui/alert-dialog";
+import { AppDialog, PairedActionFooter } from "@/components/ui";
 import { useTranslation } from "react-i18next";
 
 interface GoodLockUnavailableDialogProps {
@@ -26,30 +17,41 @@ export function GoodLockUnavailableDialog({
   const { t } = useTranslation();
 
   return (
-    <AlertDialog open={open} onOpenChange={onClose}>
-      <AlertDialogContent className="border border-slate-700 bg-slate-950">
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {t("export.goodLockUnavailableTitle")}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            {t("export.goodLockUnavailableDescription")}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel onPress={onClose} className="border-0">
-            {t("common.cancel")}
-          </AlertDialogCancel>
-          <AlertDialogAction
-            disabled={isOpeningSamsungStore}
-            onPress={onOpenSamsungStore}
-          >
-            {isOpeningSamsungStore
+    <AppDialog
+      actions={
+        <PairedActionFooter
+          gap={12}
+          primaryAction={{
+            busy: isOpeningSamsungStore,
+            disabled: isOpeningSamsungStore,
+            label: isOpeningSamsungStore
               ? t("export.openingSamsungStore")
-              : t("export.openSamsungStore")}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+              : t("export.openSamsungStore"),
+            onPress: () => {
+              void onOpenSamsungStore();
+            },
+            testID: "good-lock-dialog-store",
+            variant: "primary",
+          }}
+          secondaryAction={{
+            disabled: isOpeningSamsungStore,
+            label: t("common.close"),
+            onPress: onClose,
+            testID: "good-lock-dialog-close",
+            variant: "secondary",
+          }}
+          size="compact"
+          testID="good-lock-dialog-actions"
+        />
+      }
+      body={t("export.goodLockUnavailableDescription")}
+      dismissible={!isOpeningSamsungStore}
+      icon="info"
+      onDismiss={onClose}
+      testID="good-lock-unavailable-dialog"
+      title={t("export.goodLockUnavailableTitle")}
+      tone="neutral"
+      visible={open}
+    />
   );
 }

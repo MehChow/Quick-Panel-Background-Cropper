@@ -13,9 +13,6 @@ const sharedUi = "./src/components/ui";
 const legacyAniUiCallers = [
   "src/features/quick-panel/calibration/shared/CalibrationImportCard.tsx",
   "src/features/quick-panel/calibration/shared/OuterCalibrationStep.tsx",
-  "src/features/quick-panel/customize/components/ExportSuccessPanel.tsx",
-  "src/features/quick-panel/customize/components/GoodLockUnavailableDialog.tsx",
-  "src/features/quick-panel/result/ResultScreen.tsx",
   "src/features/quick-panel/shared/CalibrationHelpSheet.tsx",
   "src/features/quick-panel/shared/CalibrationOuterExample.tsx",
   "src/features/quick-panel/shared/CalibrationOuterTips.tsx",

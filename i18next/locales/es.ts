@@ -427,8 +427,8 @@ const es: Translations = {
       openingGoodLock: "Abriendo Good Lock",
       goodLockUnavailableTitle: "No se puede abrir Good Lock",
       goodLockUnavailableDescription:
-        "Puede que Good Lock no esté instalado o no se pueda abrir desde aquí. ¿Quieres abrir Galaxy Store para instalarlo?",
-      openSamsungStore: "Abrir Galaxy Store",
+        "Es posible que Good Lock no esté instalado o no esté disponible en tu región. Instálalo en Galaxy Store o aplica manualmente los PNG numerados desde Galería → Exportaciones del Panel rápido.",
+      openSamsungStore: "Galaxy Store",
       openingSamsungStore: "Abriendo Galaxy Store",
       backHome: "Volver al inicio",
       albumName: "Exportaciones del Panel rápido",

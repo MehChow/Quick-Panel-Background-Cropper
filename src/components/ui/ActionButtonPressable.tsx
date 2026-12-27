@@ -32,6 +32,7 @@ export interface ActionButtonProps {
   style?: ViewStyle;
   testID?: string;
   trailingIcon?: LucideIconName;
+  trailingIconPlacement?: "edge" | "inline";
   variant?: ActionButtonVariant;
 }
 
@@ -51,6 +52,7 @@ export function ActionButtonPressable({
   style,
   testID,
   trailingIcon,
+  trailingIconPlacement = "edge",
   variant = "primary",
 }: ActionButtonProps) {
   const theme = useAppTheme();
@@ -62,6 +64,15 @@ export function ActionButtonPressable({
   const baseVisuals = resolveActionVisuals(theme, variant, size, flags, compactPadding);
   const { radii, states } = theme;
   const ringOffset = states.focusRingOffset + states.focusRingWidth;
+  const isInlineIcon = Boolean(trailingIcon && trailingIconPlacement === "inline");
+  const labelStyle = {
+    color: baseVisuals.textColor,
+    fontFamily: baseVisuals.typography.fontFamily,
+    fontSize: baseVisuals.typography.fontSize,
+    fontWeight: baseVisuals.typography.fontWeight,
+    lineHeight: baseVisuals.typography.lineHeight,
+    textAlign: "center" as const,
+  };
 
   return (
     <View style={[{ position: "relative" }, fullWidth ? { width: "100%" } : null, style]}>
@@ -112,22 +123,15 @@ export function ActionButtonPressable({
       >
         {busy ? (
           <ActivityIndicator color={baseVisuals.spinnerColor} size="small" testID={testID ? `${testID}-spinner` : undefined} />
+        ) : isInlineIcon && trailingIcon ? (
+          <View style={{ alignItems: "center", flexDirection: "row", gap: 8, justifyContent: "center" }}>
+            <Text style={[labelStyle, { flexShrink: 1 }]}>{label}</Text>
+            <Lucide color={baseVisuals.textColor} name={trailingIcon} size={18} />
+          </View>
         ) : (
-          <Text
-            style={{
-              color: baseVisuals.textColor,
-              fontFamily: baseVisuals.typography.fontFamily,
-              fontSize: baseVisuals.typography.fontSize,
-              fontWeight: baseVisuals.typography.fontWeight,
-              lineHeight: baseVisuals.typography.lineHeight,
-              paddingHorizontal: trailingIcon ? 24 : 0,
-              textAlign: "center",
-            }}
-          >
-            {label}
-          </Text>
+          <Text style={[labelStyle, { paddingHorizontal: trailingIcon ? 24 : 0 }]}>{label}</Text>
         )}
-        {!busy && trailingIcon ? (
+        {!busy && trailingIcon && !isInlineIcon ? (
           <View pointerEvents="none" style={{ alignItems: "center", bottom: 0, justifyContent: "center", position: "absolute", right: 18, top: 0 }}>
             <Lucide color={baseVisuals.textColor} name={trailingIcon} size={18} />
           </View>

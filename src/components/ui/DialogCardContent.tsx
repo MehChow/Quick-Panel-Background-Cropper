@@ -24,7 +24,7 @@ function resolveToneStyle(theme: QpbcTheme, tone: DialogTone) {
   const map = {
     error: { borderColor: "transparent", borderWidth: 0, defaultIcon: "circle-alert" as LucideIconName, iconBg: colors.errorSurface, iconColor: colors.error },
     highlight: { borderColor: "transparent", borderWidth: 0, defaultIcon: "sparkles" as LucideIconName, iconBg: colors.surfaceActive, iconColor: colors.highlight },
-    neutral: { borderColor: colors.border, borderWidth: 1, defaultIcon: "info" as LucideIconName, iconBg: colors.surfaceElevated, iconColor: colors.ink },
+    neutral: { borderColor: colors.border, borderWidth: 1, defaultIcon: "info" as LucideIconName, iconBg: colors.surfaceElevated, iconColor: colors.secondary },
     success: { borderColor: "transparent", borderWidth: 0, defaultIcon: "circle-check" as LucideIconName, iconBg: colors.successSurface, iconColor: colors.success },
   };
   return map[tone];

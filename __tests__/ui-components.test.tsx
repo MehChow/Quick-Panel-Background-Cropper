@@ -194,6 +194,15 @@ describe("Shared 2.0 UI library", () => {
           trailingIcon="arrow-right"
         />
         <ActionButton
+          fullWidth
+          label="Open Good Lock"
+          onPress={onPrimary}
+          size="large"
+          testID="btn-inline-icon"
+          trailingIcon="external-link"
+          trailingIconPlacement="inline"
+        />
+        <ActionButton
           disabled
           label="Disabled action"
           onPress={onDisabled}

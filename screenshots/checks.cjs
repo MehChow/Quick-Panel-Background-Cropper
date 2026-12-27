@@ -774,3 +774,61 @@ test("export progress (F5) and failure recovery (F6-F7, permission denial) scene
     }
   }
 });
+
+test("Result (X1) and Good Lock fallback (X2) scenes cover one tile, odd/long counts, opening states and locales", () => {
+  const find = (id) => inventory.find((scene) => scene.id === id);
+  assert.equal(find("buttons-result-one").shape, "one");
+  assert.equal(find("combined-result-bottom").interaction, "export-scroll");
+  assert.equal(find("controls-good-lock-opening").seeds.isOpeningGoodLock, true);
+  assert.equal(find("controls-good-lock-unavailable").seeds.isGoodLockDialogOpen, true);
+  assert.equal(find("controls-store-opening").seeds.isOpeningSamsungStore, true);
+
+  for (const locale of locales) {
+    const t = translate(locale);
+    const controlsOrder = ["buttonBox", "mediaPlayer", "brightness", "volume"];
+    const combinedOrder = [...controlsOrder, "button-1", "button-2", "button-3", "button-4", "button-5"];
+
+    checkScene(
+      find("combined-result"),
+      { id: "combined-result", pathname: "/result", exports: combinedOrder, order: combinedOrder, unapplied: [] },
+      [t("export.successTitle"), "01", t("export.openGoodLock"), t("export.backHome")].join(" "),
+      t,
+    );
+    checkScene(
+      find("combined-result-bottom"),
+      { id: "combined-result-bottom", pathname: "/result", exports: combinedOrder, order: combinedOrder, unapplied: [] },
+      [t("export.successTitle"), "09", t("export.openGoodLock"), t("export.backHome")].join(" "),
+      t,
+    );
+    assert.throws(() =>
+      checkScene(
+        find("combined-result-bottom"),
+        { id: "combined-result-bottom", pathname: "/result", exports: combinedOrder, order: combinedOrder, unapplied: [] },
+        [t("export.successTitle"), "01", t("export.openGoodLock"), t("export.backHome")].join(" "),
+        t,
+      ),
+    );
+    checkScene(
+      find("controls-good-lock-unavailable"),
+      { id: "controls-good-lock-unavailable", pathname: "/result", exports: controlsOrder, order: controlsOrder, unapplied: [] },
+      [
+        t("export.goodLockUnavailableTitle"),
+        t("export.goodLockUnavailableDescription"),
+        t("common.close"),
+        t("export.openSamsungStore"),
+      ].join(" "),
+      t,
+    );
+    checkScene(
+      find("controls-store-opening"),
+      { id: "controls-store-opening", pathname: "/result", exports: controlsOrder, order: controlsOrder, unapplied: [] },
+      [
+        t("export.goodLockUnavailableTitle"),
+        t("export.goodLockUnavailableDescription"),
+        t("common.close"),
+        t("export.openingSamsungStore"),
+      ].join(" "),
+      t,
+    );
+  }
+});

@@ -39,6 +39,7 @@
 - `image-import`: picker access, working-image preparation and import lifecycle.
 - `shared`: screen structure and contextual help.
 - `customize`: shared composition, appearance editing and sequential export.
+- `result`: redesigned 2.0 Result screen (`ResultScreen`, `result-panel-layout.ts`) paired with `customize/components/{ExportSuccessPanel,ExportNumberedTile,GoodLockUnavailableDialog}.tsx` and `customize/useGoodLockLink.ts` built on `@/components/ui` with zero AniUI dependencies.
 - `cache`: URI ownership, cleanup and cold-start recovery.
 - `home`: redesigned 2.0 Landing screen (`LandingScreen`, `LandingExampleCard`,
   `LandingQuickPanelArtwork`) and Play in-app update + single-launch-notice

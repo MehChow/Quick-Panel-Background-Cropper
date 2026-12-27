@@ -1,70 +1,69 @@
-interface ResultPanelLayoutInput {
+export interface ResultPanelLayoutInput {
   availableHeight: number;
   availableWidth: number;
+  itemCount: number;
 }
 
-interface ResultPanelLayout {
-  cardMaxWidth: number;
-  exportGridIndicatorInset: number;
-  exportGridViewportHeight: number;
-  gridMaxWidth: number;
-  isCompact: boolean;
+export interface ResultPanelLayout {
+  columnGap: number;
+  columns: 1 | 2;
+  gridWidth: number;
+  rowGap: number;
+  tileSize: number;
 }
 
-const compactGridWidthFactor = 0.94;
-const compactChromeHeight = 172;
-const cardHorizontalPadding = 48;
-const cardOuterMargin = 24;
-const defaultGridMaxWidth = 460;
-const exportGridIndicatorInsetFactor = 0.03;
-const exportGridLabelAndGapHeight = 76;
+export const RESULT_GRID_GAP = 16;
+export const RESULT_SHADOW_GUTTER = 12;
+
+const defaultGridWidth = 342;
+const minTwoColumnTileSize = 112;
+const minSingleTileSize = 128;
+const maxSingleTileSize = 216;
+const singleTileLabelAllowance = 48;
+
+export function formatExportOrder(index: number): string {
+  return String(index + 1).padStart(2, "0");
+}
 
 export function getResultPanelLayout({
   availableHeight,
   availableWidth,
+  itemCount,
 }: ResultPanelLayoutInput): ResultPanelLayout {
-  const fittedWidthFromHeight =
-    availableHeight > 0
-      ? Math.floor((availableHeight - compactChromeHeight) / compactGridWidthFactor)
-      : defaultGridMaxWidth;
-  const fittedWidthFromViewport =
-    availableWidth > 0
-      ? Math.floor(availableWidth - cardOuterMargin)
-      : defaultGridMaxWidth;
-  const fittedGridWidthFromViewport =
-    availableWidth > 0
-      ? Math.floor(availableWidth - cardOuterMargin - cardHorizontalPadding)
-      : defaultGridMaxWidth;
-  const gridMaxWidth = Math.min(
-    defaultGridMaxWidth,
-    Math.max(160, fittedWidthFromHeight),
-    Math.max(160, fittedGridWidthFromViewport),
-  );
-  const cardMaxWidth = Math.min(
-    Math.max(gridMaxWidth + cardHorizontalPadding, 220),
-    Math.max(220, fittedWidthFromViewport),
-  );
-  const exportGridViewportHeight =
-    Math.floor(gridMaxWidth * compactGridWidthFactor) + exportGridLabelAndGapHeight;
-  const exportGridIndicatorInset = Math.floor(
-    gridMaxWidth * exportGridIndicatorInsetFactor,
-  );
+  const gridWidth = availableWidth > 0 ? Math.floor(availableWidth) : defaultGridWidth;
+  const columns: 1 | 2 = itemCount === 1 ? 1 : 2;
 
-  if (gridMaxWidth >= defaultGridMaxWidth) {
+  if (columns === 1) {
+    const widthLimited = Math.floor(gridWidth * 0.62);
+    const heightLimited =
+      availableHeight > 0
+        ? Math.floor(availableHeight - singleTileLabelAllowance)
+        : maxSingleTileSize;
+    const tileSize = Math.min(
+      maxSingleTileSize,
+      gridWidth,
+      Math.max(minSingleTileSize, Math.min(widthLimited, heightLimited)),
+    );
+
     return {
-      cardMaxWidth: defaultGridMaxWidth + cardHorizontalPadding,
-      exportGridIndicatorInset,
-      exportGridViewportHeight,
-      gridMaxWidth: defaultGridMaxWidth,
-      isCompact: false,
+      columnGap: RESULT_GRID_GAP,
+      columns,
+      gridWidth,
+      rowGap: RESULT_GRID_GAP,
+      tileSize,
     };
   }
 
+  const tileSize = Math.max(
+    minTwoColumnTileSize,
+    Math.floor((gridWidth - RESULT_GRID_GAP) / 2),
+  );
+
   return {
-    cardMaxWidth,
-    exportGridIndicatorInset,
-    exportGridViewportHeight,
-    gridMaxWidth,
-    isCompact: gridMaxWidth < defaultGridMaxWidth,
+    columnGap: RESULT_GRID_GAP,
+    columns,
+    gridWidth,
+    rowGap: RESULT_GRID_GAP,
+    tileSize,
   };
 }
