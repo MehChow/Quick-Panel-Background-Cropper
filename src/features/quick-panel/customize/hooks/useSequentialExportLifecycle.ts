@@ -21,6 +21,7 @@ import {
 } from "../services/export-files";
 
 export interface ExportSurfaceToken {
+  contentMode?: ButtonIdentifierContentMode;
   panelId: PanelId;
   runId: number;
 }
@@ -56,7 +57,11 @@ function tokensMatch(
   first: ExportSurfaceToken,
   second: ExportSurfaceToken,
 ) {
-  return first.runId === second.runId && first.panelId === second.panelId;
+  return (
+    first.runId === second.runId
+    && first.panelId === second.panelId
+    && (first.contentMode ?? null) === (second.contentMode ?? null)
+  );
 }
 
 export function useSequentialExportLifecycle({
@@ -129,7 +134,11 @@ export function useSequentialExportLifecycle({
     }
   };
 
-  const mountPanel = (runId: number, index: number) => {
+  const mountPanel = (
+    runId: number,
+    index: number,
+    contentMode: ButtonIdentifierContentMode,
+  ) => {
     if (currentRunRef.current !== runId) {
       return;
     }
@@ -141,11 +150,11 @@ export function useSequentialExportLifecycle({
     }
     const identifier = panel.buttonIdentifier;
     const waitsForIdentifier = Boolean(
-      buttonIdentifierContentMode !== "none"
+      contentMode !== "none"
       && identifier
       && getButtonIdentifierLayoutKind(identifier) === "horizontal",
     );
-    const token = { panelId: panel.id, runId };
+    const token: ExportSurfaceToken = { contentMode, panelId: panel.id, runId };
     const nextSurface: ActiveSurface = {
       captureScheduled: false,
       index,
@@ -181,7 +190,11 @@ export function useSequentialExportLifecycle({
       }
       nextFrameRef.current = requestAnimationFrame(() => {
         nextFrameRef.current = null;
-        mountPanel(runId, surface.index + 1);
+        mountPanel(
+          runId,
+          surface.index + 1,
+          surface.token.contentMode ?? buttonIdentifierContentMode,
+        );
       });
     } catch (error) {
       await failRun(error, runId);
@@ -229,6 +242,7 @@ export function useSequentialExportLifecycle({
       return;
     }
     const runId = runIdRef.current + 1;
+    const runContentMode = buttonIdentifierContentMode;
     runIdRef.current = runId;
     currentRunRef.current = runId;
     isRunningRef.current = true;
@@ -250,7 +264,7 @@ export function useSequentialExportLifecycle({
           presetId: preset.id,
         });
       })
-      .finally(() => mountPanel(runId, 0));
+      .finally(() => mountPanel(runId, 0, runContentMode));
   };
 
   useEffect(() => () => {

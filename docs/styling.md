@@ -353,6 +353,15 @@ The shared `PercentageSlider` follows the [slider probe](../.scratch/qpbc-2-0-0/
 Use the editor’s 6 dp BorderStrong track, Highlight fill, 24 dp round Action
 thumb and 48 dp hit area. Preview live changes and commit on release.
 The 200 ms underline and tool fades respect system reduced motion.
+Host the crossfading Image and Identifiers tool layers inside a fixed-height
+`StyleSheet.absoluteFill` slot (`144 dp` Image / `202 dp` Identifiers on normal
+heights, `104`/`162 dp` on short screens `< 720 dp`) with a `flex: 1`
+`ScrollView` inside Identifiers so switching tabs or toggling `Both`/`Icon`/`None`
+never shifts preview bounds or `Export PNGs`. Below `360 dp` logical width,
+give the longer `Identifiers` tab extra width and stack the `22 × 18` mode
+symbols above the three `Show on Buttons` labels. Render identifier artwork
+labels in shadow-free `Inter` `600` directly on React Native `Text` /
+`Animated.Text` with `allowFontScaling={false}` and `maxFontSizeMultiplier={1}`.
 
 For [Customize 3](../design/ui-revamp-progress.md#customize-3), use the
 390 × 844 English frames and the matching Components page.

@@ -79,6 +79,12 @@ Use `controls-`, `buttons-` and `combined-` with `background`, `preparing`,
 Check the full-width export action in A2 and the 10 dp gaps around the
 secondary pair. On both Button targets, compare `image-32` against
 `positioned` at 78% and `identifiers` for unchanged placement and tab bounds.
+For A5–A7, B1, C4, C5 and C7, select `image-icon`, `image-none`, `identifiers`,
+`identifier-icon`, `identifier-none`, `single-fixed`, `corner-fixed`,
+`horizontal` and `vertical` on both `buttons-` and `combined-` prefixes
+alongside `controls-positioned` to verify synced tab symbols, theme highlight
+outlines, conditional Position/Appearance rows, fixed-layout notes, 3 vs. 2
+Appearance swatches, shadow-free labels and pixel-stable preview/Export bounds.
 The synthetic [contrast grid](../screenshots/runtime/contrast.png) has cyan
 columns and red rows at 128 px intervals. Lines must continue through gaps.
 A8 uses the same preview proxy for the centered-square example.
@@ -183,14 +189,14 @@ The dashed box in Too high should cross the top row of dots.
 
 ## Coverage and boundaries
 
-The [source inventory](../screenshots/inventory.ts) expands to 228 scenarios per locale and theme (retiring the three legacy alignment/review `zoom-*` captures replaced by R4 and R7 inline vector diagrams). The generated `.screenshot-results/inventory.json` connects them to route owners, the active error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
+The [source inventory](../screenshots/inventory.ts) expands to 236 scenarios per locale and theme (adding `image-icon`, `image-none`, `single-fixed` and `corner-fixed` on both Button targets for A5, A6, C5 and C7, after retiring the three legacy alignment/review `zoom-*` captures replaced by R4 and R7 inline vector diagrams). The generated `.screenshot-results/inventory.json` connects them to route owners, the active error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
 
 | Path | States | Coverage |
 | --- | ---: | --- |
 | Shared | 18 | Home, announcement, update dialog states, update preview, mode carousel, help and target selection |
 | Controls only | 58 | Shared picker and export errors, Good Lock fallback, Control selection, grid axes and 1–8 limits, four active panel steps, snap strengths, R4/R7 diagrams, validation and export |
-| Buttons only | 72 | Search, chips, keyboard, custom icons, grid axes and 1–8 limits, five active Button steps, label combinations, editor, result sizes |
-| Controls + Buttons | 80 | Both selections, grid axes and 1–8 limits, all nine active steps, validation, tutorials, placement, editor and scrollable result |
+| Buttons only | 76 | Search, chips, keyboard, custom icons, grid axes and 1–8 limits, five active Button steps, identifier content modes (A5–A6, B1, C4–C5, C7), editor, result sizes |
+| Controls + Buttons | 84 | Both selections, grid axes and 1–8 limits, all nine active steps, validation, tutorials, placement, identifier content modes (A5–A7, C4–C5, C7), editor and scrollable result |
 
 The screenshot runner mounts the actual Expo Router screens in QPBC Dev. A dedicated Metro transformer substitutes the root coordinator, a fixture picker, memory-backed preferences, temporary export storage and external links. Local hook initializers can open individual states. A token tied to the request, an active app report, Android focus, the accessibility tree and PNG checks guard capture identity. The runner masks the live status bar and keyboard suggestion area on the host and uses agent-device without Android screenshot stabilization or a test IME.
 
@@ -221,6 +227,29 @@ The eye line falls inside the Button box for layouts with Controls and across th
 4. The Metro flag requires development mode, `APP_VARIANT=dev` and `QPBC_CAPTURE=1`. The transformer additionally checks Android and the dev transform option. The mounted runtime checks the application ID and `__DEV__`. Never import this harness or its fixtures from production code. Recheck bundle exclusion after changing Metro or Expo.
 
 ## S25+ verification record
+
+### Ticket 15
+
+On Galaxy S25+ with QPBC Dev 1.7.5-dev (30000051), regular text and
+agent-device 0.21.15, all 12 combinations of Dark and Light themes, Gesture
+and Three-Button navigation, and `en`, `zh`, `es` passed validation and visual
+review: 57 Dark Gesture captures (19 per locale covering `controls-positioned`,
+`A5`–`A7`, `B1`, `C4`, `C5`, `C7`, `horizontal`, `vertical`, and paired Image/Identifiers
+views), 117 Dark Three-Button, Light Three-Button, and Light Gesture captures
+(13 per combination × 9), plus 60 post-fix regression captures (`Dark Gesture`
+and `Light Three-Button` across `en`/`zh`/`es`) confirming the `StyleSheet.absoluteFill`
++ `flex: 1` `ScrollView` fix eliminated an Android Fabric `ScrollView` vertical
+offset caught during initial `zh`/`es`/Light review.
+
+Pixel comparisons across Image and Identifiers tabs confirmed 0 differing pixels
+on the anchored `Export PNGs` CTA and 0 differing pixels on the preview across
+`Icon`, `None`, and `Combined` pairs (and ≤ 0.02% subpixel text anti-aliasing on
+`Buttons` `Both`). All 6 English Dark Gesture journeys (`controls-journey-new`
+48 taps, `buttons-journey-new` 55 taps, `combined-journey-new` 73 taps, and all
+3 saved recalibration journeys at 18 taps each) passed on first attempt,
+exercising `Identifiers` → `None` → `Icon` → `Both` → `Image` with unchanged
+transforms and sequential Good Lock PNG capture. Original Dark theme, Gesture
+navigation, and reverse tunnel state were restored afterward.
 
 ### Ticket 14
 

@@ -417,12 +417,15 @@ Close Help with **Got it**, then use **Back** below the layout to adjust a box.
 
 ### Choose background
 
-Ticket 14 implements P1, F1–F4 and A1–A4/A8. The shared shell keeps the
-photo tile aligned through preparation. Recovery uses the error dialog
-over the retained preview. Button targets reserve the same preview and
-Export PNGs positions across tabs. The existing identifier tools remain
-available until the dedicated identifier and position tickets.
-See the [photo capture scenarios](../docs/screenshot-reference.md#photo-editor).
+Ticket 14 implements P1, F1–F4 and A1–A4/A8. Ticket 15 implements A5–A7,
+B1, C4, C5 and C7: synchronized `Image` and `Identifiers` tab symbols, the
+2.0 **Show on Buttons** selector (`Both` / `Icon` / `None`), conditional
+**Position** and **Appearance** rows (with fixed-layout single-cell/corner
+notes and `None` photo-only state), stable preview and **Export PNGs** bounds,
+and shadow-free non-AniUI static/animated identifier visuals with stale
+measurement rejection. The transactional Position sheet (Ticket 16) and
+per-part Appearance sheet (Ticket 17) follow next.
+See the [photo and identifier capture scenarios](../docs/screenshot-reference.md#photo-editor).
 
 In both themes, [P1 (`Image · Choose background (C01)`)](openpencil/choose-background-dark.png)
 sits in the shared **`Shared · Choose background`** sub-group at the top of

@@ -30,7 +30,7 @@ export interface Scenario {
   image?: "fit" | "positioned";
   contrast?: boolean;
   settings?: Partial<ButtonCustomizeSettings>;
-  shape?: "single" | "vertical" | "one" | "unavailable";
+  shape?: "single" | "single-only" | "corner-only" | "vertical" | "one" | "unavailable";
   journey?: "new" | "saved";
 }
 
@@ -147,13 +147,21 @@ for (const flow of flows) {
   }
   if (hasButtons) {
     customize("identifiers", "C04", "customize.buttonIdentifierContentTitle", {seeds:{identifiers:true}});
-    for (const mode of ["icon","none"] as const) customize("identifier-" + mode, "C04", "customize.buttonIdentifierContentTitle",
-      {seeds:{identifiers:true}, settings: {buttonIdentifierContentMode: mode}});
+    for (const mode of ["icon","none"] as const) {
+      customize("image-" + mode, "C03", "customize.exportPngs",
+        {settings: {buttonIdentifierContentMode: mode}});
+      customize("identifier-" + mode, "C04", "customize.buttonIdentifierContentTitle",
+        {seeds:{identifiers:true}, settings: {buttonIdentifierContentMode: mode}});
+    }
     customize("horizontal", "C05", "customize.horizontalIdentifierPosition",
-      {seeds:{identifiers:true},settings:{horizontalIdentifierPosition:5}});
+      {seeds:{identifiers:true, isPositionSheetOpen:true},settings:{horizontalIdentifierPosition:5}});
     customize("vertical", "C06", "customize.verticalIdentifierPosition",
-      {shape:"vertical",seeds:{identifiers:true},interaction:"vertical",settings:{verticalIdentifierPosition:95}});
+      {shape:"vertical",seeds:{identifiers:true, isPositionSheetOpen:true},interaction:"vertical",settings:{verticalIdentifierPosition:95}});
     customize("single", "C04", "customize.buttonIdentifierContentTitle", {seeds:{identifiers:true},shape:"single"});
+    customize("single-fixed", "C04", "customize.fixedSingleCellPlacementNote",
+      {seeds:{identifiers:true},shape:"single-only",settings:{buttonIdentifierContentMode:"icon"}});
+    customize("corner-fixed", "C04", "customize.fixedCornerPlacementNote",
+      {seeds:{identifiers:true},shape:"corner-only"});
     for (const value of [0,32,100]) customize("image-" + value, "C03", "customize.buttonPanelOpacity", {settings:{buttonPanelOpacity:value}});
     const appearance = (name: string, options: Partial<Scenario> = {}, expect = "customize.buttonIdentifierAppearance") =>
       customize("appearance-" + name, name === "overall" ? "O13" : "O12", expect,

@@ -352,6 +352,29 @@ describe("sequential export", () => {
     await waitFor(() => expect(mockCapturePanelExport).toHaveBeenCalledTimes(1));
   });
 
+  it("exports immediately after rapid content changes and rejects stale content-mode tokens", async () => {
+    const view = await render(<SequentialExportHarness contentMode="both" />);
+    await view.rerender(<SequentialExportHarness contentMode="none" />);
+    await view.rerender(<SequentialExportHarness contentMode="icon" />);
+
+    await fireEvent.press(screen.getByText("start"));
+    await screen.findByTestId("export-surface-button-1");
+    expect(mockController?.activeToken?.contentMode).toBe("icon");
+
+    const mismatchedToken = {
+      ...mockController!.activeToken!,
+      contentMode: "both" as const,
+    };
+    await act(() => {
+      mockController!.markImageReady(mockController!.activeToken!);
+      mockController!.markIdentifierReady(mismatchedToken);
+    });
+    expect(mockCapturePanelExport).not.toHaveBeenCalled();
+
+    await act(() => mockController!.markIdentifierReady(mockController!.activeToken!));
+    await waitFor(() => expect(mockCapturePanelExport).toHaveBeenCalledTimes(1));
+  });
+
   it("continues with the surface when prefetch fails", async () => {
     mockPrefetch.mockRejectedValue(new Error("prefetch failed"));
     await render(<SequentialExportHarness />);

@@ -44,6 +44,8 @@ export function ExportSurfaceHost({
   transform,
 }: ExportSurfaceHostProps) {
   const side = exportSidePixels / PixelRatio.get();
+  const effectiveContentMode =
+    activeToken.contentMode ?? buttonIdentifierContentMode;
 
   return (
     <View
@@ -66,11 +68,11 @@ export function ExportSurfaceHost({
         buttonPanelOpacity={buttonPanelOpacity}
         image={image}
         identifierPositions={identifierPositions}
-        key={`${activeToken.runId}:${activeToken.panelId}`}
+        key={`${activeToken.runId}:${activeToken.panelId}:${effectiveContentMode}`}
         onIdentifierPositionReady={() => markIdentifierReady(activeToken)}
         onImageLoad={() => markImageReady(activeToken)}
         panel={activePanel}
-        buttonIdentifierContentMode={buttonIdentifierContentMode}
+        buttonIdentifierContentMode={effectiveContentMode}
         side={side}
         transform={transform}
       />

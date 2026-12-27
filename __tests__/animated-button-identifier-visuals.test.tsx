@@ -71,22 +71,36 @@ describe("AnimatedButtonIdentifierVisuals", () => {
       .toMatchObject({ color: "#666666" });
   });
 
-  it("keeps NxM labels fitted and anchored at the bottom-right", async () => {
+  it("keeps NxM labels fitted, shadow-free, and anchored at the bottom-right", async () => {
     const screen = await render(<CornerVisuals />);
     const label = screen.getByText("Shazam");
+    const labelStyle = StyleSheet.flatten(label.props.style);
+    const iconStyle = StyleSheet.flatten(
+      screen.getByTestId("mock-lucide").props.style,
+    );
 
     expect(label.props).toMatchObject({
       adjustsFontSizeToFit: true,
       allowFontScaling: false,
       ellipsizeMode: "tail",
+      maxFontSizeMultiplier: 1,
       minimumFontScale: 0.7,
       numberOfLines: 1,
     });
-    expect(StyleSheet.flatten(label.props.style)).toMatchObject({
+    expect(labelStyle).toMatchObject({
       alignSelf: "flex-end",
+      fontFamily: "Inter",
+      fontSize: 9,
+      fontWeight: "600",
       marginBottom: 2,
       marginRight: 2,
       maxWidth: 134,
+      textAlign: "right",
     });
+    expect(labelStyle.lineHeight).toBeCloseTo(10.8);
+    expect(labelStyle.textShadowColor).toBeUndefined();
+    expect(labelStyle.textShadowOffset).toBeUndefined();
+    expect(labelStyle.textShadowRadius).toBeUndefined();
+    expect(iconStyle?.textShadowColor).toBeUndefined();
   });
 });

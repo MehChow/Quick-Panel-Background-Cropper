@@ -301,8 +301,12 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
   await unchanged(1);
   if (hasButtons) {
     visible(tree, "78%");
-    await tap(photo("identifiersTab"), undefined, photo("buttonIdentifierContentIconAccessibility"));
-    await tap(photo("buttonIdentifierContentIconAccessibility"), undefined, photo("exportPngs"));
+    await tap(photo("identifiersTab"), undefined, photo("buttonIdentifierContentTitle"));
+    visible(tree, photo("positionRowTitle"));
+    visible(tree, photo("appearanceRowTitle"));
+    await tap(photo("buttonIdentifierContentNoneAccessibility"), undefined, photo("buttonsPhotoOnlyNote"));
+    assert.ok(!contains(tree, photo("appearanceRowTitle")));
+    await tap(photo("buttonIdentifierContentIconAccessibility"), undefined, photo("appearanceRowTitle"));
     await tap(photo("buttonIdentifierContentBothAccessibility"), undefined, photo("exportPngs"));
     await tap(photo("buttonAdjustmentImageTab"), undefined, photo("chooseAnotherImage"));
     await unchanged(1);

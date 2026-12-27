@@ -180,10 +180,33 @@ describe("customize locale strings", () => {
     });
   });
 
-  it("defines Button identifier controls in English and Chinese", () => {
+  it("defines Button identifier controls in English, Chinese, and Spanish", () => {
     expect(enLocale.translation.customize.buttonIdentifierContentTitle).toBe(
-      "Show labels",
+      "Show on Buttons",
     );
+    expect(enLocale.translation.customize).toMatchObject({
+      positionRowTitle: "Position",
+      appearanceRowTitle: "Appearance",
+      positionSummaryTogether: "Together",
+      positionSummaryHorizontal: "Horizontal",
+      positionSummaryVertical: "Vertical",
+      positionSummaryBothAxes: "Both axes",
+      buttonsPhotoOnlyNote: "Buttons will show only the photo.",
+      fixedSingleCellPlacementNote: "Icons stay centered in single cells.",
+      fixedCornerPlacementNote: "This layout uses fixed corner positions.",
+    });
+    for (const { translation: { customize } } of [enLocale, zhLocale, esLocale]) {
+      expect(customize.buttonIdentifierContentTitle).toBeTruthy();
+      expect(customize.positionRowTitle).toBeTruthy();
+      expect(customize.appearanceRowTitle).toBeTruthy();
+      expect(customize.positionSummaryTogether).toBeTruthy();
+      expect(customize.positionSummaryHorizontal).toBeTruthy();
+      expect(customize.positionSummaryVertical).toBeTruthy();
+      expect(customize.positionSummaryBothAxes).toBeTruthy();
+      expect(customize.buttonsPhotoOnlyNote).toBeTruthy();
+      expect(customize.fixedSingleCellPlacementNote).toBeTruthy();
+      expect(customize.fixedCornerPlacementNote).toBeTruthy();
+    }
     expect(enLocale.translation.customize.buttonIdentifierContentBoth).toBe(
       "Both",
     );

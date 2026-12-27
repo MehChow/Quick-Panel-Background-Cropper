@@ -13,8 +13,6 @@ const sharedUi = "./src/components/ui";
 const legacyAniUiCallers = [
   "src/features/quick-panel/calibration/shared/CalibrationImportCard.tsx",
   "src/features/quick-panel/calibration/shared/OuterCalibrationStep.tsx",
-  "src/features/quick-panel/customize/components/AnimatedButtonIdentifierVisuals.tsx",
-  "src/features/quick-panel/customize/components/ButtonIdentifierVisuals.tsx",
   "src/features/quick-panel/customize/components/ButtonLabelAdjustmentTabs.tsx",
   "src/features/quick-panel/customize/components/ButtonLabelAppearanceDialog.tsx",
   "src/features/quick-panel/customize/components/ButtonLabelAppearanceDialogFrame.tsx",

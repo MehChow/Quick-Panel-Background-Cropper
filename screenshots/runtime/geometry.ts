@@ -22,6 +22,20 @@ export function layout(scene: Scenario, screenshot: PickedImage) {
   ];
   if (scene.shape === "vertical") buttons[2].rect = rect(48,1734,230,436);
   if (scene.shape === "single") buttons[2].rect = rect(48,1734,230,204);
+  if (scene.shape === "single-only") {
+    buttons = [
+      {id:"button-1", label:"Wi-Fi", customIconId:null, rect:rect(48,1734,230,204)},
+      {id:"button-2", label:"Bluetooth", customIconId:null, rect:rect(298,1734,230,204)},
+      {id:"button-3", label:"Shazam", customIconId:"music", rect:rect(553,1734,230,204)},
+      {id:"button-4", label:"Mobile Data", customIconId:null, rect:rect(803,1734,230,204)},
+    ];
+  }
+  if (scene.shape === "corner-only") {
+    buttons = [
+      {id:"button-1", label:"Wi-Fi", customIconId:null, rect:rect(48,1734,480,436)},
+      {id:"button-2", label:"Bluetooth", customIconId:null, rect:rect(553,1734,480,436)},
+    ];
+  }
   if (scene.shape === "one") buttons = buttons.slice(0,1);
   if (scene.empty) buttons = [];
   if (scene.id.endsWith("-overlap")) {

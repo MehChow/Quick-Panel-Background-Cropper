@@ -130,6 +130,13 @@ diagrams across both themes, both navigation modes and all three languages.
 P1, F1–F4 and A1–A4/A8 use the [photo scenarios](../../docs/screenshot-reference.md#photo-editor).
 Check each target’s preview with the high-contrast grid, both Button
 intensities with the same placement and the exact transform on F4 dismissal.
+A5–A7, B1, C4, C5 and C7 use `image-icon`, `image-none`, `identifiers`,
+`identifier-icon`, `identifier-none`, `single-fixed`, `corner-fixed`,
+`horizontal` and `vertical` across `buttons-` and `combined-` prefixes
+alongside `controls-positioned` to verify synced tab symbols, theme highlight
+outlines, conditional Position/Appearance rows, fixed-layout notes, shadow-free
+non-AniUI visuals and pixel-stable preview/Export bounds across both themes,
+both navigation modes and all three languages.
 
 T1–T4 map to [target captures](../../docs/screenshot-reference.md) including the three saved and three fresh variants, swipe wrap and Help.
 

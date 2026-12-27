@@ -197,17 +197,31 @@ must match the current content mode before the overlay/capture becomes ready.
 In [Customize 3](../design/ui-revamp-progress.md#customize-3), Export PNGs
 uses the same export flow from either tab. Change photo and Reset fit
 are separate editing actions that share the [secondary button style](styling.md#shared-layout).
+`ButtonAdjustmentTabs`, `IdentifierModeSymbol`, `IdentifierContentSelector`,
+`IdentifierConfigRow`, `IdentifiersTabContent`, and `ButtonPositionSheet`
+implement the 2.0 tabbed Customize controls with zero AniUI dependencies.
 The Identifiers tab icon and the Show on Buttons outline reflect the same
-content mode as the preview. The tab, selector and configuration rows stay
-outside the capture surface. Both app themes use the same image transform
+content mode as the preview, while the fixed-height `StyleSheet.absoluteFill`
+tool slot preserves identical preview and Export PNGs bounds across tabs,
+content modes (`Both`, `Icon`, `None`), and fixed (`1 × 1` single-cell or
+multi-row corner) vs. adjustable layouts. Both static (`ButtonIdentifierVisuals`)
+and animated (`AnimatedButtonIdentifierVisuals`) identifier visuals render
+shadow-free `Inter` semi-bold labels directly on React Native `Text` /
+`Animated.Text` with `allowFontScaling={false}` and `maxFontSizeMultiplier={1}`,
+independent of AniUI and OS font scaling. `ButtonIdentifierOverlay` keys
+horizontal measurement nodes by `measurementKey` and guards `onLayout` against
+stale keys and non-positive widths. The tab, selector and configuration rows
+stay outside the capture surface. Both app themes use the same image transform
 and identifier colors. The UI palette stays outside exported PNGs.
 
 `customize/hooks/useSequentialExport.ts` connects Zustand and routing to the
 internal `useSequentialExportLifecycle.ts` hook. The lifecycle owns readiness,
 scheduling, capture and cleanup; it reports start/success/failure through
 callbacks. The wrapper owns the successful store update and Result navigation.
-The lifecycle and `ExportSurfaceHost` mount one surface at a time.
-Wait for image load and any required identifier measurement; use run/panel
+The lifecycle and `ExportSurfaceHost` mount one surface at a time, snapshot
+the active `buttonIdentifierContentMode` onto `ExportSurfaceToken`, and key
+`ExportSurface` by run, panel, and content mode.
+Wait for image load and any required identifier measurement; use run/panel/mode
 tokens to reject stale callbacks. Capture every panel before media saving.
 On failure, clean run-owned captures and do not navigate to a partial Result.
 Media writes themselves are sequential and are not a rollback transaction.

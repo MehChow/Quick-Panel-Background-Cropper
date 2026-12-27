@@ -31,6 +31,7 @@ const surfaces = {
   CalibrationAreaPreviewOverlay: "O09",
   CustomButtonIconDialog: "O10",
   AdvancedCalibrationLeaveDialog: "O11",
+  ButtonPositionSheet: "C05",
   ButtonLabelAppearanceDialog: "O12",
   ButtonAppearanceOverallPreviewOverlay: "O13",
   GoodLockUnavailableDialog: "O14",

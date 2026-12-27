@@ -186,4 +186,55 @@ describe("CustomizeScreen", () => {
       "file:///normalized-original.png",
     );
   });
+
+  it("exports immediately from either tab after rapid identifier content switches", async () => {
+    const startExport = jest.fn();
+    const buttonsPreset: QuickPanelPreset = {
+      ...mockActivePreset,
+      id: "buttons-export-tabs",
+      mode: "advanced",
+      panels: {
+        "button-1": {
+          id: "button-1",
+          label: "Wi-Fi",
+          fileName: "01-wi-fi.png",
+          family: "button",
+          rect: { x: 0, y: 0, width: 100, height: 50, radius: 0 },
+          buttonIdentifier: {
+            columnSpan: 2,
+            rowSpan: 1,
+            iconName: "wifi",
+            referenceCellSize: 50,
+          },
+        },
+      },
+      visualOrder: ["button-1"],
+      goodLockOrder: ["button-1"],
+    };
+    mockUseCustomizeScreen.mockReturnValue({
+      ...mockScreenState,
+      activePreset: buttonsPreset,
+      image: { uri: "file:///working.png", width: 1920, height: 1080 },
+      selectedAdvancedTarget: "buttons",
+    });
+    mockUseSequentialExport.mockReturnValue({
+      activePanel: null,
+      activeToken: null,
+      exportRef: { current: null },
+      markIdentifierReady: jest.fn(),
+      markImageReady: jest.fn(),
+      startExport,
+    });
+
+    await render(<CustomizeScreen />);
+    await fireEvent.press(screen.getByTestId("button-adjustment-identifier-tab"));
+    await fireEvent.press(screen.getByTestId("button-content-none"));
+    await fireEvent.press(screen.getByTestId("button-content-icon"));
+    await fireEvent.press(screen.getByText("customize.exportPngs"));
+    expect(startExport).toHaveBeenCalledTimes(1);
+
+    await fireEvent.press(screen.getByTestId("button-adjustment-image-tab"));
+    await fireEvent.press(screen.getByText("customize.exportPngs"));
+    expect(startExport).toHaveBeenCalledTimes(2);
+  });
 });

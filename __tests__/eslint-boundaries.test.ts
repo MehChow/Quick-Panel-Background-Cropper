@@ -26,8 +26,13 @@ const newFeatureScreen = `${feature}/shared/NewRevampScreen.tsx`;
 const galleryScreen = "src/dev/component-gallery/ComponentGalleryScreen.tsx";
 
 const cases: BoundaryCase[] = [
-  ...["ButtonAdjustmentSlider", "ButtonAdjustmentTabs", "ButtonCustomizeControls",
-    "CustomizeActions", "CustomizeImagePlacementHelpSheet", "ImagePickerCard", "PhotoReplacement"]
+  ...[
+    "AnimatedButtonIdentifierVisuals", "ButtonAdjustmentSlider", "ButtonAdjustmentTabs",
+    "ButtonCustomizeControls", "ButtonIdentifierVisuals", "ButtonPositionSheet",
+    "CustomizeActions", "CustomizeImagePlacementHelpSheet", "IdentifierConfigRow",
+    "IdentifierContentSelector", "IdentifierModeSymbol", "IdentifiersTabContent",
+    "ImagePickerCard", "PhotoReplacement",
+  ]
     .flatMap((name) => ["@/components/ani-ui/text", "@gorhom/bottom-sheet"].map((dependency) => ({
       file: `${feature}/customize/components/${name}.tsx`, dependency, forbidden: true,
     }))),

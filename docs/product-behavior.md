@@ -209,8 +209,15 @@ how zooming creates room to pan. Neither opening nor closing it changes the edit
 
 The Image tab starts at 78% on a new Button target and saves the final
 slider value on release. Controls only has no tabs or intensity control.
-Identifier content and position still use the existing controls inside
-Identifiers pending the next editor tickets.
+The Identifiers tab uses the 2.0 **Show on Buttons** selector (`Both`,
+`Icon`, `None`) with synchronized tab symbols, theme highlight outlines,
+conditional **Position** and **Appearance** rows, fixed-layout single-cell
+and corner notes, and `None` photo-only feedback while keeping preview
+bounds, image placement, and **Export PNGs** fixed. Static and animated
+identifier artwork renders shadow-free without AniUI or OS font-scale
+distortion; **Position** opens the axis slider sheet pending Ticket 16's
+transactional Together/Apart sheet, and **Appearance** opens the existing
+appearance dialog pending Ticket 17.
 
 The [Customize 3 mockups](../design/ui-revamp-progress.md#customize-3) in both themes
 keep the preview, tabs and export action in place when switching between

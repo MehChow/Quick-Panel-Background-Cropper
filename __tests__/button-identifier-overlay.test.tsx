@@ -344,4 +344,82 @@ describe("ButtonIdentifierOverlay", () => {
     });
     await waitFor(() => expect(onPositionReady).toHaveBeenCalled());
   });
+
+  it("renders shadow-free labels and icons with fixed non-scaled typography", async () => {
+    const screen = await renderOverlay(4, 1);
+    const labelStyle = StyleSheet.flatten(
+      screen.getByTestId("button-identifier-label").props.style,
+    );
+    const iconStyle = StyleSheet.flatten(
+      screen.getByTestId("mock-lucide").props.style,
+    );
+
+    expect(labelStyle.textShadowColor).toBeUndefined();
+    expect(labelStyle.textShadowOffset).toBeUndefined();
+    expect(labelStyle.textShadowRadius).toBeUndefined();
+    expect(labelStyle).toMatchObject({
+      fontFamily: "Inter",
+      fontSize: 9,
+      fontWeight: "600",
+    });
+    expect(labelStyle.lineHeight).toBeCloseTo(10.8);
+    expect(screen.getByTestId("button-identifier-label").props).toMatchObject({
+      allowFontScaling: false,
+      maxFontSizeMultiplier: 1,
+    });
+    expect(iconStyle?.textShadowColor).toBeUndefined();
+  });
+
+  it("rejects stale layout measurements after rapid content changes and ignores non-positive widths", async () => {
+    const onPositionReady = jest.fn();
+    const createOverlay = (contentMode: "both" | "icon") => (
+      <ButtonIdentifierOverlay
+        backgroundTheme="dark"
+        bounds={bounds}
+        contentMode={contentMode}
+        identifier={{
+          columnSpan: 4,
+          rowSpan: 1,
+          iconName: "wifi",
+          referenceCellSize: 50,
+        }}
+        label="Wi-Fi"
+        onPositionReady={onPositionReady}
+        opacity={0.7}
+        positions={{ horizontal: 1, vertical: 0.5 }}
+        referenceCellSize={50}
+      />
+    );
+    const screen = await render(createOverlay("both"));
+    const staleOnLayout = screen.getByTestId("button-identifier-movable-content").props.onLayout;
+
+    await screen.rerender(createOverlay("icon"));
+    await screen.rerender(createOverlay("both"));
+    await screen.rerender(createOverlay("icon"));
+
+    // Late callback from the earlier "both" render must be rejected.
+    staleOnLayout({ nativeEvent: { layout: { height: 20, width: 40, x: 0, y: 0 } } });
+    expect(onPositionReady).not.toHaveBeenCalled();
+    expect(StyleSheet.flatten(
+      screen.getByTestId("button-identifier-overlay").props.style,
+    ).opacity).toBe(0);
+
+    // Zero or negative widths must also be rejected.
+    await fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
+      nativeEvent: { layout: { height: 20, width: 0, x: 0, y: 0 } },
+    });
+    expect(onPositionReady).not.toHaveBeenCalled();
+    expect(StyleSheet.flatten(
+      screen.getByTestId("button-identifier-overlay").props.style,
+    ).opacity).toBe(0);
+
+    // Valid measurement for the active Icon mode commits readiness.
+    await fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
+      nativeEvent: { layout: { height: 20, width: 30, x: 0, y: 0 } },
+    });
+    await waitFor(() => expect(onPositionReady).toHaveBeenCalledTimes(1));
+    expect(StyleSheet.flatten(
+      screen.getByTestId("button-identifier-overlay").props.style,
+    ).opacity).toBe(0.7);
+  });
 });

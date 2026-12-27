@@ -541,3 +541,57 @@ test("photo scenes cover every saved target, proxy hold, replacement and stable 
     }
   }
 });
+
+test("identifier scenes cover A5-A7, B1, C4, C5 and C7 across Button targets only", () => {
+  assert.equal(inventory.some((scene) => scene.flow === "controls" && scene.inventory === "C04"), false);
+  for (const flow of ["buttons", "combined"]) {
+    const find = (id) => inventory.find((scene) => scene.id === flow + "-" + id);
+    assert.equal(find("image-icon").settings.buttonIdentifierContentMode, "icon");
+    assert.equal(find("image-none").settings.buttonIdentifierContentMode, "none");
+    assert.equal(find("identifiers").seeds.identifiers, true);
+    assert.equal(find("identifier-icon").settings.buttonIdentifierContentMode, "icon");
+    assert.equal(find("identifier-none").settings.buttonIdentifierContentMode, "none");
+    assert.equal(find("single-fixed").shape, "single-only");
+    assert.equal(find("corner-fixed").shape, "corner-only");
+    assert.equal(find("horizontal").seeds.isPositionSheetOpen, true);
+    assert.equal(find("vertical").seeds.isPositionSheetOpen, true);
+    for (const locale of locales) {
+      const t = translate(locale);
+      const base = [
+        t("customize.buttonIdentifierContentTitle"),
+        t("customize.exportPngs"),
+        "quick-panel-preview-stage",
+      ].join(" ");
+      const state = { id: flow + "-identifier-none", unapplied: [], order: [] };
+      checkScene(find("identifier-none"), state, base + " " + t("customize.buttonsPhotoOnlyNote"), t);
+      assert.throws(() =>
+        checkScene(
+          find("identifier-none"),
+          state,
+          base + " " + t("customize.buttonsPhotoOnlyNote") + " " + t("customize.appearanceRowTitle"),
+          t,
+        ),
+      );
+      checkScene(
+        find("single-fixed"),
+        { id: flow + "-single-fixed", unapplied: [], order: [] },
+        base + " " + t("customize.fixedSingleCellPlacementNote") + " " + t("customize.appearanceRowTitle"),
+        t,
+      );
+      checkScene(
+        find("corner-fixed"),
+        { id: flow + "-corner-fixed", unapplied: [], order: [] },
+        base + " " + t("customize.fixedCornerPlacementNote") + " " + t("customize.appearanceRowTitle"),
+        t,
+      );
+      assert.throws(() =>
+        checkScene(
+          find("corner-fixed"),
+          { id: flow + "-corner-fixed", unapplied: [], order: [] },
+          base + "\n@e9 [button] \"" + t("customize.positionRowTitle") + "\"\n" + t("customize.fixedCornerPlacementNote") + " " + t("customize.appearanceRowTitle"),
+          t,
+        ),
+      );
+    }
+  }
+});

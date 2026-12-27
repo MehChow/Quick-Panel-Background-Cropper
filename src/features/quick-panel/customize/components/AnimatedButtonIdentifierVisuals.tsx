@@ -1,4 +1,3 @@
-import { Text } from "@/components/ani-ui/text";
 import { Lucide } from "@react-native-vector-icons/lucide";
 import Animated, { useAnimatedProps, useAnimatedStyle } from "react-native-reanimated";
 import type { ButtonIdentifierLayout } from "../../model/button-identifier-layout";
@@ -8,7 +7,6 @@ import type { AnimatedButtonIdentifierAppearance } from "./button-identifier-ani
 import { buttonIdentifierStyles as styles } from "./button-identifier-content";
 
 const AnimatedLucide = Animated.createAnimatedComponent(Lucide);
-const AnimatedText = Animated.createAnimatedComponent(Text);
 
 interface AnimatedButtonIdentifierVisualsProps {
   appearance: AnimatedButtonIdentifierAppearance;
@@ -36,31 +34,37 @@ export function AnimatedButtonIdentifierVisuals({
   const showText = contentMode === "both" && layout.showLabel;
   return (
     <>
-      {showIcon ? <Animated.View
-        style={[styles.iconBackground, circleStyle, {
-          borderRadius: layout.iconBackgroundSize / 2,
-          height: layout.iconBackgroundSize,
-          width: layout.iconBackgroundSize,
-        }]}
-        testID="button-identifier-icon-background"
-      >
-        <AnimatedLucide
-          animatedProps={iconProps}
-          name={identifier.iconName}
-          size={layout.iconSize}
-          style={styles.shadow}
-        />
-      </Animated.View> : null}
+      {showIcon ? (
+        <Animated.View
+          style={[
+            styles.iconBackground,
+            circleStyle,
+            {
+              borderRadius: layout.iconBackgroundSize / 2,
+              height: layout.iconBackgroundSize,
+              width: layout.iconBackgroundSize,
+            },
+          ]}
+          testID="button-identifier-icon-background"
+        >
+          <AnimatedLucide
+            animatedProps={iconProps}
+            name={identifier.iconName}
+            size={layout.iconSize}
+          />
+        </Animated.View>
+      ) : null}
       {showText ? (
-        <AnimatedText
+        <Animated.Text
           adjustsFontSizeToFit
           allowFontScaling={false}
           ellipsizeMode="tail"
+          maxFontSizeMultiplier={1}
           minimumFontScale={layout.minimumFontScale}
           numberOfLines={1}
+          testID="button-identifier-label"
           style={[
             styles.label,
-            styles.shadow,
             labelStyle,
             {
               fontSize: layout.fontSize,
@@ -79,7 +83,7 @@ export function AnimatedButtonIdentifierVisuals({
           ]}
         >
           {label}
-        </AnimatedText>
+        </Animated.Text>
       ) : null}
     </>
   );

@@ -1,6 +1,5 @@
-import { Text } from "@/components/ani-ui/text";
 import { Lucide } from "@react-native-vector-icons/lucide";
-import { View } from "react-native";
+import { Text, View } from "react-native";
 import type { ButtonIdentifierLayout } from "../../model/button-identifier-layout";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
 import type { ButtonIdentifierDefinition } from "../../model/types";
@@ -32,39 +31,40 @@ export function ButtonIdentifierVisuals({
   const showText = contentMode === "both" && layout.showLabel;
   return (
     <>
-      {showIcon ? <View
-        testID="button-identifier-icon-background"
-        style={[
-          styles.iconBackground,
-          {
-            backgroundColor: circleColor,
-            borderRadius: layout.iconBackgroundSize / 2,
-            height: layout.iconBackgroundSize,
-            width: layout.iconBackgroundSize,
-          },
-        ]}
-      >
-        <Lucide
-          color={color}
-          name={identifier.iconName}
-          size={layout.iconSize}
-          style={styles.shadow}
-        />
-      </View> : null}
+      {showIcon ? (
+        <View
+          testID="button-identifier-icon-background"
+          style={[
+            styles.iconBackground,
+            {
+              backgroundColor: circleColor,
+              borderRadius: layout.iconBackgroundSize / 2,
+              height: layout.iconBackgroundSize,
+              width: layout.iconBackgroundSize,
+            },
+          ]}
+        >
+          <Lucide
+            color={color}
+            name={identifier.iconName}
+            size={layout.iconSize}
+          />
+        </View>
+      ) : null}
       {showText ? (
         <Text
           adjustsFontSizeToFit
           allowFontScaling={false}
           ellipsizeMode="tail"
+          maxFontSizeMultiplier={1}
           minimumFontScale={layout.minimumFontScale}
           numberOfLines={1}
           testID="button-identifier-label"
           style={[
             styles.label,
-            styles.shadow,
             {
-              fontSize: layout.fontSize,
               color: circleColor,
+              fontSize: layout.fontSize,
               lineHeight: layout.fontSize * 1.2,
               maxWidth: layout.maxLabelWidth,
               // Keep the final glyph clear of Android's measured text edge.

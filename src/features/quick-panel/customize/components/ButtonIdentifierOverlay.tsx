@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type LayoutChangeEvent, View } from "react-native";
 import {
   getButtonIdentifierLayout,
   type ButtonIdentifierBounds,
   type ButtonIdentifierPositions,
 } from "../../model/button-identifier-layout";
-import type { ButtonIdentifierDefinition } from "../../model/types";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
+import type { ButtonIdentifierDefinition } from "../../model/types";
 import type { ButtonIdentifierBackgroundTheme } from "../../model/button-identifier-color";
 import { ButtonIdentifierVisuals } from "./ButtonIdentifierVisuals";
 import { AnimatedButtonIdentifierFrame } from "./AnimatedButtonIdentifierFrame";
@@ -49,48 +49,64 @@ export function ButtonIdentifierOverlay({
   const layout = getButtonIdentifierLayout(bounds, identifier, referenceCellSize);
   const measurementKey = [
     bounds.width,
+    bounds.height,
     layout.fontSize,
+    layout.gap,
     layout.iconBackgroundSize,
+    layout.inset,
+    layout.maxLabelWidth,
     label,
     contentMode,
   ].join(":");
+  const latestMeasurementKeyRef = useRef(measurementKey);
   const [measurement, setMeasurement] = useState<HorizontalMeasurement | null>(null);
-  const measuredWidth = measurement?.key === measurementKey
-    ? measurement.width
-    : null;
+
+  useLayoutEffect(() => {
+    latestMeasurementKeyRef.current = measurementKey;
+  }, [measurementKey]);
+
+  const measuredWidth = measurement?.key === measurementKey ? measurement.width : null;
 
   useEffect(() => {
-    if (layout.kind === "horizontal" && measuredWidth !== null) {
+    if (contentMode !== "none" && layout.kind === "horizontal" && measuredWidth !== null) {
       onPositionReady?.();
     }
-  }, [layout.kind, measuredWidth, onPositionReady, positions.horizontal]);
+  }, [contentMode, layout.kind, measuredWidth, onPositionReady, positions.horizontal]);
 
   if (contentMode === "none") {
     return null;
   }
 
   const handleHorizontalLayout = (event: LayoutChangeEvent) => {
+    if (latestMeasurementKeyRef.current !== measurementKey) {
+      return;
+    }
     const width = event.nativeEvent.layout.width;
-    setMeasurement((current) => current?.key === measurementKey && current.width === width
-      ? current
-      : { key: measurementKey, width });
+    if (!Number.isFinite(width) || width <= 0) {
+      return;
+    }
+    setMeasurement((current) =>
+      current?.key === measurementKey && current.width === width
+        ? current
+        : { key: measurementKey, width },
+    );
   };
   const visuals = animatedAppearance ? (
     <AnimatedButtonIdentifierVisuals
       appearance={animatedAppearance}
+      contentMode={contentMode}
       identifier={identifier}
       label={label}
       layout={layout}
-      contentMode={contentMode}
     />
   ) : (
     <ButtonIdentifierVisuals
       backgroundTheme={backgroundTheme}
       color={color}
+      contentMode={contentMode}
       identifier={identifier}
       label={label}
       layout={layout}
-      contentMode={contentMode}
     />
   );
   const content = (
@@ -98,13 +114,13 @@ export function ButtonIdentifierOverlay({
       bounds={bounds}
       layout={layout}
       measuredWidth={measuredWidth}
+      measurementKey={measurementKey}
       onHorizontalLayout={handleHorizontalLayout}
       positions={positions}
     >
       {visuals}
     </ButtonIdentifierPositionedContent>
   );
-
   const baseStyle = {
     height: bounds.height,
     left: bounds.x,

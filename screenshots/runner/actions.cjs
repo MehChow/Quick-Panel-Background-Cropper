@@ -149,6 +149,7 @@ function checkScene(scene, state, tree, t) {
     scene.loading !== "preview" &&
     !scene.interaction?.startsWith("export") &&
     !scene.seeds?.isAppearanceDialogOpen &&
+    !scene.seeds?.isPositionSheetOpen &&
     !scene.seeds?.isHelpOpen &&
     scene.expect !== "customize.replacementFailed"
   ) {
@@ -176,6 +177,33 @@ function checkScene(scene, state, tree, t) {
     else {
       visible(tree, t("customize.identifiersTab"));
       visible(tree, (scene.settings?.buttonPanelOpacity ?? 78) + "%");
+    }
+  }
+  if (scene.inventory === "C04") {
+    visible(tree, t("customize.buttonIdentifierContentTitle"));
+    visible(tree, t("customize.exportPngs"));
+    const hasPositionButton = tree
+      .split("\n")
+      .some((line) =>
+        line.includes("[button]") &&
+        contains(line, t("customize.positionRowTitle")) &&
+        !contains(line, t("customize.imagePlacementHelpButton")),
+      );
+    if (scene.settings?.buttonIdentifierContentMode === "none") {
+      visible(tree, t("customize.buttonsPhotoOnlyNote"));
+      assert.ok(!contains(tree, t("customize.appearanceRowTitle")));
+      assert.ok(!hasPositionButton);
+    } else if (scene.shape === "single-only") {
+      visible(tree, t("customize.fixedSingleCellPlacementNote"));
+      visible(tree, t("customize.appearanceRowTitle"));
+      assert.ok(!hasPositionButton);
+    } else if (scene.shape === "corner-only") {
+      visible(tree, t("customize.fixedCornerPlacementNote"));
+      visible(tree, t("customize.appearanceRowTitle"));
+      assert.ok(!hasPositionButton);
+    } else {
+      visible(tree, t("customize.positionRowTitle"));
+      visible(tree, t("customize.appearanceRowTitle"));
     }
   }
   if (scene.loading === "export") assert.ok(state.isExporting);

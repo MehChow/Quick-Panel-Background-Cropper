@@ -13,6 +13,7 @@ interface ButtonIdentifierPositionedContentProps {
   children: ReactNode;
   layout: ButtonIdentifierLayout;
   measuredWidth: number | null;
+  measurementKey?: string;
   onHorizontalLayout: (event: LayoutChangeEvent) => void;
   positions: ButtonIdentifierPositions;
 }
@@ -22,6 +23,7 @@ export function ButtonIdentifierPositionedContent({
   children,
   layout,
   measuredWidth,
+  measurementKey,
   onHorizontalLayout,
   positions,
 }: ButtonIdentifierPositionedContentProps) {
@@ -35,15 +37,19 @@ export function ButtonIdentifierPositionedContent({
     });
     return (
       <View
+        key={measurementKey}
         onLayout={onHorizontalLayout}
         testID="button-identifier-movable-content"
-        style={[styles.horizontal, {
-          gap: layout.gap,
-          left: layout.inset,
-          maxWidth,
-          // Moving the row must not change its text measurement constraints.
-          transform: [{ translateX: left - layout.inset }],
-        }]}
+        style={[
+          styles.horizontal,
+          {
+            gap: layout.gap,
+            left: layout.inset,
+            maxWidth,
+            // Moving the row must not change its text measurement constraints.
+            transform: [{ translateX: left - layout.inset }],
+          },
+        ]}
       >
         {children}
       </View>
@@ -59,11 +65,14 @@ export function ButtonIdentifierPositionedContent({
     return (
       <View
         testID="button-identifier-movable-content"
-        style={[styles.vertical, {
-          height: layout.iconBackgroundSize,
-          top,
-          width: bounds.width,
-        }]}
+        style={[
+          styles.vertical,
+          {
+            height: layout.iconBackgroundSize,
+            top,
+            width: bounds.width,
+          },
+        ]}
       >
         {children}
       </View>

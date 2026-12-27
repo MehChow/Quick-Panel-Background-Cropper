@@ -27,7 +27,9 @@ export interface ButtonCustomizeControlState {
   buttonIdentifierContentMode: ButtonIdentifierContentMode;
   buttonIdentifierOpacity: number;
   buttonPanelOpacity: number;
+  hasCornerButtons: boolean;
   hasHorizontalButtons: boolean;
+  hasSingleButtons: boolean;
   hasVerticalButtons: boolean;
   horizontalIdentifierPosition: number;
   identifierPositions: ButtonIdentifierPositions;
@@ -87,7 +89,9 @@ export function useButtonCustomizeControls(
       target === "combined"
         ? combinedButtonPanelOpacity
         : settings.buttonPanelOpacity,
+    hasCornerButtons: orientations.includes("corner"),
     hasHorizontalButtons: orientations.includes("horizontal"),
+    hasSingleButtons: orientations.includes("single"),
     hasVerticalButtons: orientations.includes("vertical"),
     horizontalIdentifierPosition: settings.horizontalIdentifierPosition,
     identifierPositions: {

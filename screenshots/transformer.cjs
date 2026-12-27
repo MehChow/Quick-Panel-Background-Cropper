@@ -19,7 +19,7 @@ const fields = {
   HelpSheetZoomImage: ["isOpen"],
   ButtonPanelSelection: ["query", "pendingCustomLabel"],
   CustomizeScreen: ["isHelpOpen", "identifiers"],
-  CustomizePreviewSection: ["isAppearanceDialogOpen"],
+  CustomizePreviewSection: ["isAppearanceDialogOpen", "isPositionSheetOpen"],
   ButtonLabelAppearanceDialog: ["focusedIndex", "isOverallPreviewOpen"],
   useButtonLabelAppearanceDraft: ["hexText", "error"],
   useGoodLockLink: ["isOpeningGoodLock", "isGoodLockDialogOpen", "isOpeningSamsungStore"],

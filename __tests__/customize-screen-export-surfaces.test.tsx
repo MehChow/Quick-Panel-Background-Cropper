@@ -249,9 +249,11 @@ describe("CustomizeScreen export surfaces", () => {
     });
 
     await fireEvent.press(screen.getByTestId("button-adjustment-identifier-tab"));
+    await fireEvent.press(screen.getByTestId("button-identifier-position-trigger"));
     await slide("horizontal-identifier-position-slider", 35);
     await fireEvent.press(screen.getByTestId("button-adjustment-vertical-tab"));
     await slide("vertical-identifier-position-slider", 80);
+    await fireEvent.press(screen.getByText("common.close"));
     expect(mockPreviewProps).toMatchObject({
       buttonIdentifierOpacity: 0.7,
       buttonPanelOpacity: 0.78,
@@ -364,5 +366,97 @@ describe("CustomizeScreen export surfaces", () => {
 
     expect(mockPreviewProps).toMatchObject({ buttonPanelOpacity: 0.35 });
     expect(mockExportProps).toMatchObject({ buttonPanelOpacity: 0.35 });
+  });
+
+  it("shares identifier content across Button targets while keeping photo intensity independent and Controls-only untabbed", async () => {
+    const buttonsPreset = {
+      ...mockActivePreset,
+      id: "buttons-shared",
+      mode: "advanced" as const,
+      panels: {
+        "button-1": {
+          id: "button-1" as const,
+          label: "Wi-Fi",
+          fileName: "01-wi-fi.png",
+          family: "button" as const,
+          rect: { x: 0, y: 0, width: 100, height: 50, radius: 0 },
+          buttonIdentifier: {
+            columnSpan: 2,
+            rowSpan: 1,
+            iconName: "wifi" as const,
+            referenceCellSize: 50,
+          },
+        },
+      },
+      visualOrder: ["button-1" as const],
+      goodLockOrder: ["button-1" as const],
+    } satisfies QuickPanelPreset;
+    const combinedPreset = {
+      ...buttonsPreset,
+      id: "combined-shared",
+      panels: {
+        brightness: {
+          id: "brightness" as const,
+          label: "Brightness",
+          fileName: "01-brightness.png",
+          family: "control" as const,
+          rect: { x: 0, y: 0, width: 100, height: 50, radius: 0 },
+        },
+        ...buttonsPreset.panels,
+      },
+      visualOrder: ["brightness" as const, "button-1" as const],
+      goodLockOrder: ["brightness" as const, "button-1" as const],
+    } satisfies QuickPanelPreset;
+    const controlsPreset = {
+      ...mockActivePreset,
+      id: "controls-only",
+      mode: "advanced" as const,
+      panels: {
+        brightness: combinedPreset.panels.brightness,
+      },
+      visualOrder: ["brightness" as const],
+      goodLockOrder: ["brightness" as const],
+    } satisfies QuickPanelPreset;
+
+    mockUseCustomizeScreen.mockReturnValue({
+      ...createScreenState(buttonsPreset),
+      selectedAdvancedTarget: "buttons",
+    });
+    const first = await render(<CustomizeScreen />);
+    await slide("button-panel-opacity-slider", 42);
+    await fireEvent.press(screen.getByTestId("button-adjustment-identifier-tab"));
+    await fireEvent.press(screen.getByTestId("button-content-icon"));
+    await first.unmount();
+
+    mockUseCustomizeScreen.mockReturnValue({
+      ...createScreenState(combinedPreset),
+      selectedAdvancedTarget: "combined",
+    });
+    const second = await render(<CustomizeScreen />);
+    expect(mockPreviewProps).toMatchObject({
+      buttonIdentifierContentMode: "icon",
+      buttonPanelOpacity: 0.78,
+    });
+    await slide("button-panel-opacity-slider", 60);
+    await second.unmount();
+
+    mockUseCustomizeScreen.mockReturnValue({
+      ...createScreenState(buttonsPreset),
+      selectedAdvancedTarget: "buttons",
+    });
+    const third = await render(<CustomizeScreen />);
+    expect(mockPreviewProps).toMatchObject({
+      buttonIdentifierContentMode: "icon",
+      buttonPanelOpacity: 0.42,
+    });
+    await third.unmount();
+
+    mockUseCustomizeScreen.mockReturnValue({
+      ...createScreenState(controlsPreset),
+      selectedAdvancedTarget: "controls",
+    });
+    await render(<CustomizeScreen />);
+    expect(screen.queryByTestId("button-adjustment-identifier-tab")).toBeNull();
+    expect(screen.queryByTestId("button-panel-opacity-slider")).toBeNull();
   });
 });

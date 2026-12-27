@@ -10,7 +10,10 @@ export const buttonIdentifierStyles = StyleSheet.create({
     position: "absolute",
     top: 0,
   },
-  label: { fontWeight: "600" },
+  label: {
+    fontFamily: "Inter",
+    fontWeight: "600",
+  },
   iconBackground: {
     alignItems: "center",
     justifyContent: "center",
@@ -20,11 +23,9 @@ export const buttonIdentifierStyles = StyleSheet.create({
     flex: 1,
     justifyContent: "space-between",
   },
-  cornerLabel: { alignSelf: "flex-end" },
-  shadow: {
-    textShadowColor: "rgba(0, 0, 0, 0.45)",
-    textShadowOffset: { height: 1, width: 0 },
-    textShadowRadius: 2,
+  cornerLabel: {
+    alignSelf: "flex-end",
+    textAlign: "right",
   },
   vertical: { alignItems: "center", left: 0, position: "absolute" },
 });
