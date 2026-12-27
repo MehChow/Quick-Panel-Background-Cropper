@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { CustomizeScreen } from "@/features/quick-panel/customize/CustomizeScreen";
 import type { QuickPanelPreset } from "@/features/quick-panel/model/types";
 
@@ -19,48 +19,16 @@ const mockActivePreset = {
   goodLockOrder: [],
 } satisfies QuickPanelPreset;
 
-jest.mock("@/components/ani-ui/slider", () => ({
-  Slider: (props: Record<string, unknown>) => {
-    const React = jest.requireActual("react");
-    const { Pressable } = jest.requireActual("react-native");
-    const onValueChange = props.onValueChange;
-    return React.createElement(Pressable, {
-      ...props,
-      onPress: () => {
-        if (typeof onValueChange === "function") {
-          onValueChange(props.testID === "vertical-identifier-position-slider" ? 80 : 35);
-        }
-      },
-    });
-  },
+jest.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 40, bottom: 24, left: 0, right: 0 }),
 }));
-
+jest.mock("expo-router", () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn() }) }));
 jest.mock("react-i18next", () => ({
   initReactI18next: { init: jest.fn(), type: "3rdParty" },
   useTranslation: () => ({
     t: (key: string) => key,
   }),
 }));
-
-jest.mock("@/features/quick-panel/shared/SubPageHeader", () => {
-  const React = jest.requireActual("react");
-  const { Text } = jest.requireActual("react-native");
-  return {
-    SubPageHeader: ({ title, subtitle }: { title: string; subtitle: string }) => (
-      <>
-        <Text>{title}</Text>
-        <Text>{subtitle}</Text>
-      </>
-    ),
-  };
-});
-
-jest.mock(
-  "@/features/quick-panel/customize/components/CustomizeImagePlacementHelpSheet",
-  () => ({
-    CustomizeImagePlacementHelpSheet: () => null,
-  }),
-);
 
 jest.mock("@/features/quick-panel/customize/components/CustomizeActions", () => ({
   CustomizeActions: (props: Record<string, unknown>) => {
@@ -158,6 +126,14 @@ function createScreenState(
     goToCalibration: jest.fn(),
     goToAdvancedCalibration: jest.fn(),
   };
+}
+
+async function slide(id: string, percent: number) {
+  const slider = screen.getByTestId(id);
+  await act(() => slider.props.onLayout({ nativeEvent: { layout: { width: 124 } } }));
+  const event = { nativeEvent: { locationX: percent + 12 } };
+  await fireEvent(slider, "responderGrant", event);
+  await fireEvent(slider, "responderRelease", event);
 }
 
 describe("CustomizeScreen export surfaces", () => {
@@ -272,10 +248,10 @@ describe("CustomizeScreen export surfaces", () => {
       buttonIdentifierContentMode: "both",
     });
 
-    await fireEvent.press(screen.getByTestId("button-adjustment-horizontal-tab"));
-    await fireEvent.press(screen.getByTestId("horizontal-identifier-position-slider"));
+    await fireEvent.press(screen.getByTestId("button-adjustment-identifier-tab"));
+    await slide("horizontal-identifier-position-slider", 35);
     await fireEvent.press(screen.getByTestId("button-adjustment-vertical-tab"));
-    await fireEvent.press(screen.getByTestId("vertical-identifier-position-slider"));
+    await slide("vertical-identifier-position-slider", 80);
     expect(mockPreviewProps).toMatchObject({
       buttonIdentifierOpacity: 0.7,
       buttonPanelOpacity: 0.78,
@@ -288,10 +264,11 @@ describe("CustomizeScreen export surfaces", () => {
     });
 
     await fireEvent.press(screen.getByTestId("button-adjustment-image-tab"));
-    await fireEvent.press(screen.getByTestId("button-panel-opacity-slider"));
+    await slide("button-panel-opacity-slider", 35);
     expect(mockPreviewProps).toMatchObject({ buttonPanelOpacity: 0.35 });
     expect(mockExportProps).toMatchObject({ buttonPanelOpacity: 0.35 });
 
+    await fireEvent.press(screen.getByTestId("button-adjustment-identifier-tab"));
     await fireEvent.press(screen.getByTestId("button-content-none"));
     expect(mockPreviewProps).toMatchObject({
       buttonIdentifierOpacity: 0.7,
@@ -383,7 +360,7 @@ describe("CustomizeScreen export surfaces", () => {
     expect(mockExportProps).toMatchObject({ buttonPanelOpacity: 0.78 });
 
     await fireEvent.press(screen.getByTestId("button-adjustment-image-tab"));
-    await fireEvent.press(screen.getByTestId("button-panel-opacity-slider"));
+    await slide("button-panel-opacity-slider", 35);
 
     expect(mockPreviewProps).toMatchObject({ buttonPanelOpacity: 0.35 });
     expect(mockExportProps).toMatchObject({ buttonPanelOpacity: 0.35 });

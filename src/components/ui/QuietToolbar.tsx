@@ -14,6 +14,7 @@ export interface QuietToolbarProps {
   subtitle?: string;
   testID?: string;
   title?: string;
+  prominentTitle?: boolean;
   trailing?: ReactNode;
 }
 
@@ -27,6 +28,7 @@ export function QuietToolbar({
   subtitle,
   testID,
   title,
+  prominentTitle = false,
   trailing,
 }: QuietToolbarProps) {
   const { touch } = useAppTheme();
@@ -63,12 +65,12 @@ export function QuietToolbar({
       {hasCenter ? (
         <View style={{ alignItems: "center", flex: 1, gap: 2 }}>
           {title ? (
-            <AppText align="center" numberOfLines={2} tone="highlight" variant="bodyStrong">
+            <AppText align="center" numberOfLines={2} tone={prominentTitle ? "ink" : "highlight"} variant={prominentTitle ? "subhead" : "bodyStrong"}>
               {title}
             </AppText>
           ) : null}
           {subtitle ? (
-            <AppText align="center" numberOfLines={2} tone="muted" variant="micro">
+            <AppText align="center" numberOfLines={2} tone="muted" variant={prominentTitle ? "caption" : "micro"}>
               {subtitle}
             </AppText>
           ) : null}

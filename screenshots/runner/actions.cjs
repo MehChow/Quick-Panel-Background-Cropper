@@ -120,7 +120,7 @@ function checkScene(scene, state, tree, t) {
   if (scene.interaction === "keyboard") assert.ok(state.keyboard, "Keyboard did not open");
   else assert.ok(!state.keyboard, "Unexpected keyboard");
   if (scene.interaction === "intensity") visible(tree, "45%");
-  if (scene.interaction === "horizontal") visible(tree, "5%");
+  if (scene.id.endsWith("-horizontal")) visible(tree, "5%");
   if (scene.interaction === "vertical") visible(tree, "95%");
   if (
     scene.phase &&
@@ -149,7 +149,8 @@ function checkScene(scene, state, tree, t) {
     scene.loading !== "preview" &&
     !scene.interaction?.startsWith("export") &&
     !scene.seeds?.isAppearanceDialogOpen &&
-    !scene.seeds?.isHelpOpen
+    !scene.seeds?.isHelpOpen &&
+    scene.expect !== "customize.replacementFailed"
   ) {
     visible(tree, "quick-panel-preview-stage");
     for (const panel of state.order) visible(tree, "panel-slice-" + panel);
@@ -160,6 +161,23 @@ function checkScene(scene, state, tree, t) {
   }
   if (scene.inventory === "A10" || scene.inventory?.match(/^A0[6-9]$/))
     visible(tree, t("advancedCalibration.snapStrengthTitle"));
+  if (scene.expect === "customize.replacementFailed") {
+    visible(tree, t("customize.keepCurrent"));
+    visible(tree, t("customize.tryAnother"));
+  }
+  if (scene.expect === "customize.pickerTitle") {
+    visible(tree, t("customize.chooseImage"));
+    visible(tree, t("customize.recalibrate"));
+    visible(tree, t("mode." + scene.flow));
+  }
+  if (scene.inventory === "C02" || scene.inventory === "C03") {
+    for (const key of ["chooseAnotherImage","resetPosition","exportPngs"]) visible(tree, t("customize." + key));
+    if (scene.flow === "controls") assert.ok(!contains(tree, t("customize.identifiersTab")));
+    else {
+      visible(tree, t("customize.identifiersTab"));
+      visible(tree, (scene.settings?.buttonPanelOpacity ?? 78) + "%");
+    }
+  }
   if (scene.loading === "export") assert.ok(state.isExporting);
 }
 function actions(device, bridge, locale) {
@@ -218,7 +236,7 @@ function actions(device, bridge, locale) {
         press(tree, t("customize.horizontalIdentifierPosition"));
         break;
       case "vertical":
-        press(tree, t("customize.verticalIdentifierPosition"));
+        press(tree, t("customize.buttonAdjustmentVerticalTab"));
         break;
       case "scroll":
         await swipe(545, 1880, 545, 730);

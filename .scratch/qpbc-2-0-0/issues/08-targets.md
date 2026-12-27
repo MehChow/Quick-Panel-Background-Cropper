@@ -22,3 +22,5 @@ All six English Dark journeys passed. Each fresh target went through S1 and expo
 `npm run verify` passed 835 tests in 92 suites, type checking and lint. All seven host screenshot checks passed.
 
 [Release specification](../spec.md) · [Shared acceptance checks](../README.md#shared-acceptance-checks)
+
+The [Ticket 14 photo scenarios](../../../docs/screenshot-reference.md#photo-editor) cover the P1 handoff and same-target recalibration.

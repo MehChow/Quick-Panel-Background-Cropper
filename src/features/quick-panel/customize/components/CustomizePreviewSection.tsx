@@ -11,6 +11,8 @@ import { ButtonLabelAppearanceDialog } from "./ButtonLabelAppearanceDialog";
 import { QuickPanelPreview } from "./QuickPanelPreview";
 
 interface CustomizePreviewSectionProps {
+  identifiers?: boolean;
+  onTabChange?: (value: boolean) => void;
   buttonControls: ButtonCustomizeControlState;
   image: PickedImage;
   onAdjustingChange: (value: boolean) => void;
@@ -21,7 +23,7 @@ interface CustomizePreviewSectionProps {
 }
 
 export function CustomizePreviewSection({
-  buttonControls,
+  identifiers, onTabChange, buttonControls,
   image,
   onAdjustingChange,
   onTransformChange,
@@ -42,7 +44,7 @@ export function CustomizePreviewSection({
       }
     >
       <View
-        className="w-full flex-1 items-center justify-center"
+        className="w-full flex-1 items-center justify-center" style={{ paddingTop: 16, paddingBottom: hasButtonPanels ? 0 : 16 }}
         onLayout={(event) => setPreviewSlotHeight(event.nativeEvent.layout.height)}
       >
         {isAppearanceDialogOpen ? null : (
@@ -57,7 +59,7 @@ export function CustomizePreviewSection({
             onTransformChange={onTransformChange}
             preset={preset}
             previewUri={previewUri}
-            maxHeight={previewSlotHeight || undefined}
+            maxHeight={previewSlotHeight ? Math.max(1, previewSlotHeight - (hasButtonPanels ? 16 : 32)) : undefined}
             buttonIdentifierContentMode={buttonControls.buttonIdentifierContentMode}
             transform={transform}
           />
@@ -65,6 +67,7 @@ export function CustomizePreviewSection({
       </View>
       {hasButtonPanels ? (
         <ButtonCustomizeControls
+          identifiers={identifiers} onTabChange={onTabChange}
           buttonIdentifierBackgroundTheme={buttonControls.buttonIdentifierBackgroundTheme}
           buttonIdentifierColor={buttonControls.buttonIdentifierColor}
           buttonPanelOpacity={buttonControls.buttonPanelOpacity}

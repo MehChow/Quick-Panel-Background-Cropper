@@ -15,18 +15,27 @@ let pending: ReturnType<typeof load> | undefined;
 async function load() {
   const screenshot = await prepare(require("../fixtures/quick-panel.jpeg"));
   const image = await prepare(require("../fixtures/background.png"));
-  return {screenshot, image};
+  const contrast = await prepare(require("./contrast.png"));
+  return {screenshot, image, contrast};
 }
 export function fixtures() { return pending ??= load(); }
+let photos = 0;
+export function photoAttempts() { return photos; }
 let attempt = 0;
 let testRecalibration = false;
-export function resetSetupPicker(saved: boolean) { attempt = 0; testRecalibration = saved; }
+export function resetSetupPicker(saved: boolean) { photos = 0; attempt = 0; testRecalibration = saved; }
 export function setupAttempts() { return attempt; }
 
 export async function pickImageFromLibrary() {
   const {step} = useQuickPanelStore.getState();
   const {screenshot, image} = await fixtures();
-  if (step !== "advancedCalibration" && step !== "calibration") return image;
+  if (step !== "advancedCalibration" && step !== "calibration") {
+    photos++;
+    if (photos === 2) return null;
+    if (photos === 3 || photos === 4) throw new Error("errors.unableToProcessImage");
+    if (photos === 5) return (await fixtures()).contrast;
+    return image;
+  }
   attempt++;
   // Saved journeys exercise initial retry, cancellation, failure and replacement.
   if (testRecalibration) {

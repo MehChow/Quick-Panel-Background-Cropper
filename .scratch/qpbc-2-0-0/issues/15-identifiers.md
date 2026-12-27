@@ -6,6 +6,8 @@
 
 **Status:** ready-for-agent
 
+Start with the [Ticket 14 photo scenarios](../../../docs/screenshot-reference.md#photo-editor) for the Image and Identifiers tab bounds.
+
 - [ ] Match A5–A7, B1, C4, C5 and C7. Sync the tab symbol and selected outline. Keep the same preview bounds regardless of which configuration rows are available.
 - [ ] Remove AniUI from both static and animated identifier visuals. Match measured label metrics, fixed artwork sizing and shadow-free labels in preview and capture. Keep app typography scaling separate from artwork.
 - [ ] Check horizontal, vertical, 1 × 1 and multi-row layouts. None hides both rows without clearing prior settings. Fixed layouts omit Position. Icon hides labels and preserves hidden label values.

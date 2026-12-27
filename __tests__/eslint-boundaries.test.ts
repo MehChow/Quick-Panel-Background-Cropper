@@ -21,11 +21,16 @@ const lifecycle = `${feature}/customize/hooks/useSequentialExportLifecycle.ts`;
 const primitive = "src/components/ani-ui/button.tsx";
 const sharedUiAction = "src/components/ui/ActionButton.tsx";
 const themeTokens = "src/theme/tokens.ts";
-const legacyAniUiScreen = `${feature}/customize/CustomizeScreen.tsx`;
+const customizeScreen = `${feature}/customize/CustomizeScreen.tsx`;
 const newFeatureScreen = `${feature}/shared/NewRevampScreen.tsx`;
 const galleryScreen = "src/dev/component-gallery/ComponentGalleryScreen.tsx";
 
 const cases: BoundaryCase[] = [
+  ...["ButtonAdjustmentSlider", "ButtonAdjustmentTabs", "ButtonCustomizeControls",
+    "CustomizeActions", "CustomizeImagePlacementHelpSheet", "ImagePickerCard", "PhotoReplacement"]
+    .flatMap((name) => ["@/components/ani-ui/text", "@gorhom/bottom-sheet"].map((dependency) => ({
+      file: `${feature}/customize/components/${name}.tsx`, dependency, forbidden: true,
+    }))),
   ...["AdvancedCalibrationScreen", "AdvancedCalibrationControls", "AdvancedGridSheet",
     "combined/CombinedCalibrationScreen",
     "components/AdvancedCalibrationLeaveDialog", "components/AdvancedGridControls",
@@ -64,10 +69,10 @@ const cases: BoundaryCase[] = [
   { file: galleryScreen, dependency: "@/components/ani-ui/button", forbidden: true },
   { file: "src/app/component-gallery.tsx", dependency: "@/components/ani-ui/text", forbidden: true },
   { file: `${feature}/store/storage.ts`, dependency: "@/components/ani-ui/text", forbidden: true },
-  { file: legacyAniUiScreen, dependency: "@/components/ani-ui/button", forbidden: false },
+  { file: customizeScreen, dependency: "@/components/ani-ui/button", forbidden: true },
   { file: `${feature}/select-mode/SelectModeScreen.tsx`, dependency: "@/components/ani-ui/button", forbidden: true },
   { file: `${feature}/select-mode/ModeHelpSheet.tsx`, dependency: "../../../components/ani-ui/text", forbidden: true },
-  { file: legacyAniUiScreen, dependency: "@/features/quick-panel/store/persistence/storage-instance", forbidden: true },
+  { file: customizeScreen, dependency: "@/features/quick-panel/store/persistence/storage-instance", forbidden: true },
   { file: newFeatureScreen, dependency: "@/components/ui", forbidden: false },
   { file: model, dependency: "../store/quick-panel-store", forbidden: true },
   { file: model, dependency: "@/features/quick-panel/store/storage", forbidden: true },

@@ -1,51 +1,33 @@
-import { Slider } from "@/components/ani-ui/slider";
-import { Text } from "@/components/ani-ui/text";
+import { PercentageSlider, SegmentedControl } from "@/components/ui";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import type { ButtonCustomizeControlsProps } from "./ButtonCustomizeControls";
 
-export interface ButtonAdjustment {
-  accessibilityLabel: string;
-  disabled: boolean;
-  label: string;
-  onSlidingComplete: (value: number) => void;
-  onValueChange: (value: number) => void;
-  sliderTestID: string;
-  tabLabel: string;
-  tabTestID: string;
-  value: number;
-  valueKey: string;
-}
-
-interface ButtonAdjustmentSliderProps {
-  adjustment: ButtonAdjustment;
-}
-
-export function ButtonAdjustmentSlider({
-  adjustment,
-}: ButtonAdjustmentSliderProps) {
+// Retain the existing axis adjustments until the Position sheet replaces them.
+export function ButtonAdjustmentSlider(props: ButtonCustomizeControlsProps) {
+  const { t } = useTranslation();
+  const [axis, setAxis] = useState<"horizontal" | "vertical">("horizontal");
+  const { hasHorizontalButtons, hasVerticalButtons } = props;
+  if ((!hasHorizontalButtons && !hasVerticalButtons) || props.buttonIdentifierContentMode === "none") {
+    return null;
+  }
+  const horizontal = hasHorizontalButtons && (!hasVerticalButtons || axis === "horizontal");
   return (
-    <View className="gap-2">
-      <View className="flex-row items-center justify-between">
-        <Text className="text-xs font-semibold uppercase tracking-[0.8px] text-zinc-300">
-          {adjustment.label}
-        </Text>
-        <Text className="text-sm font-semibold tabular-nums text-white">
-          {adjustment.value}%
-        </Text>
-      </View>
-      <View className="rounded-lg bg-zinc-800/95 px-3 py-2">
-        <Slider
-          disabled={adjustment.disabled}
-          max={100}
-          min={0}
-          onSlidingComplete={adjustment.onSlidingComplete}
-          onValueChange={adjustment.onValueChange}
-          size="sm"
-          step={1}
-          trackClassName="bg-slate-400"
-          testID={adjustment.sliderTestID}
-          value={adjustment.value}
-        />
-      </View>
+    <View style={{ gap: 6 }}>
+      {hasHorizontalButtons && hasVerticalButtons && (
+        <SegmentedControl value={axis} onValueChange={setAxis} options={[
+          { label: t("customize.buttonAdjustmentHorizontalTab"), value: "horizontal", testID: "button-adjustment-horizontal-tab" },
+          { label: t("customize.buttonAdjustmentVerticalTab"), value: "vertical", testID: "button-adjustment-vertical-tab" },
+        ]} />
+      )}
+      <PercentageSlider
+        label={t(horizontal ? "customize.horizontalIdentifierPosition" : "customize.verticalIdentifierPosition")}
+        testID={horizontal ? "horizontal-identifier-position-slider" : "vertical-identifier-position-slider"}
+        value={horizontal ? props.horizontalIdentifierPosition : props.verticalIdentifierPosition}
+        onValueChange={horizontal ? props.onHorizontalIdentifierPositionChange : props.onVerticalIdentifierPositionChange}
+        onSlidingComplete={horizontal ? props.onHorizontalIdentifierPositionCommit : props.onVerticalIdentifierPositionCommit}
+      />
     </View>
   );
 }

@@ -287,14 +287,39 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
     assert.equal(restored.selectedAdvancedTarget, flow);
     return { id, locale, colorScheme, steps, route: restored.pathname };
   }
-  await tap(picker, "button", "quick-panel-preview-stage");
-  const positioned = await link.wait((s) => s.step === "adjustBackground" && s.transform);
+  const photo = (key) => t("customize." + key);
+  await tap(photo("chooseImage"), "button", "quick-panel-preview-stage");
+  const positioned = await link.wait((s) => s.step === "adjustBackground" && s.transform && s.photos === 1);
+  const unchanged = async (attempt) => {
+    const state = await link.wait((s) => !s.busy && s.photos === attempt);
+    assert.deepEqual(state.transform, positioned.transform);
+    assert.equal(state.imageHeight, positioned.imageHeight);
+    assert.equal(state.selectedAdvancedTarget, flow);
+  };
+  await tap(photo("imagePlacementHelpButton"), "button", photo("imagePlacementHelpTitle"));
+  await tap(t("mode.gotIt"), "button", photo("chooseAnotherImage"));
+  await unchanged(1);
   if (hasButtons) {
-    await tap(t("customize.buttonIdentifierContentIconAccessibility"), undefined, t("customize.exportPngs"));
-    await tap(t("customize.buttonIdentifierContentBothAccessibility"), undefined, t("customize.exportPngs"));
+    visible(tree, "78%");
+    await tap(photo("identifiersTab"), undefined, photo("buttonIdentifierContentIconAccessibility"));
+    await tap(photo("buttonIdentifierContentIconAccessibility"), undefined, photo("exportPngs"));
+    await tap(photo("buttonIdentifierContentBothAccessibility"), undefined, photo("exportPngs"));
+    await tap(photo("buttonAdjustmentImageTab"), undefined, photo("chooseAnotherImage"));
+    await unchanged(1);
+  } else {
+    assert.ok(!contains(tree, photo("identifiersTab")));
   }
-  await tap(t("customize.resetPosition"), "button", t("customize.exportPngs"));
+  await tap(photo("chooseAnotherImage"), "button", photo("exportPngs"));
+  await unchanged(2); // picker cancelled
+  await tap(photo("chooseAnotherImage"), "button", photo("replacementFailed"));
+  await tap(photo("keepCurrent"), "button", photo("chooseAnotherImage"));
+  await unchanged(3);
+  await tap(photo("resetPosition"), "button", photo("exportPngs"));
   await link.wait((s) => s.transform && s.transform.scale !== positioned.transform.scale);
+  await tap(photo("chooseAnotherImage"), "button", photo("replacementFailed"));
+  await tap(photo("tryAnother"), "button", "quick-panel-preview-stage");
+  await link.wait((s) => !s.busy && s.photos === 5 && s.imageWidth === 2048 && s.imageHeight === 1536);
+  if (hasButtons) visible(tree, "78%");
   await tap(t("customize.exportPngs"), "button");
   const result = await link.wait((s) => s.pathname === "/result" && s.elapsed >= 650, 30000);
   visible(dev.snapshot(), t("export.successTitle"));

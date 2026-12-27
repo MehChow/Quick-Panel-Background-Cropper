@@ -417,6 +417,13 @@ Close Help with **Got it**, then use **Back** below the layout to adjust a box.
 
 ### Choose background
 
+Ticket 14 implements P1, F1–F4 and A1–A4/A8. The shared shell keeps the
+photo tile aligned through preparation. Recovery uses the error dialog
+over the retained preview. Button targets reserve the same preview and
+Export PNGs positions across tabs. The existing identifier tools remain
+available until the dedicated identifier and position tickets.
+See the [photo capture scenarios](../docs/screenshot-reference.md#photo-editor).
+
 In both themes, [P1 (`Image · Choose background (C01)`)](openpencil/choose-background-dark.png)
 sits in the shared **`Shared · Choose background`** sub-group at the top of
 `4. Customization` alongside `F1` (`Prepare photo`) and `F2` (`Prepare preview`),

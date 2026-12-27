@@ -1,5 +1,7 @@
 # Ticket 04: Expo UI Android Interaction Probe Findings
 
+Ticket 14 uses the React Native [PercentageSlider](../../src/components/ui/PercentageSlider.tsx) in the editor. Its fixed responder area previews movement, commits on release and restores the original value on interruption. See the [device checks](../../docs/screenshot-reference.md#ticket-14).
+
 [Ticket 10](issues/10-controls.md) adopted the Compose Switch palette in the
 shared ToggleRow. Its labeled row owns input and the passive indicator fits
 the 44 × 26 dp track. [Ticket 11](issues/11-buttons.md) added shared

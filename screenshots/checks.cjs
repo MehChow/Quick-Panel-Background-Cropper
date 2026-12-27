@@ -513,3 +513,31 @@ test("Alignment (R1-R4) and Review (R5-R7) captures cover all targets and retire
     }
   }
 });
+
+test("photo scenes cover every saved target, proxy hold, replacement and stable tabs", () => {
+  for (const flow of flows) {
+    const find = (id) => inventory.find((scene) => scene.id === flow + "-" + id);
+    assert.equal(find("background").expect, "customize.pickerTitle");
+    assert.equal(find("recalibrate").interaction, "recalibrate");
+    assert.equal(find("preparing").expect, "customize.preparingPhoto");
+    assert.equal(find("preview-busy").seeds.holdPreview, true);
+    assert.equal(find("replacing").expect, "customize.replacingPhoto");
+    assert.equal(find("replacement-failed").expect, "customize.replacementFailed");
+    assert.ok(find("contrast").contrast);
+    assert.ok(find("placement-help").seeds.isHelpOpen);
+    if (flow !== "controls") {
+      assert.equal(find("image-32").settings.buttonPanelOpacity, 32);
+      assert.ok(find("identifiers").seeds.identifiers);
+    }
+    for (const locale of locales) {
+      const t = translate(locale);
+      const tree = ["chooseAnotherImage", "resetPosition", "exportPngs",
+        ...(flow === "controls" ? [] : ["identifiersTab"])].map((key) => t("customize." + key)).join(" ");
+      const scene = find("positioned");
+      const state = {id: scene.id, unapplied: [], order: []};
+      const preview = tree + " quick-panel-preview-stage ";
+      checkScene(scene, state, preview + "78%", t);
+      if (flow !== "controls") assert.throws(() => checkScene(scene, state, preview + "32%", t));
+    }
+  }
+});

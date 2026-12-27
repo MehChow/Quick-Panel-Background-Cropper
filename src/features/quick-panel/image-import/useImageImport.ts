@@ -11,6 +11,10 @@ const importErrorKeys = new Set([
   "errors.imagePickerRestartRequired",
 ]);
 
+export function isImageImportError(key: string | null) {
+  return key !== null && importErrorKeys.has(key);
+}
+
 /** The callback installs a prepared image synchronously and takes its ownership. */
 export function useImageImport(onSelected: (image: PickedImage) => void) {
   const operation = useRef<object | null>(null);
@@ -47,7 +51,9 @@ export function useImageImport(onSelected: (image: PickedImage) => void) {
       const image = await pickImageFromLibrary();
       if (!image) return;
       if (operation.current !== token || !mounted.current) {
-        deleteOwnedCacheUris(image.ownedCacheUris ?? [], { action: "cleanup_abandoned_import" });
+        const retained = useQuickPanelStore.getState().image?.ownedCacheUris;
+        const abandoned = (image.ownedCacheUris ?? []).filter((uri) => !retained?.includes(uri));
+        if (abandoned.length) deleteOwnedCacheUris(abandoned, { action: "cleanup_abandoned_import" });
         return;
       }
       onSelected(image);

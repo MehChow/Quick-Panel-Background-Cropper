@@ -55,7 +55,7 @@ describe("Customize image cache ownership", () => {
 
     expect(mockTrack).toHaveBeenCalledTimes(1);
     expect(mockTrack).toHaveBeenCalledWith(normalizedImage);
-    expect(mockRelease).toHaveBeenCalledWith(previousImage);
+    expect(mockRelease).toHaveBeenCalledWith(previousImage, normalizedImage);
   });
 
   it("does not release the current source when import fails", async () => {

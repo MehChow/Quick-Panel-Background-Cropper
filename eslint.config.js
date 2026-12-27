@@ -11,26 +11,16 @@ const sharedUi = "./src/components/ui";
 // Inventoried 1.x callers still referencing AniUI until their 2.0 screen tickets land.
 // Remove files from this list as each screen migrates; never add new callers here.
 const legacyAniUiCallers = [
-  "__tests__/button-customize-controls.test.tsx",
-  "__tests__/customize-screen-export-surfaces.test.tsx",
-  "__tests__/customize-screen.test.tsx",
   "src/features/quick-panel/calibration/shared/CalibrationImportCard.tsx",
   "src/features/quick-panel/calibration/shared/OuterCalibrationStep.tsx",
-  "src/features/quick-panel/customize/CustomizeScreen.tsx",
   "src/features/quick-panel/customize/components/AnimatedButtonIdentifierVisuals.tsx",
-  "src/features/quick-panel/customize/components/ButtonAdjustmentSlider.tsx",
-  "src/features/quick-panel/customize/components/ButtonAdjustmentTabs.tsx",
-  "src/features/quick-panel/customize/components/ButtonCustomizeControls.tsx",
   "src/features/quick-panel/customize/components/ButtonIdentifierVisuals.tsx",
   "src/features/quick-panel/customize/components/ButtonLabelAdjustmentTabs.tsx",
   "src/features/quick-panel/customize/components/ButtonLabelAppearanceDialog.tsx",
   "src/features/quick-panel/customize/components/ButtonLabelAppearanceDialogFrame.tsx",
   "src/features/quick-panel/customize/components/ButtonLabelColorPicker.tsx",
-  "src/features/quick-panel/customize/components/CustomizeActions.tsx",
-  "src/features/quick-panel/customize/components/CustomizeImagePlacementHelpSheet.tsx",
   "src/features/quick-panel/customize/components/ExportSuccessPanel.tsx",
   "src/features/quick-panel/customize/components/GoodLockUnavailableDialog.tsx",
-  "src/features/quick-panel/customize/components/ImagePickerCard.tsx",
   "src/features/quick-panel/result/ResultScreen.tsx",
   "src/features/quick-panel/shared/CalibrationHelpSheet.tsx",
   "src/features/quick-panel/shared/CalibrationOuterExample.tsx",
@@ -153,6 +143,10 @@ module.exports = defineConfig([
         },
       ],
     },
+  },
+  {
+    files: [`${quickPanel.slice(2)}/customize/**/*.tsx`],
+    rules: { "no-restricted-imports": ["error", "@gorhom/bottom-sheet"] },
   },
   {
     files: [lifecycle.slice(2)],

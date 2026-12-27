@@ -83,7 +83,7 @@ Move the target and step information to the header and the panel count below the
 | --- | --- | --- |
 | ![Photo placement · legacy](images/a1-legacy.png) | ![Photo placement · dark](images/a1-dark.png) | ![Photo placement · light](images/a1-light.png) |
 
-Keep one transform under the larger preview. Replace the old tool box with Image and Identifiers tabs and separate Change photo, Reset fit and Export PNGs actions. Controls only omits both Button tools. Keep the source and current transform until a replacement succeeds.
+Compare the [high-contrast grid and recovery captures](../../docs/screenshot-reference.md#photo-editor). Keep one transform under the larger preview. Replace the old tool box with Image and Identifiers tabs and separate Change photo, Reset fit and Export PNGs actions. Controls only omits both Button tools. Keep the source and current transform until a replacement succeeds.
 
 [14 Choose, replace and position one background](issues/14-photo.md)
 

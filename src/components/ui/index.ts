@@ -34,6 +34,7 @@ export type {
   FooterActionConfig,
   PairedActionFooterProps,
 } from "./PairedActionFooter";
+export { PercentageSlider } from "./PercentageSlider";
 export { QuietToolbar } from "./QuietToolbar";
 export type { QuietToolbarProps } from "./QuietToolbar";
 export { ScreenShell } from "./ScreenShell";

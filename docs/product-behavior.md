@@ -195,6 +195,23 @@ separately from Buttons-only, while the identifier settings remain shared.
 
 ## Image import, preview and export
 
+P1 names the active target under Customize. **Choose image** opens the
+photo picker. The recalibration link opens Step 1 for that same target.
+**Preparing photo** covers selection and working decode. **Preparing preview**
+holds the editor until the proxy or working-image fallback is ready.
+An initial error keeps the picker available with a localized explanation.
+
+**Change photo** keeps the current layout visible behind F3. Cancellation
+returns directly. F4 offers **Keep current** and **Try another**. Back or
+outside dismissal also keeps the exact prior framing. **Reset fit** affects
+only placement. Help shows the visible slice of a square export and explains
+how zooming creates room to pan. Neither opening nor closing it changes the edit.
+
+The Image tab starts at 78% on a new Button target and saves the final
+slider value on release. Controls only has no tabs or intensity control.
+Identifier content and position still use the existing controls inside
+Identifiers pending the next editor tickets.
+
 The [Customize 3 mockups](../design/ui-revamp-progress.md#customize-3) in both themes
 keep the preview, tabs and export action in place when switching between
 Image and Identifiers. The Identifiers tab repeats the symbol of the

@@ -343,6 +343,17 @@ to `F1`'s exact position (`x = 105, y = 246`), followed by the centered `Choose
 background` title (`y = 466`) and the `48 dp` touch-safe inline `"Layout
 calibrated. Wanna recalibrate?"` link row (underlined `Highlight`, `y = 504`).
 
+Use the prominent `QuietToolbar` title for Customize and caption for the
+target. P1, F1 and F2 reserve the same footer and copy space so the photo
+tile stays put. F3 dims the still-mounted editor. F4 uses `AppDialog`
+with the image-off icon and equal compact actions. A8 uses `AppBottomSheet`
+with a 188 dp square and a 48 dp center slice.
+
+The shared `PercentageSlider` follows the [slider probe](../.scratch/qpbc-2-0-0/expo-ui-probe-findings.md).
+Use the editor’s 6 dp BorderStrong track, Highlight fill, 24 dp round Action
+thumb and 48 dp hit area. Preview live changes and commit on release.
+The 200 ms underline and tool fades respect system reduced motion.
+
 For [Customize 3](../design/ui-revamp-progress.md#customize-3), use the
 390 × 844 English frames and the matching Components page.
 In both themes, render panel text without shadows at every scale, including

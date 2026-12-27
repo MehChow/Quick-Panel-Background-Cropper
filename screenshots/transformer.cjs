@@ -18,7 +18,7 @@ const fields = {
   useCalibrationSetup: ["isLeaveDialogOpen"],
   HelpSheetZoomImage: ["isOpen"],
   ButtonPanelSelection: ["query", "pendingCustomLabel"],
-  CustomizeScreen: ["isHelpOpen"],
+  CustomizeScreen: ["isHelpOpen", "identifiers"],
   CustomizePreviewSection: ["isAppearanceDialogOpen"],
   ButtonLabelAppearanceDialog: ["focusedIndex", "isOverallPreviewOpen"],
   useButtonLabelAppearanceDraft: ["hexText", "error"],

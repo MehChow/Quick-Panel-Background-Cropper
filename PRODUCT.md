@@ -55,6 +55,13 @@ Unlike generic photo croppers or manual image editors that force users to measur
 - **Target selection in 2.0.** T1–T3 use `Continue` with a `Saved layout` or `Needs setup` cue. Continue opens Choose background for a saved target or Import screenshot otherwise. The looping cards illustrate panel types. Only a successful export changes the next preselection. The `Which target should I choose?` Help sheet (T4) summarizes the three targets, recommends Controls only and explains independent layouts.
 - **Terminology:** Follow `GLOSSARY.md` consistently — distinguish `Panel`, `Control`, `Button`, `Button box`, `Identifier`, `Controls + Buttons` (never "Combined mode" or "Buttons + Controls"), `Working image`, and `Preview proxy`.
 
+A saved layout opens **Choose background**. **Choose image** starts local
+preparation. The inline recalibration link returns to screenshot import for
+the same target. A cancelled or failed replacement preserves the previous
+photo, framing and Button settings. **Keep current** resumes editing and
+**Try another** opens the picker again. Placement Help shows why QuickStar
+needs image coverage beyond a wide panel’s visible center.
+
 The [Customize 3 design](design/ui-revamp-progress.md#customize-3) keeps
 the preview and export action fixed across tabs. The Identifiers tab
 uses the same symbol as the selected choice under Show on Buttons so

@@ -18,6 +18,11 @@ QPBC follows an ownership-based cleanup policy:
   Re-import keeps the prior screenshot on cancellation or failure.
   A successful replacement releases only owned URIs absent from its successor.
   Leaving during preparation invalidates the request and discards late output.
+- The photo handoff tracks the new working source before releasing the old
+  selection. Both successful and abandoned imports exclude retained URIs.
+  Keep current, a cancelled picker and opening A8 leave the edit intact.
+  Proxy readiness belongs to one selection, even if the next pick reuses
+  the same path and dimensions.
 - Preview proxies remain temporary and are deleted when Customize changes
   source or unmounts.
 - In [Customize 3](../design/ui-revamp-progress.md#customize-3), switching

@@ -164,27 +164,20 @@ describe("release announcement locale strings", () => {
 });
 
 describe("customize locale strings", () => {
-  it.each(["default", "advanced"])("defines the %s picker calibration message in every locale", (mode) => {
-    for (const locale of [enLocale, zhLocale, esLocale]) {
-      const entries = flattenLocale(locale.translation);
-      expect(entries[`customize.${mode}Calibrated`]?.trim()).toBeTruthy();
+  it("localizes photo preparation, replacement recovery and the placement diagram", () => {
+    for (const { translation: { customize } } of [enLocale, zhLocale, esLocale]) {
+      expect(customize.advancedCalibrated).toBeTruthy();
+      expect(customize.imagePlacementHelpBody).toMatch(/1024/);
+      expect(customize.squareExport).toContain("1024");
+      expect(customize.imagePlacementBoundaryHelp).toBeTruthy();
+      expect(customize.tryAnother).not.toEqual(customize.keepCurrent);
+      expect(customize.preparingPhoto).not.toEqual(customize.preparingPreview);
+      expect(customize.replacingPhoto).not.toEqual(customize.replacementFailed);
     }
-  });
-
-  it("defines Customize image-placement help in English and Chinese", () => {
-    const english = enLocale.translation.customize;
-    const chinese = zhLocale.translation.customize;
-    expect(english.imagePlacementBoundaryHelp).toBe(
-      "If you can’t move the image up or down enough, the area you want to display may not have enough space around it. Try zooming in, then try again.",
-    );
-    expect(chinese.imagePlacementBoundaryHelp).toBe(
-      "如果圖片無法充分上下移動，可能是你想顯示的區域周圍沒有足夠空間。請嘗試放大圖片後再試一次。",
-    );
-    for (const locale of [english, chinese]) {
-      expect(locale.imagePlacementHelpButton).toBeTruthy();
-      expect(locale.imagePlacementHelpTitle).toBeTruthy();
-      expect(locale.imagePlacementHelpBody).toBeTruthy();
-    }
+    expect(enLocale.translation.customize).toMatchObject({
+      pickerTitle: "Choose background", chooseImage: "Choose image", resetPosition: "Reset fit",
+      chooseAnotherImage: "Change photo", identifiersTab: "Identifiers",
+    });
   });
 
   it("defines Button identifier controls in English and Chinese", () => {

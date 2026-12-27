@@ -27,6 +27,7 @@ const mockScreenState = {
   isPreviewAdjusting: false,
   isProcessingImage: false,
   pickImage: jest.fn(),
+  dismissImportError: jest.fn(),
   refs: {},
   resetFit: jest.fn(),
   canReset: false,
@@ -37,10 +38,10 @@ const mockScreenState = {
   transform: { scale: 1, x: 0, y: 0 },
 };
 
-jest.mock("@/components/ani-ui/slider", () => ({
-  Slider: () => null,
+jest.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 40, bottom: 24, left: 0, right: 0 }),
 }));
-
+jest.mock("expo-router", () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn() }) }));
 jest.mock("react-i18next", () => ({
   initReactI18next: { init: jest.fn(), type: "3rdParty" },
   useTranslation: () => ({
@@ -48,51 +49,11 @@ jest.mock("react-i18next", () => ({
   }),
 }));
 
-jest.mock("@/features/quick-panel/shared/SubPageHeader", () => ({
-  SubPageHeader: (props: Record<string, unknown>) => {
-    const { Pressable, Text, View } = jest.requireActual("react-native");
-    return (
-      <View>
-        <Text>{props.title as string}</Text>
-        <Text>{props.subtitle as string}</Text>
-        {typeof props.onActionPress === "function" ? (
-          <Pressable
-            accessibilityLabel={props.actionAccessibilityLabel as string}
-            onPress={props.onActionPress}
-          />
-        ) : null}
-      </View>
-    );
-  },
-}));
-
-jest.mock(
-  "@/features/quick-panel/customize/components/CustomizeImagePlacementHelpSheet",
-  () => ({
-    CustomizeImagePlacementHelpSheet: () => {
-      const { Text } = jest.requireActual("react-native");
-      return <Text>customize.imagePlacementHelpTitle</Text>;
-    },
-  }),
-);
-
-jest.mock("@/features/quick-panel/customize/components/CustomizeActions", () => ({
-  CustomizeActions: () => null,
-}));
-
-jest.mock("@/features/quick-panel/customize/components/ExportSuccessPanel", () => ({
-  ExportSuccessPanel: () => null,
-}));
-
 jest.mock("@/features/quick-panel/customize/components/ExportSurfaceHost", () => ({
   ExportSurfaceHost: ({ image }: { image: { uri: string } }) => {
     const { View } = jest.requireActual("react-native");
     return <View accessibilityLabel={image.uri} testID="export-surfaces" />;
   },
-}));
-
-jest.mock("@/features/quick-panel/customize/components/ImagePickerCard", () => ({
-  ImagePickerCard: () => null,
 }));
 
 jest.mock("@/features/quick-panel/customize/components/QuickPanelPreview", () => ({
@@ -134,6 +95,40 @@ describe("CustomizeScreen", () => {
     jest.clearAllMocks();
     mockPreparingPreview = false;
   });
+
+  it.each(["controls", "buttons", "combined"])("uses the active %s layout on P1", async (selectedAdvancedTarget) => {
+    mockUseCustomizeScreen.mockReturnValue({ ...mockScreenState, selectedAdvancedTarget });
+    await render(<CustomizeScreen />);
+    expect(screen.getByText("mode." + selectedAdvancedTarget)).toBeTruthy();
+    await fireEvent.press(screen.getByText("customize.chooseImage"));
+    expect(mockScreenState.pickImage).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByRole("link"));
+    expect(mockScreenState.goToAdvancedCalibration).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the photo tile but removes actions while preparing the first photo", async () => {
+    mockUseCustomizeScreen.mockReturnValue({ ...mockScreenState, isProcessingImage: true });
+    await render(<CustomizeScreen />);
+    expect(screen.getByTestId("photo-tile")).toBeTruthy();
+    expect(screen.getByText("customize.preparingPhoto")).toBeTruthy();
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.queryByText("customize.exportPngs")).toBeNull();
+  });
+
+  it.each(["unableToOpenImagePicker", "imagePickerRestartRequired", "unableToProcessImage"])(
+    "offers both F4 outcomes for %s with the prior preview still mounted", async (key) => {
+      mockUseCustomizeScreen.mockReturnValue({ ...mockScreenState,
+        image: { uri: "old", width: 1024, height: 768 }, errorKey: "errors." + key });
+      await render(<CustomizeScreen />);
+      expect(screen.getByTestId("quick-panel-preview", { includeHiddenElements: true })).toBeTruthy();
+      expect(screen.getByText("customize.replacementFailed")).toBeTruthy();
+      await fireEvent.press(screen.getByText("customize.keepCurrent"));
+      expect(mockScreenState.dismissImportError).toHaveBeenCalledTimes(1);
+      expect(mockScreenState.resetFit).not.toHaveBeenCalled();
+      await fireEvent.press(screen.getByText("customize.tryAnother"));
+      expect(mockScreenState.pickImage).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("does not mount the larger image while its proxy is being prepared", async () => {
     mockPreparingPreview = true;

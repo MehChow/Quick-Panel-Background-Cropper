@@ -127,6 +127,10 @@ below the crop, three-stop snap strength slider, R3 named overlap blocking, R6
 one-tap named Fix and tappable dashed red box, and R4/R7 `AppBottomSheet`
 diagrams across both themes, both navigation modes and all three languages.
 
+P1, F1–F4 and A1–A4/A8 use the [photo scenarios](../../docs/screenshot-reference.md#photo-editor).
+Check each target’s preview with the high-contrast grid, both Button
+intensities with the same placement and the exact transform on F4 dismissal.
+
 T1–T4 map to [target captures](../../docs/screenshot-reference.md) including the three saved and three fresh variants, swipe wrap and Help.
 
 - [06 Protect the one-time 1.x data reset](issues/06-reset.md) covers the additional first-upgrade decision. Exercise fresh install, Continue, Exit, Back, repeated launch, inaccessible storage, restored data and interrupted cleanup.

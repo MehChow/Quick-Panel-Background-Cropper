@@ -28,6 +28,7 @@ export interface Scenario {
   zoom?: string;
   loading?: "import" | "preview" | "export";
   image?: "fit" | "positioned";
+  contrast?: boolean;
   settings?: Partial<ButtonCustomizeSettings>;
   shape?: "single" | "vertical" | "one" | "unavailable";
   journey?: "new" | "saved";
@@ -127,33 +128,36 @@ for (const flow of flows) {
     scene(name, inventory, expect, {route: "/customize", image: "positioned", ...options});
   customize("background", "C01", "customize.pickerTitle", {image: undefined});
   customize("recalibrate", "C01", "setup.importTitle", {image: undefined, interaction: "recalibrate"});
-  customize("preparing", "loading", "customize.pickerTitle", {image: undefined, loading: "import"});
-  customize("preview-busy", "loading", "common.preparingImage", {loading: "preview", seeds: {holdPreview: true}});
+  customize("preparing", "loading", "customize.preparingPhoto", {image: undefined, loading: "import"});
+  customize("preview-busy", "loading", "customize.preparingPreview", {loading: "preview", seeds: {holdPreview: true}});
   customize("fit", "C02", "customize.resetPosition", {image: "fit"});
   customize("positioned", hasButtons ? "C03" : "C02", "customize.exportPngs");
   customize("placement-help", "O07", "customize.imagePlacementHelpTitle", {seeds:{isHelpOpen:true}});
-  customize("replacing", "loading", "common.preparingImage", {loading: "import"});
+  customize("contrast", "C02", "customize.exportPngs", {contrast: true});
+  customize("replacement-failed", "error", "customize.replacementFailed", {error: "unableToProcessImage"});
+  customize("replacing", "loading", "customize.replacingPhoto", {loading: "import"});
   customize("exporting", "loading", "customize.resetPosition", {loading: "export"});
   if (flow === "controls") {
     for (const error of ["unableToOpenImagePicker","imagePickerRestartRequired","unableToProcessImage","mustCalibrate"]) {
       customize("background-" + error, "error", "errors." + error, {image: undefined, error});
     }
-    for (const error of ["mediaLibraryPermission","exportSurfaceMissing","unableToExport","unableToProcessImage"]) {
+    for (const error of ["mediaLibraryPermission","exportSurfaceMissing","unableToExport"]) {
       customize("adjust-" + error, "error", "errors." + error, {error});
     }
   }
   if (hasButtons) {
+    customize("identifiers", "C04", "customize.buttonIdentifierContentTitle", {seeds:{identifiers:true}});
     for (const mode of ["icon","none"] as const) customize("identifier-" + mode, "C04", "customize.buttonIdentifierContentTitle",
-      {settings: {buttonIdentifierContentMode: mode}});
+      {seeds:{identifiers:true}, settings: {buttonIdentifierContentMode: mode}});
     customize("horizontal", "C05", "customize.horizontalIdentifierPosition",
-      {interaction:"horizontal",settings:{horizontalIdentifierPosition:5}});
+      {seeds:{identifiers:true},settings:{horizontalIdentifierPosition:5}});
     customize("vertical", "C06", "customize.verticalIdentifierPosition",
-      {shape:"vertical",interaction:"vertical",settings:{verticalIdentifierPosition:95}});
-    customize("single", "C04", "customize.buttonIdentifierContentTitle", {shape:"single"});
-    for (const value of [0,100]) customize("image-" + value, "C03", "customize.buttonPanelOpacity", {settings:{buttonPanelOpacity:value}});
+      {shape:"vertical",seeds:{identifiers:true},interaction:"vertical",settings:{verticalIdentifierPosition:95}});
+    customize("single", "C04", "customize.buttonIdentifierContentTitle", {seeds:{identifiers:true},shape:"single"});
+    for (const value of [0,32,100]) customize("image-" + value, "C03", "customize.buttonPanelOpacity", {settings:{buttonPanelOpacity:value}});
     const appearance = (name: string, options: Partial<Scenario> = {}, expect = "customize.buttonIdentifierAppearance") =>
       customize("appearance-" + name, name === "overall" ? "O13" : "O12", expect,
-        {...options, seeds: {...options.seeds, isAppearanceDialogOpen:true}});
+        {...options, seeds: {...options.seeds, isAppearanceDialogOpen:true, identifiers:true}});
     appearance("dark");
     appearance("light", {settings:{buttonIdentifierBackgroundTheme:"light",buttonIdentifierColor:"#3D2466"}});
     appearance("intensity", {interaction:"intensity",settings:{buttonIdentifierOpacity:45}});

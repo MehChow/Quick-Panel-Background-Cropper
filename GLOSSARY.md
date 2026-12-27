@@ -93,7 +93,13 @@ _Avoid_: Export source.
 **Image transform**: The shared pan and zoom placement of the working image
 across the selected layout.
 
-**Image intensity**: The visibility of the image background on Buttons.
+**Button image intensity** controls photo visibility on Buttons. It starts at
+78% independently for Buttons only and Controls + Buttons. Identifier
+opacity and Control backgrounds are unaffected.
+
+**Reset fit** restores the starting pan and zoom without changing identifiers
+or intensity. **Keep current** dismisses a failed replacement with the previous
+edit intact. **Try another** opens the photo picker again.
 
 **Icon color**: The glyph's hue, saturation and brightness, also editable as
 HEX. Quick and Parts share one appearance draft.

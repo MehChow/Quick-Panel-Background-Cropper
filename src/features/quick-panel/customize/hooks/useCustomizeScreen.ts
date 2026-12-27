@@ -39,6 +39,7 @@ export function useCustomizeScreen() {
     error,
     isPreviewAdjusting,
     setIsPreviewAdjusting,
+    dismissImportError: () => useQuickPanelStore.setState({ errorKey: null }),
     pickImage,
     resetFit,
     canReset,

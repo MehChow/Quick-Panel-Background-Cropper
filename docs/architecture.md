@@ -178,6 +178,12 @@ failure. Never restore the retired 6144-edge/20MP rejection.
 Preview and export share panel rectangles, working-source dimensions,
 `{ x, y, scale }`, panel intensity, identifier content/appearance and normalized
 positions. A preview proxy changes the URI only, not logical dimensions.
+The photo workflow reuses `useImageImport` for both P1 and F3. A pending
+operation holds the edit in place. Only a current, successful selection
+installs the next source and fit. Import error keys select F4 when a source
+exists. Dismissal clears just that key. A8 draws a static example using
+`getExportSquareRect`, the current transform and the existing proxy URI.
+
 Wait for proxy preparation before showing large-image previews; preparation
 failure can fall back to the working image. Never create per-panel transforms
 or an export-only crop model.

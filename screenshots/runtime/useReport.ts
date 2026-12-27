@@ -1,4 +1,4 @@
-import { setupAttempts } from "./picker";
+import { photoAttempts, setupAttempts } from "./picker";
 import { useEffect } from "react";
 import { AppState, Keyboard, PixelRatio } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -37,7 +37,7 @@ export function useReport(pathname: string) {
           }),
         }),
         ...(scene.journey && {
-          attempts: setupAttempts(), busy: state.isProcessingImage,
+          attempts: setupAttempts(), photos: photoAttempts(), imageWidth: image?.width, imageHeight: image?.height, busy: state.isProcessingImage,
           savedCrop: activePreset.customizationArea,
         }),
         token, id:scene.id, locale:i18n.resolvedLanguage, colorScheme, pathname, step, isExporting,

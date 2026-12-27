@@ -40,6 +40,11 @@ In [F4](../design/openpencil/replacement-failed-dark.png), verify the
 centered `Surface / Dialog` (`Tone=Error`) layout (`342 px` wide, `ErrorSurface`
 icon well with `lucide:image-off`, `"Couldn’t replace photo"` copy, and 50/50
 `"Keep current"` / `"Try another"` actions).
+Compare A8’s hidden areas and center slice with the current photo. In the
+[device captures](screenshot-reference.md), compare P1 to both preparation
+states and A1 to the backdrop beneath F3 and F4. Check 78% and 32% using
+the same placement, then compare the high-contrast lines across gaps.
+
 Check the Position and Appearance fills and borders in A7. Compare the
 selected and unselected outlines in A7, C5 and C4, B2 and B3, and D1 and D2.
 Check Quick in D1 (with editable HEX and checkerboard opacity track) and

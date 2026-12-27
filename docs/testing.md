@@ -42,6 +42,15 @@ dashed-box tap repair preserving the rest of the draft, disabled-Control
 exclusion, independent saves, abandoned recalibration and R4/R7 `AppBottomSheet`
 diagrams.
 
+Run [saved-layout journeys at three widths](../__tests__/photo-workflow.test.tsx),
+[photo workflow](../__tests__/customize-screen.test.tsx),
+[replacement lifecycle](../src/features/quick-panel/image-import/__tests__/image-import-lifecycle.test.tsx),
+[proxy readiness](../__tests__/customize-preview-image.test.ts) and
+[shared export settings](../__tests__/customize-screen-export-surfaces.test.tsx)
+for P1, F1–F4 and A1–A4/A8. Verify that the percentage control restores
+the original value on cancellation and commits once on release.
+Compare the high-contrast grid and retry paths in the [device runbook](screenshot-reference.md).
+
 Run [target tests](../__tests__/select-mode-screen-layout.test.tsx) for the
 T1–T4 masks, swipe and chevron wrap, Help dismissal, saved and fresh routes,
 legacy links and successful-export preselection. Repeat with the [device

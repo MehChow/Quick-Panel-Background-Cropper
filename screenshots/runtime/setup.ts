@@ -43,7 +43,9 @@ export async function setup(job: Request) {
     s25PlusOneUi85Preset.panels[id].label = i18n.t("panels." + id);
   }
   s25PlusOneUi85Preset.label = i18n.t("preset.defaultLabel");
-  const {screenshot,image} = await fixtures();
+  const inputs = await fixtures();
+  const {screenshot} = inputs;
+  const image = scene.contrast ? inputs.contrast : inputs.image;
   resetPreferences();
   resetSetupPicker(scene.journey === "saved");
   helpEntryIds.forEach(markHelpSeen);
@@ -150,7 +152,8 @@ export async function setup(job: Request) {
   }
   store.setState({
     isExporting:scene.loading === "export", isProcessingImage:scene.loading === "import",
-    error:scene.error && !scene.id.endsWith("-overlap") && !scene.id.endsWith("-bounds-error")
+    errorKey: scene.expect === "customize.replacementFailed" ? "errors." + scene.error : null,
+    error:scene.expect !== "customize.replacementFailed" && scene.error && !scene.id.endsWith("-overlap") && !scene.id.endsWith("-bounds-error")
       ? i18n.t("errors." + scene.error,{panel:i18n.t("panels.buttonBox")}) : null,
   });
 }

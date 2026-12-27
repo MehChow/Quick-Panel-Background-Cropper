@@ -138,6 +138,21 @@ describe("Customize preview images", () => {
     expect(mockDelete).not.toHaveBeenCalled();
   });
 
+  it("discards a late proxy even if the replacement reused the same source URI", async () => {
+    let finish!: (value: { uri: string }) => void;
+    mockSaveAsync.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+    let source = { uri: "file:///source.png", width: 1920, height: 1080 };
+    const hook = await renderHook(() => useCustomizePreviewImage(source));
+    await waitFor(() => expect(mockSaveAsync).toHaveBeenCalledTimes(1));
+    source = { ...source };
+    await hook.rerender({});
+    await waitFor(() => expect(hook.result.current.previewUri).toBe("file:///cache/preview.png"));
+    finish({ uri: "file:///cache/stale.png" });
+    await waitFor(() => expect(mockDelete).toHaveBeenCalledWith("file:///cache/stale.png"));
+    expect(hook.result.current.previewUri).toBe("file:///cache/preview.png");
+    expect(mockDelete).not.toHaveBeenCalledWith("file:///cache/preview.png");
+  });
+
   it("deletes only the owned preview when the hook unmounts", async () => {
     const image = {
       uri: "file:///source.png",

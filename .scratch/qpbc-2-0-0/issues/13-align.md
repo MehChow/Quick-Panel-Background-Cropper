@@ -12,3 +12,5 @@
 - [x] Save only a valid complete layout. Test independent grids and rectangles, disabled Controls, single-family counters and Controls + Buttons ordering. Reopen through P1 and abandon recalibration without changing the prior save.
 
 [Release specification](../spec.md) · [Shared acceptance checks](../README.md#shared-acceptance-checks)
+
+The [Ticket 14 photo scenarios](../../../docs/screenshot-reference.md#photo-editor) cover the P1 handoff and same-target recalibration.

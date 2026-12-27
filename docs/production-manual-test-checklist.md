@@ -121,8 +121,13 @@ QuickStar. Repeat entry with a saved layout for each target.
   from the center to the side. Check calibrated previews separately
   against the imported screenshot.
 
-- [ ] For [Customize 3](../design/ui-revamp-progress.md#customize-3) once
-  implemented, repeat these checks in Dark theme and Light theme.
+- [ ] Open P1 for each saved target. Check Choose image, then compare the
+  photo tile during F1 and F2. Recalibrate must reopen the same target.
+- [ ] Reposition a high-contrast photo. Open A8 and dismiss it. Cancel a
+  replacement, fail the next one, choose Keep current and inspect the crop.
+  Repeat with Try another and confirm that only success resets the fit.
+- [ ] For [Customize 3](../design/ui-revamp-progress.md#customize-3),
+  repeat these checks in Dark theme and Light theme.
   Check Controls only skips Button tools. Adjust image intensity
   and verify that icons and labels stay in place. Check that B6’s longest
   label fits on one line without touching the circle. Switch Together and

@@ -71,6 +71,26 @@ independent limit states (`1 × 1`, `1 × 8`, `8 × 1`, `8 × 8`), five-dot divi
 and Help backdrop. Check the four orange column guides and eight blue
 row guides on the two Q7 crops.
 
+## Photo editor
+
+Use `controls-`, `buttons-` and `combined-` with `background`, `preparing`,
+`preview-busy`, `positioned`, `contrast`, `replacing`, `replacement-failed`,
+`placement-help` and `recalibrate`. Compare P1’s tile to F1 and F2.
+Check the full-width export action in A2 and the 10 dp gaps around the
+secondary pair. On both Button targets, compare `image-32` against
+`positioned` at 78% and `identifiers` for unchanged placement and tab bounds.
+The synthetic [contrast grid](../screenshots/runtime/contrast.png) has cyan
+columns and red rows at 128 px intervals. Lines must continue through gaps.
+A8 uses the same preview proxy for the centered-square example.
+
+Fresh journeys also open A8, close it, cancel a photo replacement,
+exercise both F4 actions and replace the wallpaper with the grid. The
+runner checks the original transform after dismissal and cancellation
+and after Keep current. It resets fit before retrying, verifies the new
+source dimensions and runs the existing sequential PNG capture pipeline.
+Button journeys switch tabs before the photo checks. The picker outcomes
+are scripted and captures stay in the app cache.
+
 ## Run a refresh
 
 Use Node 24 (native TypeScript stripping), the project dependencies from `npm ci`, Android platform tools, the global agent-device CLI (tested with 0.21.15) and the installed debuggable QPBC Dev. On Windows the runner uses the npm global installation under `%APPDATA%\npm`. Run from the repository root in PowerShell.
@@ -163,14 +183,14 @@ The dashed box in Too high should cross the top row of dots.
 
 ## Coverage and boundaries
 
-The [source inventory](../screenshots/inventory.ts) expands to 219 scenarios per locale and theme (retiring the three legacy alignment/review `zoom-*` captures replaced by R4 and R7 inline vector diagrams). The generated `.screenshot-results/inventory.json` connects them to route owners, the active error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
+The [source inventory](../screenshots/inventory.ts) expands to 228 scenarios per locale and theme (retiring the three legacy alignment/review `zoom-*` captures replaced by R4 and R7 inline vector diagrams). The generated `.screenshot-results/inventory.json` connects them to route owners, the active error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
 
 | Path | States | Coverage |
 | --- | ---: | --- |
 | Shared | 18 | Home, announcement, update dialog states, update preview, mode carousel, help and target selection |
-| Controls only | 57 | Shared picker and export errors, Good Lock fallback, Control selection, grid axes and 1–8 limits, four active panel steps, snap strengths, R4/R7 diagrams, validation and export |
-| Buttons only | 68 | Search, chips, keyboard, custom icons, grid axes and 1–8 limits, five active Button steps, label combinations, editor, result sizes |
-| Controls + Buttons | 76 | Both selections, grid axes and 1–8 limits, all nine active steps, validation, tutorials, placement, editor and scrollable result |
+| Controls only | 58 | Shared picker and export errors, Good Lock fallback, Control selection, grid axes and 1–8 limits, four active panel steps, snap strengths, R4/R7 diagrams, validation and export |
+| Buttons only | 72 | Search, chips, keyboard, custom icons, grid axes and 1–8 limits, five active Button steps, label combinations, editor, result sizes |
+| Controls + Buttons | 80 | Both selections, grid axes and 1–8 limits, all nine active steps, validation, tutorials, placement, editor and scrollable result |
 
 The screenshot runner mounts the actual Expo Router screens in QPBC Dev. A dedicated Metro transformer substitutes the root coordinator, a fixture picker, memory-backed preferences, temporary export storage and external links. Local hook initializers can open individual states. A token tied to the request, an active app report, Android focus, the accessibility tree and PNG checks guard capture identity. The runner masks the live status bar and keyboard suggestion area on the host and uses agent-device without Android screenshot stabilization or a test IME.
 
@@ -201,6 +221,33 @@ The eye line falls inside the Button box for layouts with Controls and across th
 4. The Metro flag requires development mode, `APP_VARIANT=dev` and `QPBC_CAPTURE=1`. The transformer additionally checks Android and the dev transform option. The mounted runtime checks the application ID and `__DEV__`. Never import this harness or its fixtures from production code. Recheck bundle exclusion after changing Metro or Expo.
 
 ## S25+ verification record
+
+### Ticket 14
+
+On Galaxy S25+ with QPBC Dev 1.7.5-dev (30000051), regular text and
+agent-device 0.21.15, all 168 [photo editor](#photo-editor) captures passed
+validation and visual review without retries. Each of the 12 combinations
+of Dark and Light, Gesture and Three-Button navigation and `en`, `zh`, `es`
+covered P1 and framing on all three targets, the 32% Button variant,
+combined preparation, replacement, recovery, placement Help, Identifiers
+and the Button search keyboard. Pixel comparisons confirmed stable P1/F1/F2
+tile, preview and Export PNGs positions when switching tabs.
+
+An additional 14 Dark Gesture English captures included all three contrast
+previews. Corresponding cyan columns aligned within half a physical pixel
+across panel gaps. All six journeys passed in that configuration. Fresh
+layouts exercised placement Help, cancelled and failed replacement, both F4
+actions, Reset fit and sequential export in Good Lock order. Saved journeys
+returned to import for the same target and preserved the calibration on Back.
+
+A live drag from 78% to 32% kept the combined transform unchanged. After
+pinching and panning the Controls-only grid, all four temporary PNGs decoded
+at 1024 × 1024. Sampled checkerboard interiors matched the working transform
+for Button box, Media player, Brightness and Volume. The runner substituted
+picker results and kept captures in QPBC Dev cache. Host tests simulated
+picker availability, restart and memory errors and exercised 320, 390 and
+600 dp layouts. No forced system memory pressure or Gallery writes. The
+original Dark theme, Gesture navigation and reverse connections were restored.
 
 ### Ticket 13
 
