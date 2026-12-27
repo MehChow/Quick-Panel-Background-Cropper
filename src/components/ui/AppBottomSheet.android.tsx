@@ -22,6 +22,7 @@ export function AppBottomSheet({
   children,
   dismissible = true,
   footer,
+  maxContentHeight,
   onDismiss,
   scrollable = true,
   scrollTestID,
@@ -94,6 +95,7 @@ export function AppBottomSheet({
                 body={body}
                 bottomPadding={bottomPadding}
                 footer={footer}
+                maxContentHeight={maxContentHeight}
                 scrollable={scrollable}
                 scrollTestID={scrollTestID}
                 testID={testID}

@@ -422,4 +422,157 @@ describe("ButtonIdentifierOverlay", () => {
       screen.getByTestId("button-identifier-overlay").props.style,
     ).opacity).toBe(0.7);
   });
+
+  it("places icon and label symmetrically Apart with safe per-label capping and fires readiness", async () => {
+    const onPositionReady = jest.fn();
+    const wideBounds = { x: 0, y: 0, width: 140, height: 70 };
+    const screen = await render(
+      <ButtonIdentifierOverlay
+        backgroundTheme="light"
+        bounds={wideBounds}
+        contentMode="both"
+        identifier={{
+          columnSpan: 2,
+          rowSpan: 1,
+          iconName: "wifi",
+          referenceCellSize: 70,
+        }}
+        label="Screen rotation"
+        onPositionReady={onPositionReady}
+        opacity={0.7}
+        positions={{
+          arrangement: "apart",
+          horizontal: 0.12,
+          horizontalPadding: 1,
+          vertical: 0.65,
+        }}
+        referenceCellSize={70}
+      />,
+    );
+
+    expect(onPositionReady).not.toHaveBeenCalled();
+    expect(StyleSheet.flatten(
+      screen.getByTestId("button-identifier-overlay").props.style,
+    ).opacity).toBe(0);
+
+    await fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
+      nativeEvent: { layout: { height: 15, width: 60, x: 0, y: 0 } },
+    });
+    await waitFor(() => expect(onPositionReady).toHaveBeenCalledTimes(1));
+
+    const iconStyle = StyleSheet.flatten(
+      screen.getByTestId("button-identifier-apart-icon").props.style,
+    );
+    const labelWrapStyle = StyleSheet.flatten(
+      screen.getByTestId("button-identifier-movable-content").props.style,
+    );
+    expect(iconStyle).toMatchObject({ left: 0, transform: [{ translateX: 16.375 }] });
+    expect(labelWrapStyle).toMatchObject({ right: 0, transform: [{ translateX: -16.375 }] });
+    expect(StyleSheet.flatten(
+      screen.getByTestId("button-identifier-label").props.style,
+    )).toMatchObject({ textAlign: "right" });
+  });
+
+  it("scales down overflowing Apart labels programmatically on Android without dropping words", async () => {
+    const wideBounds = { x: 0, y: 0, width: 140, height: 70 };
+    const screen = await render(
+      <ButtonIdentifierOverlay
+        backgroundTheme="light"
+        bounds={wideBounds}
+        contentMode="both"
+        identifier={{
+          columnSpan: 2,
+          rowSpan: 1,
+          iconName: "wifi",
+          referenceCellSize: 70,
+        }}
+        label="Eye Comfort Shield"
+        opacity={0.7}
+        positions={{
+          arrangement: "apart",
+          horizontal: 0.5,
+          horizontalPadding: 1,
+          vertical: 0.5,
+        }}
+        referenceCellSize={70}
+      />,
+    );
+
+    await fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
+      nativeEvent: { layout: { height: 15, width: 100, x: 0, y: 0 } },
+    });
+
+    const labelStyle = StyleSheet.flatten(
+      screen.getByTestId("button-identifier-label").props.style,
+    );
+    expect(labelStyle.fontSize).toBeLessThan(12.6);
+    expect(labelStyle.fontSize).toBeGreaterThanOrEqual(12.6 * 0.7);
+    const iconTranslate = (
+      StyleSheet.flatten(screen.getByTestId("button-identifier-apart-icon").props.style)
+        .transform as { translateX: number }[]
+    )[0].translateX;
+    expect(iconTranslate).toBeGreaterThanOrEqual(5.6);
+  });
+
+  it("keeps Icon-only horizontal placement free of an invisible label even when arrangement is Apart", async () => {
+    const screen = await renderOverlay(
+      4,
+      1,
+      { arrangement: "apart", horizontal: 1, horizontalPadding: 0.35, vertical: 0.5 } as { horizontal: number; vertical: number },
+      undefined,
+      bounds,
+      "icon",
+    );
+
+    expect(screen.queryByTestId("button-identifier-apart-icon")).toBeNull();
+    expect(screen.queryByTestId("button-identifier-label")).toBeNull();
+    await fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
+      nativeEvent: { layout: { height: 29.75, width: 29.75, x: 0, y: 0 } },
+    });
+    // Icon-only uses horizontal=1 inside inset=7 -> left = 100 - 7 - 29.75 = 63.25 -> translateX = 56.25.
+    expect(StyleSheet.flatten(
+      screen.getByTestId("button-identifier-movable-content").props.style,
+    )).toMatchObject({ left: 7, transform: [{ translateX: 56.25 }] });
+  });
+
+  it("remeasures and rejects stale measurements when switching between Together and Apart", async () => {
+    const onPositionReady = jest.fn();
+    const createOverlay = (arrangement: "together" | "apart") => (
+      <ButtonIdentifierOverlay
+        backgroundTheme="dark"
+        bounds={{ x: 0, y: 0, width: 280, height: 70 }}
+        contentMode="both"
+        identifier={{
+          columnSpan: 4,
+          rowSpan: 1,
+          iconName: "wifi",
+          referenceCellSize: 70,
+        }}
+        label="Wi-Fi"
+        onPositionReady={onPositionReady}
+        opacity={0.7}
+        positions={{
+          arrangement,
+          horizontal: 0.12,
+          horizontalPadding: 0.35,
+          vertical: 0.5,
+        }}
+        referenceCellSize={70}
+      />
+    );
+    const screen = await render(createOverlay("together"));
+    const staleTogetherOnLayout = screen.getByTestId("button-identifier-movable-content").props.onLayout;
+
+    await screen.rerender(createOverlay("apart"));
+    staleTogetherOnLayout({ nativeEvent: { layout: { height: 42, width: 80, x: 0, y: 0 } } });
+    expect(onPositionReady).not.toHaveBeenCalled();
+
+    await fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
+      nativeEvent: { layout: { height: 15, width: 33, x: 0, y: 0 } },
+    });
+    await waitFor(() => expect(onPositionReady).toHaveBeenCalledTimes(1));
+    expect(StyleSheet.flatten(
+      screen.getByTestId("button-identifier-apart-icon").props.style,
+    )).toMatchObject({ transform: [{ translateX: expect.closeTo(13.93, 2) }] });
+  });
 });

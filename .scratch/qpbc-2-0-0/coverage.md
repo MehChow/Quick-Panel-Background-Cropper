@@ -130,12 +130,17 @@ diagrams across both themes, both navigation modes and all three languages.
 P1, F1–F4 and A1–A4/A8 use the [photo scenarios](../../docs/screenshot-reference.md#photo-editor).
 Check each target’s preview with the high-contrast grid, both Button
 intensities with the same placement and the exact transform on F4 dismissal.
-A5–A7, B1, C4, C5 and C7 use `image-icon`, `image-none`, `identifiers`,
+A5–A7, B1–B7, C1–C7 and G7 use `image-icon`, `image-none`, `identifiers`,
 `identifier-icon`, `identifier-none`, `single-fixed`, `corner-fixed`,
-`horizontal` and `vertical` across `buttons-` and `combined-` prefixes
-alongside `controls-positioned` to verify synced tab symbols, theme highlight
-outlines, conditional Position/Appearance rows, fixed-layout notes, shadow-free
-non-AniUI visuals and pixel-stable preview/Export bounds across both themes,
+`horizontal`, `position-apart`, `position-apart-min`, `position-apart-max`,
+`position-apart-long-default`, `position-apart-long`, `position-both-apart`,
+`position-both-together`, `position-both-icon` and `vertical` across `buttons-`
+and `combined-` prefixes alongside `controls-positioned` to verify synced tab
+symbols, theme highlight outlines, conditional Position/Appearance rows,
+fixed-layout notes, shadow-free non-AniUI visuals, transactional Together/Apart
+Position sheet (`35%` validated default and safe per-Button capping on long
+labels), independent vertical positioning, Icon-only placement without an
+invisible label, and pixel-stable preview/Export bounds across both themes,
 both navigation modes and all three languages.
 
 T1–T4 map to [target captures](../../docs/screenshot-reference.md) including the three saved and three fresh variants, swipe wrap and Help.

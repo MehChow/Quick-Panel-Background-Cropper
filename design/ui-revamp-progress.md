@@ -423,8 +423,17 @@ B1, C4, C5 and C7: synchronized `Image` and `Identifiers` tab symbols, the
 **Position** and **Appearance** rows (with fixed-layout single-cell/corner
 notes and `None` photo-only state), stable preview and **Export PNGs** bounds,
 and shadow-free non-AniUI static/animated identifier visuals with stale
-measurement rejection. The transactional Position sheet (Ticket 16) and
-per-part Appearance sheet (Ticket 17) follow next.
+measurement rejection. Ticket 16 implements B2–B7, C1–C3, C6 and G7: the
+transactional 2.0 Position sheet with equal-width `Cancel` and `Confirm`
+actions, live Button-only draft preview, axis gating from calibrated spans,
+**Together** / **Apart** arrangement cards for `Both` on wide single-row
+Buttons, separate Together offset and symmetric Apart side padding (validated
+`35%` reset default on long labels across `en`, `zh-TW` and `es` on Galaxy S25+),
+safe per-Button capping with programmatic single-line Android fitting,
+independent vertical positioning, Icon-only horizontal placement free of an
+invisible label, and placement parity across focused, full, live Customize,
+and immediate sequential PNG export without altering the working-image
+transform. The per-part Appearance sheet (Ticket 17) follows next.
 See the [photo and identifier capture scenarios](../docs/screenshot-reference.md#photo-editor).
 
 In both themes, [P1 (`Image · Choose background (C01)`)](openpencil/choose-background-dark.png)

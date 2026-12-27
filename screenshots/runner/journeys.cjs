@@ -304,10 +304,30 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
     await tap(photo("identifiersTab"), undefined, photo("buttonIdentifierContentTitle"));
     visible(tree, photo("positionRowTitle"));
     visible(tree, photo("appearanceRowTitle"));
+    // Exercise transactional Position sheet: Cancel & Back discard; Confirm commits Apart without altering transform.
+    await tap(photo("positionRowTitle"), "button", photo("positionArrangementTitle"));
+    await tap(photo("positionArrangementApart"), undefined, photo("positionSidePadding"));
+    await tap(t("common.cancel"), "button", photo("positionSummaryTogether"));
+    await unchanged(1);
+    await tap(photo("positionRowTitle"), "button", photo("positionArrangementTitle"));
+    await tap(photo("positionArrangementApart"), undefined, photo("positionSidePadding"));
+    dev.guard();
+    dev.agent("back");
+    await delay(550);
+    tree = dev.snapshot();
+    visible(tree, photo("positionSummaryTogether"));
+    assert.ok(!contains(tree, photo("positionSidePadding")));
+    steps.push({ back: "Position cancel", verified: photo("positionSummaryTogether") });
+    await unchanged(1);
+    await tap(photo("positionRowTitle"), "button", photo("positionArrangementTitle"));
+    await tap(photo("positionArrangementApart"), undefined, photo("positionSidePadding"));
+    await tap(photo("resetSidePadding"), "button", "35%");
+    await tap(t("common.confirm"), "button", photo("positionSummaryApart"));
+    await unchanged(1);
     await tap(photo("buttonIdentifierContentNoneAccessibility"), undefined, photo("buttonsPhotoOnlyNote"));
     assert.ok(!contains(tree, photo("appearanceRowTitle")));
     await tap(photo("buttonIdentifierContentIconAccessibility"), undefined, photo("appearanceRowTitle"));
-    await tap(photo("buttonIdentifierContentBothAccessibility"), undefined, photo("exportPngs"));
+    await tap(photo("buttonIdentifierContentBothAccessibility"), undefined, photo("positionSummaryApart"));
     await tap(photo("buttonAdjustmentImageTab"), undefined, photo("chooseAnotherImage"));
     await unchanged(1);
   } else {

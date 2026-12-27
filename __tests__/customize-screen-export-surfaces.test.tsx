@@ -235,7 +235,12 @@ describe("CustomizeScreen export surfaces", () => {
       buttonIdentifierBackgroundTheme: "dark",
       buttonIdentifierOpacity: 0.7,
       buttonPanelOpacity: 0.78,
-      identifierPositions: { horizontal: 0.5, vertical: 0.5 },
+      identifierPositions: {
+        arrangement: "together",
+        horizontal: 0.5,
+        horizontalPadding: 0.35,
+        vertical: 0.5,
+      },
       buttonIdentifierColor: "#FFFFFF",
       buttonIdentifierContentMode: "both",
     });
@@ -243,26 +248,59 @@ describe("CustomizeScreen export surfaces", () => {
       buttonIdentifierBackgroundTheme: "dark",
       buttonIdentifierOpacity: 0.7,
       buttonPanelOpacity: 0.78,
-      identifierPositions: { horizontal: 0.5, vertical: 0.5 },
+      identifierPositions: {
+        arrangement: "together",
+        horizontal: 0.5,
+        horizontalPadding: 0.35,
+        vertical: 0.5,
+      },
       buttonIdentifierColor: "#FFFFFF",
       buttonIdentifierContentMode: "both",
     });
 
+    // Opening Position and cancelling discards edits without altering preview or export.
     await fireEvent.press(screen.getByTestId("button-adjustment-identifier-tab"));
     await fireEvent.press(screen.getByTestId("button-identifier-position-trigger"));
+    await slide("horizontal-identifier-position-slider", 12);
+    await fireEvent.press(screen.getByTestId("position-arrangement-apart"));
+    await slide("horizontal-identifier-padding-slider", 88);
+    await slide("vertical-identifier-position-slider", 25);
+    await fireEvent.press(screen.getByTestId("position-sheet-cancel"));
+    expect(mockPreviewProps).toMatchObject({
+      identifierPositions: {
+        arrangement: "together",
+        horizontal: 0.5,
+        horizontalPadding: 0.35,
+        vertical: 0.5,
+      },
+    });
+
+    // Confirming commits Together offset, Apart padding and Vertical position atomically.
+    await fireEvent.press(screen.getByTestId("button-identifier-position-trigger"));
     await slide("horizontal-identifier-position-slider", 35);
-    await fireEvent.press(screen.getByTestId("button-adjustment-vertical-tab"));
+    await fireEvent.press(screen.getByTestId("position-arrangement-apart"));
+    await slide("horizontal-identifier-padding-slider", 64);
     await slide("vertical-identifier-position-slider", 80);
-    await fireEvent.press(screen.getByText("common.close"));
+    await fireEvent.press(screen.getByTestId("position-sheet-confirm"));
     expect(mockPreviewProps).toMatchObject({
       buttonIdentifierOpacity: 0.7,
       buttonPanelOpacity: 0.78,
-      identifierPositions: { horizontal: 0.35, vertical: 0.8 },
+      identifierPositions: {
+        arrangement: "apart",
+        horizontal: 0.35,
+        horizontalPadding: 0.64,
+        vertical: 0.8,
+      },
     });
     expect(mockExportProps).toMatchObject({
       buttonIdentifierOpacity: 0.7,
       buttonPanelOpacity: 0.78,
-      identifierPositions: { horizontal: 0.35, vertical: 0.8 },
+      identifierPositions: {
+        arrangement: "apart",
+        horizontal: 0.35,
+        horizontalPadding: 0.64,
+        vertical: 0.8,
+      },
     });
 
     await fireEvent.press(screen.getByTestId("button-adjustment-image-tab"));
@@ -289,7 +327,12 @@ describe("CustomizeScreen export surfaces", () => {
       buttonIdentifierColor: "#FFFFFF",
       buttonIdentifierOpacity: 0.7,
       buttonPanelOpacity: 0.35,
-      identifierPositions: { horizontal: 0.35, vertical: 0.8 },
+      identifierPositions: {
+        arrangement: "apart",
+        horizontal: 0.35,
+        horizontalPadding: 0.64,
+        vertical: 0.8,
+      },
       buttonIdentifierContentMode: "icon",
     });
 
@@ -300,7 +343,12 @@ describe("CustomizeScreen export surfaces", () => {
       buttonIdentifierColor: "#FFFFFF",
       buttonIdentifierOpacity: 0.7,
       buttonPanelOpacity: 0.35,
-      identifierPositions: { horizontal: 0.35, vertical: 0.8 },
+      identifierPositions: {
+        arrangement: "apart",
+        horizontal: 0.35,
+        horizontalPadding: 0.64,
+        vertical: 0.8,
+      },
       buttonIdentifierContentMode: "icon",
     });
   });

@@ -198,8 +198,11 @@ In [Customize 3](../design/ui-revamp-progress.md#customize-3), Export PNGs
 uses the same export flow from either tab. Change photo and Reset fit
 are separate editing actions that share the [secondary button style](styling.md#shared-layout).
 `ButtonAdjustmentTabs`, `IdentifierModeSymbol`, `IdentifierContentSelector`,
-`IdentifierConfigRow`, `IdentifiersTabContent`, and `ButtonPositionSheet`
-implement the 2.0 tabbed Customize controls with zero AniUI dependencies.
+`IdentifierConfigRow`, `IdentifiersTabContent`, `ButtonPositionSheet`,
+`ButtonPositionArrangementSelector`, `ButtonPositionControls`, and
+`ButtonPositionPreview` implement the 2.0 tabbed Customize controls and
+transactional Position sheet with zero AniUI or `@gorhom/bottom-sheet`
+dependencies (retiring `ButtonAdjustmentSlider`).
 The Identifiers tab icon and the Show on Buttons outline reflect the same
 content mode as the preview, while the fixed-height `StyleSheet.absoluteFill`
 tool slot preserves identical preview and Export PNGs bounds across tabs,
@@ -208,11 +211,26 @@ multi-row corner) vs. adjustable layouts. Both static (`ButtonIdentifierVisuals`
 and animated (`AnimatedButtonIdentifierVisuals`) identifier visuals render
 shadow-free `Inter` semi-bold labels directly on React Native `Text` /
 `Animated.Text` with `allowFontScaling={false}` and `maxFontSizeMultiplier={1}`,
-independent of AniUI and OS font scaling. `ButtonIdentifierOverlay` keys
-horizontal measurement nodes by `measurementKey` and guards `onLayout` against
-stale keys and non-positive widths. The tab, selector and configuration rows
-stay outside the capture surface. Both app themes use the same image transform
-and identifier colors. The UI palette stays outside exported PNGs.
+independent of AniUI and OS font scaling. `model/button-identifier-placement.ts`
+defines `ButtonIdentifierArrangement` (`"together" | "apart"`), the validated
+`35%` Apart side-padding default, and `normalizeButtonIdentifierArrangement`
+without pulling `i18n` into persistence; `model/button-identifier-layout.ts`
+provides `getEffectiveButtonIdentifierArrangement` and `getApartSidePadding`
+(`0.08·s` minimum to `0.42·s` target maximum, capped per Button by
+`(bounds.width - iconBackgroundSize - gap - labelWidth) / 2`).
+`ButtonIdentifierOverlay` keys horizontal measurement nodes by `measurementKey`
+(including `effectiveArrangement`), computes single-line `fontScale` down to
+`minimumFontScale` (`0.7`) on Android from unconstrained Apart label layout so
+long multi-word labels never wrap or drop words, guards `onLayout` against
+stale keys and non-positive widths, and drives live Customize, Position draft,
+focused/full Appearance, and sequential export surfaces through one placement
+model. `ButtonPositionSheet` owns a local placement draft (`arrangement`,
+Together offset, Apart side padding, Vertical position) previewed on a
+Button-only `StaticQuickPanelPreview` without altering `transform`; Confirm
+commits atomically via `setButtonIdentifierPlacement`, while Cancel, scrim
+dismissal, and Android Back discard. The tab, selector, rows, and Position
+sheet stay outside the capture surface. Both app themes use the same image
+transform and identifier colors. The UI palette stays outside exported PNGs.
 
 `customize/hooks/useSequentialExport.ts` connects Zustand and routing to the
 internal `useSequentialExportLifecycle.ts` hook. The lifecycle owns readiness,

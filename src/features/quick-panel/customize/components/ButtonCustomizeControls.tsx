@@ -4,6 +4,7 @@ import { StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import type { ButtonIdentifierBackgroundTheme } from "../../model/button-identifier-color";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
+import type { ButtonIdentifierArrangement } from "../../model/button-identifier-layout";
 import { useReducedMotionEnabled } from "../../shared/useReducedMotionEnabled";
 import { ButtonAdjustmentTabs } from "./ButtonAdjustmentTabs";
 import { IdentifiersTabContent } from "./IdentifiersTabContent";
@@ -12,6 +13,7 @@ const fadeIn = FadeIn.duration(200);
 const fadeOut = FadeOut.duration(200);
 
 export interface ButtonCustomizeControlsProps {
+  buttonIdentifierArrangement?: ButtonIdentifierArrangement;
   buttonIdentifierBackgroundTheme: ButtonIdentifierBackgroundTheme;
   buttonIdentifierColor: string;
   buttonIdentifierContentMode: ButtonIdentifierContentMode;
@@ -20,21 +22,15 @@ export interface ButtonCustomizeControlsProps {
   hasHorizontalButtons: boolean;
   hasSingleButtons?: boolean;
   hasVerticalButtons: boolean;
-  horizontalIdentifierPosition: number;
   identifiers?: boolean;
   onButtonIdentifierContentModeChange: (
     value: ButtonIdentifierContentMode,
   ) => void;
   onButtonPanelOpacityChange: (value: number) => void;
   onButtonPanelOpacityCommit: (value: number) => void;
-  onHorizontalIdentifierPositionChange: (value: number) => void;
-  onHorizontalIdentifierPositionCommit: (value: number) => void;
   onOpenButtonIdentifierAppearance: () => void;
   onOpenButtonIdentifierPosition?: () => void;
   onTabChange?: (value: boolean) => void;
-  onVerticalIdentifierPositionChange: (value: number) => void;
-  onVerticalIdentifierPositionCommit: (value: number) => void;
-  verticalIdentifierPosition: number;
 }
 
 export function ButtonCustomizeControls(props: ButtonCustomizeControlsProps) {

@@ -28,6 +28,9 @@ function CornerVisuals({ contentMode = "both" }: { contentMode?: "both" | "icon"
       }}
       label="Shazam"
       layout={{
+        apartMaxLabelWidth: 0,
+        apartMaxPadding: 21,
+        apartMinPadding: 4,
         bounds: { height: 150, width: 150, x: 0, y: 0 },
         cornerLabelInset: 2,
         cornerPadding: 7,

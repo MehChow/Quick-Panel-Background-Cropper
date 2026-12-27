@@ -200,9 +200,22 @@ describe("customize locale strings", () => {
       expect(customize.positionRowTitle).toBeTruthy();
       expect(customize.appearanceRowTitle).toBeTruthy();
       expect(customize.positionSummaryTogether).toBeTruthy();
+      expect(customize.positionSummaryApart).toBeTruthy();
       expect(customize.positionSummaryHorizontal).toBeTruthy();
       expect(customize.positionSummaryVertical).toBeTruthy();
       expect(customize.positionSummaryBothAxes).toBeTruthy();
+      expect(customize.positionArrangementTitle).toBeTruthy();
+      expect(customize.positionArrangementTogether).toBeTruthy();
+      expect(customize.positionArrangementApart).toBeTruthy();
+      expect(customize.positionSidePadding).toBeTruthy();
+      expect(customize.positionScopeWideBoth).toBeTruthy();
+      expect(customize.positionScopeBothAxesBoth).toBeTruthy();
+      expect(customize.positionScopeBothAxesIcon).toBeTruthy();
+      expect(customize.positionScopeWideIcon).toBeTruthy();
+      expect(customize.positionScopeTallOnly).toBeTruthy();
+      expect(customize.resetHorizontalPosition).toBeTruthy();
+      expect(customize.resetSidePadding).toBeTruthy();
+      expect(customize.resetVerticalPosition).toBeTruthy();
       expect(customize.buttonsPhotoOnlyNote).toBeTruthy();
       expect(customize.fixedSingleCellPlacementNote).toBeTruthy();
       expect(customize.fixedCornerPlacementNote).toBeTruthy();
@@ -226,11 +239,14 @@ describe("customize locale strings", () => {
       "Label intensity",
     );
     expect(enLocale.translation.customize.horizontalIdentifierPosition).toBe(
-      "Horizontal label position",
+      "Horizontal position",
     );
     expect(enLocale.translation.customize.verticalIdentifierPosition).toBe(
-      "Vertical label position",
+      "Vertical position",
     );
+    expect(enLocale.translation.customize.positionSummaryApart).toBe("Apart");
+    expect(enLocale.translation.customize.positionSidePadding).toBe("Side padding");
+    expect(enLocale.translation.customize.positionArrangementTitle).toBe("Arrangement");
     expect(enLocale.translation.customize.buttonAdjustmentImageTab).toBe(
       "Image",
     );

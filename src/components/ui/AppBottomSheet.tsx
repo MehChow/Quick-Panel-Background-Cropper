@@ -10,6 +10,7 @@ export interface AppBottomSheetProps {
   children?: ReactNode;
   dismissible?: boolean;
   footer?: ReactNode;
+  maxContentHeight?: number;
   onDismiss: () => void;
   scrollable?: boolean;
   scrollTestID?: string;
@@ -24,6 +25,7 @@ export function AppBottomSheet({
   children,
   dismissible = true,
   footer,
+  maxContentHeight,
   onDismiss,
   scrollable = true,
   scrollTestID,
@@ -99,6 +101,7 @@ export function AppBottomSheet({
             body={body}
             bottomPadding={resolveSheetBottomPadding(insets.bottom, theme)}
             footer={footer}
+            maxContentHeight={maxContentHeight}
             scrollable={scrollable}
             scrollTestID={scrollTestID}
             testID={testID}

@@ -9,19 +9,27 @@ import { buttonIdentifierStyles as styles } from "./button-identifier-content";
 const AnimatedLucide = Animated.createAnimatedComponent(Lucide);
 
 interface AnimatedButtonIdentifierVisualsProps {
+  apart?: boolean;
   appearance: AnimatedButtonIdentifierAppearance;
+  constrainLabelWidth?: boolean;
   contentMode: ButtonIdentifierContentMode;
+  fontScale?: number;
   identifier: ButtonIdentifierDefinition;
   label: string;
   layout: ButtonIdentifierLayout;
+  part?: "all" | "icon" | "label";
 }
 
 export function AnimatedButtonIdentifierVisuals({
+  apart = false,
   appearance,
+  constrainLabelWidth = true,
   contentMode,
+  fontScale = 1,
   identifier,
   label,
   layout,
+  part = "all",
 }: AnimatedButtonIdentifierVisualsProps) {
   const iconProps = useAnimatedProps(() => ({ color: appearance.color.get() }));
   const circleStyle = useAnimatedStyle(() => ({
@@ -30,8 +38,10 @@ export function AnimatedButtonIdentifierVisuals({
   const labelStyle = useAnimatedStyle(() => ({
     color: appearance.circleColor.get(),
   }));
-  const showIcon = contentMode !== "none";
-  const showText = contentMode === "both" && layout.showLabel;
+  const showIcon = contentMode !== "none" && part !== "label";
+  const showText = contentMode === "both" && layout.showLabel && part !== "icon";
+  const maxLabelWidth = apart ? layout.apartMaxLabelWidth : layout.maxLabelWidth;
+  const fontSize = layout.fontSize * fontScale;
   return (
     <>
       {showIcon ? (
@@ -67,12 +77,13 @@ export function AnimatedButtonIdentifierVisuals({
             styles.label,
             labelStyle,
             {
-              fontSize: layout.fontSize,
-              lineHeight: layout.fontSize * 1.2,
-              maxWidth: layout.maxLabelWidth,
+              fontSize,
+              lineHeight: fontSize * 1.2,
+              maxWidth: constrainLabelWidth ? maxLabelWidth : undefined,
               // Keep the final glyph clear of Android's measured text edge.
-              paddingRight: layout.fontSize * 0.2,
+              paddingRight: fontSize * 0.2,
             },
+            apart && styles.apartLabelText,
             layout.kind === "corner" && [
               styles.cornerLabel,
               {

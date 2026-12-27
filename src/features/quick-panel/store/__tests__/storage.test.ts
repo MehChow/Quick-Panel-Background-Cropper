@@ -170,10 +170,12 @@ describe("storage", () => {
 
   it("round-trips Buttons-only customization settings", () => {
     const settings: ButtonCustomizeSettings = {
+      buttonIdentifierArrangement: "apart",
       buttonIdentifierBackgroundTheme: "light",
       buttonIdentifierColor: "#1A2B3C",
       buttonIdentifierOpacity: 61,
       buttonPanelOpacity: 84,
+      horizontalIdentifierPadding: 42,
       horizontalIdentifierPosition: 23,
       buttonIdentifierContentMode: "icon",
       verticalIdentifierPosition: 77,
@@ -183,6 +185,26 @@ describe("storage", () => {
 
     expect(loadButtonCustomizeSettings()).toEqual(settings);
   });
+
+  it.each(["split", "", 1, null, undefined])(
+    "defaults invalid or missing arrangement %p to together and invalid padding to 35",
+    (savedArrangement) => {
+      const mmkvStore = (globalThis as typeof globalThis & MmkvTestGlobal)
+        .__mmkvStore;
+      mmkvStore?.set(
+        "quick-panel.button-customize-settings",
+        JSON.stringify({
+          buttonIdentifierArrangement: savedArrangement,
+          horizontalIdentifierPadding: -5,
+        }),
+      );
+
+      expect(loadButtonCustomizeSettings()).toMatchObject({
+        buttonIdentifierArrangement: "together",
+        horizontalIdentifierPadding: 35,
+      });
+    },
+  );
 
   it.each([
     [true, "both"],

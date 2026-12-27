@@ -8,6 +8,7 @@ export interface BottomSheetContentProps {
   bottomPadding: number;
   children?: ReactNode;
   footer?: ReactNode;
+  maxContentHeight?: number;
   scrollable?: boolean;
   scrollTestID?: string;
   testID?: string;
@@ -19,6 +20,7 @@ export function BottomSheetContent({
   bottomPadding,
   children,
   footer,
+  maxContentHeight,
   scrollable = true,
   scrollTestID,
   testID,
@@ -56,7 +58,10 @@ export function BottomSheetContent({
             keyboardShouldPersistTaps="handled"
             nestedScrollEnabled
             showsVerticalScrollIndicator={false}
-            style={{ maxHeight: Math.max(140, Math.round(height * 0.45)), width: "100%" }}
+            style={{
+              maxHeight: maxContentHeight ?? Math.max(140, Math.round(height * 0.45)),
+              width: "100%",
+            }}
             testID={scrollTestID}
           >
             {children}

@@ -285,10 +285,12 @@ export const invalidCalibrationRects = {
 };
 
 export const legacy1xCustomizeSettings: ButtonCustomizeSettings = {
+  buttonIdentifierArrangement: "together",
   buttonIdentifierBackgroundTheme: "light",
   buttonIdentifierColor: "#13767F",
   buttonIdentifierOpacity: 72,
   buttonPanelOpacity: 84,
+  horizontalIdentifierPadding: 35,
   horizontalIdentifierPosition: 30,
   buttonIdentifierContentMode: "both",
   verticalIdentifierPosition: 65,

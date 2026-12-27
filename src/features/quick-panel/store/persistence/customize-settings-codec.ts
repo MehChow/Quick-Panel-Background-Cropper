@@ -11,6 +11,9 @@ import {
 import {
   normalizeButtonIdentifierContentMode,
 } from "../../model/button-identifier-content";
+import {
+  normalizeButtonIdentifierArrangement,
+} from "../../model/button-identifier-placement";
 
 export function parseButtonCustomizeSettings(
   value: string | undefined,
@@ -25,6 +28,10 @@ export function parseButtonCustomizeSettings(
       return defaultButtonCustomizeSettings;
     }
     return {
+      buttonIdentifierArrangement:
+        normalizeButtonIdentifierArrangement(
+          parsed.buttonIdentifierArrangement,
+        ) ?? defaultButtonCustomizeSettings.buttonIdentifierArrangement,
       buttonIdentifierBackgroundTheme:
         normalizeButtonIdentifierBackgroundTheme(
           parsed.buttonIdentifierBackgroundTheme,
@@ -50,6 +57,10 @@ export function parseButtonCustomizeSettings(
       buttonPanelOpacity: parsePercentage(
         parsed.buttonPanelOpacity,
         defaultButtonCustomizeSettings.buttonPanelOpacity,
+      ),
+      horizontalIdentifierPadding: parsePercentage(
+        parsed.horizontalIdentifierPadding,
+        defaultButtonCustomizeSettings.horizontalIdentifierPadding,
       ),
       horizontalIdentifierPosition: parsePercentage(
         parsed.horizontalIdentifierPosition,

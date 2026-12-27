@@ -11,10 +11,12 @@ import { useButtonCustomizeControls } from "@/features/quick-panel/customize/hoo
 describe("useButtonCustomizeControls", () => {
   it("restores saved slider and identifier settings and persists changes", async () => {
     saveButtonCustomizeSettings({
+      buttonIdentifierArrangement: "apart",
       buttonIdentifierBackgroundTheme: "light",
       buttonIdentifierColor: "#1A2B3C",
       buttonIdentifierOpacity: 61,
       buttonPanelOpacity: 84,
+      horizontalIdentifierPadding: 42,
       horizontalIdentifierPosition: 23,
       buttonIdentifierContentMode: "icon",
       verticalIdentifierPosition: 77,
@@ -25,12 +27,20 @@ describe("useButtonCustomizeControls", () => {
     );
 
     expect(hook.result.current).toMatchObject({
+      buttonIdentifierArrangement: "apart",
       buttonIdentifierBackgroundTheme: "light",
       buttonIdentifierColor: "#1A2B3C",
       buttonIdentifierOpacity: 61,
       buttonPanelOpacity: 84,
+      horizontalIdentifierPadding: 42,
       horizontalIdentifierPosition: 23,
       buttonIdentifierContentMode: "icon",
+      identifierPositions: {
+        arrangement: "apart",
+        horizontal: 0.23,
+        horizontalPadding: 0.42,
+        vertical: 0.77,
+      },
       verticalIdentifierPosition: 77,
     });
 
@@ -43,20 +53,24 @@ describe("useButtonCustomizeControls", () => {
     });
 
     expect(loadButtonCustomizeSettings()).toMatchObject({
+      buttonIdentifierArrangement: "apart",
       buttonIdentifierBackgroundTheme: "dark",
       buttonIdentifierColor: "#336699",
       buttonIdentifierOpacity: 100,
       buttonPanelOpacity: 84,
+      horizontalIdentifierPadding: 42,
       buttonIdentifierContentMode: "icon",
     });
   });
 
-  it("keeps combined image intensity isolated while sharing identifier settings", async () => {
+  it("keeps combined image intensity isolated while sharing identifier settings and placement", async () => {
     saveButtonCustomizeSettings({
+      buttonIdentifierArrangement: "together",
       buttonIdentifierBackgroundTheme: "dark",
       buttonIdentifierColor: "#FFFFFF",
       buttonIdentifierOpacity: 70,
       buttonPanelOpacity: 84,
+      horizontalIdentifierPadding: 35,
       horizontalIdentifierPosition: 50,
       buttonIdentifierContentMode: "both",
       verticalIdentifierPosition: 50,
@@ -77,10 +91,12 @@ describe("useButtonCustomizeControls", () => {
       combined.result.current.setButtonPanelOpacity(42);
       combined.result.current.commitButtonPanelOpacity(42);
       combined.result.current.setButtonIdentifierContentMode("icon");
-      combined.result.current.setHorizontalIdentifierPosition(23);
-      combined.result.current.commitHorizontalIdentifierPosition(23);
-      combined.result.current.setVerticalIdentifierPosition(77);
-      combined.result.current.commitVerticalIdentifierPosition(77);
+      combined.result.current.setButtonIdentifierPlacement({
+        buttonIdentifierArrangement: "apart",
+        horizontalIdentifierPadding: 64,
+        horizontalIdentifierPosition: 23,
+        verticalIdentifierPosition: 77,
+      });
       combined.result.current.setButtonIdentifierAppearance({
         backgroundTheme: "light",
         color: "#1A2B3C",
@@ -91,9 +107,11 @@ describe("useButtonCustomizeControls", () => {
     expect(loadCombinedButtonImageIntensity()).toBe(42);
     expect(loadButtonCustomizeSettings()).toMatchObject({
       buttonPanelOpacity: 84,
+      buttonIdentifierArrangement: "apart",
       buttonIdentifierBackgroundTheme: "light",
       buttonIdentifierColor: "#1A2B3C",
       buttonIdentifierOpacity: 61,
+      horizontalIdentifierPadding: 64,
       horizontalIdentifierPosition: 23,
       buttonIdentifierContentMode: "icon",
       verticalIdentifierPosition: 77,
@@ -104,9 +122,11 @@ describe("useButtonCustomizeControls", () => {
     );
     expect(reloadedButtons.result.current).toMatchObject({
       buttonPanelOpacity: 84,
+      buttonIdentifierArrangement: "apart",
       buttonIdentifierBackgroundTheme: "light",
       buttonIdentifierColor: "#1A2B3C",
       buttonIdentifierOpacity: 61,
+      horizontalIdentifierPadding: 64,
       horizontalIdentifierPosition: 23,
       buttonIdentifierContentMode: "icon",
       verticalIdentifierPosition: 77,
@@ -123,12 +143,14 @@ describe("useButtonCustomizeControls", () => {
     expect(combined.result.current.buttonPanelOpacity).toBe(78);
   });
 
-  it("keeps shared Button slider changes live and persists on completion", async () => {
+  it("commits transactional placement updates atomically with clamping", async () => {
     saveButtonCustomizeSettings({
+      buttonIdentifierArrangement: "together",
       buttonIdentifierBackgroundTheme: "dark",
       buttonIdentifierColor: "#FFFFFF",
       buttonIdentifierOpacity: 70,
       buttonPanelOpacity: 78,
+      horizontalIdentifierPadding: 35,
       horizontalIdentifierPosition: 50,
       buttonIdentifierContentMode: "both",
       verticalIdentifierPosition: 50,
@@ -137,12 +159,27 @@ describe("useButtonCustomizeControls", () => {
       useButtonCustomizeControls(s25PlusOneUi85Preset, "buttons"),
     );
 
-    await act(() => hook.result.current.setHorizontalIdentifierPosition(23));
-    expect(hook.result.current.horizontalIdentifierPosition).toBe(23);
-    expect(loadButtonCustomizeSettings().horizontalIdentifierPosition).toBe(50);
+    await act(() =>
+      hook.result.current.setButtonIdentifierPlacement({
+        buttonIdentifierArrangement: "apart",
+        horizontalIdentifierPadding: 112,
+        horizontalIdentifierPosition: -5,
+        verticalIdentifierPosition: 25,
+      }),
+    );
 
-    await act(() => hook.result.current.commitHorizontalIdentifierPosition(23));
-    expect(loadButtonCustomizeSettings().horizontalIdentifierPosition).toBe(23);
+    expect(hook.result.current.identifierPositions).toEqual({
+      arrangement: "apart",
+      horizontal: 0,
+      horizontalPadding: 1,
+      vertical: 0.25,
+    });
+    expect(loadButtonCustomizeSettings()).toMatchObject({
+      buttonIdentifierArrangement: "apart",
+      horizontalIdentifierPadding: 100,
+      horizontalIdentifierPosition: 0,
+      verticalIdentifierPosition: 25,
+    });
   });
 
   it("persists combined intensity only when its slider completes", async () => {

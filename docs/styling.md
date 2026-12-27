@@ -351,8 +351,13 @@ with a 188 dp square and a 48 dp center slice.
 
 The shared `PercentageSlider` follows the [slider probe](../.scratch/qpbc-2-0-0/expo-ui-probe-findings.md).
 Use the editor’s 6 dp BorderStrong track, Highlight fill, 24 dp round Action
-thumb and 48 dp hit area. Preview live changes and commit on release.
-The 200 ms underline and tool fades respect system reduced motion.
+thumb, 48 dp hit area (`onResponderTerminationRequest` kept false so parent
+sheet scrolls do not interrupt drags), and optional trailing `48 × 48 dp`
+`lucide:rotate-ccw` per-axis reset button. Preview live changes and commit on
+release (or inside a transactional sheet draft). `AppBottomSheet` supports an
+optional `maxContentHeight` override so tall live-preview sheets such as
+`ButtonPositionSheet` fit comfortably on normal heights while still scrolling
+on short phones. The 200 ms underline and tool fades respect system reduced motion.
 Host the crossfading Image and Identifiers tool layers inside a fixed-height
 `StyleSheet.absoluteFill` slot (`144 dp` Image / `202 dp` Identifiers on normal
 heights, `104`/`162 dp` on short screens `< 720 dp`) with a `flex: 1`

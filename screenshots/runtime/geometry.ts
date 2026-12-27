@@ -21,6 +21,35 @@ export function layout(scene: Scenario, screenshot: PickedImage) {
     {id:"button-5", label:"Mobile Data", customIconId:null, rect:rect(553,1966,480,204)},
   ];
   if (scene.shape === "vertical") buttons[2].rect = rect(48,1734,230,436);
+  if (scene.shape === "tall-only") {
+    const tallY = scene.flow === "combined" ? 1734 : 1502;
+    const tallH = scene.flow === "combined" ? 436 : 668;
+    buttons = [
+      {id:"button-1", label:"Wi-Fi", customIconId:null, rect:rect(48,tallY,230,tallH)},
+      {id:"button-2", label:"Bluetooth", customIconId:null, rect:rect(298,tallY,230,tallH)},
+      {id:"button-3", label:"Mobile Data", customIconId:null, rect:rect(553,tallY,230,tallH)},
+      {id:"button-4", label:"Flight Mode", customIconId:null, rect:rect(803,tallY,230,tallH)},
+    ];
+  }
+  if (scene.shape === "long-labels") {
+    buttons = scene.flow === "combined"
+      ? [
+          {id:"button-1", label:"Wi-Fi", customIconId:null, rect:rect(48,342,480,204)},
+          {id:"button-2", label:"Bluetooth", customIconId:null, rect:rect(553,342,480,204)},
+          {id:"button-3", label:"Eye Comfort Shield", customIconId:null, rect:rect(48,1734,480,204)},
+          {id:"button-4", label:"Mobile Hotspot", customIconId:null, rect:rect(553,1734,480,204)},
+          {id:"button-5", label:"Take Screenshot", customIconId:null, rect:rect(48,1966,480,204)},
+          {id:"button-6", label:"Nearby Devices", customIconId:null, rect:rect(553,1966,480,204)},
+        ]
+      : [
+          {id:"button-1", label:"Wi-Fi", customIconId:null, rect:rect(48,342,480,204)},
+          {id:"button-2", label:"Bluetooth", customIconId:null, rect:rect(553,342,480,204)},
+          {id:"button-3", label:"Eye Comfort Shield", customIconId:null, rect:rect(48,574,480,204)},
+          {id:"button-4", label:"Mobile Hotspot", customIconId:null, rect:rect(553,574,480,204)},
+          {id:"button-5", label:"Take Screenshot", customIconId:null, rect:rect(48,806,480,204)},
+          {id:"button-6", label:"Nearby Devices", customIconId:null, rect:rect(553,806,480,204)},
+        ];
+  }
   if (scene.shape === "single") buttons[2].rect = rect(48,1734,230,204);
   if (scene.shape === "single-only") {
     buttons = [

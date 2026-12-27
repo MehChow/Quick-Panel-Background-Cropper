@@ -30,7 +30,7 @@ export interface Scenario {
   image?: "fit" | "positioned";
   contrast?: boolean;
   settings?: Partial<ButtonCustomizeSettings>;
-  shape?: "single" | "single-only" | "corner-only" | "vertical" | "one" | "unavailable";
+  shape?: "single" | "single-only" | "corner-only" | "vertical" | "tall-only" | "long-labels" | "one" | "unavailable";
   journey?: "new" | "saved";
 }
 
@@ -154,9 +154,25 @@ for (const flow of flows) {
         {seeds:{identifiers:true}, settings: {buttonIdentifierContentMode: mode}});
     }
     customize("horizontal", "C05", "customize.horizontalIdentifierPosition",
-      {seeds:{identifiers:true, isPositionSheetOpen:true},settings:{horizontalIdentifierPosition:5}});
+      {seeds:{identifiers:true, isPositionSheetOpen:true},settings:{buttonIdentifierArrangement:"together",horizontalIdentifierPosition:12}});
+    customize("position-apart", "C05", "customize.positionSidePadding",
+      {seeds:{identifiers:true, isPositionSheetOpen:true},settings:{buttonIdentifierArrangement:"apart",horizontalIdentifierPadding:35}});
+    customize("position-apart-min", "C05", "customize.positionSidePadding",
+      {seeds:{identifiers:true, isPositionSheetOpen:true},settings:{buttonIdentifierArrangement:"apart",horizontalIdentifierPadding:0}});
+    customize("position-apart-max", "C05", "customize.positionSidePadding",
+      {seeds:{identifiers:true, isPositionSheetOpen:true},settings:{buttonIdentifierArrangement:"apart",horizontalIdentifierPadding:94}});
+    customize("position-apart-long", "C05", "customize.positionSidePadding",
+      {shape:"long-labels",seeds:{identifiers:true, isPositionSheetOpen:true},settings:{buttonIdentifierArrangement:"apart",horizontalIdentifierPadding:100}});
+    customize("position-apart-long-default", "C05", "customize.positionSidePadding",
+      {shape:"long-labels",seeds:{identifiers:true, isPositionSheetOpen:true},settings:{buttonIdentifierArrangement:"apart",horizontalIdentifierPadding:35}});
+    customize("position-both-apart", "C05", "customize.positionSidePadding",
+      {shape:"vertical",seeds:{identifiers:true, isPositionSheetOpen:true},settings:{buttonIdentifierArrangement:"apart",horizontalIdentifierPadding:35,verticalIdentifierPosition:65}});
+    customize("position-both-together", "C05", "customize.horizontalIdentifierPosition",
+      {shape:"vertical",seeds:{identifiers:true, isPositionSheetOpen:true},settings:{buttonIdentifierArrangement:"together",horizontalIdentifierPosition:30,verticalIdentifierPosition:25}});
+    customize("position-both-icon", "C05", "customize.horizontalIdentifierPosition",
+      {shape:"vertical",seeds:{identifiers:true, isPositionSheetOpen:true},settings:{buttonIdentifierContentMode:"icon",buttonIdentifierArrangement:"apart",horizontalIdentifierPosition:28,verticalIdentifierPosition:65}});
     customize("vertical", "C06", "customize.verticalIdentifierPosition",
-      {shape:"vertical",seeds:{identifiers:true, isPositionSheetOpen:true},interaction:"vertical",settings:{verticalIdentifierPosition:95}});
+      {shape:"tall-only",seeds:{identifiers:true, isPositionSheetOpen:true},settings:{verticalIdentifierPosition:30}});
     customize("single", "C04", "customize.buttonIdentifierContentTitle", {seeds:{identifiers:true},shape:"single"});
     customize("single-fixed", "C04", "customize.fixedSingleCellPlacementNote",
       {seeds:{identifiers:true},shape:"single-only",settings:{buttonIdentifierContentMode:"icon"}});

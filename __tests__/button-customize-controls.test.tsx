@@ -16,6 +16,7 @@ jest.mock("@react-native-vector-icons/lucide", () => {
 });
 
 const baseProps = {
+  buttonIdentifierArrangement: "together" as const,
   buttonIdentifierBackgroundTheme: "dark" as const,
   buttonIdentifierColor: "#7E5BA8",
   buttonPanelOpacity: 78,
@@ -23,18 +24,12 @@ const baseProps = {
   hasHorizontalButtons: true,
   hasSingleButtons: false,
   hasVerticalButtons: false,
-  horizontalIdentifierPosition: 50,
   onButtonPanelOpacityChange: jest.fn(),
   onButtonPanelOpacityCommit: jest.fn(),
   onButtonIdentifierContentModeChange: jest.fn(),
-  onHorizontalIdentifierPositionChange: jest.fn(),
-  onHorizontalIdentifierPositionCommit: jest.fn(),
   onOpenButtonIdentifierAppearance: jest.fn(),
   onOpenButtonIdentifierPosition: jest.fn(),
-  onVerticalIdentifierPositionChange: jest.fn(),
-  onVerticalIdentifierPositionCommit: jest.fn(),
   buttonIdentifierContentMode: "both" as const,
-  verticalIdentifierPosition: 50,
 };
 
 describe("ButtonCustomizeControls", () => {
@@ -149,6 +144,28 @@ describe("ButtonCustomizeControls", () => {
     expect(baseProps.onOpenButtonIdentifierPosition).toHaveBeenCalledTimes(1);
     await fireEvent.press(screen.getByTestId("button-identifier-color-trigger"));
     expect(baseProps.onOpenButtonIdentifierAppearance).toHaveBeenCalledTimes(1);
+
+    await screen.rerender(
+      <ButtonCustomizeControls
+        {...baseProps}
+        buttonIdentifierArrangement="apart"
+        hasHorizontalButtons
+        hasVerticalButtons
+        identifiers
+      />,
+    );
+    expect(screen.getByText("customize.positionSummaryApart")).toBeTruthy();
+
+    await screen.rerender(
+      <ButtonCustomizeControls
+        {...baseProps}
+        buttonIdentifierArrangement="together"
+        hasHorizontalButtons
+        hasVerticalButtons
+        identifiers
+      />,
+    );
+    expect(screen.getByText("customize.positionSummaryTogether")).toBeTruthy();
 
     await screen.rerender(
       <ButtonCustomizeControls {...baseProps} identifiers buttonIdentifierContentMode="icon" />,

@@ -91,6 +91,7 @@ const preset: QuickPanelPreset = {
 const image = { uri: "file:///image.png", width: 1200, height: 800 };
 const transform = { x: 12, y: -8, scale: 1.1 };
 const buttonControls = {
+  buttonIdentifierArrangement: "together" as const,
   buttonIdentifierBackgroundTheme: "light" as const,
   buttonIdentifierColor: "#FFFFFF",
   buttonIdentifierOpacity: 70,
@@ -99,16 +100,19 @@ const buttonControls = {
   hasHorizontalButtons: true,
   hasSingleButtons: false,
   hasVerticalButtons: false,
+  horizontalIdentifierPadding: 35,
   horizontalIdentifierPosition: 50,
   commitButtonPanelOpacity: jest.fn(),
-  commitHorizontalIdentifierPosition: jest.fn(),
-  commitVerticalIdentifierPosition: jest.fn(),
-  identifierPositions: { horizontal: 0.5, vertical: 0.5 },
+  identifierPositions: {
+    arrangement: "together" as const,
+    horizontal: 0.5,
+    horizontalPadding: 0.35,
+    vertical: 0.5,
+  },
   setButtonIdentifierAppearance: jest.fn(),
+  setButtonIdentifierPlacement: jest.fn(),
   setButtonPanelOpacity: jest.fn(),
-  setHorizontalIdentifierPosition: jest.fn(),
   setButtonIdentifierContentMode: jest.fn(),
-  setVerticalIdentifierPosition: jest.fn(),
   buttonIdentifierContentMode: "both",
   verticalIdentifierPosition: 50,
 } satisfies ButtonCustomizeControlState;

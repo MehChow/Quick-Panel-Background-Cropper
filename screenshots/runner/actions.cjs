@@ -120,8 +120,27 @@ function checkScene(scene, state, tree, t) {
   if (scene.interaction === "keyboard") assert.ok(state.keyboard, "Keyboard did not open");
   else assert.ok(!state.keyboard, "Unexpected keyboard");
   if (scene.interaction === "intensity") visible(tree, "45%");
-  if (scene.id.endsWith("-horizontal")) visible(tree, "5%");
-  if (scene.interaction === "vertical") visible(tree, "95%");
+  if (scene.id.endsWith("-horizontal")) visible(tree, "12%");
+  if (scene.id.endsWith("-vertical")) visible(tree, "30%");
+  if (scene.inventory === "C05" || scene.inventory === "C06") {
+    visible(tree, t("customize.positionRowTitle"));
+    visible(tree, t("common.cancel"));
+    visible(tree, t("common.confirm"));
+    if (scene.settings?.buttonIdentifierContentMode === "icon" || scene.shape === "tall-only") {
+      assert.ok(!contains(tree, t("customize.positionArrangementTitle")));
+    } else {
+      visible(tree, t("customize.positionArrangementTitle"));
+      visible(tree, t("customize.positionArrangementTogether"));
+      visible(tree, t("customize.positionArrangementApart"));
+    }
+    if (scene.shape === "tall-only") {
+      assert.ok(!contains(tree, t("customize.horizontalIdentifierPosition")));
+      assert.ok(!contains(tree, t("customize.positionSidePadding")));
+    }
+    if (scene.shape === "vertical") {
+      visible(tree, t("customize.verticalIdentifierPosition"));
+    }
+  }
   if (
     scene.phase &&
     /^(button-\d+|brightness|volume|mediaPlayer|buttonBox)$/.test(scene.phase) &&

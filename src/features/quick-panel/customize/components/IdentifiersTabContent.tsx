@@ -7,10 +7,12 @@ import {
   type ButtonIdentifierBackgroundTheme,
 } from "../../model/button-identifier-color";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
+import type { ButtonIdentifierArrangement } from "../../model/button-identifier-layout";
 import { IdentifierConfigRow } from "./IdentifierConfigRow";
 import { IdentifierContentSelector } from "./IdentifierContentSelector";
 
 interface IdentifiersTabContentProps {
+  buttonIdentifierArrangement?: ButtonIdentifierArrangement;
   buttonIdentifierBackgroundTheme: ButtonIdentifierBackgroundTheme;
   buttonIdentifierColor: string;
   buttonIdentifierContentMode: ButtonIdentifierContentMode;
@@ -23,6 +25,7 @@ interface IdentifiersTabContentProps {
 }
 
 export function IdentifiersTabContent({
+  buttonIdentifierArrangement = "together",
   buttonIdentifierBackgroundTheme,
   buttonIdentifierColor,
   buttonIdentifierContentMode,
@@ -37,14 +40,17 @@ export function IdentifiersTabContent({
   const { colors } = useAppTheme();
   const hasAdjustablePosition = hasHorizontalButtons || hasVerticalButtons;
   const neutralColor = getButtonIdentifierBackgroundColor(buttonIdentifierBackgroundTheme);
+  const showsArrangement = hasHorizontalButtons && buttonIdentifierContentMode === "both";
   const positionSummary = t(
-    hasHorizontalButtons && hasVerticalButtons
-      ? "customize.positionSummaryBothAxes"
-      : hasHorizontalButtons
-        ? buttonIdentifierContentMode === "both"
-          ? "customize.positionSummaryTogether"
-          : "customize.positionSummaryHorizontal"
-        : "customize.positionSummaryVertical",
+    showsArrangement
+      ? buttonIdentifierArrangement === "apart"
+        ? "customize.positionSummaryApart"
+        : "customize.positionSummaryTogether"
+      : hasHorizontalButtons && hasVerticalButtons
+        ? "customize.positionSummaryBothAxes"
+        : hasHorizontalButtons
+          ? "customize.positionSummaryHorizontal"
+          : "customize.positionSummaryVertical",
   );
   const fixedNoteKey = hasCornerButtons
     ? "customize.fixedCornerPlacementNote"

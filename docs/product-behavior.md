@@ -215,9 +215,18 @@ conditional **Position** and **Appearance** rows, fixed-layout single-cell
 and corner notes, and `None` photo-only feedback while keeping preview
 bounds, image placement, and **Export PNGs** fixed. Static and animated
 identifier artwork renders shadow-free without AniUI or OS font-scale
-distortion; **Position** opens the axis slider sheet pending Ticket 16's
-transactional Together/Apart sheet, and **Appearance** opens the existing
-appearance dialog pending Ticket 17.
+distortion. **Position** opens the transactional 2.0 Position sheet
+(`B2`–`B7`, `C1`–`C3`, `C6`, `G7`) with equal-width `Cancel` and `Confirm`
+actions, live Button previewing over a separate placement draft, axis gating
+from calibrated Button spans, **Together** and **Apart** arrangement cards
+for `Both` on wide single-row Buttons, separate retention of Together offset
+and symmetric Apart side padding (validated `35%` reset default with safe
+per-Button capping and Android single-line fitting across English, Traditional
+Chinese and Spanish), independent vertical positioning, and Icon-only
+horizontal placement free of an invisible label; Confirm applies across both
+Button targets without altering the working-image transform, while Cancel,
+Android Back, and backdrop dismissal discard edits. **Appearance** opens the
+existing appearance dialog pending Ticket 17.
 
 The [Customize 3 mockups](../design/ui-revamp-progress.md#customize-3) in both themes
 keep the preview, tabs and export action in place when switching between

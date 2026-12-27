@@ -554,6 +554,15 @@ test("identifier scenes cover A5-A7, B1, C4, C5 and C7 across Button targets onl
     assert.equal(find("single-fixed").shape, "single-only");
     assert.equal(find("corner-fixed").shape, "corner-only");
     assert.equal(find("horizontal").seeds.isPositionSheetOpen, true);
+    assert.equal(find("position-apart").settings.buttonIdentifierArrangement, "apart");
+    assert.equal(find("position-apart-min").settings.horizontalIdentifierPadding, 0);
+    assert.equal(find("position-apart-max").settings.horizontalIdentifierPadding, 94);
+    assert.equal(find("position-apart-long").shape, "long-labels");
+    assert.equal(find("position-apart-long-default").settings.horizontalIdentifierPadding, 35);
+    assert.equal(find("position-both-apart").shape, "vertical");
+    assert.equal(find("position-both-together").settings.buttonIdentifierArrangement, "together");
+    assert.equal(find("position-both-icon").settings.buttonIdentifierContentMode, "icon");
+    assert.equal(find("vertical").shape, "tall-only");
     assert.equal(find("vertical").seeds.isPositionSheetOpen, true);
     for (const locale of locales) {
       const t = translate(locale);

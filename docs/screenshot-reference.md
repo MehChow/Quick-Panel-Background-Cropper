@@ -79,12 +79,18 @@ Use `controls-`, `buttons-` and `combined-` with `background`, `preparing`,
 Check the full-width export action in A2 and the 10 dp gaps around the
 secondary pair. On both Button targets, compare `image-32` against
 `positioned` at 78% and `identifiers` for unchanged placement and tab bounds.
-For A5–A7, B1, C4, C5 and C7, select `image-icon`, `image-none`, `identifiers`,
+For A5–A7, B1–B7, C1–C7 and G7, select `image-icon`, `image-none`, `identifiers`,
 `identifier-icon`, `identifier-none`, `single-fixed`, `corner-fixed`,
-`horizontal` and `vertical` on both `buttons-` and `combined-` prefixes
-alongside `controls-positioned` to verify synced tab symbols, theme highlight
-outlines, conditional Position/Appearance rows, fixed-layout notes, 3 vs. 2
-Appearance swatches, shadow-free labels and pixel-stable preview/Export bounds.
+`horizontal`, `position-apart`, `position-apart-min`, `position-apart-max`,
+`position-apart-long-default`, `position-apart-long`, `position-both-apart`,
+`position-both-together`, `position-both-icon` and `vertical` on both
+`buttons-` and `combined-` prefixes alongside `controls-positioned` to verify
+synced tab symbols, theme highlight outlines, conditional Position/Appearance
+rows, fixed-layout notes, 3 vs. 2 Appearance swatches, shadow-free labels,
+Together/Apart arrangement cards, per-Button capped side padding at `0%`/`35%`/`94%`/`100%`
+(including long localized 2×1 labels), independent vertical positioning,
+Icon-only placement free of invisible labels, and pixel-stable preview/Export
+bounds.
 The synthetic [contrast grid](../screenshots/runtime/contrast.png) has cyan
 columns and red rows at 128 px intervals. Lines must continue through gaps.
 A8 uses the same preview proxy for the centered-square example.
@@ -189,14 +195,14 @@ The dashed box in Too high should cross the top row of dots.
 
 ## Coverage and boundaries
 
-The [source inventory](../screenshots/inventory.ts) expands to 236 scenarios per locale and theme (adding `image-icon`, `image-none`, `single-fixed` and `corner-fixed` on both Button targets for A5, A6, C5 and C7, after retiring the three legacy alignment/review `zoom-*` captures replaced by R4 and R7 inline vector diagrams). The generated `.screenshot-results/inventory.json` connects them to route owners, the active error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
+The [source inventory](../screenshots/inventory.ts) expands to 252 scenarios per locale and theme (adding eight Position sheet scenarios per Button target — `position-apart`, `position-apart-min`, `position-apart-max`, `position-apart-long-default`, `position-apart-long`, `position-both-apart`, `position-both-together`, and `position-both-icon` — alongside `horizontal` and `vertical` for B2–B7, C1–C3, C6 and G7). The generated `.screenshot-results/inventory.json` connects them to route owners, the active error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
 
 | Path | States | Coverage |
 | --- | ---: | --- |
 | Shared | 18 | Home, announcement, update dialog states, update preview, mode carousel, help and target selection |
 | Controls only | 58 | Shared picker and export errors, Good Lock fallback, Control selection, grid axes and 1–8 limits, four active panel steps, snap strengths, R4/R7 diagrams, validation and export |
-| Buttons only | 76 | Search, chips, keyboard, custom icons, grid axes and 1–8 limits, five active Button steps, identifier content modes (A5–A6, B1, C4–C5, C7), editor, result sizes |
-| Controls + Buttons | 84 | Both selections, grid axes and 1–8 limits, all nine active steps, validation, tutorials, placement, identifier content modes (A5–A7, C4–C5, C7), editor and scrollable result |
+| Buttons only | 84 | Search, chips, keyboard, custom icons, grid axes and 1–8 limits, five active Button steps, identifier content modes and transactional Position sheet (A5–A6, B1–B7, C1–C7, G7), editor, result sizes |
+| Controls + Buttons | 92 | Both selections, grid axes and 1–8 limits, all nine active steps, validation, tutorials, placement, identifier content modes and transactional Position sheet (A5–A7, B2–B7, C1–C7, G7), editor and scrollable result |
 
 The screenshot runner mounts the actual Expo Router screens in QPBC Dev. A dedicated Metro transformer substitutes the root coordinator, a fixture picker, memory-backed preferences, temporary export storage and external links. Local hook initializers can open individual states. A token tied to the request, an active app report, Android focus, the accessibility tree and PNG checks guard capture identity. The runner masks the live status bar and keyboard suggestion area on the host and uses agent-device without Android screenshot stabilization or a test IME.
 
@@ -227,6 +233,40 @@ The eye line falls inside the Button box for layouts with Controls and across th
 4. The Metro flag requires development mode, `APP_VARIANT=dev` and `QPBC_CAPTURE=1`. The transformer additionally checks Android and the dev transform option. The mounted runtime checks the application ID and `__DEV__`. Never import this harness or its fixtures from production code. Recheck bundle exclusion after changing Metro or Expo.
 
 ## S25+ verification record
+
+### Ticket 16
+
+On Galaxy S25+ with QPBC Dev 1.7.5-dev (30000051), regular text and
+agent-device 0.21.15, all 12 combinations of Dark and Light themes, Gesture
+and Three-Button navigation, and `en`, `zh`, `es` passed validation and visual
+review (165 captures total: 57 Dark Gesture captures across 19 scenarios per
+locale covering B2–B7, C1–C3, C6, G7, `single-fixed`, `corner-fixed`, and
+Buttons/Combined parity, plus 36 captures each in Dark Three-Button, Light
+Three-Button, and Light Gesture).
+
+Initial on-device inspection of 2×1 long-label tiles caught an Android Fabric
+wrapping behavior where multi-word labels (`Mobile Hotspot`, `Take Screenshot`,
+`Nearby Devices`, `Protector de la vista`) wrapped onto a clipped second line
+before `adjustsFontSizeToFit` ran; updating `ButtonIdentifierOverlay` to
+compute programmatic single-line `fontScale` (`minimumFontScale = 0.7`) from
+an unconstrained first layout pass resolved all word drops across `en`, `zh`,
+and `es`. Validating the provisional `35%` Apart side-padding reset default
+(`0.199 × cellSize`) on 2×1 long labels (`Eye Comfort Shield` / `護眼模式` /
+`Protector de la vista`, `Mobile Hotspot` / `流動熱點` / `Punto de acceso móvil`,
+`Take Screenshot` / `擷取螢幕截圖` / `Captura de pantalla`, `Nearby Devices` /
+`附近裝置` / `Dispositivos cercanos`) confirmed balanced concentric pill margins
+on short/medium labels and clean per-Button capping without icon overlap or
+clipping at both `35%` and `100%` across all three languages; `35%` is recorded
+as the validated 2.0.0 default.
+
+All 6 English Dark Gesture journeys passed on first attempt
+(`controls-journey-new` 48 taps, `buttons-journey-new` 65 taps,
+`combined-journey-new` 83 taps, and all 3 saved recalibration journeys at 18
+taps each), exercising Position open → Apart → Cancel (discarded), reopen →
+Apart → Android Back (discarded), reopen → Apart → Reset side padding (`35%`)
+→ Confirm (`Apart` applied without altering `transform`) → immediate sequential
+Good Lock PNG capture. Original Dark theme and Samsung Gesture navigation were
+restored afterward.
 
 ### Ticket 15
 

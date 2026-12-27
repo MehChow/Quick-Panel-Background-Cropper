@@ -1,9 +1,13 @@
 import {
+  defaultHorizontalIdentifierPadding,
+  getApartSidePadding,
   getButtonExportBounds,
   getButtonGridSpan,
   getButtonIdentifierLayout,
   getButtonIdentifierLayoutKind,
   getConstrainedAxisOffset,
+  getEffectiveButtonIdentifierArrangement,
+  normalizeButtonIdentifierArrangement,
 } from "@/features/quick-panel/model/button-identifier-layout";
 import { getExportSquareRect } from "@/features/quick-panel/model/panel-geometry";
 import type { PanelDefinition, PanelRect } from "@/features/quick-panel/model/types";
@@ -204,4 +208,116 @@ describe("Button identifier layout", () => {
       expect(appliedSizes[2]).toBeCloseTo(34);
     },
   );
+
+  it("normalizes arrangement values and enables Apart only for Both on wide single-row Buttons", () => {
+    expect(normalizeButtonIdentifierArrangement("together")).toBe("together");
+    expect(normalizeButtonIdentifierArrangement("apart")).toBe("apart");
+    expect(normalizeButtonIdentifierArrangement("split")).toBeNull();
+    expect(normalizeButtonIdentifierArrangement(undefined)).toBeNull();
+
+    expect(getEffectiveButtonIdentifierArrangement("horizontal", "both", "apart")).toBe("apart");
+    expect(getEffectiveButtonIdentifierArrangement("horizontal", "both", "together")).toBe("together");
+    expect(getEffectiveButtonIdentifierArrangement("horizontal", "icon", "apart")).toBe("together");
+    expect(getEffectiveButtonIdentifierArrangement("horizontal", "none", "apart")).toBe("together");
+    expect(getEffectiveButtonIdentifierArrangement("vertical", "both", "apart")).toBe("together");
+    expect(getEffectiveButtonIdentifierArrangement("single", "both", "apart")).toBe("together");
+    expect(getEffectiveButtonIdentifierArrangement("corner", "both", "apart")).toBe("together");
+  });
+
+  it("scales Apart side padding from cell size and caps safely per measured label, circle and gap", () => {
+    const layout4x1 = getButtonIdentifierLayout(
+      { x: 0, y: 0, width: 280, height: 70 },
+      createIdentifier(4, 1),
+      70,
+    );
+    expect(layout4x1.apartMinPadding).toBe(5.6);
+    expect(layout4x1.apartMaxPadding).toBe(29.4);
+    expect(defaultHorizontalIdentifierPadding).toBe(35);
+
+    const minPad = getApartSidePadding({
+      axisLength: 280,
+      gap: layout4x1.gap,
+      iconBackgroundSize: layout4x1.iconBackgroundSize,
+      labelWidth: 60,
+      maxPadding: layout4x1.apartMaxPadding,
+      minPadding: layout4x1.apartMinPadding,
+      paddingFraction: 0,
+    });
+    const defaultPad = getApartSidePadding({
+      axisLength: 280,
+      gap: layout4x1.gap,
+      iconBackgroundSize: layout4x1.iconBackgroundSize,
+      labelWidth: 60,
+      maxPadding: layout4x1.apartMaxPadding,
+      minPadding: layout4x1.apartMinPadding,
+      paddingFraction: 0.35,
+    });
+    const maxPad = getApartSidePadding({
+      axisLength: 280,
+      gap: layout4x1.gap,
+      iconBackgroundSize: layout4x1.iconBackgroundSize,
+      labelWidth: 60,
+      maxPadding: layout4x1.apartMaxPadding,
+      minPadding: layout4x1.apartMinPadding,
+      paddingFraction: 1,
+    });
+    expect(minPad).toBeCloseTo(5.6);
+    expect(defaultPad).toBeCloseTo(13.93);
+    expect(maxPad).toBeCloseTo(29.4);
+
+    // Narrow 2x1 Button (140x70) with short, medium, and long labels at 100% padding:
+    const layout2x1 = getButtonIdentifierLayout(
+      { x: 0, y: 0, width: 140, height: 70 },
+      createIdentifier(2, 1),
+      70,
+    );
+    const shortPad = getApartSidePadding({
+      axisLength: 140,
+      gap: layout2x1.gap,
+      iconBackgroundSize: layout2x1.iconBackgroundSize,
+      labelWidth: 33,
+      maxPadding: layout2x1.apartMaxPadding,
+      minPadding: layout2x1.apartMinPadding,
+      paddingFraction: 1,
+    });
+    const mediumPad = getApartSidePadding({
+      axisLength: 140,
+      gap: layout2x1.gap,
+      iconBackgroundSize: layout2x1.iconBackgroundSize,
+      labelWidth: 60,
+      maxPadding: layout2x1.apartMaxPadding,
+      minPadding: layout2x1.apartMinPadding,
+      paddingFraction: 1,
+    });
+    const longPad = getApartSidePadding({
+      axisLength: 140,
+      gap: layout2x1.gap,
+      iconBackgroundSize: layout2x1.iconBackgroundSize,
+      labelWidth: 82,
+      maxPadding: layout2x1.apartMaxPadding,
+      minPadding: layout2x1.apartMinPadding,
+      paddingFraction: 1,
+    });
+    expect(shortPad).toBeCloseTo(29.4);
+    expect(mediumPad).toBeCloseTo(16.375);
+    expect(longPad).toBeCloseTo(5.375);
+
+    // Remaining gap between icon right edge and label left edge is always >= layout.gap.
+    for (const [labelWidth, pad] of [[33, shortPad], [60, mediumPad], [82, longPad]]) {
+      const iconRight = pad + layout2x1.iconBackgroundSize;
+      const labelLeft = 140 - pad - labelWidth;
+      expect(labelLeft - iconRight).toBeGreaterThanOrEqual(layout2x1.gap - 0.001);
+    }
+
+    // Extreme overflow clamps cleanly to 0 instead of going negative.
+    expect(getApartSidePadding({
+      axisLength: 100,
+      gap: 6,
+      iconBackgroundSize: 42,
+      labelWidth: 80,
+      maxPadding: 29,
+      minPadding: 5,
+      paddingFraction: 1,
+    })).toBe(0);
+  });
 });

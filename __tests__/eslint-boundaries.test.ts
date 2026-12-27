@@ -27,8 +27,10 @@ const galleryScreen = "src/dev/component-gallery/ComponentGalleryScreen.tsx";
 
 const cases: BoundaryCase[] = [
   ...[
-    "AnimatedButtonIdentifierVisuals", "ButtonAdjustmentSlider", "ButtonAdjustmentTabs",
-    "ButtonCustomizeControls", "ButtonIdentifierVisuals", "ButtonPositionSheet",
+    "AnimatedButtonIdentifierVisuals", "ButtonAdjustmentTabs",
+    "ButtonCustomizeControls", "ButtonIdentifierVisuals",
+    "ButtonPositionArrangementSelector", "ButtonPositionControls",
+    "ButtonPositionPreview", "ButtonPositionSheet",
     "CustomizeActions", "CustomizeImagePlacementHelpSheet", "IdentifierConfigRow",
     "IdentifierContentSelector", "IdentifierModeSymbol", "IdentifiersTabContent",
     "ImagePickerCard", "PhotoReplacement",
