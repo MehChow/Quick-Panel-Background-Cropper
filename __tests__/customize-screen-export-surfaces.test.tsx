@@ -22,6 +22,30 @@ const mockActivePreset = {
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 40, bottom: 24, left: 0, right: 0 }),
 }));
+jest.mock("reanimated-color-picker", () => {
+  const React = jest.requireActual("react");
+  const { View } = jest.requireActual("react-native");
+  const Picker = React.forwardRef(
+    (
+      props: { children: React.ReactNode },
+      ref: React.ForwardedRef<{ setColor: (color: string) => void }>,
+    ) => {
+      React.useImperativeHandle(ref, () => ({ setColor: jest.fn() }));
+      return React.createElement(View, { testID: "mock-color-picker" }, props.children);
+    },
+  );
+  const part = (testID: string) => (props: Record<string, unknown>) =>
+    React.createElement(View, { ...props, testID });
+  const colorKit = { HEX: (value: string) => value.slice(0, 7), runOnUI: () => colorKit };
+  return {
+    __esModule: true,
+    default: Picker,
+    BrightnessSlider: part("mock-brightness"),
+    Panel3: part("mock-panel"),
+    colorKit,
+    useColorPickerContext: () => ({ alphaValue: { value: 1 }, brightnessValue: { value: 70 } }),
+  };
+});
 jest.mock("expo-router", () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn() }) }));
 jest.mock("react-i18next", () => ({
   initReactI18next: { init: jest.fn(), type: "3rdParty" },
@@ -232,8 +256,11 @@ describe("CustomizeScreen export surfaces", () => {
     const mounted = await render(<CustomizeScreen />);
 
     expect(mockPreviewProps).toMatchObject({
-      buttonIdentifierBackgroundTheme: "dark",
-      buttonIdentifierOpacity: 0.7,
+      buttonIdentifierAppearance: {
+        circle: { color: "#666666", opacity: 70 },
+        icon: { color: "#FFFFFF", opacity: 70 },
+        label: { color: "#666666", opacity: 70 },
+      },
       buttonPanelOpacity: 0.78,
       identifierPositions: {
         arrangement: "together",
@@ -241,12 +268,14 @@ describe("CustomizeScreen export surfaces", () => {
         horizontalPadding: 0.35,
         vertical: 0.5,
       },
-      buttonIdentifierColor: "#FFFFFF",
       buttonIdentifierContentMode: "both",
     });
     expect(mockExportProps).toMatchObject({
-      buttonIdentifierBackgroundTheme: "dark",
-      buttonIdentifierOpacity: 0.7,
+      buttonIdentifierAppearance: {
+        circle: { color: "#666666", opacity: 70 },
+        icon: { color: "#FFFFFF", opacity: 70 },
+        label: { color: "#666666", opacity: 70 },
+      },
       buttonPanelOpacity: 0.78,
       identifierPositions: {
         arrangement: "together",
@@ -254,7 +283,6 @@ describe("CustomizeScreen export surfaces", () => {
         horizontalPadding: 0.35,
         vertical: 0.5,
       },
-      buttonIdentifierColor: "#FFFFFF",
       buttonIdentifierContentMode: "both",
     });
 
@@ -283,7 +311,11 @@ describe("CustomizeScreen export surfaces", () => {
     await slide("vertical-identifier-position-slider", 80);
     await fireEvent.press(screen.getByTestId("position-sheet-confirm"));
     expect(mockPreviewProps).toMatchObject({
-      buttonIdentifierOpacity: 0.7,
+      buttonIdentifierAppearance: {
+        circle: { color: "#666666", opacity: 70 },
+        icon: { color: "#FFFFFF", opacity: 70 },
+        label: { color: "#666666", opacity: 70 },
+      },
       buttonPanelOpacity: 0.78,
       identifierPositions: {
         arrangement: "apart",
@@ -293,7 +325,11 @@ describe("CustomizeScreen export surfaces", () => {
       },
     });
     expect(mockExportProps).toMatchObject({
-      buttonIdentifierOpacity: 0.7,
+      buttonIdentifierAppearance: {
+        circle: { color: "#666666", opacity: 70 },
+        icon: { color: "#FFFFFF", opacity: 70 },
+        label: { color: "#666666", opacity: 70 },
+      },
       buttonPanelOpacity: 0.78,
       identifierPositions: {
         arrangement: "apart",
@@ -302,6 +338,32 @@ describe("CustomizeScreen export surfaces", () => {
         vertical: 0.8,
       },
     });
+
+    // Confirming independent per-part Appearance immediately feeds live preview, export surface and relaunch
+    await fireEvent.press(screen.getByTestId("button-identifier-color-trigger"));
+    await fireEvent.press(screen.getByTestId("appearance-tab-parts"));
+    await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
+    await fireEvent.changeText(screen.getByTestId("button-identifier-hex-input"), "#D5BDF7");
+    await fireEvent.press(screen.getByTestId("appearance-hex-done"));
+    await slide("appearance-opacity-slider", 82);
+    await fireEvent.press(screen.getByTestId("appearance-part-icon"));
+    await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
+    await fireEvent.changeText(screen.getByTestId("button-identifier-hex-input"), "#2E1C45");
+    await fireEvent.press(screen.getByTestId("appearance-hex-done"));
+    await slide("appearance-opacity-slider", 100);
+    await fireEvent.press(screen.getByTestId("appearance-part-label"));
+    await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
+    await fireEvent.changeText(screen.getByTestId("button-identifier-hex-input"), "#FFDAA8");
+    await fireEvent.press(screen.getByTestId("appearance-hex-done"));
+    await slide("appearance-opacity-slider", 95);
+    await fireEvent.press(screen.getByTestId("button-appearance-confirm"));
+    const confirmedAppearance = {
+      circle: { color: "#D5BDF7", opacity: 82 },
+      icon: { color: "#2E1C45", opacity: 100 },
+      label: { color: "#FFDAA8", opacity: 95 },
+    };
+    expect(mockPreviewProps).toMatchObject({ buttonIdentifierAppearance: confirmedAppearance });
+    expect(mockExportProps).toMatchObject({ buttonIdentifierAppearance: confirmedAppearance });
 
     await fireEvent.press(screen.getByTestId("button-adjustment-image-tab"));
     await slide("button-panel-opacity-slider", 35);
@@ -311,21 +373,19 @@ describe("CustomizeScreen export surfaces", () => {
     await fireEvent.press(screen.getByTestId("button-adjustment-identifier-tab"));
     await fireEvent.press(screen.getByTestId("button-content-none"));
     expect(mockPreviewProps).toMatchObject({
-      buttonIdentifierOpacity: 0.7,
+      buttonIdentifierAppearance: confirmedAppearance,
       buttonPanelOpacity: 0.35,
       buttonIdentifierContentMode: "none",
     });
     expect(mockExportProps).toMatchObject({
-      buttonIdentifierOpacity: 0.7,
+      buttonIdentifierAppearance: confirmedAppearance,
       buttonPanelOpacity: 0.35,
       buttonIdentifierContentMode: "none",
     });
 
     await fireEvent.press(screen.getByTestId("button-content-icon"));
     expect(mockExportProps).toMatchObject({
-      buttonIdentifierBackgroundTheme: "dark",
-      buttonIdentifierColor: "#FFFFFF",
-      buttonIdentifierOpacity: 0.7,
+      buttonIdentifierAppearance: confirmedAppearance,
       buttonPanelOpacity: 0.35,
       identifierPositions: {
         arrangement: "apart",
@@ -339,9 +399,7 @@ describe("CustomizeScreen export surfaces", () => {
     await mounted.unmount();
     await render(<CustomizeScreen />);
     expect(mockPreviewProps).toMatchObject({
-      buttonIdentifierBackgroundTheme: "dark",
-      buttonIdentifierColor: "#FFFFFF",
-      buttonIdentifierOpacity: 0.7,
+      buttonIdentifierAppearance: confirmedAppearance,
       buttonPanelOpacity: 0.35,
       identifierPositions: {
         arrangement: "apart",

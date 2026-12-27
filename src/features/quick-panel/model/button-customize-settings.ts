@@ -1,7 +1,6 @@
 import {
-  defaultButtonIdentifierBackgroundTheme,
-  defaultButtonIdentifierColor,
-  type ButtonIdentifierBackgroundTheme,
+  defaultButtonIdentifierAppearance,
+  type ButtonIdentifierAppearance,
 } from "./button-identifier-color";
 import type { ButtonIdentifierContentMode } from "./button-identifier-content";
 import {
@@ -20,19 +19,19 @@ export interface ButtonIdentifierPlacementSettings {
 }
 
 export interface ButtonCustomizeSettings extends ButtonIdentifierPlacementSettings {
-  buttonIdentifierBackgroundTheme: ButtonIdentifierBackgroundTheme;
-  buttonIdentifierColor: string;
+  buttonIdentifierAppearance: ButtonIdentifierAppearance;
   buttonIdentifierContentMode: ButtonIdentifierContentMode;
-  buttonIdentifierOpacity: number;
   buttonPanelOpacity: number;
 }
 
 export const defaultButtonCustomizeSettings: ButtonCustomizeSettings = {
+  buttonIdentifierAppearance: {
+    circle: { ...defaultButtonIdentifierAppearance.circle },
+    icon: { ...defaultButtonIdentifierAppearance.icon },
+    label: { ...defaultButtonIdentifierAppearance.label },
+  },
   buttonIdentifierArrangement: defaultButtonIdentifierArrangement,
-  buttonIdentifierBackgroundTheme: defaultButtonIdentifierBackgroundTheme,
-  buttonIdentifierColor: defaultButtonIdentifierColor,
   buttonIdentifierContentMode: "both",
-  buttonIdentifierOpacity: 70,
   buttonPanelOpacity: 78,
   horizontalIdentifierPadding: defaultHorizontalIdentifierPadding,
   horizontalIdentifierPosition: defaultHorizontalIdentifierPosition,

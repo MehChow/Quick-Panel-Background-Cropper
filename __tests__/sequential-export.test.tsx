@@ -200,7 +200,6 @@ function SequentialExportHarness({
         <ExportSurfaceHost
           activePanel={controller.activePanel}
           activeToken={controller.activeToken}
-          buttonIdentifierOpacity={0.7}
           buttonPanelOpacity={0.78}
           exportRef={controller.exportRef}
           identifierPositions={{ horizontal: 0.5, vertical: 0.5 }}

@@ -1,8 +1,13 @@
 import {
+  defaultButtonIdentifierAppearance,
   defaultButtonIdentifierBackgroundTheme,
   defaultButtonIdentifierColor,
+  defaultButtonIdentifierPartOpacity,
+  getButtonIdentifierBackgroundColor,
+  normalizeButtonIdentifierAppearance,
   normalizeButtonIdentifierBackgroundTheme,
   normalizeButtonIdentifierColor,
+  type ButtonIdentifierAppearance,
 } from "../../model/button-identifier-color";
 import {
   defaultButtonCustomizeSettings,
@@ -15,45 +20,76 @@ import {
   normalizeButtonIdentifierArrangement,
 } from "../../model/button-identifier-placement";
 
+interface LegacyButtonCustomizeFields {
+  buttonIdentifierBackgroundTheme?: unknown;
+  buttonIdentifierColor?: unknown;
+  buttonIdentifierOpacity?: unknown;
+  showButtonIdentifiers?: unknown;
+}
+
+function parseAppearance(
+  parsed: Partial<ButtonCustomizeSettings> & LegacyButtonCustomizeFields,
+): ButtonIdentifierAppearance {
+  if (
+    parsed.buttonIdentifierAppearance &&
+    typeof parsed.buttonIdentifierAppearance === "object"
+  ) {
+    return normalizeButtonIdentifierAppearance(parsed.buttonIdentifierAppearance);
+  }
+  const hasLegacyFields =
+    parsed.buttonIdentifierBackgroundTheme !== undefined ||
+    parsed.buttonIdentifierColor !== undefined ||
+    parsed.buttonIdentifierOpacity !== undefined;
+  if (!hasLegacyFields) {
+    return normalizeButtonIdentifierAppearance(defaultButtonIdentifierAppearance);
+  }
+  const theme =
+    normalizeButtonIdentifierBackgroundTheme(
+      parsed.buttonIdentifierBackgroundTheme,
+    ) ?? defaultButtonIdentifierBackgroundTheme;
+  const neutral = getButtonIdentifierBackgroundColor(theme);
+  const iconColor =
+    normalizeButtonIdentifierColor(parsed.buttonIdentifierColor) ??
+    defaultButtonIdentifierColor;
+  const opacity = Math.round(
+    parsePercentage(
+      parsed.buttonIdentifierOpacity,
+      defaultButtonIdentifierPartOpacity,
+    ),
+  );
+  return {
+    circle: { color: neutral, opacity },
+    icon: { color: iconColor, opacity },
+    label: { color: neutral, opacity },
+  };
+}
+
 export function parseButtonCustomizeSettings(
   value: string | undefined,
 ): ButtonCustomizeSettings {
   try {
     const parsed = value
-      ? (JSON.parse(value) as Partial<ButtonCustomizeSettings> & {
-        showButtonIdentifiers?: unknown;
-      })
+      ? (JSON.parse(value) as Partial<ButtonCustomizeSettings> &
+          LegacyButtonCustomizeFields)
       : {};
     if (!parsed || typeof parsed !== "object") {
       return defaultButtonCustomizeSettings;
     }
     return {
+      buttonIdentifierAppearance: parseAppearance(parsed),
       buttonIdentifierArrangement:
         normalizeButtonIdentifierArrangement(
           parsed.buttonIdentifierArrangement,
         ) ?? defaultButtonCustomizeSettings.buttonIdentifierArrangement,
-      buttonIdentifierBackgroundTheme:
-        normalizeButtonIdentifierBackgroundTheme(
-          parsed.buttonIdentifierBackgroundTheme,
-        ) ?? defaultButtonIdentifierBackgroundTheme,
-      buttonIdentifierColor:
-        normalizeButtonIdentifierColor(parsed.buttonIdentifierColor) ??
-        defaultButtonIdentifierColor,
       buttonIdentifierContentMode:
         normalizeButtonIdentifierContentMode(
           parsed.buttonIdentifierContentMode,
-        )
-        ?? (
-          typeof parsed.showButtonIdentifiers === "boolean"
-            ? parsed.showButtonIdentifiers
-              ? "both"
-              : "none"
-            : defaultButtonCustomizeSettings.buttonIdentifierContentMode
-        ),
-      buttonIdentifierOpacity: parsePercentage(
-        parsed.buttonIdentifierOpacity,
-        defaultButtonCustomizeSettings.buttonIdentifierOpacity,
-      ),
+        ) ??
+        (typeof parsed.showButtonIdentifiers === "boolean"
+          ? parsed.showButtonIdentifiers
+            ? "both"
+            : "none"
+          : defaultButtonCustomizeSettings.buttonIdentifierContentMode),
       buttonPanelOpacity: parsePercentage(
         parsed.buttonPanelOpacity,
         defaultButtonCustomizeSettings.buttonPanelOpacity,

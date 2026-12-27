@@ -12,13 +12,33 @@ jest.mock("@react-native-vector-icons/lucide", () => {
   };
 });
 
-function CornerVisuals({ contentMode = "both" }: { contentMode?: "both" | "icon" | "none" }) {
-  const circleColor = useSharedValue("#666666");
-  const color = useSharedValue("#E3FFF6");
-  const opacity = useSharedValue(0.7);
+function CornerVisuals({
+  contentMode = "both",
+  circleAlpha = 0.82,
+  iconAlpha = 1,
+  labelAlpha = 0.95,
+}: {
+  contentMode?: "both" | "icon" | "none";
+  circleAlpha?: number;
+  iconAlpha?: number;
+  labelAlpha?: number;
+}) {
+  const circleColor = useSharedValue("#D5BDF7");
+  const circleOpacity = useSharedValue(circleAlpha);
+  const iconColor = useSharedValue("#2E1C45");
+  const iconOpacity = useSharedValue(iconAlpha);
+  const labelColor = useSharedValue("#FFDAA8");
+  const labelOpacity = useSharedValue(labelAlpha);
   return (
     <AnimatedButtonIdentifierVisuals
-      appearance={{ circleColor, color, opacity }}
+      appearance={{
+        circleColor,
+        circleOpacity,
+        iconColor,
+        iconOpacity,
+        labelColor,
+        labelOpacity,
+      }}
       contentMode={contentMode}
       identifier={{
         columnSpan: 3,
@@ -56,22 +76,24 @@ describe("AnimatedButtonIdentifierVisuals", () => {
     expect(screen.queryByText("Shazam")).toBeNull();
   });
 
-  it("renders independently supplied circle and glyph colors", async () => {
-    const screen = await render(<CornerVisuals />);
+  it("renders independent per-part colors and opacities without hiding the icon at 0% circle opacity", async () => {
+    const screen = await render(
+      <CornerVisuals circleAlpha={0} iconAlpha={0.9} labelAlpha={0.65} />,
+    );
 
     expect(StyleSheet.flatten(
       screen.getByTestId("button-identifier-icon-background").props.style,
-    )).toMatchObject({ backgroundColor: "#666666" });
+    )).toMatchObject({ backgroundColor: "#D5BDF7", opacity: 0 });
+    expect(StyleSheet.flatten(
+      screen.getByTestId("button-identifier-icon-glyph").props.style,
+    )).toMatchObject({ opacity: 0.9 });
     expect(screen.getByTestId("mock-lucide").props.animatedProps).toMatchObject({
-      color: "#E3FFF6",
+      color: "#2E1C45",
     });
-  });
-
-  it("keeps the label on the animated background theme color", async () => {
-    const screen = await render(<CornerVisuals />);
-
-    expect(StyleSheet.flatten(screen.getByText("Shazam").props.style))
-      .toMatchObject({ color: "#666666" });
+    expect(StyleSheet.flatten(screen.getByText("Shazam").props.style)).toMatchObject({
+      color: "#FFDAA8",
+      opacity: 0.65,
+    });
   });
 
   it("keeps NxM labels fitted, shadow-free, and anchored at the bottom-right", async () => {
@@ -92,12 +114,14 @@ describe("AnimatedButtonIdentifierVisuals", () => {
     });
     expect(labelStyle).toMatchObject({
       alignSelf: "flex-end",
+      color: "#FFDAA8",
       fontFamily: "Inter",
       fontSize: 9,
       fontWeight: "600",
       marginBottom: 2,
       marginRight: 2,
       maxWidth: 134,
+      opacity: 0.95,
       textAlign: "right",
     });
     expect(labelStyle.lineHeight).toBeCloseTo(10.8);

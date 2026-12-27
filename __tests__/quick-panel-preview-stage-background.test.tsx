@@ -44,9 +44,11 @@ const sharedTransform = {
 } as unknown as SharedValue<ImageTransform>;
 
 const baseProps = {
-  buttonIdentifierBackgroundTheme: "dark" as const,
-  buttonIdentifierColor: "#FFFFFF",
-  buttonIdentifierOpacity: 0.7,
+  buttonIdentifierAppearance: {
+    circle: { color: "#666666", opacity: 70 },
+    icon: { color: "#FFFFFF", opacity: 70 },
+    label: { color: "#666666", opacity: 70 },
+  },
   buttonPanelOpacity: 0.78,
   handleLayout: jest.fn(),
   identifierPositions: { horizontal: 0.5, vertical: 0.5 },

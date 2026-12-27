@@ -79,11 +79,13 @@ const mixedPreset: QuickPanelPreset = {
 };
 
 const baseProps: ButtonPositionSheetProps = {
+  buttonIdentifierAppearance: {
+    circle: { color: "#FFFFFF", opacity: 70 },
+    icon: { color: "#7E5BA8", opacity: 70 },
+    label: { color: "#FFFFFF", opacity: 70 },
+  },
   buttonIdentifierArrangement: "together",
-  buttonIdentifierBackgroundTheme: "light",
-  buttonIdentifierColor: "#7E5BA8",
   buttonIdentifierContentMode: "both",
-  buttonIdentifierOpacity: 0.7,
   buttonPanelOpacity: 0.78,
   hasHorizontalButtons: true,
   hasVerticalButtons: false,

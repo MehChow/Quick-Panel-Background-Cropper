@@ -324,6 +324,25 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
     await tap(photo("resetSidePadding"), "button", "35%");
     await tap(t("common.confirm"), "button", photo("positionSummaryApart"));
     await unchanged(1);
+    // Exercise transactional 2.0 Appearance sheet: Full preview + Back, Cancel discards, Confirm applies before export.
+    await tap(photo("appearanceRowTitle"), "button", photo("appearanceAllButtons"));
+    await tap(photo("appearanceFullPreview"), "button", photo("appearanceBackToSheet"));
+    dev.guard();
+    dev.agent("back");
+    await delay(550);
+    tree = dev.snapshot();
+    visible(tree, photo("appearanceTabQuick"));
+    assert.ok(!contains(tree, photo("appearanceBackToSheet")));
+    steps.push({ back: "Full preview", verified: photo("appearanceTabQuick") });
+    await tap(photo("appearanceTabParts"), undefined, photo("appearanceCircleColor"));
+    await tap(t("common.cancel"), "button", photo("appearanceRowTitle"));
+    await unchanged(1);
+    await tap(photo("appearanceRowTitle"), "button", photo("appearanceAllButtons"));
+    await tap(photo("buttonIdentifierBackgroundLight"), "button", photo("appearanceOpacityAllParts"));
+    await tap(photo("appearanceTabParts"), undefined, photo("appearanceCircleColor"));
+    await tap(photo("appearancePartIcon"), undefined, photo("appearanceIconColor"));
+    await tap(t("common.confirm"), "button", photo("appearanceRowTitle"));
+    await unchanged(1);
     await tap(photo("buttonIdentifierContentNoneAccessibility"), undefined, photo("buttonsPhotoOnlyNote"));
     assert.ok(!contains(tree, photo("appearanceRowTitle")));
     await tap(photo("buttonIdentifierContentIconAccessibility"), undefined, photo("appearanceRowTitle"));

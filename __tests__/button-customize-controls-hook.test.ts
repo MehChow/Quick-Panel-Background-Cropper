@@ -1,4 +1,5 @@
-import { act, renderHook } from "@testing-library/react-native";
+import { useButtonCustomizeControls } from "@/features/quick-panel/customize/hooks/useButtonCustomizeControls";
+import { defaultButtonIdentifierAppearance } from "@/features/quick-panel/model/button-identifier-color";
 import { s25PlusOneUi85Preset } from "@/features/quick-panel/model/preset";
 import {
   loadButtonCustomizeSettings,
@@ -6,15 +7,17 @@ import {
   saveButtonCustomizeSettings,
   saveCombinedButtonImageIntensity,
 } from "@/features/quick-panel/store/storage";
-import { useButtonCustomizeControls } from "@/features/quick-panel/customize/hooks/useButtonCustomizeControls";
+import { act, renderHook } from "@testing-library/react-native";
 
 describe("useButtonCustomizeControls", () => {
-  it("restores saved slider and identifier settings and persists changes", async () => {
+  it("restores saved slider and per-part appearance settings and persists changes", async () => {
     saveButtonCustomizeSettings({
+      buttonIdentifierAppearance: {
+        circle: { color: "#FFFFFF", opacity: 61 },
+        icon: { color: "#1A2B3C", opacity: 80 },
+        label: { color: "#FFDAA8", opacity: 95 },
+      },
       buttonIdentifierArrangement: "apart",
-      buttonIdentifierBackgroundTheme: "light",
-      buttonIdentifierColor: "#1A2B3C",
-      buttonIdentifierOpacity: 61,
       buttonPanelOpacity: 84,
       horizontalIdentifierPadding: 42,
       horizontalIdentifierPosition: 23,
@@ -27,10 +30,12 @@ describe("useButtonCustomizeControls", () => {
     );
 
     expect(hook.result.current).toMatchObject({
+      buttonIdentifierAppearance: {
+        circle: { color: "#FFFFFF", opacity: 61 },
+        icon: { color: "#1A2B3C", opacity: 80 },
+        label: { color: "#FFDAA8", opacity: 95 },
+      },
       buttonIdentifierArrangement: "apart",
-      buttonIdentifierBackgroundTheme: "light",
-      buttonIdentifierColor: "#1A2B3C",
-      buttonIdentifierOpacity: 61,
       buttonPanelOpacity: 84,
       horizontalIdentifierPadding: 42,
       horizontalIdentifierPosition: 23,
@@ -46,29 +51,29 @@ describe("useButtonCustomizeControls", () => {
 
     await act(() => {
       hook.result.current.setButtonIdentifierAppearance({
-        backgroundTheme: "dark",
-        color: "#336699",
-        opacity: 142,
+        circle: { color: "#666666", opacity: 0 },
+        icon: { color: "#336699", opacity: 142 },
+        label: { color: "#FFDAA8", opacity: 95 },
       });
     });
 
     expect(loadButtonCustomizeSettings()).toMatchObject({
+      buttonIdentifierAppearance: {
+        circle: { color: "#666666", opacity: 0 },
+        icon: { color: "#336699", opacity: 70 },
+        label: { color: "#FFDAA8", opacity: 95 },
+      },
       buttonIdentifierArrangement: "apart",
-      buttonIdentifierBackgroundTheme: "dark",
-      buttonIdentifierColor: "#336699",
-      buttonIdentifierOpacity: 100,
       buttonPanelOpacity: 84,
       horizontalIdentifierPadding: 42,
       buttonIdentifierContentMode: "icon",
     });
   });
 
-  it("keeps combined image intensity isolated while sharing identifier settings and placement", async () => {
+  it("keeps combined image intensity isolated while sharing per-part appearance and placement", async () => {
     saveButtonCustomizeSettings({
+      buttonIdentifierAppearance: defaultButtonIdentifierAppearance,
       buttonIdentifierArrangement: "together",
-      buttonIdentifierBackgroundTheme: "dark",
-      buttonIdentifierColor: "#FFFFFF",
-      buttonIdentifierOpacity: 70,
       buttonPanelOpacity: 84,
       horizontalIdentifierPadding: 35,
       horizontalIdentifierPosition: 50,
@@ -98,9 +103,9 @@ describe("useButtonCustomizeControls", () => {
         verticalIdentifierPosition: 77,
       });
       combined.result.current.setButtonIdentifierAppearance({
-        backgroundTheme: "light",
-        color: "#1A2B3C",
-        opacity: 61,
+        circle: { color: "#D5BDF7", opacity: 82 },
+        icon: { color: "#1A2B3C", opacity: 100 },
+        label: { color: "#FFDAA8", opacity: 95 },
       });
     });
 
@@ -108,9 +113,11 @@ describe("useButtonCustomizeControls", () => {
     expect(loadButtonCustomizeSettings()).toMatchObject({
       buttonPanelOpacity: 84,
       buttonIdentifierArrangement: "apart",
-      buttonIdentifierBackgroundTheme: "light",
-      buttonIdentifierColor: "#1A2B3C",
-      buttonIdentifierOpacity: 61,
+      buttonIdentifierAppearance: {
+        circle: { color: "#D5BDF7", opacity: 82 },
+        icon: { color: "#1A2B3C", opacity: 100 },
+        label: { color: "#FFDAA8", opacity: 95 },
+      },
       horizontalIdentifierPadding: 64,
       horizontalIdentifierPosition: 23,
       buttonIdentifierContentMode: "icon",
@@ -123,9 +130,11 @@ describe("useButtonCustomizeControls", () => {
     expect(reloadedButtons.result.current).toMatchObject({
       buttonPanelOpacity: 84,
       buttonIdentifierArrangement: "apart",
-      buttonIdentifierBackgroundTheme: "light",
-      buttonIdentifierColor: "#1A2B3C",
-      buttonIdentifierOpacity: 61,
+      buttonIdentifierAppearance: {
+        circle: { color: "#D5BDF7", opacity: 82 },
+        icon: { color: "#1A2B3C", opacity: 100 },
+        label: { color: "#FFDAA8", opacity: 95 },
+      },
       horizontalIdentifierPadding: 64,
       horizontalIdentifierPosition: 23,
       buttonIdentifierContentMode: "icon",
@@ -145,10 +154,8 @@ describe("useButtonCustomizeControls", () => {
 
   it("commits transactional placement updates atomically with clamping", async () => {
     saveButtonCustomizeSettings({
+      buttonIdentifierAppearance: defaultButtonIdentifierAppearance,
       buttonIdentifierArrangement: "together",
-      buttonIdentifierBackgroundTheme: "dark",
-      buttonIdentifierColor: "#FFFFFF",
-      buttonIdentifierOpacity: 70,
       buttonPanelOpacity: 78,
       horizontalIdentifierPadding: 35,
       horizontalIdentifierPosition: 50,

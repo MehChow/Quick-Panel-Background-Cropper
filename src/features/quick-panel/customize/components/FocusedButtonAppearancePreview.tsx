@@ -1,23 +1,21 @@
-import { useTranslation } from "react-i18next";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import type { ButtonIdentifierPositions } from "../../model/button-identifier-layout";
+import type { ButtonIdentifierAppearance } from "../../model/button-identifier-color";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
+import type { ButtonIdentifierPositions } from "../../model/button-identifier-layout";
 import type {
   ImageTransform,
   PickedImage,
   QuickPanelPreset,
 } from "../../model/types";
-import type { ButtonIdentifierBackgroundTheme } from "../../model/button-identifier-color";
 import type { InspectableButtonPanel } from "../focused-button-inspector";
 import type { AnimatedButtonIdentifierAppearance } from "./button-identifier-animated-appearance";
 import { QuickPanelPreviewStage } from "./QuickPanelPreviewStage";
 
 interface FocusedButtonAppearancePreviewProps {
   animatedAppearance?: AnimatedButtonIdentifierAppearance;
-  backgroundTheme: ButtonIdentifierBackgroundTheme;
-  buttonIdentifierColor: string;
-  buttonIdentifierOpacity: number;
+  appearance: ButtonIdentifierAppearance;
   buttonPanelOpacity: number;
   identifierPositions: ButtonIdentifierPositions;
   image: PickedImage;
@@ -28,7 +26,7 @@ interface FocusedButtonAppearancePreviewProps {
   transform: ImageTransform;
 }
 
-const maxPreviewHeight = 180;
+export const APPEARANCE_PREVIEW_STAGE_HEIGHT = 96;
 
 export function FocusedButtonAppearancePreview(
   props: FocusedButtonAppearancePreviewProps,
@@ -38,7 +36,7 @@ export function FocusedButtonAppearancePreview(
   const displayScale = containerWidth > 0
     ? Math.min(
       containerWidth / props.panel.rect.width,
-      maxPreviewHeight / props.panel.rect.height,
+      APPEARANCE_PREVIEW_STAGE_HEIGHT / props.panel.rect.height,
     )
     : 0;
   const previewWidth = props.panel.rect.width * displayScale;
@@ -56,17 +54,20 @@ export function FocusedButtonAppearancePreview(
       accessibilityLabel={t("customize.buttonAppearancePreview", {
         label: props.panel.label,
       })}
-      className="w-[70%] items-center justify-center"
       onLayout={(event) => setContainerWidth(event.nativeEvent.layout.width)}
-      style={{ height: maxPreviewHeight }}
+      style={{
+        alignItems: "center",
+        flex: 1,
+        height: APPEARANCE_PREVIEW_STAGE_HEIGHT,
+        justifyContent: "center",
+        overflow: "hidden",
+      }}
       testID="focused-button-appearance-preview"
     >
       {displayScale > 0 ? (
         <QuickPanelPreviewStage
           animatedButtonIdentifierAppearance={props.animatedAppearance}
-          buttonIdentifierBackgroundTheme={props.backgroundTheme}
-          buttonIdentifierColor={props.buttonIdentifierColor}
-          buttonIdentifierOpacity={props.buttonIdentifierOpacity}
+          buttonIdentifierAppearance={props.appearance}
           buttonPanelOpacity={props.buttonPanelOpacity}
           handleLayout={() => undefined}
           identifierPositions={props.identifierPositions}

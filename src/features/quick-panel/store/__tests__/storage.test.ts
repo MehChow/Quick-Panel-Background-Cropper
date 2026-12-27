@@ -168,12 +168,14 @@ describe("storage", () => {
     expect(hasSeenHelp("calibration-outer")).toBe(true);
   });
 
-  it("round-trips Buttons-only customization settings", () => {
+  it("round-trips Buttons-only customization settings with independent per-part appearance", () => {
     const settings: ButtonCustomizeSettings = {
+      buttonIdentifierAppearance: {
+        circle: { color: "#D5BDF7", opacity: 82 },
+        icon: { color: "#1A2B3C", opacity: 100 },
+        label: { color: "#FFDAA8", opacity: 0 },
+      },
       buttonIdentifierArrangement: "apart",
-      buttonIdentifierBackgroundTheme: "light",
-      buttonIdentifierColor: "#1A2B3C",
-      buttonIdentifierOpacity: 61,
       buttonPanelOpacity: 84,
       horizontalIdentifierPadding: 42,
       horizontalIdentifierPosition: 23,
@@ -241,10 +243,14 @@ describe("storage", () => {
       {
         buttonIdentifierBackgroundTheme: "light",
         buttonIdentifierColor: "#1a2b3c",
+        buttonIdentifierOpacity: 61,
         buttonPanelOpacity: 84,
       },
-      "#1A2B3C",
-      "light",
+      {
+        circle: { color: "#FFFFFF", opacity: 61 },
+        icon: { color: "#1A2B3C", opacity: 61 },
+        label: { color: "#FFFFFF", opacity: 61 },
+      },
       84,
     ],
     [
@@ -253,30 +259,39 @@ describe("storage", () => {
         buttonIdentifierColor: "bad",
         buttonPanelOpacity: 84,
       },
-      "#FFFFFF",
-      "dark",
+      {
+        circle: { color: "#666666", opacity: 70 },
+        icon: { color: "#FFFFFF", opacity: 70 },
+        label: { color: "#666666", opacity: 70 },
+      },
       84,
     ],
     [
       {
-        buttonIdentifierTheme: "light",
+        buttonIdentifierAppearance: {
+          circle: { color: "#13767f", opacity: 82 },
+          icon: { color: "#2e1c45", opacity: 100 },
+          label: { color: "#ffdaa8", opacity: 95 },
+        },
+        buttonIdentifierOpacity: 10,
         buttonPanelOpacity: 84,
       },
-      "#FFFFFF",
-      "dark",
+      {
+        circle: { color: "#13767F", opacity: 82 },
+        icon: { color: "#2E1C45", opacity: 100 },
+        label: { color: "#FFDAA8", opacity: 95 },
+      },
       84,
     ],
-  ])("normalizes replacement appearance without migrating legacy theme", (
+  ])("normalizes per-part appearance without multiplying by retired group fade", (
     saved,
-    color,
-    backgroundTheme,
+    appearance,
     opacity,
   ) => {
     const mmkvStore = (globalThis as typeof globalThis & MmkvTestGlobal).__mmkvStore;
     mmkvStore?.set("quick-panel.button-customize-settings", JSON.stringify(saved));
     expect(loadButtonCustomizeSettings()).toMatchObject({
-      buttonIdentifierBackgroundTheme: backgroundTheme,
-      buttonIdentifierColor: color,
+      buttonIdentifierAppearance: appearance,
       buttonPanelOpacity: opacity,
     });
   });

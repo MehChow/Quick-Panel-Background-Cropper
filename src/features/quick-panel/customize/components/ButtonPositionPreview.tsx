@@ -1,5 +1,5 @@
 import { useWindowDimensions, View } from "react-native";
-import type { ButtonIdentifierBackgroundTheme } from "../../model/button-identifier-color";
+import type { ButtonIdentifierAppearance } from "../../model/button-identifier-color";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
 import type { ButtonIdentifierPositions } from "../../model/button-identifier-layout";
 import type {
@@ -10,10 +10,8 @@ import type {
 import { QuickPanelPreview } from "./QuickPanelPreview";
 
 interface ButtonPositionPreviewProps {
-  buttonIdentifierBackgroundTheme: ButtonIdentifierBackgroundTheme;
-  buttonIdentifierColor: string;
+  buttonIdentifierAppearance: ButtonIdentifierAppearance;
   buttonIdentifierContentMode: ButtonIdentifierContentMode;
-  buttonIdentifierOpacity: number;
   buttonPanelOpacity: number;
   hasTwoControlGroups: boolean;
   identifierPositions: ButtonIdentifierPositions;
@@ -24,10 +22,8 @@ interface ButtonPositionPreviewProps {
 }
 
 export function ButtonPositionPreview({
-  buttonIdentifierBackgroundTheme,
-  buttonIdentifierColor,
+  buttonIdentifierAppearance,
   buttonIdentifierContentMode,
-  buttonIdentifierOpacity,
   buttonPanelOpacity,
   hasTwoControlGroups,
   identifierPositions,
@@ -57,10 +53,8 @@ export function ButtonPositionPreview({
       testID="button-position-preview"
     >
       <QuickPanelPreview
-        buttonIdentifierBackgroundTheme={buttonIdentifierBackgroundTheme}
-        buttonIdentifierColor={buttonIdentifierColor}
+        buttonIdentifierAppearance={buttonIdentifierAppearance}
         buttonIdentifierContentMode={buttonIdentifierContentMode}
-        buttonIdentifierOpacity={buttonIdentifierOpacity}
         buttonPanelOpacity={buttonPanelOpacity}
         identifierPositions={identifierPositions}
         image={image}

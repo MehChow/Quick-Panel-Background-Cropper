@@ -1,5 +1,6 @@
 import { CustomizePreviewSection } from "@/features/quick-panel/customize/components/CustomizePreviewSection";
 import type { ButtonCustomizeControlState } from "@/features/quick-panel/customize/hooks/useButtonCustomizeControls";
+import { defaultButtonIdentifierAppearance } from "@/features/quick-panel/model/button-identifier-color";
 import type { QuickPanelPreset } from "@/features/quick-panel/model/types";
 import { fireEvent, render } from "@testing-library/react-native";
 
@@ -37,12 +38,12 @@ jest.mock(
   },
 );
 jest.mock(
-  "@/features/quick-panel/customize/components/ButtonLabelAppearanceDialog",
+  "@/features/quick-panel/customize/components/ButtonAppearanceSheet",
   () => {
     const React = jest.requireActual("react");
     const { Pressable, View } = jest.requireActual("react-native");
     return {
-      ButtonLabelAppearanceDialog: (props: { onCancel: () => void }) =>
+      ButtonAppearanceSheet: (props: { onCancel: () => void }) =>
         React.createElement(
           View,
           { testID: "button-appearance-dialog" },
@@ -91,10 +92,8 @@ const preset: QuickPanelPreset = {
 const image = { uri: "file:///image.png", width: 1200, height: 800 };
 const transform = { x: 12, y: -8, scale: 1.1 };
 const buttonControls = {
+  buttonIdentifierAppearance: defaultButtonIdentifierAppearance,
   buttonIdentifierArrangement: "together" as const,
-  buttonIdentifierBackgroundTheme: "light" as const,
-  buttonIdentifierColor: "#FFFFFF",
-  buttonIdentifierOpacity: 70,
   buttonPanelOpacity: 78,
   hasCornerButtons: false,
   hasHorizontalButtons: true,

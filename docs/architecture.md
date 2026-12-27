@@ -251,47 +251,41 @@ rendering. Repeated image surfaces currently use memory-disk caching.
 
 ## Appearance editing
 
-The [Customize 3 design](../design/ui-revamp-progress.md#customize-3)
-preserves the preview bounds and transform across tab changes. Position
-previews a separate placement draft. Its paired footer actions discard
-the draft on Cancel and apply it on Confirm. Appearance shares one
-draft across Quick, Parts, HEX input and Full preview.
-In Appearance, bind the wheel, shared HEX field and brightness slider
-to the icon in Quick and the selected part in Parts. Swatch outlines belong
-only to the selector and leave the exact draft color unchanged. Reopen saved colors without rounding to a palette.
-In the sheet’s Quick tab, derive the mixed state from the visible parts.
-The mixed opacity color belongs to the sheet. Display percentages at full
-text opacity and keep the preview and export colors independent of it.
-Match opacity positions the thumb at the icon’s value without writing to the draft.
-On the first adjustment, remember the previous opacities and apply the new
-value to the visible parts. Undo restores those values only. Preserve hidden
-label settings in Icon mode. Confirm persists the draft as usual.
+`model/button-identifier-color.ts` defines the 2.0 per-part appearance contract
+(`ButtonIdentifierAppearance` with independent `circle`, `icon`, and `label`
+`{ color, opacity }` values, defaulting to `#666666` / `#FFFFFF` / `#666666` at
+`70%` each without any retired group fade), exact HSV↔HEX helpers (preserving
+hue and saturation at zero brightness and formatting integer HSV strings for
+`reanimated-color-picker`), neutral preset matching, Icon-mode hidden label
+preservation, and Quick/Part default restoration. `store/persistence/customize-settings-codec.ts`
+serializes `buttonIdentifierAppearance` directly and normalizes any legacy
+partial inputs without multiplying by a second group opacity.
 
-Restore defaults directly resets the current page’s colors and opacity within
-the draft — all visible parts in Quick, or the selected part in Parts — and
-snapshots the pre-reset draft values so in-place Undo restores them, without
-persisting until Confirm. Preserve position, image intensity and the working transform.
-Retain hue and saturation at zero brightness. Initialize each part from
-the released shared opacity once. The released model still has one opacity.
+Both static (`ButtonIdentifierVisuals`, used by live Customize, Position
+preview, and `ExportSurface`) and animated (`AnimatedButtonIdentifierVisuals`,
+driven by six Reanimated `SharedValue`s inside `FocusedButtonAppearancePreview`
+and `ButtonAppearanceOverallPreviewOverlay`) render independent circle
+background, icon glyph, and shadow-free label layers so setting Circle to `0%`
+hides only the circle while keeping the icon glyph visible at its own opacity.
 
-Size the glyph, circle and label from the rendered reference cell. Keep
-Together position independent of Apart padding. Derive the safe inset
-from the cell size, measured label width, icon circle and minimum gap
-in the shared layout model. Preview and export must use the same
-placement rules.
-
-One modal owns the appearance draft. Focused and full-layout image previews
-are mutually exclusive. Keep the picker mounted but hidden from display, touch
-and accessibility during full preview so HSV/alpha, zero-brightness hue and tab
-state survive. Dismiss the keyboard on full-preview entry. Android Back closes
-that preview before cancelling the dialog.
-
-Picker dragging uses shared values; it must not persist or update React every
-frame. Disable modal scrolling during picker/slider touches and restore it on
-completion/cancellation. Underlying interactive Customize preview is suspended
-while appearance editing is open and remounts from the same controlled transform.
-Adjustment sliders suppress duplicate stepped values and persist on gesture
-finalization; toggles and confirmed appearance changes persist immediately.
+`ButtonAppearanceSheet`, `ButtonAppearanceSheetFrame`,
+`ButtonAppearancePreviewStage`, `ButtonAppearanceModeTabs`,
+`ButtonAppearancePresetCards`, `ButtonAppearancePartSelector`,
+`ButtonAppearanceColorControls`, `ButtonAppearanceHexEditor`,
+`ButtonAppearanceSwatch`, `CheckerboardOpacitySlider`,
+`ButtonAppearanceOverallPreviewOverlay`, and `useButtonAppearanceDraft`
+implement D1–D6, E1, E2, E4–E7 (including fixed `96 dp` multi-row preview in
+E5b), and G1–G6 with zero AniUI dependencies. One native `Modal` owns the draft
+and keeps the picker mounted (`display: "none"`, non-interactive, hidden from
+accessibility) while Full preview (`E6`) or HEX entry (`E1`–`E2`) is open so
+HSV, zero-brightness hue, active tab, and selected part survive round trips and
+live OS theme changes. Android Back dismisses Full preview, the keyboard, or
+HEX editing before cancelling the sheet. Picker and checkerboard opacity drags
+update Reanimated `SharedValue`s directly, lock outer scrolling until
+completion/cancellation, and never write persistently per frame; only Confirm
+persists across both Button targets while Cancel and dismissal discard.
+Mixed-opacity Match/Undo and inline Restore defaults Undo (`D7`/`D7b`/`D7c`)
+plug into `useButtonAppearanceDraft` in Ticket 18.
 
 ## Persistence contract
 

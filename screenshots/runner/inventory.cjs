@@ -32,7 +32,7 @@ const surfaces = {
   CustomButtonIconDialog: "O10",
   AdvancedCalibrationLeaveDialog: "O11",
   ButtonPositionSheet: "C05",
-  ButtonLabelAppearanceDialog: "O12",
+  ButtonAppearanceSheet: "O12",
   ButtonAppearanceOverallPreviewOverlay: "O13",
   GoodLockUnavailableDialog: "O14",
   PlayUpdateDialog: "O15",

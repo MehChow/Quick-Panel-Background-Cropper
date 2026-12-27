@@ -604,3 +604,68 @@ test("identifier scenes cover A5-A7, B1, C4, C5 and C7 across Button targets onl
     }
   }
 });
+
+test("appearance scenes cover D1-D6, E1-E2, E4-E6, E5b and G2-G6 across Button targets", () => {
+  for (const flow of ["buttons", "combined"]) {
+    const find = (id) => inventory.find((scene) => scene.id === flow + "-appearance-" + id);
+    for (const suffix of [
+      "dark", "light", "parts-circle", "parts-icon", "parts-label", "transparent",
+      "keyboard", "invalid", "icon-only", "multirow", "overall",
+      "saved-color", "zero-brightness", "icon-quick", "only", "unavailable",
+    ]) {
+      assert.ok(find(suffix), "Missing appearance scene " + flow + "-appearance-" + suffix);
+    }
+    assert.equal(find("multirow").shape, "corner-only");
+    assert.equal(find("transparent").settings.buttonIdentifierAppearance.circle.opacity, 0);
+    assert.equal(find("saved-color").settings.buttonIdentifierAppearance.icon.color, "#13767F");
+    assert.equal(find("zero-brightness").settings.buttonIdentifierAppearance.icon.color, "#000000");
+    assert.equal(find("icon-only").settings.buttonIdentifierContentMode, "icon");
+    assert.equal(find("icon-quick").settings.buttonIdentifierContentMode, "icon");
+    for (const locale of locales) {
+      const t = translate(locale);
+      const sheetBase = [
+        t("customize.appearanceRowTitle"),
+        t("customize.appearanceAllButtons"),
+        t("customize.appearanceFullPreview"),
+        t("customize.appearanceTabQuick"),
+        t("customize.appearanceTabParts"),
+        t("customize.appearanceRestoreDefaults"),
+        t("common.cancel"),
+        t("common.confirm"),
+      ].join(" ");
+      checkScene(
+        find("transparent"),
+        { id: flow + "-appearance-transparent", unapplied: [], keyboard: false },
+        sheetBase + " " + t("customize.appearanceOpacityHidden") + " " + t("customize.appearanceCircleHiddenHint"),
+        t,
+      );
+      checkScene(
+        find("overall"),
+        { id: flow + "-appearance-overall", unapplied: [], keyboard: false },
+        [
+          t("customize.appearanceFullPreview"),
+          t("customize.appearanceFullPreviewSubtitle"),
+          t("customize.appearanceFullPreviewNote"),
+          t("customize.appearanceBackToSheet"),
+        ].join(" "),
+        t,
+      );
+      checkScene(
+        find("unavailable"),
+        { id: flow + "-appearance-unavailable", unapplied: [], keyboard: false },
+        [
+          t("customize.appearanceRowTitle"),
+          t("customize.appearanceAllButtons"),
+          t("customize.buttonAppearanceUnavailable"),
+          t("customize.buttonAppearanceUnavailableHint"),
+          t("customize.appearanceTabQuick"),
+          t("customize.appearanceTabParts"),
+          t("customize.appearanceRestoreDefaults"),
+          t("common.cancel"),
+          t("common.confirm"),
+        ].join(" "),
+        t,
+      );
+    }
+  }
+});

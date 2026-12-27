@@ -1,18 +1,14 @@
-import { ButtonAppearanceInspectorControls } from "@/features/quick-panel/customize/components/ButtonAppearanceInspectorControls";
+import { ButtonAppearancePreviewStage } from "@/features/quick-panel/customize/components/ButtonAppearancePreviewStage";
+import type { InspectableButtonPanel } from "@/features/quick-panel/customize/focused-button-inspector";
+import { defaultButtonIdentifierAppearance } from "@/features/quick-panel/model/button-identifier-color";
+import type { QuickPanelPreset } from "@/features/quick-panel/model/types";
 import { fireEvent, render } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
+import { useSharedValue } from "react-native-reanimated";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string, values?: Record<string, string | number>) => {
-      const strings: Record<string, string> = {
-        "customize.buttonAppearanceNext": "Next Button",
-        "customize.buttonAppearancePosition": "{{label}} · {{current}} of {{total}}",
-        "customize.buttonAppearancePrevious": "Previous Button",
-      };
-      return (strings[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, name) =>
-        String(values?.[name] ?? `{{${name}}}`),
-      );
-    },
+    t: (key: string) => key,
   }),
 }));
 
@@ -20,43 +16,128 @@ jest.mock("@react-native-vector-icons/lucide", () => ({
   Lucide: () => null,
 }));
 
-describe("ButtonAppearanceInspectorControls", () => {
-  it("overlays navigation arrows without a position label", async () => {
-    const props = {
-      current: 1,
-      label: "Wi-Fi",
-      onNext: jest.fn(),
-      onPrevious: jest.fn(),
-      total: 3,
+jest.mock(
+  "@/features/quick-panel/customize/components/FocusedButtonAppearancePreview",
+  () => {
+    const React = jest.requireActual("react");
+    const { View } = jest.requireActual("react-native");
+    return {
+      APPEARANCE_PREVIEW_STAGE_HEIGHT: 96,
+      FocusedButtonAppearancePreview: (props: Record<string, unknown>) =>
+        React.createElement(View, { ...props, testID: "focused-preview" }),
     };
-    const screen = await render(<ButtonAppearanceInspectorControls {...props} />);
+  },
+);
 
-    expect(screen.queryByText("Wi-Fi · 1 of 3")).toBeNull();
-    expect(screen.getByTestId("button-appearance-navigation").props.className)
-      .toContain("absolute");
-    expect(screen.queryByTestId("button-appearance-new")).toBeNull();
-    expect(screen.queryByTestId("button-appearance-before")).toBeNull();
+const samplePanel: InspectableButtonPanel = {
+  id: "button-1",
+  label: "Wi-Fi",
+  fileName: "01-wi-fi.png",
+  family: "button",
+  rect: { x: 0, y: 0, width: 160, height: 80, radius: 40 },
+  buttonIdentifier: {
+    columnSpan: 2,
+    iconName: "wifi",
+    referenceCellSize: 80,
+    rowSpan: 1,
+  },
+};
 
-    await fireEvent.press(screen.getByTestId("button-appearance-previous"));
-    await fireEvent.press(screen.getByTestId("button-appearance-next"));
+const preset: QuickPanelPreset = {
+  id: "buttons",
+  label: "Buttons",
+  mode: "advanced",
+  width: 300,
+  height: 600,
+  customizationArea: { x: 0, y: 0, width: 300, height: 600, radius: 0 },
+  panels: { "button-1": samplePanel },
+  visualOrder: ["button-1"],
+  goodLockOrder: ["button-1"],
+};
 
-    expect(props.onPrevious).toHaveBeenCalledTimes(1);
-    expect(props.onNext).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId("button-appearance-previous").props.className)
-      .toContain("min-w-11");
-  });
+function StageHarness({
+  panel,
+  total,
+  onPrevious = jest.fn(),
+  onNext = jest.fn(),
+}: {
+  panel: InspectableButtonPanel | undefined;
+  total: number;
+  onPrevious?: () => void;
+  onNext?: () => void;
+}) {
+  const circleColor = useSharedValue("#666666");
+  const circleOpacity = useSharedValue(0.7);
+  const iconColor = useSharedValue("#FFFFFF");
+  const iconOpacity = useSharedValue(0.7);
+  const labelColor = useSharedValue("#666666");
+  const labelOpacity = useSharedValue(0.7);
+  return (
+    <ButtonAppearancePreviewStage
+      animatedAppearance={{
+        circleColor,
+        circleOpacity,
+        iconColor,
+        iconOpacity,
+        labelColor,
+        labelOpacity,
+      }}
+      appearance={defaultButtonIdentifierAppearance}
+      buttonIdentifierContentMode="both"
+      buttonPanelOpacity={0.78}
+      focusedIndex={0}
+      identifierPositions={{ horizontal: 0.5, vertical: 0.5 }}
+      image={{ uri: "file:///img.png", width: 100, height: 100 }}
+      onNext={onNext}
+      onPrevious={onPrevious}
+      panel={panel}
+      preset={preset}
+      previewUri="file:///preview.png"
+      total={total}
+      transform={{ x: 0, y: 0, scale: 1 }}
+    />
+  );
+}
 
-  it("omits navigation controls for a single Button", async () => {
+describe("ButtonAppearancePreviewStage", () => {
+  it("renders 48dp cycling arrows, fixed 96dp stage and pagination dots for multiple Buttons", async () => {
+    const onPrevious = jest.fn();
+    const onNext = jest.fn();
     const screen = await render(
-      <ButtonAppearanceInspectorControls
-        onNext={jest.fn()}
-        onPrevious={jest.fn()}
-        total={1}
+      <StageHarness
+        onNext={onNext}
+        onPrevious={onPrevious}
+        panel={samplePanel}
+        total={3}
       />,
     );
 
-    expect(screen.queryByTestId("button-appearance-navigation")).toBeNull();
+    expect(StyleSheet.flatten(
+      screen.getByTestId("button-appearance-preview-stage").props.style,
+    )).toMatchObject({ height: 96 });
+    expect(
+      screen.getByTestId("button-appearance-dots", { includeHiddenElements: true }),
+    ).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId("button-appearance-previous"));
+    await fireEvent.press(screen.getByTestId("button-appearance-next"));
+    expect(onPrevious).toHaveBeenCalledTimes(1);
+    expect(onNext).toHaveBeenCalledTimes(1);
+  });
+
+  it("omits cycling arrows and dots for a single Button", async () => {
+    const screen = await render(<StageHarness panel={samplePanel} total={1} />);
+
     expect(screen.queryByTestId("button-appearance-previous")).toBeNull();
     expect(screen.queryByTestId("button-appearance-next")).toBeNull();
+    expect(screen.queryByTestId("button-appearance-dots")).toBeNull();
+  });
+
+  it("renders the E4 Preview unavailable card when no Button panel is available", async () => {
+    const screen = await render(<StageHarness panel={undefined} total={0} />);
+
+    expect(screen.getByTestId("button-appearance-unavailable")).toBeTruthy();
+    expect(screen.getByText("customize.buttonAppearanceUnavailable")).toBeTruthy();
+    expect(screen.getByText("customize.buttonAppearanceUnavailableHint")).toBeTruthy();
   });
 });

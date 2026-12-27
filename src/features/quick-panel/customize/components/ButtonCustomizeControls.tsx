@@ -2,7 +2,7 @@ import { PercentageSlider } from "@/components/ui";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
-import type { ButtonIdentifierBackgroundTheme } from "../../model/button-identifier-color";
+import type { ButtonIdentifierAppearance } from "../../model/button-identifier-color";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
 import type { ButtonIdentifierArrangement } from "../../model/button-identifier-layout";
 import { useReducedMotionEnabled } from "../../shared/useReducedMotionEnabled";
@@ -13,9 +13,8 @@ const fadeIn = FadeIn.duration(200);
 const fadeOut = FadeOut.duration(200);
 
 export interface ButtonCustomizeControlsProps {
+  buttonIdentifierAppearance: ButtonIdentifierAppearance;
   buttonIdentifierArrangement?: ButtonIdentifierArrangement;
-  buttonIdentifierBackgroundTheme: ButtonIdentifierBackgroundTheme;
-  buttonIdentifierColor: string;
   buttonIdentifierContentMode: ButtonIdentifierContentMode;
   buttonPanelOpacity: number;
   hasCornerButtons?: boolean;

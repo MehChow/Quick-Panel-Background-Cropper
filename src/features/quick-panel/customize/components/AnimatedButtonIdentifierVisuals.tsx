@@ -1,7 +1,8 @@
 import { Lucide } from "@react-native-vector-icons/lucide";
+import { StyleSheet, View } from "react-native";
 import Animated, { useAnimatedProps, useAnimatedStyle } from "react-native-reanimated";
-import type { ButtonIdentifierLayout } from "../../model/button-identifier-layout";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
+import type { ButtonIdentifierLayout } from "../../model/button-identifier-layout";
 import type { ButtonIdentifierDefinition } from "../../model/types";
 import type { AnimatedButtonIdentifierAppearance } from "./button-identifier-animated-appearance";
 import { buttonIdentifierStyles as styles } from "./button-identifier-content";
@@ -31,12 +32,19 @@ export function AnimatedButtonIdentifierVisuals({
   layout,
   part = "all",
 }: AnimatedButtonIdentifierVisualsProps) {
-  const iconProps = useAnimatedProps(() => ({ color: appearance.color.get() }));
+  const iconProps = useAnimatedProps(() => ({
+    color: appearance.iconColor.get(),
+  }));
   const circleStyle = useAnimatedStyle(() => ({
     backgroundColor: appearance.circleColor.get(),
+    opacity: appearance.circleOpacity.get(),
+  }));
+  const iconOpacityStyle = useAnimatedStyle(() => ({
+    opacity: appearance.iconOpacity.get(),
   }));
   const labelStyle = useAnimatedStyle(() => ({
-    color: appearance.circleColor.get(),
+    color: appearance.labelColor.get(),
+    opacity: appearance.labelOpacity.get(),
   }));
   const showIcon = contentMode !== "none" && part !== "label";
   const showText = contentMode === "both" && layout.showLabel && part !== "icon";
@@ -45,24 +53,36 @@ export function AnimatedButtonIdentifierVisuals({
   return (
     <>
       {showIcon ? (
-        <Animated.View
+        <View
+          testID="button-identifier-icon-container"
           style={[
             styles.iconBackground,
-            circleStyle,
             {
-              borderRadius: layout.iconBackgroundSize / 2,
               height: layout.iconBackgroundSize,
               width: layout.iconBackgroundSize,
             },
           ]}
-          testID="button-identifier-icon-background"
         >
-          <AnimatedLucide
-            animatedProps={iconProps}
-            name={identifier.iconName}
-            size={layout.iconSize}
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              StyleSheet.absoluteFill,
+              { borderRadius: layout.iconBackgroundSize / 2 },
+              circleStyle,
+            ]}
+            testID="button-identifier-icon-background"
           />
-        </Animated.View>
+          <Animated.View
+            style={iconOpacityStyle}
+            testID="button-identifier-icon-glyph"
+          >
+            <AnimatedLucide
+              animatedProps={iconProps}
+              name={identifier.iconName}
+              size={layout.iconSize}
+            />
+          </Animated.View>
+        </View>
       ) : null}
       {showText ? (
         <Animated.Text

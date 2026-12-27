@@ -340,7 +340,18 @@ describe("customize locale strings", () => {
       "Next Button",
     );
     expect(enLocale.translation.customize.buttonAppearanceUnavailable).toBe(
-      "Button preview unavailable.",
+      "Preview unavailable",
+    );
+    expect(enLocale.translation.customize.appearanceTabQuick).toBe("Quick");
+    expect(enLocale.translation.customize.appearanceTabParts).toBe("Parts");
+    expect(enLocale.translation.customize.appearanceFullPreview).toBe(
+      "Full preview",
+    );
+    expect(enLocale.translation.customize.appearanceOpacityHidden).toBe(
+      "0% · Hidden",
+    );
+    expect(enLocale.translation.customize.appearanceRestoreDefaults).toBe(
+      "Restore defaults",
     );
     expect(zhLocale.translation.customize.buttonAppearancePreview).toBe(
       "{{label}} 外觀預覽",
@@ -361,7 +372,12 @@ describe("customize locale strings", () => {
       "下一個按鈕",
     );
     expect(zhLocale.translation.customize.buttonAppearanceUnavailable).toBe(
-      "無法顯示按鈕預覽。",
+      "無法顯示預覽",
+    );
+    expect(zhLocale.translation.customize.appearanceTabQuick).toBe("快速");
+    expect(zhLocale.translation.customize.appearanceTabParts).toBe("分區");
+    expect(zhLocale.translation.customize.appearanceOpacityHidden).toBe(
+      "0% · 已隱藏",
     );
     expect("buttonAppearanceBefore" in enLocale.translation.customize).toBe(
       false,

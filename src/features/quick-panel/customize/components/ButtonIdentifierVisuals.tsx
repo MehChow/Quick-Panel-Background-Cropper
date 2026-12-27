@@ -1,18 +1,14 @@
 import { Lucide } from "@react-native-vector-icons/lucide";
-import { Text, View } from "react-native";
-import type { ButtonIdentifierLayout } from "../../model/button-identifier-layout";
+import { StyleSheet, Text, View } from "react-native";
+import type { ButtonIdentifierAppearance } from "../../model/button-identifier-color";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
+import type { ButtonIdentifierLayout } from "../../model/button-identifier-layout";
 import type { ButtonIdentifierDefinition } from "../../model/types";
-import {
-  getButtonIdentifierBackgroundColor,
-  type ButtonIdentifierBackgroundTheme,
-} from "../../model/button-identifier-color";
 import { buttonIdentifierStyles as styles } from "./button-identifier-content";
 
 interface ButtonIdentifierVisualsProps {
   apart?: boolean;
-  backgroundTheme: ButtonIdentifierBackgroundTheme;
-  color: string;
+  appearance: ButtonIdentifierAppearance;
   constrainLabelWidth?: boolean;
   contentMode: ButtonIdentifierContentMode;
   fontScale?: number;
@@ -24,8 +20,7 @@ interface ButtonIdentifierVisualsProps {
 
 export function ButtonIdentifierVisuals({
   apart = false,
-  backgroundTheme,
-  color,
+  appearance,
   constrainLabelWidth = true,
   contentMode,
   fontScale = 1,
@@ -34,7 +29,6 @@ export function ButtonIdentifierVisuals({
   layout,
   part = "all",
 }: ButtonIdentifierVisualsProps) {
-  const circleColor = getButtonIdentifierBackgroundColor(backgroundTheme);
   const showIcon = contentMode !== "none" && part !== "label";
   const showText = contentMode === "both" && layout.showLabel && part !== "icon";
   const maxLabelWidth = apart ? layout.apartMaxLabelWidth : layout.maxLabelWidth;
@@ -43,22 +37,37 @@ export function ButtonIdentifierVisuals({
     <>
       {showIcon ? (
         <View
-          testID="button-identifier-icon-background"
+          testID="button-identifier-icon-container"
           style={[
             styles.iconBackground,
             {
-              backgroundColor: circleColor,
-              borderRadius: layout.iconBackgroundSize / 2,
               height: layout.iconBackgroundSize,
               width: layout.iconBackgroundSize,
             },
           ]}
         >
-          <Lucide
-            color={color}
-            name={identifier.iconName}
-            size={layout.iconSize}
+          <View
+            pointerEvents="none"
+            testID="button-identifier-icon-background"
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                backgroundColor: appearance.circle.color,
+                borderRadius: layout.iconBackgroundSize / 2,
+                opacity: appearance.circle.opacity / 100,
+              },
+            ]}
           />
+          <View
+            testID="button-identifier-icon-glyph"
+            style={{ opacity: appearance.icon.opacity / 100 }}
+          >
+            <Lucide
+              color={appearance.icon.color}
+              name={identifier.iconName}
+              size={layout.iconSize}
+            />
+          </View>
         </View>
       ) : null}
       {showText ? (
@@ -73,10 +82,11 @@ export function ButtonIdentifierVisuals({
           style={[
             styles.label,
             {
-              color: circleColor,
+              color: appearance.label.color,
               fontSize,
               lineHeight: fontSize * 1.2,
               maxWidth: constrainLabelWidth ? maxLabelWidth : undefined,
+              opacity: appearance.label.opacity / 100,
               // Keep the final glyph clear of Android's measured text edge.
               paddingRight: fontSize * 0.2,
             },

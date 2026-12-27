@@ -1,15 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type LayoutChangeEvent, View } from "react-native";
 import {
+  defaultButtonIdentifierAppearance,
+  type ButtonIdentifierAppearance,
+} from "../../model/button-identifier-color";
+import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
+import {
   getButtonIdentifierLayout,
   getEffectiveButtonIdentifierArrangement,
   type ButtonIdentifierBounds,
   type ButtonIdentifierPositions,
 } from "../../model/button-identifier-layout";
-import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
 import type { ButtonIdentifierDefinition } from "../../model/types";
-import type { ButtonIdentifierBackgroundTheme } from "../../model/button-identifier-color";
-import { ButtonIdentifierVisuals } from "./ButtonIdentifierVisuals";
 import { AnimatedButtonIdentifierFrame } from "./AnimatedButtonIdentifierFrame";
 import { AnimatedButtonIdentifierVisuals } from "./AnimatedButtonIdentifierVisuals";
 import type { AnimatedButtonIdentifierAppearance } from "./button-identifier-animated-appearance";
@@ -18,31 +20,28 @@ import {
   type HorizontalMeasurement,
 } from "./button-identifier-content";
 import { ButtonIdentifierPositionedContent } from "./ButtonIdentifierPositionedContent";
+import { ButtonIdentifierVisuals } from "./ButtonIdentifierVisuals";
 
 interface ButtonIdentifierOverlayProps {
   animatedAppearance?: AnimatedButtonIdentifierAppearance;
-  backgroundTheme?: ButtonIdentifierBackgroundTheme;
+  appearance?: ButtonIdentifierAppearance;
   bounds: ButtonIdentifierBounds;
-  color?: string;
   contentMode?: ButtonIdentifierContentMode;
   identifier: ButtonIdentifierDefinition;
   label: string;
   onPositionReady?: () => void;
-  opacity: number;
   positions: ButtonIdentifierPositions;
   referenceCellSize: number;
 }
 
 export function ButtonIdentifierOverlay({
   animatedAppearance,
-  backgroundTheme = "dark",
+  appearance = defaultButtonIdentifierAppearance,
   bounds,
-  color = "#FFFFFF",
   contentMode = "both",
   identifier,
   label,
   onPositionReady,
-  opacity,
   positions,
   referenceCellSize,
 }: ButtonIdentifierOverlayProps) {
@@ -105,8 +104,7 @@ export function ButtonIdentifierOverlay({
       <ButtonIdentifierVisuals
         {...sharedVisualProps}
         apart={apart}
-        backgroundTheme={backgroundTheme}
-        color={color}
+        appearance={appearance}
         constrainLabelWidth={!apart || measuredWidth !== null}
         fontScale={apart ? apartFontScale : 1}
         part={part}
@@ -136,11 +134,11 @@ export function ButtonIdentifierOverlay({
   };
   const hidden = layout.kind === "horizontal" && measuredWidth === null;
   return animatedAppearance ? (
-    <AnimatedButtonIdentifierFrame baseStyle={baseStyle} hidden={hidden} opacity={animatedAppearance.opacity}>
+    <AnimatedButtonIdentifierFrame baseStyle={baseStyle} hidden={hidden}>
       {content}
     </AnimatedButtonIdentifierFrame>
   ) : (
-    <View pointerEvents="none" testID="button-identifier-overlay" style={[baseStyle, { opacity: hidden ? 0 : opacity }]}>
+    <View pointerEvents="none" testID="button-identifier-overlay" style={[baseStyle, { opacity: hidden ? 0 : 1 }]}>
       {content}
     </View>
   );

@@ -179,15 +179,52 @@ for (const flow of flows) {
     customize("corner-fixed", "C04", "customize.fixedCornerPlacementNote",
       {seeds:{identifiers:true},shape:"corner-only"});
     for (const value of [0,32,100]) customize("image-" + value, "C03", "customize.buttonPanelOpacity", {settings:{buttonPanelOpacity:value}});
-    const appearance = (name: string, options: Partial<Scenario> = {}, expect = "customize.buttonIdentifierAppearance") =>
+    const appearance = (name: string, options: Partial<Scenario> = {}, expect = "customize.appearanceRowTitle") =>
       customize("appearance-" + name, name === "overall" ? "O13" : "O12", expect,
         {...options, seeds: {...options.seeds, isAppearanceDialogOpen:true, identifiers:true}});
+    const customPartsAppearance = {
+      circle: { color: "#D5BDF7", opacity: 82 },
+      icon: { color: "#2E1C45", opacity: 100 },
+      label: { color: "#FFDAA8", opacity: 95 },
+    };
     appearance("dark");
-    appearance("light", {settings:{buttonIdentifierBackgroundTheme:"light",buttonIdentifierColor:"#3D2466"}});
-    appearance("intensity", {interaction:"intensity",settings:{buttonIdentifierOpacity:45}});
-    appearance("keyboard", {interaction:"keyboard"});
-    appearance("invalid", {seeds:{hexText:"#GG",error:"invalid"}}, "customize.invalidButtonIdentifierHex");
-    appearance("overall", {seeds:{isOverallPreviewOpen:true}}, "customize.buttonAppearanceOverallPreviewClose");
+    appearance("light", {settings:{buttonIdentifierAppearance:{
+      circle: { color: "#FFFFFF", opacity: 100 },
+      icon: { color: "#7E5BA8", opacity: 100 },
+      label: { color: "#FFFFFF", opacity: 100 },
+    }}});
+    appearance("parts-circle", {seeds:{activeTab:"parts",selectedPart:"circle"},settings:{buttonIdentifierAppearance:customPartsAppearance}});
+    appearance("parts-icon", {seeds:{activeTab:"parts",selectedPart:"icon"},settings:{buttonIdentifierAppearance:customPartsAppearance}});
+    appearance("parts-label", {seeds:{activeTab:"parts",selectedPart:"label"},settings:{buttonIdentifierAppearance:customPartsAppearance}});
+    appearance("transparent", {seeds:{activeTab:"parts",selectedPart:"circle"},settings:{buttonIdentifierAppearance:{
+      circle: { color: "#D5BDF7", opacity: 0 },
+      icon: { color: "#98F0D3", opacity: 100 },
+      label: { color: "#FFDAA8", opacity: 95 },
+    }}}, "customize.appearanceOpacityHidden");
+    appearance("keyboard", {interaction:"keyboard",seeds:{activeTab:"parts",selectedPart:"circle",isHexEditing:true},settings:{buttonIdentifierAppearance:customPartsAppearance}});
+    appearance("invalid", {interaction:"keyboard",seeds:{activeTab:"parts",selectedPart:"circle",isHexEditing:true,hexText:"#D5BF",hexError:"invalid"},settings:{buttonIdentifierAppearance:customPartsAppearance}}, "customize.appearanceHexInvalid");
+    appearance("icon-only", {seeds:{activeTab:"parts",selectedPart:"icon"},settings:{buttonIdentifierContentMode:"icon",buttonIdentifierAppearance:customPartsAppearance}});
+    appearance("multirow", {shape:"corner-only",settings:{buttonIdentifierAppearance:{
+      circle: { color: "#FFFFFF", opacity: 100 },
+      icon: { color: "#7E5BA8", opacity: 100 },
+      label: { color: "#FFFFFF", opacity: 100 },
+    }}});
+    appearance("overall", {seeds:{isOverallPreviewOpen:true},settings:{buttonIdentifierAppearance:customPartsAppearance}}, "customize.appearanceBackToSheet");
+    appearance("saved-color", {settings:{buttonIdentifierAppearance:{
+      circle: { color: "#FFFFFF", opacity: 72 },
+      icon: { color: "#13767F", opacity: 72 },
+      label: { color: "#FFFFFF", opacity: 72 },
+    }}});
+    appearance("zero-brightness", {seeds:{activeTab:"parts",selectedPart:"icon"},settings:{buttonIdentifierAppearance:{
+      circle: { color: "#FFFFFF", opacity: 72 },
+      icon: { color: "#000000", opacity: 72 },
+      label: { color: "#FFFFFF", opacity: 72 },
+    }}});
+    appearance("icon-quick", {settings:{buttonIdentifierContentMode:"icon",buttonIdentifierAppearance:{
+      circle: { color: "#FFFFFF", opacity: 100 },
+      icon: { color: "#7E5BA8", opacity: 100 },
+      label: { color: "#FFDAA8", opacity: 95 },
+    }}});
     appearance("only", {shape:"one"});
     appearance("unavailable", {shape:"unavailable"}, "customize.buttonAppearanceUnavailable");
     for (const focusedIndex of [1,2,3,4]) appearance("focus-" + buttons[focusedIndex], {seeds:{focusedIndex}});

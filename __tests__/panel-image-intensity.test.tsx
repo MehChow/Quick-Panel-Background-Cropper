@@ -66,7 +66,6 @@ describe("panel image intensity", () => {
       : placement;
     try {
       const screen = await render(<PanelSlice
-        buttonIdentifierOpacity={0.7}
         buttonPanelOpacity={0.63}
         image={image}
         identifierPositions={{ horizontal: 0.5, vertical: 0.5 }}
@@ -99,7 +98,6 @@ describe("panel image intensity", () => {
   it("previews Controls at 50% image opacity without a black overlay", async () => {
     const screen = await render(
       <PanelSlice
-        buttonIdentifierOpacity={0.7}
         buttonPanelOpacity={0.78}
         image={image}
         identifierPositions={{ horizontal: 0.5, vertical: 0.5 }}
@@ -129,7 +127,6 @@ describe("panel image intensity", () => {
   it("keeps Button preview opacity driven by the slider value", async () => {
     const screen = await render(
       <PanelSlice
-        buttonIdentifierOpacity={0.7}
         buttonPanelOpacity={0.63}
         image={image}
         identifierPositions={{ horizontal: 0.5, vertical: 0.5 }}
@@ -157,7 +154,6 @@ describe("panel image intensity", () => {
   it("keeps image coordinates independent from the decorative panel border", async () => {
     const screen = await render(
       <PanelSlice
-        buttonIdentifierOpacity={0.7}
         buttonPanelOpacity={0.63}
         image={image}
         identifierPositions={{ horizontal: 0.5, vertical: 0.5 }}
@@ -189,7 +185,6 @@ describe("panel image intensity", () => {
   it("keeps Controls exports fully opaque", async () => {
     const screen = await render(
       <ExportSurface
-        buttonIdentifierOpacity={0.7}
         buttonPanelOpacity={0.63}
         image={image}
         identifierPositions={{ horizontal: 0.5, vertical: 0.5 }}
@@ -212,7 +207,6 @@ describe("panel image intensity", () => {
   it("applies the slider value to Button exports", async () => {
     const screen = await render(
       <ExportSurface
-        buttonIdentifierOpacity={0.7}
         buttonPanelOpacity={0.63}
         image={image}
         identifierPositions={{ horizontal: 0.5, vertical: 0.5 }}
@@ -243,7 +237,6 @@ describe("panel image intensity", () => {
     };
     const screen = await render(
       <ExportSurface
-        buttonIdentifierOpacity={0.7}
         buttonPanelOpacity={0.63}
         image={image}
         identifierPositions={{ horizontal: 0.5, vertical: 0.5 }}
@@ -257,7 +250,7 @@ describe("panel image intensity", () => {
     );
 
     expect(StyleSheet.flatten(
-      screen.getByTestId("button-identifier-icon-background").props.style,
+      screen.getByTestId("button-identifier-icon-container").props.style,
     )).toMatchObject({ height: 101.547, width: 101.547 });
   });
 

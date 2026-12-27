@@ -433,7 +433,25 @@ safe per-Button capping with programmatic single-line Android fitting,
 independent vertical positioning, Icon-only horizontal placement free of an
 invisible label, and placement parity across focused, full, live Customize,
 and immediate sequential PNG export without altering the working-image
-transform. The per-part Appearance sheet (Ticket 17) follows next.
+transform. Ticket 17 implements D1–D6, E1, E2, E4–E7 (including E5b) and G1–G6:
+the transactional 2.0 per-part Appearance sheet (`ButtonAppearanceSheet`,
+`ButtonAppearanceSheetFrame`, `ButtonAppearancePreviewStage`,
+`ButtonAppearanceModeTabs`, `ButtonAppearancePresetCards`,
+`ButtonAppearancePartSelector`, `ButtonAppearanceColorControls`,
+`ButtonAppearanceHexEditor`, `ButtonAppearanceSwatch`,
+`CheckerboardOpacitySlider`, `ButtonAppearanceOverallPreviewOverlay`, and
+`useButtonAppearanceDraft`) with zero AniUI dependencies (removing the retired
+legacy appearance dialog/picker/tab files from the ESLint allowlist). New 2.x
+defaults use dark neutral (`#666666`) circle and label, white (`#FFFFFF`) icon,
+and `70%` opacity per part without multiplying by any retired group fade,
+sharing one transactional draft across Quick, Parts, wheel, brightness slider
+(retaining hue at zero brightness), pencil-marked HEX entry with six-digit
+validation, checkerboard opacity tracks (`0% · Hidden` with checkerboard swatch,
+dimmed controls and inline recovery cue), fixed `96 dp` preview stage for wide
+and `2 × 2` multi-row panels (`E5b`), cycling arrows, Full preview (`E6`), and
+equal-width `Cancel`/`Confirm` above the keyboard and Android navigation bars.
+Mixed-opacity Match/Undo and inline Restore defaults Undo (`D7`/`D7b`/`D7c`)
+follow next in Ticket 18.
 See the [photo and identifier capture scenarios](../docs/screenshot-reference.md#photo-editor).
 
 In both themes, [P1 (`Image · Choose background (C01)`)](openpencil/choose-background-dark.png)

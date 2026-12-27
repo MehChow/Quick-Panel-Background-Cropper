@@ -6,8 +6,8 @@ import type {
   QuickPanelPreset,
 } from "../../model/types";
 import type { ButtonCustomizeControlState } from "../hooks/useButtonCustomizeControls";
+import { ButtonAppearanceSheet } from "./ButtonAppearanceSheet";
 import { ButtonCustomizeControls } from "./ButtonCustomizeControls";
-import { ButtonLabelAppearanceDialog } from "./ButtonLabelAppearanceDialog";
 import { ButtonPositionSheet } from "./ButtonPositionSheet";
 import { QuickPanelPreview } from "./QuickPanelPreview";
 
@@ -24,7 +24,9 @@ interface CustomizePreviewSectionProps {
 }
 
 export function CustomizePreviewSection({
-  identifiers, onTabChange, buttonControls,
+  identifiers,
+  onTabChange,
+  buttonControls,
   image,
   onAdjustingChange,
   onTransformChange,
@@ -43,9 +45,8 @@ export function CustomizePreviewSection({
   const controlProps = {
     identifiers,
     onTabChange,
+    buttonIdentifierAppearance: buttonControls.buttonIdentifierAppearance,
     buttonIdentifierArrangement: buttonControls.buttonIdentifierArrangement,
-    buttonIdentifierBackgroundTheme: buttonControls.buttonIdentifierBackgroundTheme,
-    buttonIdentifierColor: buttonControls.buttonIdentifierColor,
     buttonIdentifierContentMode: buttonControls.buttonIdentifierContentMode,
     buttonPanelOpacity: buttonControls.buttonPanelOpacity,
     hasCornerButtons: buttonControls.hasCornerButtons,
@@ -73,9 +74,7 @@ export function CustomizePreviewSection({
       >
         {isAppearanceDialogOpen ? null : (
           <QuickPanelPreview
-            buttonIdentifierBackgroundTheme={buttonControls.buttonIdentifierBackgroundTheme}
-            buttonIdentifierColor={buttonControls.buttonIdentifierColor}
-            buttonIdentifierOpacity={buttonControls.buttonIdentifierOpacity / 100}
+            buttonIdentifierAppearance={buttonControls.buttonIdentifierAppearance}
             buttonPanelOpacity={buttonControls.buttonPanelOpacity / 100}
             identifierPositions={buttonControls.identifierPositions}
             image={image}
@@ -92,11 +91,9 @@ export function CustomizePreviewSection({
       {hasButtonPanels ? <ButtonCustomizeControls {...controlProps} /> : null}
       {hasButtonPanels && canAdjustPosition && isPositionSheetOpen ? (
         <ButtonPositionSheet
+          buttonIdentifierAppearance={buttonControls.buttonIdentifierAppearance}
           buttonIdentifierArrangement={buttonControls.buttonIdentifierArrangement}
-          buttonIdentifierBackgroundTheme={buttonControls.buttonIdentifierBackgroundTheme}
-          buttonIdentifierColor={buttonControls.buttonIdentifierColor}
           buttonIdentifierContentMode={buttonControls.buttonIdentifierContentMode}
-          buttonIdentifierOpacity={buttonControls.buttonIdentifierOpacity / 100}
           buttonPanelOpacity={buttonControls.buttonPanelOpacity / 100}
           hasHorizontalButtons={buttonControls.hasHorizontalButtons}
           hasVerticalButtons={buttonControls.hasVerticalButtons}
@@ -116,9 +113,9 @@ export function CustomizePreviewSection({
         />
       ) : null}
       {hasButtonPanels && isAppearanceDialogOpen ? (
-        <ButtonLabelAppearanceDialog
-          backgroundTheme={buttonControls.buttonIdentifierBackgroundTheme}
-          color={buttonControls.buttonIdentifierColor}
+        <ButtonAppearanceSheet
+          appearance={buttonControls.buttonIdentifierAppearance}
+          buttonIdentifierContentMode={buttonControls.buttonIdentifierContentMode}
           identifierPositions={buttonControls.identifierPositions}
           image={image}
           imageOpacity={buttonControls.buttonPanelOpacity / 100}
@@ -127,11 +124,9 @@ export function CustomizePreviewSection({
             buttonControls.setButtonIdentifierAppearance(appearance);
             setAppearanceDialogOpen(false);
           }}
-          opacity={buttonControls.buttonIdentifierOpacity}
           open
           preset={preset}
           previewUri={previewUri}
-          buttonIdentifierContentMode={buttonControls.buttonIdentifierContentMode}
           transform={transform}
         />
       ) : null}

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useWindowDimensions, View } from "react-native";
 import type { ButtonIdentifierPlacementSettings } from "../../model/button-customize-settings";
-import type { ButtonIdentifierBackgroundTheme } from "../../model/button-identifier-color";
+import type { ButtonIdentifierAppearance } from "../../model/button-identifier-color";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
 import type {
   ButtonIdentifierArrangement,
@@ -18,11 +18,9 @@ import { ButtonPositionControls } from "./ButtonPositionControls";
 import { ButtonPositionPreview } from "./ButtonPositionPreview";
 
 export interface ButtonPositionSheetProps {
+  buttonIdentifierAppearance: ButtonIdentifierAppearance;
   buttonIdentifierArrangement: ButtonIdentifierArrangement;
-  buttonIdentifierBackgroundTheme: ButtonIdentifierBackgroundTheme;
-  buttonIdentifierColor: string;
   buttonIdentifierContentMode: ButtonIdentifierContentMode;
-  buttonIdentifierOpacity: number;
   buttonPanelOpacity: number;
   hasHorizontalButtons: boolean;
   hasVerticalButtons: boolean;
@@ -114,10 +112,8 @@ export function ButtonPositionSheet(props: ButtonPositionSheetProps) {
     >
       <View style={{ gap: 16, width: "100%" }}>
         <ButtonPositionPreview
-          buttonIdentifierBackgroundTheme={props.buttonIdentifierBackgroundTheme}
-          buttonIdentifierColor={props.buttonIdentifierColor}
+          buttonIdentifierAppearance={props.buttonIdentifierAppearance}
           buttonIdentifierContentMode={props.buttonIdentifierContentMode}
-          buttonIdentifierOpacity={props.buttonIdentifierOpacity}
           buttonPanelOpacity={props.buttonPanelOpacity}
           hasTwoControlGroups={showsArrangement && props.hasVerticalButtons}
           identifierPositions={draftPositions}

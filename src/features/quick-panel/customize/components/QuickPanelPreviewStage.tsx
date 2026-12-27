@@ -1,24 +1,22 @@
-import Animated, { type SharedValue } from "react-native-reanimated";
 import { type LayoutChangeEvent, StyleSheet, View } from "react-native";
-import { AppGradientBackground } from "../../shared/AppGradientBackground";
-import type { ButtonIdentifierPositions } from "../../model/button-identifier-layout";
+import Animated, { type SharedValue } from "react-native-reanimated";
+import type { ButtonIdentifierAppearance } from "../../model/button-identifier-color";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
+import type { ButtonIdentifierPositions } from "../../model/button-identifier-layout";
 import type {
   ImageTransform,
   PanelRect,
   PickedImage,
   QuickPanelPreset,
 } from "../../model/types";
+import { AppGradientBackground } from "../../shared/AppGradientBackground";
+import { getPreviewPanelFrameStyle } from "../preview-geometry";
 import type { AnimatedButtonIdentifierAppearance } from "./button-identifier-animated-appearance";
 import { PanelSlice } from "./PanelSlice";
-import type { ButtonIdentifierBackgroundTheme } from "../../model/button-identifier-color";
-import { getPreviewPanelFrameStyle } from "../preview-geometry";
 
 interface QuickPanelPreviewStageProps {
   animatedButtonIdentifierAppearance?: AnimatedButtonIdentifierAppearance;
-  buttonIdentifierBackgroundTheme: ButtonIdentifierBackgroundTheme;
-  buttonIdentifierColor: string;
-  buttonIdentifierOpacity: number;
+  buttonIdentifierAppearance: ButtonIdentifierAppearance;
   buttonPanelOpacity: number;
   handleLayout: (event: LayoutChangeEvent) => void;
   identifierPositions: ButtonIdentifierPositions;
@@ -72,9 +70,7 @@ export function QuickPanelPreviewStage(props: QuickPanelPreviewStageProps) {
         {layoutScale ? props.preset.visualOrder.map((id) => (
           <PanelSlice
             animatedButtonIdentifierAppearance={props.animatedButtonIdentifierAppearance}
-            buttonIdentifierBackgroundTheme={props.buttonIdentifierBackgroundTheme}
-            buttonIdentifierColor={props.buttonIdentifierColor}
-            buttonIdentifierOpacity={props.buttonIdentifierOpacity}
+            buttonIdentifierAppearance={props.buttonIdentifierAppearance}
             buttonPanelOpacity={props.buttonPanelOpacity}
             identifierPositions={props.identifierPositions}
             image={props.image}

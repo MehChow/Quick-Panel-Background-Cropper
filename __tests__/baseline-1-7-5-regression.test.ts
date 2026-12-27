@@ -89,7 +89,19 @@ describe("1.7.5 regression baseline fixtures", () => {
     seedMmkv(legacyFull1xMmkvSnapshot);
 
     expect(loadCalibrations()).toEqual(reusedThreeTargetCalibrations);
-    expect(loadButtonCustomizeSettings()).toEqual(legacy1xCustomizeSettings);
+    expect(loadButtonCustomizeSettings()).toEqual({
+      buttonIdentifierAppearance: {
+        circle: { color: "#FFFFFF", opacity: 72 },
+        icon: { color: "#13767F", opacity: 72 },
+        label: { color: "#FFFFFF", opacity: 72 },
+      },
+      buttonIdentifierArrangement: legacy1xCustomizeSettings.buttonIdentifierArrangement,
+      buttonIdentifierContentMode: legacy1xCustomizeSettings.buttonIdentifierContentMode,
+      buttonPanelOpacity: legacy1xCustomizeSettings.buttonPanelOpacity,
+      horizontalIdentifierPadding: legacy1xCustomizeSettings.horizontalIdentifierPadding,
+      horizontalIdentifierPosition: legacy1xCustomizeSettings.horizontalIdentifierPosition,
+      verticalIdentifierPosition: legacy1xCustomizeSettings.verticalIdentifierPosition,
+    });
     expect(loadCombinedButtonImageIntensity()).toBe(64);
     expect(loadSnapSensitivity()).toBe("strong");
     expect(loadLastExportedMode()).toBe("advanced");

@@ -56,7 +56,7 @@ export async function setup(job: Request) {
   applied.clear();
   seeds = {...scene.seeds};
   if (scene.zoom) seeds.isOpen = true;
-  if (seeds.error === "invalid") seeds.error = i18n.t("customize.invalidButtonIdentifierHex");
+  if (seeds.hexError === "invalid") seeds.hexError = i18n.t("customize.appearanceHexInvalid");
   store.setState(createInitialQuickPanelStateData());
   const state = store.getState();
   if (scene.flow === "shared") {

@@ -119,7 +119,44 @@ function checkScene(scene, state, tree, t) {
   }
   if (scene.interaction === "keyboard") assert.ok(state.keyboard, "Keyboard did not open");
   else assert.ok(!state.keyboard, "Unexpected keyboard");
-  if (scene.interaction === "intensity") visible(tree, "45%");
+  if (scene.inventory === "O12") {
+    visible(tree, t("customize.appearanceRowTitle"));
+    visible(tree, t("customize.appearanceAllButtons"));
+    visible(tree, t("customize.appearanceRestoreDefaults"));
+    visible(tree, t("common.cancel"));
+    visible(tree, t("common.confirm"));
+    if (scene.shape === "unavailable") {
+      visible(tree, t("customize.buttonAppearanceUnavailable"));
+      visible(tree, t("customize.buttonAppearanceUnavailableHint"));
+      assert.ok(!contains(tree, t("customize.appearanceFullPreview")));
+    } else {
+      visible(tree, t("customize.appearanceFullPreview"));
+    }
+    if (scene.seeds?.isHexEditing) {
+      visible(tree, scene.seeds.hexError ? t("customize.appearanceHexInvalid") : t("customize.appearanceHexHelper"));
+    } else {
+      visible(tree, t("customize.appearanceTabQuick"));
+      visible(tree, t("customize.appearanceTabParts"));
+      if (scene.id.endsWith("-transparent")) {
+        visible(tree, t("customize.appearanceOpacityHidden"));
+        visible(tree, t("customize.appearanceCircleHiddenHint"));
+      }
+      if (scene.id.endsWith("-icon-only")) {
+        visible(tree, t("customize.appearancePartCircle"));
+        visible(tree, t("customize.appearancePartIcon"));
+        const hasLabelTab = tree
+          .split("\n")
+          .some((line) => line.includes("[tab]") && contains(line, t("customize.appearancePartLabel")));
+        assert.ok(!hasLabelTab);
+      }
+    }
+  }
+  if (scene.inventory === "O13") {
+    visible(tree, t("customize.appearanceFullPreview"));
+    visible(tree, t("customize.appearanceFullPreviewSubtitle"));
+    visible(tree, t("customize.appearanceFullPreviewNote"));
+    visible(tree, t("customize.appearanceBackToSheet"));
+  }
   if (scene.id.endsWith("-horizontal")) visible(tree, "12%");
   if (scene.id.endsWith("-vertical")) visible(tree, "30%");
   if (scene.inventory === "C05" || scene.inventory === "C06") {

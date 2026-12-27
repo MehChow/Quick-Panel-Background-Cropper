@@ -59,7 +59,6 @@ describe("ExportSurfaceHost readiness", () => {
       <ExportSurfaceHost
         activePanel={panel}
         activeToken={token}
-        buttonIdentifierOpacity={0.7}
         buttonPanelOpacity={0.78}
         exportRef={createRef<ViewInstance>()}
         identifierPositions={{ horizontal: 0.2, vertical: 0.8 }}

@@ -1,7 +1,11 @@
 import type { RefObject } from "react";
 import { PixelRatio, View, type ViewInstance } from "react-native";
-import type { ButtonIdentifierPositions } from "../../model/button-identifier-layout";
+import {
+  defaultButtonIdentifierAppearance,
+  type ButtonIdentifierAppearance,
+} from "../../model/button-identifier-color";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
+import type { ButtonIdentifierPositions } from "../../model/button-identifier-layout";
 import { exportSidePixels } from "../../model/panel-geometry";
 import type {
   ImageTransform,
@@ -10,14 +14,11 @@ import type {
 } from "../../model/types";
 import type { ExportSurfaceToken } from "../hooks/useSequentialExport";
 import { ExportSurface } from "./ExportSurface";
-import type { ButtonIdentifierBackgroundTheme } from "../../model/button-identifier-color";
 
 interface ExportSurfaceHostProps {
   activePanel: PanelDefinition;
   activeToken: ExportSurfaceToken;
-  buttonIdentifierBackgroundTheme?: ButtonIdentifierBackgroundTheme;
-  buttonIdentifierColor?: string;
-  buttonIdentifierOpacity: number;
+  buttonIdentifierAppearance?: ButtonIdentifierAppearance;
   buttonPanelOpacity: number;
   exportRef: RefObject<ViewInstance | null>;
   identifierPositions: ButtonIdentifierPositions;
@@ -31,9 +32,7 @@ interface ExportSurfaceHostProps {
 export function ExportSurfaceHost({
   activePanel,
   activeToken,
-  buttonIdentifierBackgroundTheme = "dark",
-  buttonIdentifierColor = "#FFFFFF",
-  buttonIdentifierOpacity,
+  buttonIdentifierAppearance = defaultButtonIdentifierAppearance,
   buttonPanelOpacity,
   exportRef,
   identifierPositions,
@@ -62,9 +61,7 @@ export function ExportSurfaceHost({
       }}
     >
       <ExportSurface
-        buttonIdentifierBackgroundTheme={buttonIdentifierBackgroundTheme}
-        buttonIdentifierColor={buttonIdentifierColor}
-        buttonIdentifierOpacity={buttonIdentifierOpacity}
+        buttonIdentifierAppearance={buttonIdentifierAppearance}
         buttonPanelOpacity={buttonPanelOpacity}
         image={image}
         identifierPositions={identifierPositions}

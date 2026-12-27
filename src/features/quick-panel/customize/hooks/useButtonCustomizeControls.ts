@@ -3,6 +3,10 @@ import type {
   ButtonCustomizeSettings,
   ButtonIdentifierPlacementSettings,
 } from "../../model/button-customize-settings";
+import {
+  normalizeButtonIdentifierAppearance,
+  type ButtonIdentifierAppearance,
+} from "../../model/button-identifier-color";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
 import {
   defaultButtonIdentifierArrangement,
@@ -13,14 +17,6 @@ import {
 } from "../../model/button-identifier-layout";
 import type { AdvancedTarget, QuickPanelPreset } from "../../model/types";
 import {
-  defaultButtonIdentifierBackgroundTheme,
-  defaultButtonIdentifierColor,
-  normalizeButtonIdentifierBackgroundTheme,
-  normalizeButtonIdentifierColor,
-  type ButtonIdentifierAppearance,
-  type ButtonIdentifierBackgroundTheme,
-} from "../../model/button-identifier-color";
-import {
   loadButtonCustomizeSettings,
   loadCombinedButtonImageIntensity,
   saveButtonCustomizeSettings,
@@ -28,11 +24,9 @@ import {
 } from "../../store/storage";
 
 export interface ButtonCustomizeControlState {
+  buttonIdentifierAppearance: ButtonIdentifierAppearance;
   buttonIdentifierArrangement: ButtonIdentifierArrangement;
-  buttonIdentifierBackgroundTheme: ButtonIdentifierBackgroundTheme;
-  buttonIdentifierColor: string;
   buttonIdentifierContentMode: ButtonIdentifierContentMode;
-  buttonIdentifierOpacity: number;
   buttonPanelOpacity: number;
   hasCornerButtons: boolean;
   hasHorizontalButtons: boolean;
@@ -86,11 +80,9 @@ export function useButtonCustomizeControls(
     return identifier ? getButtonIdentifierLayoutKind(identifier) : null;
   });
   return {
+    buttonIdentifierAppearance: settings.buttonIdentifierAppearance,
     buttonIdentifierArrangement: settings.buttonIdentifierArrangement,
-    buttonIdentifierBackgroundTheme: settings.buttonIdentifierBackgroundTheme,
-    buttonIdentifierColor: settings.buttonIdentifierColor,
     buttonIdentifierContentMode: settings.buttonIdentifierContentMode,
-    buttonIdentifierOpacity: settings.buttonIdentifierOpacity,
     buttonPanelOpacity:
       target === "combined"
         ? combinedButtonPanelOpacity
@@ -116,16 +108,12 @@ export function useButtonCustomizeControls(
       }
       commitSetting("buttonPanelOpacity", next);
     },
-    setButtonIdentifierAppearance: ({ backgroundTheme, color, opacity }) => {
+    setButtonIdentifierAppearance: (appearance) => {
       setSettings((current) => {
-        const next = {
+        const next: ButtonCustomizeSettings = {
           ...current,
-          buttonIdentifierBackgroundTheme:
-            normalizeButtonIdentifierBackgroundTheme(backgroundTheme)
-            ?? defaultButtonIdentifierBackgroundTheme,
-          buttonIdentifierColor:
-            normalizeButtonIdentifierColor(color) ?? defaultButtonIdentifierColor,
-          buttonIdentifierOpacity: clampPercentage(opacity),
+          buttonIdentifierAppearance:
+            normalizeButtonIdentifierAppearance(appearance),
         };
         saveButtonCustomizeSettings(next);
         return next;

@@ -20,8 +20,8 @@ const fields = {
   ButtonPanelSelection: ["query", "pendingCustomLabel"],
   CustomizeScreen: ["isHelpOpen", "identifiers"],
   CustomizePreviewSection: ["isAppearanceDialogOpen", "isPositionSheetOpen"],
-  ButtonLabelAppearanceDialog: ["focusedIndex", "isOverallPreviewOpen"],
-  useButtonLabelAppearanceDraft: ["hexText", "error"],
+  ButtonAppearanceSheet: ["focusedIndex", "isOverallPreviewOpen"],
+  useButtonAppearanceDraft: ["activeTab", "selectedPart", "isHexEditing", "hexText", "hexError"],
   useGoodLockLink: ["isOpeningGoodLock", "isGoodLockDialogOpen", "isOpeningSamsungStore"],
   useAdvancedPanelCommitGate: ["isPanelGesturePending"],
 };
@@ -43,7 +43,7 @@ function seedPlugin({ types: t }, { file }) {
         node.attributes.push(t.jsxAttribute(t.jsxIdentifier("accessibilityLabel"),t.stringLiteral("Expanded tutorial")));
       }
       if (!["TextInput","Input"].includes(node.name.name)) return;
-      if (file !== "ButtonPanelSelection" && file !== "ButtonLabelColorPicker") return;
+      if (file !== "ButtonPanelSelection" && file !== "ButtonAppearanceHexEditor") return;
       node.attributes.push(t.jsxAttribute(t.jsxIdentifier("importantForAutofill"), t.stringLiteral("no")));
       if (!node.attributes.some(a => a.name?.name === "autoCorrect")) {
         node.attributes.push(t.jsxAttribute(t.jsxIdentifier("autoCorrect"), t.jsxExpressionContainer(t.booleanLiteral(false))));
@@ -78,7 +78,7 @@ module.exports = {
       const src = input.src.replace("if (!image) {", "if (!image || globalThis.__qpbcInitial('holdPreview', false)) {");
       return expo.transform({...input, src});
     }
-    return fields[file] || file === "ButtonLabelColorPicker"
+    return fields[file] || file === "ButtonAppearanceHexEditor"
       ? expo.transform({...input, plugins: [[seedPlugin, {file}], ...input.plugins ?? []]})
       : expo.transform(input);
   },

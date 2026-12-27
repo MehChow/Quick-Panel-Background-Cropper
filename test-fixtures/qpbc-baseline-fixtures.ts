@@ -284,7 +284,7 @@ export const invalidCalibrationRects = {
   emptyButtons: [] as ButtonCalibrationItem[],
 };
 
-export const legacy1xCustomizeSettings: ButtonCustomizeSettings = {
+export const legacy1xCustomizeSettings = {
   buttonIdentifierArrangement: "together",
   buttonIdentifierBackgroundTheme: "light",
   buttonIdentifierColor: "#13767F",
@@ -294,7 +294,7 @@ export const legacy1xCustomizeSettings: ButtonCustomizeSettings = {
   horizontalIdentifierPosition: 30,
   buttonIdentifierContentMode: "both",
   verticalIdentifierPosition: 65,
-};
+} as const;
 
 // Isolated 1.x MMKV snapshots retained for Ticket 06 consent-gated reset and upgrade tests.
 export const legacyFull1xMmkvSnapshot: Readonly<Record<string, boolean | string>> = {

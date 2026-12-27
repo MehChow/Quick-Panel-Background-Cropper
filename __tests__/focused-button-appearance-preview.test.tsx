@@ -1,7 +1,11 @@
-import { FocusedButtonAppearancePreview } from "@/features/quick-panel/customize/components/FocusedButtonAppearancePreview";
+import {
+  APPEARANCE_PREVIEW_STAGE_HEIGHT,
+  FocusedButtonAppearancePreview,
+} from "@/features/quick-panel/customize/components/FocusedButtonAppearancePreview";
 import type { InspectableButtonPanel } from "@/features/quick-panel/customize/focused-button-inspector";
 import type { QuickPanelPreset } from "@/features/quick-panel/model/types";
 import { fireEvent, render } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -31,10 +35,10 @@ const panel = (rect: InspectableButtonPanel["rect"]): InspectableButtonPanel => 
   family: "button",
   rect,
   buttonIdentifier: {
-    columnSpan: 1,
+    columnSpan: 2,
     iconName: "wifi",
     referenceCellSize: 80,
-    rowSpan: 1,
+    rowSpan: 2,
   },
 });
 
@@ -57,10 +61,14 @@ const preset: QuickPanelPreset = {
   goodLockOrder: ["button-1"],
 };
 
+const appearance = {
+  circle: { color: "#666666", opacity: 70 },
+  icon: { color: "#D9CCFF", opacity: 100 },
+  label: { color: "#FFDAA8", opacity: 95 },
+};
+
 const props = {
-  backgroundTheme: "dark" as const,
-  buttonIdentifierColor: "#D9CCFF",
-  buttonIdentifierOpacity: 0.7,
+  appearance,
   buttonPanelOpacity: 0.42,
   identifierPositions: {
     arrangement: "apart" as const,
@@ -77,33 +85,27 @@ const props = {
 };
 
 describe("FocusedButtonAppearancePreview", () => {
-  it("fits a horizontal Button and delegates the real composition inputs", async () => {
+  it("fits a horizontal Button inside the fixed 96dp preview stage", async () => {
     const screen = await render(<FocusedButtonAppearancePreview {...props} />);
-    expect(screen.getByTestId("focused-button-appearance-preview").props.className)
-      .toContain("w-[70%]");
+    expect(StyleSheet.flatten(
+      screen.getByTestId("focused-button-appearance-preview").props.style,
+    )).toMatchObject({ height: APPEARANCE_PREVIEW_STAGE_HEIGHT });
     await fireEvent(
       screen.getByTestId("focused-button-appearance-preview"),
       "layout",
-      { nativeEvent: { layout: { width: 320, height: 180 } } },
+      { nativeEvent: { layout: { width: 246, height: 96 } } },
     );
 
     expect(screen.getByTestId("focused-button-preview-stage").props).toMatchObject({
-      buttonIdentifierBackgroundTheme: "dark",
-      buttonIdentifierColor: "#D9CCFF",
-      buttonIdentifierOpacity: 0.7,
+      buttonIdentifierAppearance: appearance,
       buttonPanelOpacity: 0.42,
-      identifierPositions: {
-    arrangement: "apart" as const,
-    horizontal: 0.23,
-    horizontalPadding: 0.35,
-    vertical: 0.77,
-  },
-      layoutScale: 2,
+      identifierPositions: props.identifierPositions,
+      layoutScale: 1.2,
       previewFrame: currentPanel.rect,
       previewRatio: 2,
-      previewScale: 2,
+      previewScale: 1.2,
       previewUri: "file://preview",
-      previewWidth: 320,
+      previewWidth: 192,
       showAppGradientBackground: true,
       buttonIdentifierContentMode: "icon",
       transform: { x: 12, y: -8, scale: 1.4 },
@@ -115,31 +117,28 @@ describe("FocusedButtonAppearancePreview", () => {
     ).toBe("Wi-Fi appearance preview");
   });
 
-  it("fits a vertical Button within the same height budget", async () => {
-    const verticalPanel = panel({
+  it("keeps the 96dp stage fixed for 2x2 multi-row panels (E5b) and tall Buttons", async () => {
+    const squarePanel = panel({
       x: 20,
       y: 30,
-      width: 80,
+      width: 160,
       height: 160,
       radius: 40,
     });
     const screen = await render(
-      <FocusedButtonAppearancePreview
-        {...props}
-        panel={verticalPanel}
-      />,
+      <FocusedButtonAppearancePreview {...props} panel={squarePanel} />,
     );
     await fireEvent(
       screen.getByTestId("focused-button-appearance-preview"),
       "layout",
-      { nativeEvent: { layout: { width: 320, height: 180 } } },
+      { nativeEvent: { layout: { width: 246, height: 96 } } },
     );
 
     expect(screen.getByTestId("focused-button-preview-stage").props).toMatchObject({
-      layoutScale: 1.125,
-      previewWidth: 90,
-      previewRatio: 0.5,
-      previewFrame: verticalPanel.rect,
+      layoutScale: 0.6,
+      previewWidth: 96,
+      previewRatio: 1,
+      previewFrame: squarePanel.rect,
     });
   });
 });

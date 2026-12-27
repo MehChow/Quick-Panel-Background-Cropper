@@ -16,9 +16,12 @@ jest.mock("@react-native-vector-icons/lucide", () => {
 });
 
 const baseProps = {
+  buttonIdentifierAppearance: {
+    circle: { color: "#D5BDF7", opacity: 82 },
+    icon: { color: "#7E5BA8", opacity: 100 },
+    label: { color: "#FFDAA8", opacity: 95 },
+  },
   buttonIdentifierArrangement: "together" as const,
-  buttonIdentifierBackgroundTheme: "dark" as const,
-  buttonIdentifierColor: "#7E5BA8",
   buttonPanelOpacity: 78,
   hasCornerButtons: false,
   hasHorizontalButtons: true,

@@ -67,9 +67,11 @@ describe("QuickPanelPreview layout state", () => {
   it("uses its measured layout directly without initializing gesture state", async () => {
     const screen = await render(
       <QuickPanelPreview
-        buttonIdentifierBackgroundTheme="dark"
-        buttonIdentifierColor="#FFFFFF"
-        buttonIdentifierOpacity={0.7}
+        buttonIdentifierAppearance={{
+          circle: { color: "#666666", opacity: 70 },
+          icon: { color: "#FFFFFF", opacity: 70 },
+          label: { color: "#666666", opacity: 70 },
+        }}
         buttonPanelOpacity={0.78}
         identifierPositions={{ horizontal: 0.5, vertical: 0.5 }}
         image={{ height: 1000, uri: "file:///image.png", width: 1000 }}
@@ -113,9 +115,11 @@ describe("QuickPanelPreview layout state", () => {
 
     const screen = await render(
       <QuickPanelPreview
-        buttonIdentifierBackgroundTheme="dark"
-        buttonIdentifierColor="#FFFFFF"
-        buttonIdentifierOpacity={0.7}
+        buttonIdentifierAppearance={{
+          circle: { color: "#666666", opacity: 70 },
+          icon: { color: "#FFFFFF", opacity: 70 },
+          label: { color: "#666666", opacity: 70 },
+        }}
         buttonPanelOpacity={0.78}
         identifierPositions={{ horizontal: 0.5, vertical: 0.5 }}
         image={{ height: 1000, uri: "file:///image.png", width: 1000 }}

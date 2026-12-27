@@ -195,14 +195,14 @@ The dashed box in Too high should cross the top row of dots.
 
 ## Coverage and boundaries
 
-The [source inventory](../screenshots/inventory.ts) expands to 252 scenarios per locale and theme (adding eight Position sheet scenarios per Button target — `position-apart`, `position-apart-min`, `position-apart-max`, `position-apart-long-default`, `position-apart-long`, `position-both-apart`, `position-both-together`, and `position-both-icon` — alongside `horizontal` and `vertical` for B2–B7, C1–C3, C6 and G7). The generated `.screenshot-results/inventory.json` connects them to route owners, the active error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
+The [source inventory](../screenshots/inventory.ts) expands to 268 scenarios per locale and theme (updating Appearance coverage to 16 dedicated 2.0 scenarios per Button target — `appearance-dark`, `appearance-light`, `appearance-parts-circle`, `appearance-parts-icon`, `appearance-parts-label`, `appearance-transparent`, `appearance-keyboard`, `appearance-invalid`, `appearance-icon-only`, `appearance-multirow`, `appearance-overall`, `appearance-saved-color`, `appearance-zero-brightness`, `appearance-icon-quick`, `appearance-only`, and `appearance-unavailable`, plus focused cycling — alongside the Position sheet scenarios). The generated `.screenshot-results/inventory.json` connects them to route owners, the active error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
 
 | Path | States | Coverage |
 | --- | ---: | --- |
 | Shared | 18 | Home, announcement, update dialog states, update preview, mode carousel, help and target selection |
 | Controls only | 58 | Shared picker and export errors, Good Lock fallback, Control selection, grid axes and 1–8 limits, four active panel steps, snap strengths, R4/R7 diagrams, validation and export |
-| Buttons only | 84 | Search, chips, keyboard, custom icons, grid axes and 1–8 limits, five active Button steps, identifier content modes and transactional Position sheet (A5–A6, B1–B7, C1–C7, G7), editor, result sizes |
-| Controls + Buttons | 92 | Both selections, grid axes and 1–8 limits, all nine active steps, validation, tutorials, placement, identifier content modes and transactional Position sheet (A5–A7, B2–B7, C1–C7, G7), editor and scrollable result |
+| Buttons only | 92 | Search, chips, keyboard, custom icons, grid axes and 1–8 limits, five active Button steps, identifier content modes, Position sheet (A5–A6, B1–B7, C1–C7, G7), 2.0 per-part Appearance sheet (D1–D6, E1–E2, E4–E7, E5b, G2–G6), editor, result sizes |
+| Controls + Buttons | 100 | Both selections, grid axes and 1–8 limits, all nine active steps, validation, tutorials, placement, identifier content modes, Position sheet (A5–A7, B2–B7, C1–C7, G7), 2.0 per-part Appearance sheet (D1–D6, E1–E2, E4–E7, E5b, G2–G6), editor and scrollable result |
 
 The screenshot runner mounts the actual Expo Router screens in QPBC Dev. A dedicated Metro transformer substitutes the root coordinator, a fixture picker, memory-backed preferences, temporary export storage and external links. Local hook initializers can open individual states. A token tied to the request, an active app report, Android focus, the accessibility tree and PNG checks guard capture identity. The runner masks the live status bar and keyboard suggestion area on the host and uses agent-device without Android screenshot stabilization or a test IME.
 
@@ -233,6 +233,38 @@ The eye line falls inside the Button box for layouts with Controls and across th
 4. The Metro flag requires development mode, `APP_VARIANT=dev` and `QPBC_CAPTURE=1`. The transformer additionally checks Android and the dev transform option. The mounted runtime checks the application ID and `__DEV__`. Never import this harness or its fixtures from production code. Recheck bundle exclusion after changing Metro or Expo.
 
 ## S25+ verification record
+
+### Ticket 17
+
+On Galaxy S25+ with QPBC Dev 1.7.5-dev (30000051), regular text and
+agent-device 0.21.15, all 12 combinations of Dark and Light themes, Gesture
+and Three-Button navigation, and `en`, `zh`, `es` passed validation and visual
+review (192 captures total: 54 Dark Gesture captures across 18 scenarios per
+locale covering D1–D6, E1, E2, E4–E6, E5b, G2, G4, G6, cycling, and Buttons vs.
+Combined parity; 108 captures across Dark Three-Button, Light Three-Button, and
+Light Gesture; plus 30 post-fix Three-Button captures across Dark/Light and
+`en`/`zh`/`es`).
+
+Initial on-device inspection caught three platform-specific issues that were
+fixed and re-verified on hardware: (1) `reanimated-color-picker`'s `colorKit.HSV`
+regex requires integer hue strings (`^\d{1,3}`), so `formatHsvString` was
+changed to round HSV channels to integers and pass exact `#RRGGBB` directly when
+brightness > 0 while reserving `hsv(h, s%, 0%)` for zero-brightness hue
+retention; (2) the `12 × 12` hidden Circle swatch checkerboard contrast in `D6`
+was increased for Dark and Light readability; and (3) Three-Button navigation
+overlapped the bottom edge of `Cancel`/`Confirm` inside the translucent `Modal`
+sheet, resolved by enforcing `Math.max(touch.controlHeight, insets.bottom + spacing.md)`
+when the keyboard is closed (while keeping `16 dp` above the IME when open) plus
+`statusBarTranslucent` and `navigationBarTranslucent`.
+
+All 6 English Dark Gesture journeys passed on first attempt
+(`controls-journey-new` 48 taps, `controls-journey-saved` 18 taps,
+`buttons-journey-new` 75 taps, `buttons-journey-saved` 18 taps,
+`combined-journey-new` 93 taps, and `combined-journey-saved` 18 taps),
+exercising Appearance open → Full preview → Android Back (returns to Appearance
+sheet) → Parts → Cancel (discards) → reopen → Light preset → Parts → Icon →
+Confirm → immediate sequential Good Lock PNG capture. Original Dark theme,
+Samsung Gesture navigation, and reverse tunnel state were restored afterward.
 
 ### Ticket 16
 

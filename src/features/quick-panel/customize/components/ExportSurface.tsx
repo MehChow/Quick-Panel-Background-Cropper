@@ -1,24 +1,25 @@
 import { Image } from "expo-image";
 import { forwardRef } from "react";
 import { StyleSheet, View, type ViewInstance } from "react-native";
-import { getExportSquareRect } from "../../model/panel-geometry";
+import {
+  defaultButtonIdentifierAppearance,
+  type ButtonIdentifierAppearance,
+} from "../../model/button-identifier-color";
+import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
 import {
   getButtonExportBounds,
   type ButtonIdentifierPositions,
 } from "../../model/button-identifier-layout";
+import { getExportSquareRect } from "../../model/panel-geometry";
 import type {
   ImageTransform,
   PanelDefinition,
   PickedImage,
 } from "../../model/types";
-import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
-import type { ButtonIdentifierBackgroundTheme } from "../../model/button-identifier-color";
 import { ButtonIdentifierOverlay } from "./ButtonIdentifierOverlay";
 
 interface ExportSurfaceProps {
-  buttonIdentifierBackgroundTheme?: ButtonIdentifierBackgroundTheme;
-  buttonIdentifierColor?: string;
-  buttonIdentifierOpacity: number;
+  buttonIdentifierAppearance?: ButtonIdentifierAppearance;
   buttonPanelOpacity: number;
   panel: PanelDefinition;
   image: PickedImage;
@@ -33,9 +34,7 @@ interface ExportSurfaceProps {
 export const ExportSurface = forwardRef<ViewInstance, ExportSurfaceProps>(
   function ExportSurface(
     {
-      buttonIdentifierBackgroundTheme = "dark",
-      buttonIdentifierColor = "#FFFFFF",
-      buttonIdentifierOpacity,
+      buttonIdentifierAppearance = defaultButtonIdentifierAppearance,
       buttonPanelOpacity,
       panel,
       image,
@@ -79,14 +78,12 @@ export const ExportSurface = forwardRef<ViewInstance, ExportSurfaceProps>(
           && panel.family === "button"
           && panel.buttonIdentifier ? (
           <ButtonIdentifierOverlay
-            backgroundTheme={buttonIdentifierBackgroundTheme}
+            appearance={buttonIdentifierAppearance}
             bounds={getButtonExportBounds(panel, side)}
-            color={buttonIdentifierColor}
             contentMode={buttonIdentifierContentMode}
             identifier={panel.buttonIdentifier}
             label={panel.label}
             onPositionReady={onIdentifierPositionReady}
-            opacity={buttonIdentifierOpacity}
             positions={identifierPositions}
             referenceCellSize={panel.buttonIdentifier.referenceCellSize * squareScale}
           />

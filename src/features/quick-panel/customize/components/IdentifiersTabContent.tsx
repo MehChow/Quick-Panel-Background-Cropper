@@ -1,20 +1,19 @@
 import { AppText } from "@/components/ui";
-import { useAppTheme } from "@/theme";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
 import {
-  getButtonIdentifierBackgroundColor,
-  type ButtonIdentifierBackgroundTheme,
+  getVisibleIdentifierParts,
+  type ButtonIdentifierAppearance,
 } from "../../model/button-identifier-color";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
 import type { ButtonIdentifierArrangement } from "../../model/button-identifier-layout";
+import { ButtonAppearanceSwatch } from "./ButtonAppearanceSwatch";
 import { IdentifierConfigRow } from "./IdentifierConfigRow";
 import { IdentifierContentSelector } from "./IdentifierContentSelector";
 
 interface IdentifiersTabContentProps {
+  buttonIdentifierAppearance: ButtonIdentifierAppearance;
   buttonIdentifierArrangement?: ButtonIdentifierArrangement;
-  buttonIdentifierBackgroundTheme: ButtonIdentifierBackgroundTheme;
-  buttonIdentifierColor: string;
   buttonIdentifierContentMode: ButtonIdentifierContentMode;
   hasCornerButtons?: boolean;
   hasHorizontalButtons: boolean;
@@ -25,9 +24,8 @@ interface IdentifiersTabContentProps {
 }
 
 export function IdentifiersTabContent({
+  buttonIdentifierAppearance,
   buttonIdentifierArrangement = "together",
-  buttonIdentifierBackgroundTheme,
-  buttonIdentifierColor,
   buttonIdentifierContentMode,
   hasCornerButtons = false,
   hasHorizontalButtons,
@@ -37,9 +35,7 @@ export function IdentifiersTabContent({
   onOpenButtonIdentifierPosition,
 }: IdentifiersTabContentProps) {
   const { t } = useTranslation();
-  const { colors } = useAppTheme();
   const hasAdjustablePosition = hasHorizontalButtons || hasVerticalButtons;
-  const neutralColor = getButtonIdentifierBackgroundColor(buttonIdentifierBackgroundTheme);
   const showsArrangement = hasHorizontalButtons && buttonIdentifierContentMode === "both";
   const positionSummary = t(
     showsArrangement
@@ -55,16 +51,7 @@ export function IdentifiersTabContent({
   const fixedNoteKey = hasCornerButtons
     ? "customize.fixedCornerPlacementNote"
     : "customize.fixedSingleCellPlacementNote";
-  const swatches = buttonIdentifierContentMode === "both"
-    ? [
-        { color: neutralColor, key: "circle" },
-        { color: buttonIdentifierColor, key: "icon" },
-        { color: neutralColor, key: "label" },
-      ]
-    : [
-        { color: neutralColor, key: "circle" },
-        { color: buttonIdentifierColor, key: "icon" },
-      ];
+  const visibleParts = getVisibleIdentifierParts(buttonIdentifierContentMode);
 
   return (
     <ScrollView
@@ -114,9 +101,7 @@ export function IdentifiersTabContent({
             </View>
           )}
           <IdentifierConfigRow
-            accessibilityLabel={t("customize.chooseButtonIdentifierColor", {
-              color: buttonIdentifierColor,
-            })}
+            accessibilityLabel={`${t("customize.appearanceRowTitle")}, ${buttonIdentifierAppearance.icon.color}`}
             icon="palette"
             onPress={onOpenButtonIdentifierAppearance}
             testID="button-identifier-color-trigger"
@@ -126,18 +111,13 @@ export function IdentifiersTabContent({
                 testID="button-identifier-appearance-swatches"
                 style={{ alignItems: "center", flexDirection: "row", gap: 4 }}
               >
-                {swatches.map((swatch) => (
-                  <View
-                    key={swatch.key}
-                    testID={`appearance-swatch-${swatch.key}`}
-                    style={{
-                      backgroundColor: swatch.color,
-                      borderColor: colors.borderStrong,
-                      borderRadius: 10,
-                      borderWidth: 1,
-                      height: 20,
-                      width: 20,
-                    }}
+                {visibleParts.map((part) => (
+                  <ButtonAppearanceSwatch
+                    key={part}
+                    color={buttonIdentifierAppearance[part].color}
+                    opacity={buttonIdentifierAppearance[part].opacity}
+                    size={20}
+                    testID={`appearance-swatch-${part}`}
                   />
                 ))}
               </View>

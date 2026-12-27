@@ -176,19 +176,27 @@ between orange panel boxes. It illustrates how to correct a box that sits too hi
 **Got it** returns to review. Use **Back** below the layout to revisit alignment.
 
 Buttons-only and Combined share identifier settings: Both / Icon / None,
-horizontal and vertical position, glyph color, identifier intensity, and
-a Light or Dark neutral for identifiers. This setting is independent of the
+horizontal and vertical position, and independent per-part Circle, Icon, and
+Label colors and opacities (`#666666` dark neutral circle and label, `#FFFFFF`
+icon, and `70%` opacity per part by default, without multiplying by any retired
+group fade). This setting is independent of the
 [app theme](../design/ui-revamp-progress.md#light-theme).
 None removes identifiers and disables
-their appearance and position controls. Icon preserves safe dynamic horizontal
-positioning without the text. Exact grid spans determine applicable layouts
-and position controls; see the shared identifier-layout model.
+their appearance and position controls. Icon hides Label controls while
+preserving saved hidden label color and opacity, and preserves safe dynamic
+horizontal positioning without the text. Exact grid spans determine applicable
+layouts and position controls; see the shared identifier-layout model.
 
-Glyph color/brightness changes only the icon glyph. Label and icon-circle
-neutral color is white for Light and #666666 for Dark. Identifier intensity
-applies to the complete overlay. Appearance changes are transactional: Confirm
-persists; Cancel, backdrop dismissal, and closing with Android Back discard.
-The full-layout preview returns to the same picker draft and adjustment tab.
+In the 2.0 Appearance sheet (`D1`–`D6`, `E1`, `E2`, `E4`–`E7`, `E5b`, `G1`–`G6`),
+Quick and Parts share one transactional draft across the fixed `96 dp` sample
+stage, cycling arrows, color wheel, brightness slider (preserving hue at zero
+brightness), pencil-marked HEX editor with six-digit validation, checkerboard
+opacity tracks, Restore defaults, and Full preview (`E6`). Setting a part to
+`0%` renders it hidden with a checkerboard swatch, `0% · Hidden` readout, dimmed
+color controls, and an inline recovery cue while keeping the other parts
+unaffected. Confirm saves across both Button targets; Cancel, backdrop
+dismissal, and Android Back discard (with Back closing Full preview, the
+keyboard, or the HEX editor before cancelling the sheet).
 
 Button image intensity defaults to 78%. Combined persists its intensity
 separately from Buttons-only, while the identifier settings remain shared.
@@ -226,7 +234,13 @@ Chinese and Spanish), independent vertical positioning, and Icon-only
 horizontal placement free of an invisible label; Confirm applies across both
 Button targets without altering the working-image transform, while Cancel,
 Android Back, and backdrop dismissal discard edits. **Appearance** opens the
-existing appearance dialog pending Ticket 17.
+transactional 2.0 per-part Appearance sheet (`D1`–`D6`, `E1`, `E2`, `E4`–`E7`,
+`E5b`, `G1`–`G6`) with live per-part swatches on the Identifiers row (three
+swatches in `Both`, two in `Icon`, checkerboard at `0%`), sharing one draft
+across Quick presets, Parts, the wheel, brightness, pencil-marked HEX entry,
+checkerboard opacity sliders, cycling arrows, and Full preview (`E6`).
+Mixed-opacity Match/Undo and inline Restore defaults Undo (`D7`/`D7b`/`D7c`)
+follow in Ticket 18.
 
 The [Customize 3 mockups](../design/ui-revamp-progress.md#customize-3) in both themes
 keep the preview, tabs and export action in place when switching between
