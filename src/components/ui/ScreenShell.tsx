@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { resolveMaxContentWidth } from "./layout-metrics";
+import { useKeyboardVisible } from "./useKeyboardVisible";
 
 export interface ScreenShellProps {
   avoidKeyboard?: boolean;
@@ -53,10 +54,14 @@ export function ScreenShell({
   const effectiveWidth = simulatedWidth ?? windowWidth;
   const insetX = horizontalInset ?? theme.spacing.page;
   const maxContentWidth = resolveMaxContentWidth(effectiveWidth, theme);
+  const keyboardVisible = useKeyboardVisible();
   const paddingTop = useSafeArea ? insets.top + theme.spacing.sm : theme.spacing.sm;
-  const paddingBottom = useSafeArea
-    ? Math.max(theme.touch.controlHeight, insets.bottom + theme.spacing.md)
-    : theme.spacing.md;
+  const paddingBottom =
+    avoidKeyboard && keyboardVisible
+      ? theme.spacing.md
+      : useSafeArea
+        ? Math.max(theme.touch.controlHeight, insets.bottom + theme.spacing.md)
+        : theme.spacing.md;
 
   useEffect(() => {
     if (!onBackPress) {

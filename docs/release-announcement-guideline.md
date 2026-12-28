@@ -136,10 +136,15 @@ If a future release genuinely needs an action beyond dismissal, document that de
 ### 5. Sync the English Google Play release notes
 
 Every time a new release announcement is created, update
-`docs/release-notes/play-en-US.txt` in the same change. Replace the previous
-release notes with the exact English announcement body from `i18next/locales/en.ts`,
-using actual line breaks in place of `\n`. Include the same wording, bullet points,
-and order; omit the dialog title and acknowledgement CTA.
+`docs/release-notes/play-en-US.txt` in the same change. For normal releases,
+mirror the English announcement body from `i18next/locales/en.ts` using actual
+line breaks in place of `\n` and omit the dialog title and acknowledgement CTA.
+For the **2.0.0** breaking upgrade ([ADR-0001](adr/0001-qpbc-2-reset.md)),
+`docs/release-notes/play-en-US.txt` intentionally carries an explicit upfront
+1.x → 2.0 reset warning alongside the 2.0 summary (within Google Play's
+500-character limit including `Build version: <versionCode>`) because Play
+Store notes are read *before* updating, whereas the in-app **What's new**
+dialog appears *after* `StartupResetGate`.
 
 ## Testing checklist
 
@@ -152,7 +157,7 @@ Update or add tests for all applicable cases:
 - announcement acknowledgement does not change calibration, language, help, or last-mode keys;
 - changing the active ID makes the new announcement show once;
 - English, Traditional Chinese, and Spanish translation keys exist.
-- `docs/release-notes/play-en-US.txt` matches the active English announcement body.
+- `docs/release-notes/play-en-US.txt` matches the active English announcement body (or, for `2.0.0`, passes the 500-character Play limit with explicit 1.x reset warning and Gallery preservation copy).
 
 Run:
 
@@ -192,3 +197,7 @@ not acknowledged this ID (after `StartupResetGate` completes), suppresses
 `Update complete` while consuming any verified completed-update flag, has no
 supporting media, and uses a localized acknowledgement CTA with no navigation.
 Its acknowledgement is stored independently in the 2.x MMKV instance (`quick-panel-v2`).
+`docs/release-notes/play-en-US.txt` carries the matching upfront 2.0.0 Play Store
+note (under 500 characters including `Build version: <versionCode>`) warning
+1.x upgraders that selecting **Continue** erases saved layouts, custom Buttons
+and app settings while keeping photos and exported PNGs in Gallery.

@@ -295,4 +295,56 @@ describe("startup 1.x to 2.x reset boundary", () => {
       legacyKeyCount: Object.keys(legacyFull1xMmkvSnapshot).length,
     });
   });
+
+  it("shadows checkContentChanged/trim and disposes the legacy MMKV handle before native removal", () => {
+    const mmkvModule = jest.requireMock("react-native-mmkv") as {
+      createMMKV: (config?: { id?: string }) => Record<string, unknown>;
+    };
+    const realCreateMMKV = mmkvModule.createMMKV;
+    let capturedLegacyHandle: Record<string, unknown> | null = null;
+    const disposeMock = jest.fn();
+    const originalCheck = jest.fn();
+    const originalTrim = jest.fn();
+
+    mmkvModule.createMMKV = (config?: { id?: string }) => {
+      const handle = realCreateMMKV(config);
+      if (config?.id === LEGACY_STORAGE_ID) {
+        Object.assign(handle, {
+          checkContentChanged: originalCheck,
+          dispose: disposeMock,
+          trim: originalTrim,
+        });
+        capturedLegacyHandle = handle;
+      }
+      return handle;
+    };
+
+    try {
+      seedInstance(LEGACY_STORAGE_ID, { "quick-panel.snap-sensitivity": "strong" });
+      expect(inspectAndPrepareStartupStorage().status).toBe("legacy-consent-required");
+      expect(confirmLegacyResetAndInitializeV2(1766700040000)).toEqual({
+        status: "ready",
+        origin: "legacy-reset",
+      });
+      expect(capturedLegacyHandle).not.toBeNull();
+      expect(disposeMock).toHaveBeenCalledTimes(1);
+
+      // clearAndVerifyLegacyStorage trims once before deleting; afterwards,
+      // late AppState ("active") / memoryWarning listeners holding a WeakRef to the
+      // deleted handle must hit the shadowed no-ops rather than the native C++ methods.
+      expect(originalTrim).toHaveBeenCalledTimes(1);
+      originalCheck.mockClear();
+      originalTrim.mockClear();
+      const handle = capturedLegacyHandle as unknown as {
+        checkContentChanged: () => void;
+        trim: () => void;
+      };
+      handle.checkContentChanged();
+      handle.trim();
+      expect(originalCheck).not.toHaveBeenCalled();
+      expect(originalTrim).not.toHaveBeenCalled();
+    } finally {
+      mmkvModule.createMMKV = realCreateMMKV;
+    }
+  });
 });

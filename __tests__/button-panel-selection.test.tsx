@@ -7,7 +7,7 @@ import type {
 import { darkTheme, lightTheme, ThemeProvider } from "@/theme";
 import { fireEvent, render } from "@testing-library/react-native";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { Dimensions, Keyboard, Text, View } from "react-native";
 import en from "../i18next/locales/en";
 import es from "../i18next/locales/es";
 import zh from "../i18next/locales/zh";
@@ -235,4 +235,41 @@ describe("ButtonPanelSelection", () => {
     expect(esScreen.getByRole("checkbox", { name: "Modo avión" })).toBeTruthy();
     expect(darkTheme.colors.chipBuiltInAccent).not.toBe(darkTheme.colors.chipCustomAccent);
   });
+
+  it.each([
+    ["en", 320, 568],
+    ["es", 390, 844],
+    ["zh", 430, 932],
+    ["es", 884, 844],
+  ] as const)(
+    "keeps five selected chips and scrollable catalog rows reachable with keyboard open (%s, %ix%i)",
+    async (locale, width, height) => {
+      activeLocale = locale;
+      const originalWindow = Dimensions.get("window");
+      Dimensions.set({ window: { ...originalWindow, width, height, fontScale: 1 } });
+      const keyboardSpy = jest.spyOn(Keyboard, "isVisible").mockReturnValue(true);
+
+      const fiveButtons: ButtonCalibrationItem[] = [
+        { id: "button-1", label: "Wi-Fi", customIconId: null, rect: outerRect },
+        { id: "button-2", label: "Bluetooth", customIconId: null, rect: outerRect },
+        { id: "button-3", label: "Shazam", customIconId: "music", rect: outerRect },
+        { id: "button-4", label: "Quick Share", customIconId: null, rect: outerRect },
+        { id: "button-5", label: "Mobile Data", customIconId: null, rect: outerRect },
+      ];
+
+      try {
+        const screen = await render(<StatefulHarness initial={fiveButtons} />);
+        await fireEvent.changeText(screen.getByTestId("button-search-input"), "Wi");
+
+        expect(screen.getByTestId("selected-buttons-wrap")).toBeTruthy();
+        expect(screen.getByTestId("selected-button-chip-button-5")).toBeTruthy();
+        expect(screen.getByTestId("button-catalog-list")).toBeTruthy();
+        expect(screen.getByRole("checkbox", { name: "Wi-Fi", checked: true })).toBeTruthy();
+        await screen.unmount();
+      } finally {
+        keyboardSpy.mockRestore();
+        Dimensions.set({ window: originalWindow });
+      }
+    },
+  );
 });

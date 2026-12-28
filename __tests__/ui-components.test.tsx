@@ -376,6 +376,43 @@ describe("Shared 2.0 UI library", () => {
     addListenerSpy.mockRestore();
   });
 
+  it("uses compact 16 dp bottom clearance above the IME while keeping 48 dp bar clearance when closed", async () => {
+    const listeners = new Map<string, () => void>();
+    const keyboardVisibleSpy = jest.spyOn(Keyboard, "isVisible").mockReturnValue(false);
+    const addListenerSpy = jest
+      .spyOn(Keyboard, "addListener")
+      .mockImplementation((event, listener) => {
+        listeners.set(event, listener as () => void);
+        return { remove: jest.fn() };
+      });
+
+    await render(
+      <ThemeProvider>
+        <ScreenShell
+          footer={<ActionButton label="Next" testID="shell-ime-cta" />}
+          testID="shell-ime-root"
+        >
+          <AppText>Body</AppText>
+        </ScreenShell>
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId("shell-ime-root").props.style.paddingBottom).toBe(48);
+
+    await act(async () => {
+      listeners.get("keyboardDidShow")?.();
+    });
+    expect(screen.getByTestId("shell-ime-root").props.style.paddingBottom).toBe(16);
+
+    await act(async () => {
+      listeners.get("keyboardDidHide")?.();
+    });
+    expect(screen.getByTestId("shell-ime-root").props.style.paddingBottom).toBe(48);
+
+    addListenerSpy.mockRestore();
+    keyboardVisibleSpy.mockRestore();
+  });
+
   it("renders /component-gallery in __DEV__ across locales, presets, overlays and Back priority, and redirects in production", async () => {
     const onBack = jest.fn();
     let capturedBack: (() => boolean) | undefined;

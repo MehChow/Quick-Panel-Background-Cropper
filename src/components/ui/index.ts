@@ -54,3 +54,4 @@ export type {
   SegmentedOption,
 } from "./SegmentedControl";
 export { ToggleRow, type ToggleRowProps } from "./ToggleRow";
+export { useKeyboardVisible } from "./useKeyboardVisible";

@@ -46,13 +46,44 @@ export function getLegacyStorage(): MMKV {
   return legacyStorageInstance;
 }
 
+function detachDisposedStorageHandle(instance: MMKV | null): void {
+  if (!instance) {
+    return;
+  }
+  // react-native-mmkv registers AppState ("active" -> checkContentChanged) and
+  // memoryWarning (-> trim) listeners via WeakRef. Shadow both before disposing
+  // and removing the native MMKV storage so late events before GC cannot touch
+  // a freed C++ MMKV* or a disposed Nitro HybridObject.
+  try {
+    Object.defineProperty(instance, "checkContentChanged", {
+      configurable: true,
+      value: () => {},
+    });
+    Object.defineProperty(instance, "trim", {
+      configurable: true,
+      value: () => {},
+    });
+  } catch {
+    // Ignore non-extensible handles in test environments.
+  }
+  if (typeof instance.dispose === "function") {
+    try {
+      instance.dispose();
+    } catch {
+      // Ignore if already disposed by Nitro runtime.
+    }
+  }
+}
+
 export function deleteLegacyStorageInstance(): boolean {
+  detachDisposedStorageHandle(legacyStorageInstance);
   legacyStorageInstance = null;
   return deleteMMKV(LEGACY_STORAGE_ID);
 }
 
 export function deleteStorageInstanceById(id: string): boolean {
   if (id === LEGACY_STORAGE_ID) {
+    detachDisposedStorageHandle(legacyStorageInstance);
     legacyStorageInstance = null;
   }
   if (id === STORAGE_V2_ID) {

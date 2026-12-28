@@ -255,6 +255,53 @@ The eye line falls inside the Button box for layouts with Controls and across th
 
 ## S25+ verification record
 
+### Ticket 22
+
+The isolated QPBC Dev client (`2.0.0-dev`, `30000052`) was rebuilt without
+temporary `[DEBUG-a4f2]` Play update diagnostics and with `ScreenShell`
+collapsing bottom padding to `16 dp` while keyboard avoidance is active
+(resolving Ticket 21's five-chip keyboard clipping under Gesture navigation).
+At regular text size on the Galaxy S25+ (`SM-S9360`, Android 16 / SDK 36):
+
+- **Full 289-scenario suite across both themes:** `289 / 289` Dark (`en`) and
+  `289 / 289` Light (`en`) captures passed validation (`578 / 578`, zero
+  failures), covering all 89 paired OpenPencil codes, the 1.x → 2.0 reset
+  consent dialog (`home-reset-warning`), and unpictured loading/error states.
+- **12-combination matrix (Dark/Light × Gesture/Three-Button × `en`/`zh`/`es`):**
+  all 72 end-to-end fresh and saved journeys (`3,528` recorded taps) and all
+  204 targeted captures passed validation on first attempt, including the
+  updated five-chip keyboard layout (`buttons-buttons-keyboard`,
+  `combined-buttons-keyboard`) showing the full first `Wi-Fi` catalog row cleanly
+  above `Back`/`Next` in both Gesture and Three-Button modes, plus 320 dp narrow
+  Appearance undo/restore states.
+- **Cross-theme `1024 × 1024` PNG integrity:** raw sequential exports for
+  `Controls + Buttons` (`01`–`09`: 4 Controls + 5 Buttons with identifiers)
+  captured in both Dark and Light themes decoded at exact `1024 × 1024` with
+  bit-for-bit identical SHA-256 (`0` differing pixels, `maxDelta = 0`), opaque
+  Controls (`alpha 255`), and alpha-preserving 78%-intensity Buttons (`alpha 198..250`).
+- **Live 1.x → 2.x reset, upgrade & deep-link suite:** live cold-start testing
+  against real MMKV storage via `/reset-probe` caught and verified a critical
+  fix for a `react-native-mmkv` v4.3.2 `WeakRef` `AppState`/`memoryWarning`
+  use-after-free deadlock after `deleteMMKV("quick-panel")` (now prevented by
+  shadowing `checkContentChanged`/`trim` and disposing the legacy Nitro handle
+  before removal). All 7 live scenarios passed: retired `/calibration` redirect
+  to `/select-mode`, clean start + single `What's new` (no repeat), 1.x `Exit`
+  and Android Back preserving legacy data, 1.x `Continue` clearing only
+  `quick-panel` (surviving Home → foreground resume), interrupted reset resuming
+  idempotently, 2.x saved layout preservation, and unreadable storage blocking
+  safely.
+- **Production bundle & signed release AAB (`2.0.0`, `30000052`):** production
+  Hermes export + source map excluded all five `__DEV__` inspection routes,
+  capture runtime, AniUI/Gorhom, and `[DEBUG-a4f2]`. Local signed AAB
+  (`android/app/build/outputs/bundle/release/app-release.aab`, `67.99 MB`,
+  SHA-256 `05a1ea236eac8aa5378cc6febdc7f6e719d62caabf131d910c81780b9c3c36a4`)
+  passed upload-key SHA1 verification (`C8:20:EE:CB:9B:E4:A5:63:42:B8:59:12:5F:3B:81:80:69:D1:68:9B`),
+  Play service-account read-only validation, and en-US Play notes length check
+  (`316 / 500` characters including `Build version: 30000052`). External Play
+  Internal upload, live Play Internal update retest, manual QuickStar visual
+  comparison, and Production promotion remain gated on explicit user approval.
+  Original Dark theme, Gesture navigation, and reverse tunnels were restored.
+
 ### Ticket 21
 
 The isolated QPBC Dev client (1.7.5-dev, 30000051) was rebuilt with R8

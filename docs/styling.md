@@ -98,10 +98,11 @@ The photo and identifier settings still determine the exported artwork.
   - `QuietToolbar`: `48 dp` minimum height with `48 × 48 dp` Back action,
     optional centered title/subtitle, and hug-contents `Help` trigger.
   - `ScreenShell`: anchored header and footer (`48 dp` minimum bottom clearance
-    plus safe-area inset for Gesture and Three-Button navigation), `24 dp`
-    horizontal inset, `430`/`460`/`520` max-width caps, vertically centered
-    middle content with bounded scroll overflow, keyboard avoidance, and Android
-    Back ownership.
+    plus safe-area inset for Gesture and Three-Button navigation when the
+    keyboard is closed, collapsing to `16 dp` above the IME while keyboard
+    avoidance is active), `24 dp` horizontal inset, `430`/`460`/`520` max-width
+    caps, vertically centered middle content with bounded scroll overflow,
+    keyboard avoidance, and Android Back ownership.
   - `AppDialog`: 4-tone (`neutral`, `highlight`, `error`, `success`) `342 dp`
     max-width card (`28 dp` radius, `24 dp` padding, `44 × 44` icon well,
     optional tabular version badge, bounded scrollable body slot, optional

@@ -298,8 +298,11 @@ on a subsequent 2.x update.
    spinner stalls, capture the screen, installed version and native/JS update
    logs before restarting; resume diagnosis from that failing evidence.
 4. Remove temporary `[DEBUG-a4f2]` instrumentation before production and test
-   the final artifact. Record the outcome here and retire this pending retest
-   once the checks pass or a reproduced failure is tracked explicitly.
+   the final artifact. *(Removed from `PlayUpdateModule.kt` in Ticket 22; signed
+   local candidate `30000052 (2.0.0)` built and verified locally without
+   `[DEBUG-a4f2]`, pending explicit approval for Play Internal upload and the
+   live Play update retest.)* Record the outcome here and retire this pending
+   retest once the checks pass or a reproduced failure is tracked explicitly.
 
 ### Internal test procedure
 

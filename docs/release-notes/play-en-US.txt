@@ -1,3 +1,1 @@
-• Follows your device's Light and Dark theme automatically.
-• Guided setup lets you choose Controls only, Buttons only, or Controls + Buttons directly.
-• New Button editing tools for identifier layout, per-part appearance, and export progress.
+Upgrading from 1.x? When you select Continue in 2.0, your saved layouts, custom Buttons and app settings will be erased. You'll need to recalibrate. Your photos and exported PNGs will remain in Gallery. Version 2.0 follows your device theme and adds guided setup and new Button editing tools.

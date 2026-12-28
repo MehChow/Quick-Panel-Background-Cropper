@@ -4,6 +4,10 @@ import { activeReleaseAnnouncement } from "../src/features/quick-panel/release/R
 import { buttonLabelCatalog } from "../src/features/quick-panel/model/button-labels";
 import * as localeResources from "../i18next/resources";
 
+const { getPlayReleaseNotes } = require("../scripts/build-release-core.cjs") as {
+  getPlayReleaseNotes: (source: string, versionCode: number) => string;
+};
+
 const { enLocale, esLocale, zhLocale } = localeResources;
 
 interface LocaleLeafMap {
@@ -135,15 +139,22 @@ describe("release announcement locale strings", () => {
     });
   });
 
-  it("keeps play-en-US.txt synchronized with the active English announcement body and avoids claiming 1.x layouts survive reset", () => {
+  it("keeps play-en-US.txt under 500 characters with explicit 1.x reset warning and avoids claiming 1.x layouts survive reset", () => {
     const playNotes = fs
       .readFileSync(path.resolve(__dirname, "../docs/release-notes/play-en-US.txt"), "utf8")
       .replace(/\r\n/g, "\n")
       .trim();
-    expect(playNotes).toBe(enLocale.translation.releaseAnnouncement.v2_0.body.trim());
+    const formattedPlayNotes = getPlayReleaseNotes(playNotes, 30000052);
+    expect([...formattedPlayNotes].length).toBeLessThanOrEqual(500);
+    expect(playNotes).toMatch(/1\.x/i);
+    expect(playNotes).toMatch(/Continue/i);
+    expect(playNotes).toMatch(/erased|removed/i);
+    expect(playNotes).toMatch(/recalibrate/i);
+    expect(playNotes).toMatch(/Gallery/i);
 
     for (const locale of [enLocale, zhLocale, esLocale]) {
       const launchStrings = [
+        playNotes,
         locale.translation.home.title,
         locale.translation.home.subtitle,
         locale.translation.landing.previewCaption,
