@@ -51,7 +51,6 @@ const preset: QuickPanelPreset = {
   height: 100,
   id: "read-only-preview",
   label: "Read-only preview",
-  mode: "advanced",
   panels: {},
   visualOrder: [],
   width: 100,

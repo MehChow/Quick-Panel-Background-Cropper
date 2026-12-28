@@ -168,7 +168,6 @@ describe("Step 6 alignment and Step 7 review validation", () => {
   it("walks all 9 Combined panels in guided order, blocks R3 overlap, and repairs R6 via named Fix without losing draft", async () => {
     useQuickPanelStore.setState({
       ...createInitialQuickPanelStateData(),
-      selectedMode: "advanced",
       selectedAdvancedTarget: "combined",
       step: "advancedCalibration",
       advancedCombinedDraft: {
@@ -272,7 +271,6 @@ describe("Step 6 alignment and Step 7 review validation", () => {
     };
     useQuickPanelStore.setState({
       ...createInitialQuickPanelStateData(),
-      selectedMode: "advanced",
       selectedAdvancedTarget: "controls",
       step: "advancedCalibration",
       advancedCalibration: existingSaved,
@@ -311,7 +309,6 @@ describe("Step 6 alignment and Step 7 review validation", () => {
   it("jumps directly to the offending panel when tapping the dashed red box on review", async () => {
     useQuickPanelStore.setState({
       ...createInitialQuickPanelStateData(),
-      selectedMode: "advanced",
       selectedAdvancedTarget: "buttons",
       step: "advancedCalibration",
       advancedButtonsDraft: {

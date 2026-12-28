@@ -16,7 +16,6 @@ const fields = {
   useCombinedCalibrationScreen: ["phase", "grid"],
   CalibrationFlow: ["isGridHelpOpen", "isHelpOpen"],
   useCalibrationSetup: ["isLeaveDialogOpen"],
-  HelpSheetZoomImage: ["isOpen"],
   ButtonPanelSelection: ["query", "pendingCustomLabel"],
   CustomizeScreen: ["isHelpOpen", "identifiers"],
   CustomizePreviewSection: ["isAppearanceDialogOpen", "isPositionSheetOpen"],
@@ -33,15 +32,10 @@ function seedPlugin({ types: t }, { file }) {
       const field = node.id.elements?.[0]?.name;
       if (!fields[file]?.includes(field) || node.init?.callee?.name !== "useState") return;
       const args = [t.stringLiteral(field), node.init.arguments[0]];
-      if (file === "HelpSheetZoomImage") args.push(t.identifier("source"));
       node.init.arguments[0] = t.callExpression(
         t.memberExpression(t.identifier("globalThis"), t.identifier("__qpbcInitial")), args);
     },
     JSXOpeningElement({ node }) {
-      if (file === "HelpSheetZoomImage" && node.name.name === "Pressable" &&
-          node.attributes.some(a=>a.value?.expression?.name==="closePreview")) {
-        node.attributes.push(t.jsxAttribute(t.jsxIdentifier("accessibilityLabel"),t.stringLiteral("Expanded tutorial")));
-      }
       if (!["TextInput","Input"].includes(node.name.name)) return;
       if (file !== "ButtonPanelSelection" && file !== "ButtonAppearanceHexEditor") return;
       node.attributes.push(t.jsxAttribute(t.jsxIdentifier("importantForAutofill"), t.stringLiteral("no")));

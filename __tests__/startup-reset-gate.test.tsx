@@ -134,11 +134,9 @@ describe("StartupResetGate", () => {
     mockPathname = "/";
     storage.resetStorageRuntimeForTests();
     useQuickPanelStore.setState({
-      defaultCalibration: null,
       advancedCalibration: null,
       advancedButtonsCalibration: null,
       advancedCombinedCalibration: null,
-      lastExportedMode: null,
       lastExportedAdvancedTarget: null,
     });
     await i18n.changeLanguage("en");

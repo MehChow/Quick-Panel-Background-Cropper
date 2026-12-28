@@ -76,7 +76,6 @@ export function QuickPanelPreviewStage(props: QuickPanelPreviewStageProps) {
             image={props.image}
             key={id}
             layoutScale={layoutScale}
-            mode={props.preset.mode}
             originX={props.previewFrame.x}
             originY={props.previewFrame.y}
             panel={props.preset.panels[id]}

@@ -1,15 +1,14 @@
 import {
   getAcceptAdvancedCombinedCalibrationResult,
   getAdvancedCombinedCalibrationState,
-  getAcceptCalibrationResult,
   getCancelExportState,
   getClearExportFailureState,
   getExportProgressState,
   getFailExportState,
   getFinishExportState,
-  getStartCustomizingResult,
   getStartExportState,
 } from "@/features/quick-panel/store/quick-panel-transitions";
+import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
 import type { AdvancedCombinedCalibration } from "@/features/quick-panel/model/types";
 
 const combinedCalibration: AdvancedCombinedCalibration = {
@@ -33,23 +32,12 @@ const combinedCalibration: AdvancedCombinedCalibration = {
 };
 
 describe("quick-panel transitions", () => {
-  it("requires calibration before customizing", () => {
-    const result = getStartCustomizingResult(false);
-
-    expect(result.didStart).toBe(false);
-    expect(result.state).toMatchObject({
-      error: "Calibrate your Quick Panel area before customizing.",
-      step: "calibration",
-    });
-  });
-
-  it("requires an imported screenshot before accepting calibration", () => {
-    const result = getAcceptCalibrationResult(null);
-
-    expect(result.didAccept).toBe(false);
-    expect(result.state).toMatchObject({
-      error: "Import a Quick Panel screenshot first.",
-    });
+  it.each(["controls", "buttons", "combined"] as const)("requires a screenshot and valid setup for %s", (target) => {
+    const store = useQuickPanelStore.getState();
+    expect(store.selectAdvancedTarget(target)).toBe(false);
+    const accept = target === "combined" ? store.acceptCombinedCalibration : store.acceptAdvancedCalibration;
+    expect(accept({ columns: 4, rows: 5 })).toBe(false);
+    expect(useQuickPanelStore.getState().step).toBe("advancedCalibration");
   });
 
   it("tracks export lifecycle state changes", () => {
@@ -114,7 +102,6 @@ describe("quick-panel transitions", () => {
 
   it("selects the combined calibration target and preserves its saved geometry", () => {
     expect(getAdvancedCombinedCalibrationState(combinedCalibration)).toMatchObject({
-      selectedMode: "advanced",
       selectedAdvancedTarget: "combined",
       step: "advancedCalibration",
       advancedCombinedDraft: {

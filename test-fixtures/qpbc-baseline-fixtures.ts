@@ -6,7 +6,6 @@ import type {
   ButtonCalibrationItem,
   ControlPanelId,
   ControlPanelRects,
-  DefaultCalibration,
   PanelRect,
   PickedImage,
 } from "@/features/quick-panel/model/types";
@@ -99,7 +98,7 @@ export const longAndCustomButtonsFixture: ButtonCalibrationItem[] = [
   },
 ];
 
-export const defaultTargetBaseline: DefaultCalibration = {
+export const defaultTargetBaseline = {
   rect: controlsOuterRect,
 };
 
@@ -248,7 +247,7 @@ export const baselineFailureFixtures: readonly BaselineFailureFixture[] = [
   {
     id: "editor-invalid-hex",
     category: "editor",
-    errorKey: "customize.invalidButtonIdentifierHex",
+    errorKey: "customize.appearanceHexInvalid",
     description: "Malformed HEX input (#GG) blocks Appearance confirm.",
   },
   {

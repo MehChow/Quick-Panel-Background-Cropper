@@ -5,19 +5,7 @@ const expoConfig = require("eslint-config-expo/flat");
 const quickPanel = "./src/features/quick-panel";
 const persistence = `${quickPanel}/store/persistence`;
 const lifecycle = `${quickPanel}/customize/hooks/useSequentialExportLifecycle.ts`;
-const aniUi = "./src/components/ani-ui";
 const sharedUi = "./src/components/ui";
-
-// Inventoried 1.x callers still referencing AniUI until their 2.0 screen tickets land.
-// Remove files from this list as each screen migrates; never add new callers here.
-const legacyAniUiCallers = [
-  "src/features/quick-panel/calibration/shared/CalibrationImportCard.tsx",
-  "src/features/quick-panel/calibration/shared/OuterCalibrationStep.tsx",
-  "src/features/quick-panel/shared/CalibrationHelpSheet.tsx",
-  "src/features/quick-panel/shared/CalibrationOuterExample.tsx",
-  "src/features/quick-panel/shared/CalibrationOuterTips.tsx",
-  "src/features/quick-panel/shared/SubPageHeader.tsx",
-];
 
 const zones = [
   {
@@ -32,18 +20,13 @@ const zones = [
     message: "The model must stay independent of UI and app entry points.",
   },
   {
-    target: aniUi,
-    from: quickPanel,
-    message: "AniUI primitives must stay independent of Quick Panel.",
-  },
-  {
     target: sharedUi,
-    from: [quickPanel, aniUi, "./src/app"],
-    message: "Shared 2.0 UI primitives must stay independent of workflows, AniUI and app routes.",
+    from: [quickPanel, "./src/app"],
+    message: "Shared 2.0 UI primitives must stay independent of workflows and app routes.",
   },
   {
     target: "./src/theme",
-    from: [quickPanel, aniUi, sharedUi, "./src/app"],
+    from: [quickPanel, sharedUi, "./src/app"],
     message: "Theme foundations must stay independent of features, UI libraries and app routes.",
   },
   {
@@ -59,12 +42,6 @@ const persistenceZone = {
   message: "Use the storage facade instead of persistence internals.",
 };
 
-const noNewAniUiZone = {
-  target: ".",
-  from: aniUi,
-  message: "Do not add new AniUI callers. Use @/components/ui; only inventoried legacy callers remain allowed until retired.",
-};
-
 const restrictedPaths = (restrictedZones) => [
   "error",
   { basePath: __dirname, zones: restrictedZones },
@@ -74,7 +51,11 @@ const persistenceFiles = [
   `${persistence.slice(2)}/**`,
   `${quickPanel.slice(2)}/store/storage.ts`,
 ];
-const aniUiAllowedFiles = [`${aniUi.slice(2)}/**`, ...legacyAniUiCallers];
+
+const retiredImports = {
+  group: ["**/ani-ui", "**/ani-ui/**", "@gorhom/bottom-sheet", "@gorhom/bottom-sheet/**"],
+  message: "Use shared QPBC controls.",
+};
 
 module.exports = defineConfig([
   expoConfig,
@@ -87,30 +68,16 @@ module.exports = defineConfig([
         typescript: { project: require("node:path").join(__dirname, "tsconfig.json") },
       },
     },
-    rules: { "import/no-restricted-paths": restrictedPaths(zones) },
+    rules: {
+      "import/no-restricted-paths": restrictedPaths(zones),
+      "no-restricted-imports": ["error", { patterns: [retiredImports] }],
+      "no-restricted-modules": ["error", { patterns: retiredImports.group }],
+    },
   },
   {
     files: ["**/*.{js,jsx,mjs,cjs,ts,tsx}"],
-    ignores: [...persistenceFiles, ...aniUiAllowedFiles],
-    rules: {
-      "import/no-restricted-paths": restrictedPaths([
-        ...zones,
-        persistenceZone,
-        noNewAniUiZone,
-      ]),
-    },
-  },
-  {
-    files: persistenceFiles,
-    rules: {
-      "import/no-restricted-paths": restrictedPaths([...zones, noNewAniUiZone]),
-    },
-  },
-  {
-    files: aniUiAllowedFiles,
-    rules: {
-      "import/no-restricted-paths": restrictedPaths([...zones, persistenceZone]),
-    },
+    ignores: persistenceFiles,
+    rules: { "import/no-restricted-paths": restrictedPaths([...zones, persistenceZone]) },
   },
   {
     files: ["src/components/ui/**/*.{js,jsx,ts,tsx}"],
@@ -119,6 +86,7 @@ module.exports = defineConfig([
         "error",
         {
           patterns: [
+            retiredImports,
             {
               group: [
                 "expo-router",
@@ -136,16 +104,13 @@ module.exports = defineConfig([
     },
   },
   {
-    files: [`${quickPanel.slice(2)}/customize/**/*.tsx`],
-    rules: { "no-restricted-imports": ["error", "@gorhom/bottom-sheet"] },
-  },
-  {
     files: [lifecycle.slice(2)],
     rules: {
       "no-restricted-imports": [
         "error",
         {
           patterns: [
+            retiredImports,
             {
               group: ["expo-router", "expo-router/**", "zustand", "zustand/**"],
               message: "Keep navigation and state integration in the export wrapper.",

@@ -40,7 +40,8 @@ QuickStar. Repeat entry with a saved layout for each target.
   dots, side cards and status, and dismiss Help back to each target.
 - [ ] Continue opens setup for a fresh target and Choose background for a
   saved one. Verify only successful export changes preselection after relaunch.
-- [ ] Open the retired /calibration link. Verify the target carousel appears.
+- [ ] Open the retired `/calibration` link. Verify `/select-mode` shows exactly three targets.
+- [ ] On the minified candidate, verify [development screens](screen-inventory.md#additional-states) are absent from the route graph and bundle.
 - [ ] Controls: disable missing panels; edit only enabled panels in guided order.
 - [ ] Buttons: search localized/canonical labels, choose built-in and custom
   labels, use both preset and generic icon tabs, and preserve selection order.

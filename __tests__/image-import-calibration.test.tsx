@@ -15,7 +15,7 @@ beforeEach(() => {
 });
 
 it.each(["controls", "buttons"] as const)("uses prepared coordinates for Advanced %s and blocks duplicate requests", async (target) => {
-  useQuickPanelStore.setState({ selectedMode: "advanced", selectedAdvancedTarget: target });
+  useQuickPanelStore.setState({ selectedAdvancedTarget: target });
   let finish!: (value: typeof prepared) => void;
   mockPick.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
   const hook = await renderHook(() => useAdvancedCalibrationScreen());
@@ -32,7 +32,7 @@ it.each(["controls", "buttons"] as const)("uses prepared coordinates for Advance
 });
 
 it("uses prepared coordinates for Combined and keeps other drafts unchanged", async () => {
-  useQuickPanelStore.setState({ selectedMode: "advanced", selectedAdvancedTarget: "combined" });
+  useQuickPanelStore.setState({ selectedAdvancedTarget: "combined" });
   const before = useQuickPanelStore.getState();
   mockPick.mockResolvedValue(prepared);
   const hook = await renderHook(() => useCombinedCalibrationScreen());
@@ -42,5 +42,4 @@ it("uses prepared coordinates for Combined and keeps other drafts unchanged", as
   expect(after.advancedCombinedDraft?.outerRect?.width).toBeLessThan(2048);
   expect(after.advancedDraft).toBe(before.advancedDraft);
   expect(after.advancedButtonsDraft).toBe(before.advancedButtonsDraft);
-  expect(after.defaultCalibration).toBe(before.defaultCalibration);
 });

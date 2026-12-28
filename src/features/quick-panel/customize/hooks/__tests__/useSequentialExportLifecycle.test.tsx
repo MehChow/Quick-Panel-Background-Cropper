@@ -25,7 +25,7 @@ jest.mock("../../schedule-export-work", () => ({
 }));
 
 const preset: QuickPanelPreset = {
-  id: "lifecycle-controls", label: "Controls", mode: "advanced",
+  id: "lifecycle-controls", label: "Controls",
   width: 100, height: 200,
   customizationArea: { x: 0, y: 0, width: 100, height: 200, radius: 0 },
   panels: {

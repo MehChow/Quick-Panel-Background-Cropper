@@ -3,7 +3,6 @@ import type { Translations } from "./en";
 const es: Translations = {
   translation: {
     common: {
-      preparingImage: "Preparando imagen...",
       cancel: "Cancelar",
       close: "Cerrar",
       confirm: "Confirmar",
@@ -40,10 +39,6 @@ const es: Translations = {
       previewPlayLastSong: "Última canción",
       previewMediaOutput: "Salida",
       buildLabel: "Compilación: {{version}} ({{build}})",
-      calibrated: "Calibrado.",
-      recalibrate: "¿Quieres volver a calibrar?",
-      calibration: "Calibración",
-      example: "Ejemplo",
     },
     playUpdate: {
       title: "Actualización disponible",
@@ -106,21 +101,6 @@ const es: Translations = {
       },
     },
     calibration: {
-      title: "Calibración",
-      subtitle: "Adapta el diseño a tu dispositivo",
-      greenBoxLabel: "cuadro verde",
-      layoutBoundaryLabel: "borde del panel",
-      instruction:
-        "Arrastra cualquier borde o esquina para ajustar el cuadro verde alrededor de todo el panel de control personalizable, incluidos el cuadro de Botones, Brillo, Volumen y Reproductor multimedia.",
-      bestResultTitle: "Para obtener el mejor resultado",
-      bestResultGood:
-        "Mantén el cuadro verde justo por fuera del borde del panel para conseguir el recorte más preciso.",
-      bestResultBad:
-        "No dejes que el borde del cuadro verde se superponga al borde del panel.",
-      helpButton: "Abrir ayuda de calibración",
-      helpTitle: "Cómo calibrar",
-      importTitle: "Importar captura del Panel rápido",
-      importSubtitle: "Usa un Panel rápido totalmente expandido",
       chooseFromAlbum: "Elegir del álbum",
       reImport: "Volver a importar",
     },
@@ -133,8 +113,6 @@ const es: Translations = {
       pickerTitle: "Elegir fondo",
       buttonPanelOpacity: "Intensidad de imagen del Botón",
       buttonAdjustmentImageTab: "Imagen",
-      buttonAdjustmentHorizontalTab: "Horiz.",
-      buttonAdjustmentVerticalTab: "Vert.",
       buttonIdentifierContentTitle: "Mostrar en los Botones",
       buttonIdentifierContentBoth: "Ambos",
       buttonIdentifierContentIcon: "Icono",
@@ -164,28 +142,16 @@ const es: Translations = {
       buttonsPhotoOnlyNote: "Los Botones solo mostrarán la foto.",
       fixedSingleCellPlacementNote: "Los iconos permanecen centrados en celdas individuales.",
       fixedCornerPlacementNote: "Este diseño usa posiciones fijas en las esquinas.",
-      buttonIdentifierOpacity: "Intensidad de etiqueta",
       horizontalIdentifierPosition: "Posición horizontal",
       verticalIdentifierPosition: "Posición vertical",
-      buttonIdentifierAppearance: "Aspecto de etiqueta",
-      chooseButtonIdentifierColor:
-        "Elegir color de etiqueta, color actual {{color}}",
       buttonIdentifierBrightness: "Brillo",
-      buttonIdentifierIntensity: "Intensidad",
       buttonIdentifierHex: "Color HEX",
       buttonIdentifierBackgroundLight: "Claro",
       buttonIdentifierBackgroundDark: "Oscuro",
-      buttonIdentifierBackgroundThemeChoice:
-        "Fondo del icono, opción actual {{theme}}",
-      toggleButtonIdentifierBackgroundTheme:
-        "Cambiar entre fondos claros y oscuros para los iconos",
-      invalidButtonIdentifierHex:
-        "Introduce un color HEX válido de seis dígitos.",
       buttonIdentifierColorWheel: "Rueda de color de etiqueta",
       cancelButtonIdentifierAppearance:
         "Cancelar cambios de aspecto de etiqueta",
       buttonAppearancePreview: "Vista previa del aspecto de {{label}}",
-      buttonAppearanceOverallPreview: "Vista previa del diseño completo",
       buttonAppearanceOverallPreviewHint:
         "Toca para abrir la vista previa del diseño completo. Toca el fondo atenuado para cerrarla.",
       buttonAppearanceOverallPreviewClose:
@@ -280,15 +246,8 @@ const es: Translations = {
     },
     advancedCalibration: {
       title: "Calibración avanzada",
-      outerSubtitle: "Rodea toda la región que quieras calibrar",
-      combinedOuterSubtitle:
-        "Rodea todos los Controles y Botones que quieras calibrar",
-      combinedButtonSelectionSubtitle:
-        "Elige los botones de Ajustes rápidos en el orden de exportación de QuickStar.",
       combinedGridSubtitle:
         "Configura 1 - 8 columnas y filas para que los puntos queden entre Controles y Botones.",
-      combinedConfirmSubtitle:
-        "Comprueba que cada cuadro naranja encaje bien en los bordes de su panel.",
       buttonSelectionSubtitle:
         "Elige los botones de Ajustes rápidos en el orden de exportación de QuickStar.",
       gridSubtitle:
@@ -297,8 +256,6 @@ const es: Translations = {
         "Configura 1 - 8 columnas y filas para que los puntos queden entre tus Botones.",
       panelSubtitle: "Arrastra el cuadro o ajústalo desde las esquinas.",
       confirmSubtitle:
-        "Comprueba que cada cuadro naranja encaje bien en los bordes de su panel.",
-      buttonConfirmSubtitle:
         "Comprueba que cada cuadro naranja encaje bien en los bordes de su panel.",
       overlapPill: "Superpuesto",
       outOfBoundsPill: "Fuera de límites",
@@ -318,10 +275,6 @@ const es: Translations = {
       panelHelpAvoidBadge: "Evita esto",
       panelHelpGood: "Bordes alineados; los puntos quedan en los huecos.",
       panelHelpBad: "No cubras puntos ni cuadros completados.",
-      buttonPanelHelpBody:
-        "Ajusta el cuadro activo a los bordes del panel para que los puntos de la cuadrícula queden en los espacios que lo rodean.",
-      buttonPanelHelpGood: "Bordes alineados; los puntos quedan en los huecos.",
-      buttonPanelHelpBad: "No cubras puntos ni cuadros completados.",
       reviewHelpTitle: "Cómo revisar tu diseño",
       reviewHelpBody:
         "Los puntos de la cuadrícula deben verse completos y centrados en los espacios entre los cuadros naranjas.",
@@ -339,8 +292,6 @@ const es: Translations = {
       increaseRows: "Aumentar filas",
       back: "Atrás",
       next: "Siguiente",
-      gridHelpButton: "Ayuda de cuadrícula",
-      gridControlsTitle: "Configurar cuadrícula de ajuste",
       snapStrengthTitle: "Intensidad de ajuste",
       snapStrengthLow: "Baja",
       snapStrengthBalanced: "Equilibrada",
@@ -422,7 +373,6 @@ const es: Translations = {
         "Permite el acceso a la Galería para guardar tus PNG. No se guardó ninguna imagen y tus cambios están a salvo.",
       tryAgain: "Reintentar",
       successTitle: "Exportación completada",
-      successSubtitle: "Aplícalos en QuickStar en el orden indicado",
       openGoodLock: "Abrir Good Lock",
       openingGoodLock: "Abriendo Good Lock",
       goodLockUnavailableTitle: "No se puede abrir Good Lock",
@@ -434,8 +384,6 @@ const es: Translations = {
       albumName: "Exportaciones del Panel rápido",
     },
     preset: {
-      defaultLabel: "Galaxy S25+ / One UI 8.5 predeterminado",
-      calibratedLabel: "{{label}} calibrado",
       advancedLabel: "Diseño avanzado personalizado de One UI 8.5",
       combinedLabel:
         "Diseño combinado de Controles y Botones de One UI 8.5",
@@ -481,10 +429,6 @@ const es: Translations = {
       "privacy-display": "Pantalla de privacidad",
     },
     errors: {
-      mustCalibrate:
-        "Calibra el área del Panel rápido antes de personalizarla.",
-      importScreenshotFirst:
-        "Importa primero una captura de pantalla del Panel rápido.",
       mediaLibraryPermission:
         "Se necesita permiso para acceder a la biblioteca multimedia y guardar las exportaciones.",
       exportSurfaceMissing:

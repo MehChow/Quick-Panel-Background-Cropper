@@ -2,7 +2,6 @@ import CalibrationRoute from "@/app/advanced-calibration";
 import RetiredRoute from "@/app/calibration";
 import CustomizeRoute from "@/app/customize";
 import { SelectModeScreen } from "@/features/quick-panel/select-mode/SelectModeScreen";
-import { getModeState } from "@/features/quick-panel/store/quick-panel-transitions";
 import { useQuickPanelStore as store } from "@/features/quick-panel/store/quick-panel-store";
 import * as storage from "@/features/quick-panel/store/storage";
 import { darkTheme, lightTheme, ThemeProvider } from "@/theme";
@@ -114,7 +113,7 @@ it("commits one page per horizontal swipe and ignores cancelled and short drags"
 });
 
 it.each(["controls", "buttons", "combined"] as const)("masks a single sunset crop for %s", async (target) => {
-  store.setState({ lastExportedMode: "advanced", lastExportedAdvancedTarget: target });
+  store.setState({ lastExportedAdvancedTarget: target });
   await show();
   const controls = ["box", "brightness", "volume", "media"];
   const buttons = ["wifi", "bluetooth", "large", "share", "data"];
@@ -190,7 +189,7 @@ for (const target of ["controls", "buttons", "combined"] as const) {
     await press("Continue");
     expect(mockPush).toHaveBeenCalledWith(saved ? "/customize" : "/advanced-calibration");
     expect(store.getState()).toMatchObject({
-      selectedMode: "advanced", selectedAdvancedTarget: target,
+      selectedAdvancedTarget: target,
       step: saved ? "imageSelection" : "advancedCalibration",
     });
     expect(storage.loadLastExportedAdvancedTarget()).toBeNull();
@@ -224,13 +223,14 @@ it("restores only the last successful 2.x export after cancellation, failure and
   expect(screen.getByText("Controls + Buttons")).toBeTruthy();
 });
 
-it("rejects the former Default and intermediate Advanced transitions even with saved layouts", () => {
+it("retains compatibility data on save without making it a selectable target", () => {
   const fixture = reusedThreeTargetCalibrations;
-  for (const mode of ["default", "advanced"] as const) {
-    expect(getModeState(mode, fixture.default, fixture.advancedControls,
-      fixture.advancedButtons, fixture.advancedCombined, null)).toMatchObject({
-      step: "selectMode", selectedMode: null, selectedAdvancedTarget: null,
-    });
+  storage.saveCalibrations(fixture);
+  storage.saveTargetCalibrations({ advancedControls: null, advancedCombined: null, advancedButtons: null });
+  store.getState().hydrateFromStorage();
+  expect(storage.loadCalibrations().default).toEqual(fixture.default);
+  for (const target of ["controls", "buttons", "combined"] as const) {
+    expect(store.getState().selectAdvancedTarget(target)).toBe(false);
   }
 });
 
@@ -243,8 +243,9 @@ it("blocks Customize until the selected target itself has been calibrated", asyn
   expect(screen.queryByText("/select-mode")).toBeNull();
 });
 
-it.each([null, "default"] as const)("redirects obsolete and unselected routes for mode %s", async (selectedMode) => {
-  store.setState({ selectedMode, defaultCalibration: reusedThreeTargetCalibrations.default });
+it("redirects retired and unselected routes even with a stored historical layout", async () => {
+  storage.saveCalibrations(reusedThreeTargetCalibrations);
+  store.getState().hydrateFromStorage();
   await render(<><RetiredRoute /><CalibrationRoute /><CustomizeRoute /></>);
   expect(screen.getAllByText("/select-mode")).toHaveLength(3);
 });

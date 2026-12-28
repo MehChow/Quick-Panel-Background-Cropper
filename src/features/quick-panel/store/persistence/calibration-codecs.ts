@@ -12,9 +12,13 @@ import type {
   ButtonPanelId,
   ControlPanelId,
   ControlPanelRects,
-  DefaultCalibration,
   PanelRect,
 } from "../../model/types";
+
+// Preserve this historical field on sibling updates without exposing it to selection.
+interface DefaultCalibration {
+  rect: PanelRect;
+}
 
 export interface SavedCalibrations {
   default: DefaultCalibration | null;

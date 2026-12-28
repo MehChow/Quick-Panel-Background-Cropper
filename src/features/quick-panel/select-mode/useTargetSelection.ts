@@ -10,7 +10,7 @@ export function useTargetSelection() {
   const router = useRouter();
   const state = useQuickPanelStore(useShallow(quickPanelSelectors.modeSelectionScreen));
   const [target, setTarget] = useState(
-    getDefaultPreselectedTarget(state.lastExportedMode === "advanced" ? state.lastExportedAdvancedTarget : null),
+    getDefaultPreselectedTarget(state.lastExportedAdvancedTarget),
   );
 
   function proceed() {

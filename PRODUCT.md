@@ -29,7 +29,7 @@ Unlike generic photo croppers or manual image editors that force users to measur
 
 ## Capabilities and Constraints
 
-- **Three independent targets (legacy Default retired):**
+- **Three independent targets** (the retired `/calibration` link returns to the carousel)
   - **Controls only** (default preselection): any selected subset of `Button box`, `Media player`, `Brightness`, and `Volume`.
   - **Buttons only:** one or more manually chosen built-in (32 labels) or custom Buttons (with preset or 28 generic icons).
   - **Controls + Buttons** (unified naming): requires at least one Control and one Button sharing one calibrated outer area, grid, coordinate system, and image transform.

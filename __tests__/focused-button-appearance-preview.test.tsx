@@ -52,7 +52,6 @@ const currentPanel = panel({
 const preset: QuickPanelPreset = {
   id: "buttons",
   label: "Buttons",
-  mode: "advanced",
   width: 300,
   height: 600,
   customizationArea: { x: 0, y: 0, width: 300, height: 600, radius: 0 },

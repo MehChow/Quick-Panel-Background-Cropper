@@ -10,7 +10,6 @@ let mockActionProps: Record<string, unknown> | null = null;
 const mockActivePreset = {
   id: "test-controls",
   label: "Test Controls",
-  mode: "default",
   width: 100,
   height: 100,
   customizationArea: { x: 0, y: 0, width: 100, height: 100, radius: 0 },
@@ -141,13 +140,11 @@ function createScreenState(
     },
     resetFit: jest.fn(),
     canReset: false,
-    selectedMode: "default",
-    selectedAdvancedTarget: null,
+    selectedAdvancedTarget: "controls",
     setIsPreviewAdjusting: jest.fn(),
     setIsExportSurfaceReady: jest.fn(),
     setTransform: jest.fn(),
     transform: { scale: 1, x: 0, y: 0 },
-    goToCalibration: jest.fn(),
     goToAdvancedCalibration: jest.fn(),
   };
 }
@@ -203,7 +200,6 @@ describe("CustomizeScreen export surfaces", () => {
     const buttonPreset = {
       ...mockActivePreset,
       id: "test-buttons",
-      mode: "advanced" as const,
       panels: {
         "button-1": {
           id: "button-1" as const,
@@ -415,7 +411,6 @@ describe("CustomizeScreen export surfaces", () => {
     const mixedPreset = {
       ...mockActivePreset,
       id: "test-combined",
-      mode: "advanced" as const,
       panels: {
         brightness: {
           id: "brightness" as const,
@@ -478,7 +473,6 @@ describe("CustomizeScreen export surfaces", () => {
     const buttonsPreset = {
       ...mockActivePreset,
       id: "buttons-shared",
-      mode: "advanced" as const,
       panels: {
         "button-1": {
           id: "button-1" as const,
@@ -516,7 +510,6 @@ describe("CustomizeScreen export surfaces", () => {
     const controlsPreset = {
       ...mockActivePreset,
       id: "controls-only",
-      mode: "advanced" as const,
       panels: {
         brightness: combinedPreset.panels.brightness,
       },

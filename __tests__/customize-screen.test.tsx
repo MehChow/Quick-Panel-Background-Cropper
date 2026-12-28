@@ -8,7 +8,6 @@ const mockUseSequentialExport = jest.fn();
 const mockActivePreset = {
   id: "test-controls",
   label: "Test Controls",
-  mode: "default",
   width: 100,
   height: 100,
   customizationArea: { x: 0, y: 0, width: 100, height: 100, radius: 0 },
@@ -24,7 +23,6 @@ const mockScreenState = {
   exportImages: jest.fn(),
   exportProgress: null,
   goToAdvancedCalibration: jest.fn(),
-  goToCalibration: jest.fn(),
   image: null,
   isExporting: false,
   isPreviewAdjusting: false,
@@ -34,7 +32,7 @@ const mockScreenState = {
   refs: {},
   resetFit: jest.fn(),
   canReset: false,
-  selectedMode: "default",
+  selectedAdvancedTarget: "controls",
   setIsExportSurfaceReady: jest.fn(),
   setIsPreviewAdjusting: jest.fn(),
   setTransform: jest.fn(),
@@ -285,7 +283,6 @@ describe("CustomizeScreen", () => {
     const buttonsPreset: QuickPanelPreset = {
       ...mockActivePreset,
       id: "buttons-export-tabs",
-      mode: "advanced",
       panels: {
         "button-1": {
           id: "button-1",

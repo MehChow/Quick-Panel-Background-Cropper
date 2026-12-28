@@ -58,9 +58,12 @@ plus the `combined-` equivalents (`combined-buttons`, `combined-buttons-empty`,
 `combined-icon-other`). The report records draft crop and ordered
 `selectedButtons` (`id`, `label`, `customIconId`). Fresh Button and Combined
 journeys exercise empty selection blocking, Wi-Fi/Bluetooth toggles, custom
-`Shazam` with Generic `Music` (including Back cancellation preserving search
+`SHAZAM` with Generic `Music` (including Back cancellation preserving search
 and selections before confirming), Quick Share and Mobile Data for the five-chip
 Q1b example, Peek on the confirmed crop, and ordered alignment through export.
+Journey input uses uppercase ASCII (`SHAZAM`, `QUICK`, `DATA`) so the physical
+keyboard layout and active IME can stay unchanged. Verify the exact search field,
+localized results and selected order. The screenshot fixture keeps `Shazam`.
 
 For Q6 and Q7, select `controls-grid,controls-grid-1-1,controls-grid-1-8,controls-grid-8-1,controls-grid-8-8,controls-grid-help`,
 `buttons-grid,buttons-grid-1-1,buttons-grid-1-8,buttons-grid-8-1,buttons-grid-8-8,buttons-grid-help`
@@ -212,13 +215,13 @@ The dashed box in Too high should cross the top row of dots.
 
 ## Coverage and boundaries
 
-The [source inventory](../screenshots/inventory.ts) expands to 291 scenarios per locale and theme. Both Button targets have 23 Appearance cases plus four focused cycling examples, and all three targets cover F5 capturing/saving progress plus F6–F7 and Gallery permission/pre-write failure dialogs.
-The generated `.screenshot-results/inventory.json` connects them to route owners, the active error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and the Play update dialogs beyond the original inventory.
+The [source inventory](../screenshots/inventory.ts) expands to 289 scenarios per locale and theme. Both Button targets have 23 Appearance cases plus four focused cycling examples, and all three targets cover F5 capturing/saving progress plus F6–F7 and Gallery permission/pre-write failure dialogs.
+The generated `.screenshot-results/inventory.json` connects them to route owners, the active error keys, embedded overlays, dialogs and sheets. The audit includes the development update preview and Play update dialogs. D01, D02 and O08 stay in the historical inventory. The retired import-first and must-calibrate messages are no longer injected.
 
 | Path | States | Coverage |
 | --- | ---: | --- |
 | Shared | 18 | Home, announcement, update dialog states, update preview, mode carousel, help and target selection |
-| Controls only | 60 | Shared picker and export errors (F5 capturing/saving, F6 capture failed, permission denied, pre-write Gallery failure, F7 partial save), Good Lock fallback, Control selection, grid axes and 1–8 limits, four active panel steps, snap strengths, R4/R7 diagrams, validation and export |
+| Controls only | 58 | Shared picker and export errors (F5 capturing/saving, F6 capture failed, permission denied, pre-write Gallery failure, F7 partial save), Good Lock fallback, Control selection, grid axes and 1–8 limits, four active panel steps, snap strengths, R4/R7 diagrams, validation and export |
 | Buttons only | 102 | Search, chips, keyboard, custom icons, grid axes and 1–8 limits, five active Button steps, identifier content modes, Position sheet (A5–A6, B1–B7, C1–C7, G7), 2.0 per-part Appearance sheet (D1–D7c, E1–E2, E4–E7, E5b, G2–G6), editor, F5–F7 export progress and recovery, result sizes |
 | Controls + Buttons | 111 | Both selections, grid axes and 1–8 limits, all nine active steps, validation, tutorials, placement, identifier content modes, Position sheet (A5–A7, B2–B7, C1–C7, G7), 2.0 per-part Appearance sheet (D1–D7c, E1–E2, E4–E7, E5b, G2–G6), editor, F5–F7 export progress and permission/failure recovery, scrollable result |
 
@@ -231,7 +234,7 @@ then close Peek with image and backdrop taps and Android Back on separate visits
 They check enabled IDs, crop, guided order and the absence of Volume from export.
 Fresh paths go through the actual sequential capture renderer, verify Good Lock order and keep the output in temporary app files. Saved paths return to Customize after recalibration. The fixture picker simulates a failed first attempt, successful retry, cancelled replacement, failed replacement and successful replacement. The runner moves and resizes the actual crop, compares the committed bounds, dismisses S5 with Android Back and checks footer Back, Android Back, Stay, header Back and Leave calibration. The original preset must be active again. Direct error and busy captures demonstrate UI states. They do not test an actual failed update, permission request or media operation.
 
-The system picker, permission UI, external Good Lock and Samsung Store, applied system panel, production version label, native startup splash and `__DEV__`-only inspection routes (`/theme-reference`, `/expo-ui-probe`, `/component-gallery`) are excluded. The development launcher and startup transition cannot represent a released cold start reliably. No system UI is opened for these cases. The user-supplied fixture remains visible in calibration. Test manual device integration separately if needed.
+The system picker, permission UI, external Good Lock and Samsung Store, applied system panel, production version label, native startup splash and `__DEV__`-only inspection routes (`/theme-reference`, `/expo-ui-probe`, `/component-gallery`, `/reset-probe`) are excluded. S04 runs only in development. Production Metro omits all five inspection routes. The development launcher and startup transition cannot represent a released cold start reliably. No system UI is opened for these cases. The user-supplied fixture remains visible in calibration. Test manual device integration separately if needed.
 
 ## Placement and maintenance
 
@@ -251,6 +254,31 @@ The eye line falls inside the Button box for layouts with Controls and across th
 4. The Metro flag requires development mode, `APP_VARIANT=dev` and `QPBC_CAPTURE=1`. The transformer additionally checks Android and the dev transform option. The mounted runtime checks the application ID and `__DEV__`. Never import this harness or its fixtures from production code. Recheck bundle exclusion after changing Metro or Expo.
 
 ## S25+ verification record
+
+### Ticket 21
+
+The isolated QPBC Dev client (1.7.5-dev, 30000051) was rebuilt with R8
+minification. At regular text size, all six fresh and saved journeys passed
+on each combination of Dark and Light, Gesture and Three-Button, and English,
+Traditional Chinese and Spanish. The 72 journeys covered 3,528 recorded steps.
+Fresh runs reached Result with 3, 5 and 8 ordered outputs for Controls only,
+Buttons only and Controls + Buttons. Saved runs returned to Customize after
+leaving recalibration. The harness used project fixtures and simulated album
+writes and external handoffs.
+
+All 132 targeted captures passed validation against the same source and
+fixtures. Each of the 12 sets covered the six target states, Help, Button
+search with the keyboard open and three Results. Visual review found only
+three targets. With five chips and Gesture navigation, English and Spanish
+showed part of the first scrollable search row above the pinned footer.
+Recheck this case on short screens during release verification.
+
+The runner verifies exact search input and handles Compose labels exposed
+as sibling text in the same control. The affected Traditional Chinese paths
+passed after rerunning from Home. The original device settings and connections
+were restored. A separate production Hermes export excluded the five inspection
+routes, capture harness and retired UI. The old `/calibration` link remains a
+redirect to `/select-mode`.
 
 ### Ticket 20
 

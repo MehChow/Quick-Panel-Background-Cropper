@@ -29,7 +29,7 @@ export function setupAttempts() { return attempt; }
 export async function pickImageFromLibrary() {
   const {step} = useQuickPanelStore.getState();
   const {screenshot, image} = await fixtures();
-  if (step !== "advancedCalibration" && step !== "calibration") {
+  if (step !== "advancedCalibration") {
     photos++;
     if (photos === 2) return null;
     if (photos === 3 || photos === 4) throw new Error("errors.unableToProcessImage");

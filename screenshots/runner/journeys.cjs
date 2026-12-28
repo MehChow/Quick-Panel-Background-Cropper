@@ -15,6 +15,8 @@ const selectedControls = ["buttonBox", "brightness", "mediaPlayer"];
 async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
   const id = flow + "-journey-" + kind;
   const { press, fill, swipe, t } = actions(dev, link, locale);
+  // Uppercase ASCII bypasses phonetic composition without changing the system IME.
+  const customLabel = "SHAZAM";
   const hasButtons = flow === "buttons" || flow === "combined";
   const hasControls = flow === "controls" || flow === "combined";
   const scene = { id, route: "/" };
@@ -119,10 +121,9 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
         assert.ok(selected?.includes("[checked]"), "Expected a checked " + label);
       }
       // Search Shazam, open Q5, pick Generic -> Music, cancel via Back -> search & selections survive
-      fill(tree, "Shazam");
-      await delay(500);
+      await fill(tree, customLabel);
       tree = dev.snapshot();
-      const addShazam = t("advancedCalibration.addCustomButtonLabel").replace("{{label}}", "Shazam");
+      const addShazam = t("advancedCalibration.addCustomButtonLabel").replace("{{label}}", customLabel);
       visible(tree, addShazam);
       await tap(addShazam, "button", t("advancedCalibration.customIconDialogTitle"));
       await tap(t("advancedCalibration.customIconOtherTab"), undefined, t("advancedCalibration.customIconMusic"));
@@ -143,8 +144,8 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
       await tap(addShazam, "button", selection);
       // Select Quick Share and Mobile Data to complete the 5-chip Q1b example
       for (const label of ["quick-share", "mobile-data"]) {
-        fill(tree, t("buttonLabels." + label));
-        await delay(450);
+        // Canonical search also works without a locale-specific test keyboard.
+        await fill(tree, label === "quick-share" ? "QUICK" : "DATA");
         tree = dev.snapshot();
         await tap(t("buttonLabels." + label), "checkbox", selection);
       }
@@ -152,7 +153,7 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
       assert.deepEqual(five.selectedButtons, [
         { id: "button-1", label: "Wi-Fi", customIconId: null },
         { id: "button-2", label: "Bluetooth", customIconId: null },
-        { id: "button-3", label: "Shazam", customIconId: "music" },
+        { id: "button-3", label: customLabel, customIconId: "music" },
         { id: "button-4", label: "Quick Share", customIconId: null },
         { id: "button-5", label: "Mobile Data", customIconId: null },
       ]);
@@ -186,7 +187,7 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
       ...(hasButtons ? [
         t("buttonLabels.wi-fi"),
         t("buttonLabels.bluetooth"),
-        "Shazam",
+        customLabel,
         t("buttonLabels.quick-share"),
         t("buttonLabels.mobile-data"),
       ] : []),

@@ -32,7 +32,8 @@ import {
   hasSeenHelp,
   saveCalibrations,
 } from "@/features/quick-panel/store/storage";
-import { getModeState } from "@/features/quick-panel/store/quick-panel-transitions";
+import { createEmptyQuickPanelStateData } from "@/features/quick-panel/store/quick-panel-defaults";
+import { getTargetState } from "@/features/quick-panel/store/quick-panel-transitions";
 import en from "../i18next/locales/en";
 import es from "../i18next/locales/es";
 import zh from "../i18next/locales/zh";
@@ -133,24 +134,15 @@ describe("1.7.5 regression baseline fixtures", () => {
     const saved = loadCalibrations();
 
     for (const target of ["controls", "buttons", "combined"] as const) {
-      const freshState = getModeState(
-        "advanced",
-        null,
-        null,
-        null,
-        null,
-        target,
-      );
+      const freshState = getTargetState(target, createEmptyQuickPanelStateData());
       expect(freshState.step).toBe("advancedCalibration");
 
-      const reusedState = getModeState(
-        "advanced",
-        saved.default,
-        saved.advancedControls,
-        saved.advancedButtons,
-        saved.advancedCombined,
-        target,
-      );
+      const reusedState = getTargetState(target, {
+        ...createEmptyQuickPanelStateData(),
+        advancedCalibration: saved.advancedControls,
+        advancedButtonsCalibration: saved.advancedButtons,
+        advancedCombinedCalibration: saved.advancedCombined,
+      });
       expect(reusedState.step).toBe("imageSelection");
       expect(reusedState.selectedAdvancedTarget).toBe(target);
     }

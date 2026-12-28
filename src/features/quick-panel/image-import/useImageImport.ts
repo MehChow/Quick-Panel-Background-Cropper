@@ -60,7 +60,7 @@ export function useImageImport(onSelected: (image: PickedImage) => void) {
     } catch (error) {
       if (operation.current !== token || !mounted.current) return;
       void recordCrashlyticsError(error instanceof Error ? error.cause ?? error : error, {
-        action: "import_image", mode: state.selectedMode, presetId: state.activePreset.id,
+        action: "import_image", mode: state.selectedAdvancedTarget, presetId: state.activePreset.id,
       });
       state.failImageProcessing(null,
         error instanceof Error && importErrorKeys.has(error.message)

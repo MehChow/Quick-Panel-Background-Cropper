@@ -55,7 +55,8 @@ Help shows the three choices and returns to the same card.
 
 **Continue** reads only that target’s calibration. **Saved layout** goes to
 Choose background (P1) with recalibration available. **Needs setup** goes
-to Import screenshot (S1). Old `/calibration` links return to selection.
+to Import screenshot (S1). Old `/calibration` links redirect to `/select-mode`, even when a historical
+rectangle exists. Only a saved calibration for the chosen target enables reuse.
 
 | Target | Calibration sequence |
 | --- | --- |
@@ -222,7 +223,7 @@ The Identifiers tab uses the 2.0 **Show on Buttons** selector (`Both`,
 conditional **Position** and **Appearance** rows, fixed-layout single-cell
 and corner notes, and `None` photo-only feedback while keeping preview
 bounds, image placement, and **Export PNGs** fixed. Static and animated
-identifier artwork renders shadow-free without AniUI or OS font-scale
+identifier artwork renders shadow-free without OS font-scale
 distortion. **Position** opens the transactional 2.0 Position sheet
 (`B2`–`B7`, `C1`–`C3`, `C6`, `G7`) with equal-width `Cancel` and `Confirm`
 actions, live Button previewing over a separate placement draft, axis gating

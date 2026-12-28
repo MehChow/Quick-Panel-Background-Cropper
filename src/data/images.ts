@@ -1,17 +1,4 @@
 export const images = {
-  calibrateOuterExample1: require("@/assets/tutorial/calibrate/outerExample1.webp"),
-  calibrateOuterExample2: require("@/assets/tutorial/calibrate/outerExample2.webp"),
-  calibrateGood: require("@/assets/tutorial/calibrate/good.webp"),
-  calibrateBad: require("@/assets/tutorial/calibrate/bad.webp"),
-  calibrateGridCountExample1: require("@/assets/tutorial/calibrate/gridCountExample1.webp"),
-  calibrateGridCountExample2: require("@/assets/tutorial/calibrate/gridCountExample2.webp"),
-  calibratePanelBoxGood: require("@/assets/tutorial/calibrate/panelboxDragGood.webp"),
-  calibratePanelBoxBad: require("@/assets/tutorial/calibrate/panelboxDragBad.webp"),
-  calibratePanelBoxReview: require("@/assets/tutorial/calibrate/panelboxReviewExample.webp"),
-
-  exampleResult: require("@/assets/example/result.webp"),
   exampleSrc: require("@/assets/example/src.webp"),
-
   tutorialCorrect: require("@/assets/tutorial/correct.webp"),
-  tutorialIncorrect: require("@/assets/tutorial/incorrect.webp"),
 } as const;

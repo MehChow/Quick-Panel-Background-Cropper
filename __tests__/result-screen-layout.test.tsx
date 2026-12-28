@@ -97,9 +97,7 @@ describe("ResultScreen and X1-X2 components", () => {
         { id: "volume", label: "Volume" },
       ]),
       lastExportedAdvancedTarget: "controls",
-      lastExportedMode: "advanced",
       selectedAdvancedTarget: "controls",
-      selectedMode: "advanced",
       step: "exported",
     });
   });
@@ -337,9 +335,7 @@ describe("ResultScreen and X1-X2 components", () => {
     useQuickPanelStore.setState({
       exports: exported,
       lastExportedAdvancedTarget: "combined",
-      lastExportedMode: "advanced",
       selectedAdvancedTarget: "combined",
-      selectedMode: "advanced",
       step: "exported",
     });
 

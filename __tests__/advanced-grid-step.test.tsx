@@ -170,7 +170,6 @@ describe("Q6/Q7 snapping grid geometry, overlay and persistence", () => {
   it("opens Q7 How to set the grid from header Help and closes without changing grid counts", async () => {
     await i18n.changeLanguage("en");
     useQuickPanelStore.setState({
-      selectedMode: "advanced",
       selectedAdvancedTarget: "combined",
       advancedCombinedDraft: {
         screenshot,
@@ -246,7 +245,6 @@ describe("Q6/Q7 snapping grid geometry, overlay and persistence", () => {
   it("restores the grid draft when returning from alignment across all three targets", async () => {
     // 1. Controls only
     useQuickPanelStore.setState({
-      selectedMode: "advanced",
       selectedAdvancedTarget: "controls",
       advancedDraft: {
         screenshot,
@@ -280,7 +278,6 @@ describe("Q6/Q7 snapping grid geometry, overlay and persistence", () => {
 
     // 2. Buttons only
     useQuickPanelStore.setState({
-      selectedMode: "advanced",
       selectedAdvancedTarget: "buttons",
       advancedButtonsDraft: {
         screenshot,
@@ -312,7 +309,6 @@ describe("Q6/Q7 snapping grid geometry, overlay and persistence", () => {
 
     // 3. Controls + Buttons
     useQuickPanelStore.setState({
-      selectedMode: "advanced",
       selectedAdvancedTarget: "combined",
       advancedCombinedDraft: {
         screenshot,
@@ -353,7 +349,6 @@ describe("Q6/Q7 snapping grid geometry, overlay and persistence", () => {
 
     // Save Controls only with 3 x 6
     useQuickPanelStore.setState({
-      selectedMode: "advanced",
       selectedAdvancedTarget: "controls",
       advancedDraft: {
         screenshot,
@@ -366,7 +361,6 @@ describe("Q6/Q7 snapping grid geometry, overlay and persistence", () => {
 
     // Save Buttons only with 8 x 1
     useQuickPanelStore.setState({
-      selectedMode: "advanced",
       selectedAdvancedTarget: "buttons",
       advancedButtonsDraft: {
         screenshot,
@@ -378,7 +372,6 @@ describe("Q6/Q7 snapping grid geometry, overlay and persistence", () => {
 
     // Save Combined with 4 x 8
     useQuickPanelStore.setState({
-      selectedMode: "advanced",
       selectedAdvancedTarget: "combined",
       advancedCombinedDraft: {
         screenshot,
@@ -392,7 +385,6 @@ describe("Q6/Q7 snapping grid geometry, overlay and persistence", () => {
 
     // Re-save Controls only with 1 x 1 -> Buttons & Combined must stay untouched
     useQuickPanelStore.setState({
-      selectedMode: "advanced",
       selectedAdvancedTarget: "controls",
       advancedDraft: {
         screenshot,

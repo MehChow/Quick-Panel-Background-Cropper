@@ -5,13 +5,10 @@
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.3",
     "@expo/ui": "~58.2.1",
-    "@gorhom/bottom-sheet": "^5",
     "@open-pencil/mcp": "^0.17.0",
     "@react-native-firebase/app": "^25.1.0",
     "@react-native-firebase/crashlytics": "^25.1.0",
     "@react-native-vector-icons/lucide": "^13.1.2",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
     "expo": "^58.1.5",
     "expo-application": "~58.1.2",
     "expo-build-properties": "~58.0.12",
@@ -51,7 +48,6 @@
     "react-native-web": "~0.21.4",
     "react-native-worklets": "0.13.3",
     "reanimated-color-picker": "5.1.2",
-    "tailwind-merge": "^3.6.0",
     "tailwindcss": "^4.3.0",
     "uniwind": "^1.14.1",
     "zustand": "^5.0.14"

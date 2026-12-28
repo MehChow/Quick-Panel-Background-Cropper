@@ -30,22 +30,18 @@ function checkScene(scene, state, tree, t) {
   if (/There was a problem loading|Uncaught Error|Render Error|LogBox|Unable to resolve module/.test(tree))
     throw new Error("Development error");
   if (tree.includes("scene-")) visible(tree, "scene-" + scene.id);
-  if (scene.expect === "@zoom") {
-    visible(tree, "Expanded tutorial");
-  } else {
-    const fixTarget = scene.flow === "buttons" ? t("buttonLabels.bluetooth") : t("panels.mediaPlayer");
-    const labels = {
-      "@wifi": t("buttonLabels.wi-fi"),
-      "@query": "Wi",
-      "@duplicate": "Shazam",
-      "@custom": "Aurora",
-      "@fix": t("advancedCalibration.fixPanel", fixTarget),
-    };
-    const expected =
-      scene.expect === "@button" ? labelForButton(scene.phase, t) : (labels[scene.expect] ?? t(scene.expect));
-    visible(tree, expected);
-  }
-  if (scene.route === "/advanced-calibration" && !scene.inventory.startsWith("O") && !scene.zoom) {
+  const fixTarget = scene.flow === "buttons" ? t("buttonLabels.bluetooth") : t("panels.mediaPlayer");
+  const labels = {
+    "@wifi": t("buttonLabels.wi-fi"),
+    "@query": "Wi",
+    "@duplicate": "Shazam",
+    "@custom": "Aurora",
+    "@fix": t("advancedCalibration.fixPanel", fixTarget),
+  };
+  const expected =
+    scene.expect === "@button" ? labelForButton(scene.phase, t) : (labels[scene.expect] ?? t(scene.expect));
+  visible(tree, expected);
+  if (scene.route === "/advanced-calibration" && !scene.inventory.startsWith("O")) {
     visible(tree, t("mode." + scene.flow));
     const total = scene.flow === "combined" ? 7 : 6;
     const step = !scene.phase ? 1 : scene.phase === "outer" ? 2 :
@@ -203,7 +199,6 @@ function checkScene(scene, state, tree, t) {
   if (
     scene.phase &&
     /^(button-\d+|brightness|volume|mediaPlayer|buttonBox)$/.test(scene.phase) &&
-    !scene.zoom &&
     scene.inventory !== "O05" && scene.inventory !== "O11"
   ) {
     const panel = scene.phase.startsWith("button-")
@@ -258,7 +253,7 @@ function checkScene(scene, state, tree, t) {
     visible(tree, "quick-panel-preview-stage");
     for (const panel of state.order) visible(tree, "panel-slice-" + panel);
   }
-  if (scene.phase === "confirm" && !scene.zoom && scene.inventory !== "O06") {
+  if (scene.phase === "confirm" && scene.inventory !== "O06") {
     if (scene.flow !== "buttons") visible(tree, t("panels.mediaPlayer"));
     if (scene.flow !== "controls") visible(tree, "Shazam");
   }
@@ -343,15 +338,16 @@ function checkScene(scene, state, tree, t) {
 function actions(device, bridge, locale) {
   const t = translate(locale);
   const press = (tree, label, role) => {
-    // Compose can expose the label on a parent group and the action on its sole button.
+    // Compose can expose a button's label on its group or a sibling text node.
     const lines = tree.split("\n");
     const matches = lines.map((line, i) => {
-      const parent = lines[i - 1];
-      if (role === "button" && line.trimEnd().endsWith("[button]") &&
-          parent?.includes("[group]") && parent.search(/\S/) < line.search(/\S/)) {
-        return line + " " + parent;
-      }
-      return line;
+      if (role !== "button" || !line.trimEnd().endsWith("[button]")) return line;
+      const previous = lines[i - 1];
+      const indent = line.search(/\S/);
+      const sibling = previous?.includes("[text]") && previous.search(/\S/) === indent;
+      const parent = lines[i - (sibling ? 2 : 1)];
+      if (!parent?.includes("[group]") || parent.search(/\S/) >= indent) return line;
+      return [line, parent, sibling ? previous : ""].join(" ");
     }).filter(
         (line) =>
           line.includes("@e") &&
@@ -369,14 +365,22 @@ function actions(device, bridge, locale) {
     device.agent("swipe", ...coords.map(String));
     await delay(800);
   };
-  const fill = (tree, text) => {
-    const line = tree
-      .split("\n")
-      .find((entry) => entry.includes("@e") && entry.includes("[text-field]") && !entry.includes("[covered]"));
-    if (!line) throw new Error("No actionable text-field");
+  async function fill(tree, text) {
+    const field = (snapshot) => snapshot.split("\n").find((entry) =>
+      entry.includes("@e") && entry.includes("[text-field]") && !entry.includes("[covered]"));
+    const input = field(tree);
+    if (!input) throw new Error("No actionable text-field");
+    if (!input.includes("[focused]")) {
+      device.guard();
+      device.agent("press", input.match(/@e\d+/)[0]);
+      await bridge.wait((s) => s.keyboard, 4500);
+    }
+    if (!field(device.snapshot())?.includes("[focused]")) throw new Error("Search lost focus");
     device.guard();
-    device.agent("fill", line.match(/@e\d+/)[0], text);
-  };
+    device.agent("type", text);
+    await delay(450);
+    if (!field(device.snapshot())?.includes(JSON.stringify(text))) throw new Error("Incomplete search input");
+  }
   async function interact(scene, tree) {
     if (scene.seeds?.appearanceWidth === 320) {
       // The top controls and the slider occupy different viewports.
@@ -440,18 +444,6 @@ function actions(device, bridge, locale) {
         break;
       case "other":
         press(tree, t("advancedCalibration.customIconOtherTab"));
-        break;
-      case "intensity":
-        press(tree, t("customize.buttonIdentifierIntensity"));
-        break;
-      case "horizontal":
-        press(tree, t("customize.horizontalIdentifierPosition"));
-        break;
-      case "vertical":
-        press(tree, t("customize.buttonAdjustmentVerticalTab"));
-        break;
-      case "scroll":
-        await swipe(545, 1880, 545, 730);
         break;
       case "carousel":
         await swipe(830, 1030, 260, 1030);

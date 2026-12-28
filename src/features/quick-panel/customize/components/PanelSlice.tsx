@@ -7,7 +7,6 @@ import {
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
 import type { ButtonIdentifierPositions } from "../../model/button-identifier-layout";
 import type {
-  CustomizationMode,
   ImageTransform,
   PanelDefinition,
   PickedImage,
@@ -28,7 +27,6 @@ interface PanelSliceProps {
   identifierPositions: ButtonIdentifierPositions;
   buttonIdentifierContentMode: ButtonIdentifierContentMode;
   showOverlay: boolean;
-  mode: CustomizationMode;
   panel: PanelDefinition;
   image: PickedImage;
   layoutScale: number;
@@ -46,7 +44,6 @@ export function PanelSlice({
   identifierPositions,
   buttonIdentifierContentMode,
   showOverlay,
-  mode,
   panel,
   image,
   layoutScale,
@@ -100,7 +97,6 @@ export function PanelSlice({
       {showOverlay ? (
         <PanelOverlay
           height={panel.rect.height * layoutScale}
-          mode={mode}
           panelId={panel.id}
           width={panel.rect.width * layoutScale}
         />

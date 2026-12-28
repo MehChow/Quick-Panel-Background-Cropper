@@ -65,7 +65,6 @@ jest.mock("@/features/quick-panel/customize/components/ExportSurface", () => {
 const buttonsPreset = {
   id: "sequential-buttons",
   label: "Sequential Buttons",
-  mode: "advanced",
   width: 300,
   height: 300,
   customizationArea: { x: 0, y: 0, width: 300, height: 300, radius: 0 },
@@ -117,7 +116,6 @@ const buttonsPreset = {
 const mixedPreset = {
   id: "sequential-combined",
   label: "Sequential Combined",
-  mode: "advanced",
   width: 300,
   height: 500,
   customizationArea: { x: 0, y: 0, width: 300, height: 500, radius: 0 },
@@ -507,9 +505,7 @@ describe("sequential export", () => {
       ...createInitialQuickPanelStateData(),
       image,
       lastExportedAdvancedTarget: "controls",
-      lastExportedMode: "advanced",
       selectedAdvancedTarget: "buttons",
-      selectedMode: "advanced",
       step: "adjustBackground",
       transform: savedTransform,
     });

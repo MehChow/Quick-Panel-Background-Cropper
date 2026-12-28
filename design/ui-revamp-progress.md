@@ -42,7 +42,7 @@ Legacy capture IDs remain unchanged.
   anchored. Follow [shared layout](../docs/styling.md#shared-layout) when
   content needs to scroll. [S6 and S7](#outer-area-preview) show the rule.
 
-- **Target model:** Deprecating legacy **Default** mode in favor of the 3 explicit targets only: **Buttons only**, **Controls only** (default preselection), and **Controls + Buttons** (unified naming across UI, tokens, and docs).
+- **Target model:** The three targets are **Buttons only**, **Controls only** (default preselection), and **Controls + Buttons** (unified naming across UI, tokens, and docs).
 - **Design system.** Both themes share type, spacing and geometry. See the [light palette](#light-theme). The dark palette uses a charcoal-to-plum canvas (`#14141A` → `#251A31`), tonal plum surfaces, warm ivory primary CTA (`#F7F4F0` / `#2E1C45`, dimmed at `45%` opacity with no border when disabled), lavender highlight (`#D5BDF7`), interaction state tokens (`ActionPressed` `#E4DCEC`, `SurfacePressed` `#2C2539`, `ErrorSurfacePressed` `#45212E`, `Focus` → `Highlight` 2px ring offset 2px), and functional calibration geometry colors.
 - **Dark calibration colors.** Active Control uses `#A879FF` (vivid saturated violet, clearly distinct from pastel lavender `Highlight` `#D5BDF7` while keeping ≥ 3:1 contrast against `Canvas` — 5.97:1). `Calibration / Overlap` is an alias of `Error` (`#F28B9A`) and always pairs color with a non-color cue: a `2px` dashed outline plus `lucide:alert-circle`.
 - **Mode selection carousel (final):** The one-at-a-time looping carousel with side peeks, page dots, and `48×48dp` `lucide:chevron-left` / `lucide:chevron-right` previous/next controls is final (do not convert to a list or grid).
@@ -682,7 +682,7 @@ parity still need implementation tests.
 [2.0.0 spec](../.scratch/qpbc-2-0-0/spec.md) · [Tickets](../.scratch/qpbc-2-0-0/README.md#ticket-sequence) · [Frame register](../.scratch/qpbc-2-0-0/coverage.md)
 
 - [ ] Establish the 1.7.5 baseline, then upgrade the current UI to stable Expo SDK 58 and verify a rebuilt Android client.
-- [ ] Follow device appearance automatically. Build both foundations and shared controls, verify Expo UI on Android and retire AniUI as callers move.
+- [x] [Ticket 21](../.scratch/qpbc-2-0-0/issues/21-retire.md) removed the remaining AniUI primitives, Gorhom sheets and 1.x Default screens. Both themes use the [shared QPBC library](../docs/styling.md#shared-20-ui-library-srccomponentsui-and-component-gallery). D01, D02 and O08 remain historical gallery IDs.
 - [ ] Apply the [consent decision](../docs/adr/0001-qpbc-2-reset.md) before hydration. Include the warning in Play notes. Use a separate real 2.0.0 announcement and omit any reassurance that the old layouts will survive.
 - [x] [Ticket 08](../.scratch/qpbc-2-0-0/issues/08-targets.md) implements T1–T4 with one direct carousel, independent saved cues and Help. Default links redirect to selection.
 - [ ] Number the six steps in each single-family target consecutively. The seven-step example in both galleries shows Controls + Buttons.

@@ -1,5 +1,3 @@
-import { images } from "@/data/images";
-import { s25PlusOneUi85Preset } from "@/features/quick-panel/model/preset";
 import { defaultButtonCustomizeSettings } from "@/features/quick-panel/model/button-customize-settings";
 import { createInitialQuickPanelStateData } from "@/features/quick-panel/store/quick-panel-defaults";
 import { useQuickPanelStore as store } from "@/features/quick-panel/store/quick-panel-store";
@@ -26,8 +24,7 @@ const applied = new Set<string>();
 let seeds: Record<string,unknown> = {};
 export function unapplied() { return Object.keys(seeds).filter(key => !applied.has(key)); }
 Object.assign(globalThis, {
-  __qpbcInitial(key: string, fallback: unknown, source?: number) {
-    if (key === "isOpen" && source !== images[current.scene.zoom as keyof typeof images]) return fallback;
+  __qpbcInitial(key: string, fallback: unknown) {
     if (!Object.hasOwn(seeds,key)) return fallback;
     applied.add(key);
     return seeds[key];
@@ -39,11 +36,6 @@ export async function setup(job: Request) {
   current = job;
   const {scene,locale} = job;
   await i18n.changeLanguage(locale);
-  // The preset normally resolves its labels once at app startup in the device locale.
-  for (const id of s25PlusOneUi85Preset.visualOrder) {
-    s25PlusOneUi85Preset.panels[id].label = i18n.t("panels." + id);
-  }
-  s25PlusOneUi85Preset.label = i18n.t("preset.defaultLabel");
   const inputs = await fixtures();
   const {screenshot} = inputs;
   const image = scene.contrast ? inputs.contrast : inputs.image;
@@ -57,7 +49,6 @@ export async function setup(job: Request) {
   saveCombinedButtonImageIntensity(settings.buttonPanelOpacity);
   applied.clear();
   seeds = {...scene.seeds};
-  if (scene.zoom) seeds.isOpen = true;
   if (seeds.hexError === "invalid") seeds.hexError = i18n.t("customize.appearanceHexInvalid");
   store.setState(createInitialQuickPanelStateData());
   const state = store.getState();
@@ -74,7 +65,7 @@ export async function setup(job: Request) {
           advancedCombinedCalibration: target === "combined" ? {...common,...controls,buttons} : null,
         });
       }
-      store.setState({lastExportedMode:"advanced",lastExportedAdvancedTarget:target});
+      store.setState({lastExportedAdvancedTarget:target});
     }
     return;
   }
@@ -138,7 +129,7 @@ export async function setup(job: Request) {
     if (!valid) throw new Error("Invalid calibration for " + scene.id);
     if (scene.journey) {
       state.goToLanding();
-      store.setState({lastExportedMode: "advanced", lastExportedAdvancedTarget: flow});
+      store.setState({lastExportedAdvancedTarget: flow});
       return;
     }
     if (scene.image) {

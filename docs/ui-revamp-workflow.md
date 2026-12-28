@@ -16,7 +16,7 @@ Use `Dark theme` and `Light theme` for the full screen galleries.
 [The screen index](../design/ui-revamp-progress.md) links both themes and
 their board exports. Use the matching Foundation page for tokens and
 Components page for reusable controls. Retain the responsive bounds in
-[styling](styling.md) until implementation.
+[styling](styling.md) for all supported widths.
 
 [Customize 3](../design/ui-revamp-progress.md#customize-3) supplies screens A–G
 in both galleries. Each uses Normal Flow and Error UIs, with P1, F1 and F2
@@ -189,7 +189,9 @@ by number or scenario ID and read the behavior notes alongside the captures.
 | Shared screens across affected paths | `06 · Compare paths` |
 | Transitions to verify | `07 · Review checklist` |
 
-Preserve entry, actions, validation, recovery and exits for each affected path.
+Compare D01, D02 and O08 only as historical references. Old `/calibration` links
+open T1–T3 at `/select-mode`. S5, R4 and R7 use inline diagrams.
+Preserve entry, actions, validation, recovery and exits for each active path.
 Resolve gaps against [product behavior](product-behavior.md), [architecture](architecture.md)
 and the cited source files.
 

@@ -60,7 +60,6 @@ const baseProps = {
     height: 100,
     id: "test",
     label: "Test",
-    mode: "advanced" as const,
     panels: {
       brightness: {
         family: "control" as const,

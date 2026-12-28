@@ -44,7 +44,8 @@ retains it for review. The green boundary marks the outermost snap positions. Fo
 [Get the best crop](design/ui-revamp-progress.md#outer-area-tutorial).
 
 **Default**: The legacy 1.x path that derives Control geometry from a preset
-and one calibrated outer area. It is retired in 2.0.
+and one calibrated outer area. It is retired in 2.0. The historical rectangle
+never counts as a saved layout. Old `/calibration` links open the target carousel.
 
 **Target**: The panel families chosen for calibration and export. The three
 targets are Controls only, Buttons only and Controls + Buttons. In 1.x the

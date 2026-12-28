@@ -15,7 +15,7 @@ export interface Scenario {
   inventory: string;
   expect: string;
   phase?: Phase;
-  interaction?: "match" | "adjust-match" | "restore" | "preview" | "horizontal" | "vertical" | "keyboard" | "other" | "intensity" | "scroll" | "export" | "export-scroll" | "carousel" | "recalibrate";
+  interaction?: "match" | "adjust-match" | "restore" | "preview" | "keyboard" | "other" | "export" | "export-scroll" | "carousel" | "recalibrate";
   overlay?: "announcement" | "offer" | "disabled" | "updating" | "progress" | "error" | "success" | "resetWarning";
   saved?: boolean;
   target?: AdvancedTarget;
@@ -25,7 +25,6 @@ export interface Scenario {
   controls?: ControlPanelId[];
   grid?: [number, number];
   snap?: SnapSensitivity;
-  zoom?: string;
   loading?: "import" | "preview" | "export";
   exportPhase?: "capturing" | "saving";
   exportFailureKind?: "capture" | "permissionDenied" | "galleryWrite" | "galleryPartialWrite";
@@ -76,7 +75,7 @@ for (const flow of flows) {
   scene("reimport-busy", "loading", "setup.outerTitle", {phase: "outer", loading: "import"});
   scene("outer-help", "O03", "setup.tutorial", {phase: "outer", seeds: {isHelpOpen: true}});
   if (flow === "controls") {
-    for (const error of ["unableToOpenImagePicker","imagePickerRestartRequired","unableToProcessImage","importScreenshotFirst"]) {
+    for (const error of ["unableToOpenImagePicker","imagePickerRestartRequired","unableToProcessImage"]) {
       scene("import-" + error, "error", "setup.failed", {error});
     }
     scene("reimport-error", "error", "errors.unableToProcessImage", {phase: "outer", error: "unableToProcessImage"});
@@ -143,7 +142,7 @@ for (const flow of flows) {
   customize("export-capture-failed", "error", "export.captureFailedTitle", {error: "exportSurfaceMissing", exportFailureKind: "capture"});
   customize("export-gallery-failed", "error", "export.galleryFailedTitle", {error: "unableToExport", exportFailureKind: "galleryPartialWrite"});
   if (flow === "controls") {
-    for (const error of ["unableToOpenImagePicker","imagePickerRestartRequired","unableToProcessImage","mustCalibrate"]) {
+    for (const error of ["unableToOpenImagePicker","imagePickerRestartRequired","unableToProcessImage"]) {
       customize("background-" + error, "error", "errors." + error, {image: undefined, error});
     }
     customize("export-permission-denied", "error", "export.permissionDeniedTitle", {error: "mediaLibraryPermission", exportFailureKind: "permissionDenied"});

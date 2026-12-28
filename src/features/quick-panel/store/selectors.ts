@@ -4,25 +4,13 @@ export const quickPanelSelectors = {
   landingScreen: (state: QuickPanelState) => ({
     goToModeSelection: state.goToModeSelection,
   }),
-  activeTarget: (state: QuickPanelState) =>
-    state.selectedMode === "advanced" ? state.selectedAdvancedTarget : null,
+  activeTarget: (state: QuickPanelState) => state.selectedAdvancedTarget,
   modeSelectionScreen: (state: QuickPanelState) => ({
     lastExportedAdvancedTarget: state.lastExportedAdvancedTarget,
-    lastExportedMode: state.lastExportedMode,
     controls: Boolean(state.advancedCalibration),
     buttons: Boolean(state.advancedButtonsCalibration),
     combined: Boolean(state.advancedCombinedCalibration),
     selectAdvancedTarget: state.selectAdvancedTarget,
-  }),
-  calibrationScreen: (state: QuickPanelState) => ({
-    screenshot: state.screenshot,
-    calibrationRect: state.calibrationRect,
-    errorKey: state.errorKey,
-    error: state.error,
-    setScreenshot: state.setScreenshot,
-    setCalibrationRect: state.setCalibrationRect,
-    acceptCalibration: state.acceptCalibration,
-    failImageProcessing: state.failImageProcessing,
   }),
   advancedCalibrationScreen: (state: QuickPanelState) => ({
     advancedCalibration: state.advancedCalibration,

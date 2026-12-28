@@ -1,4 +1,3 @@
-import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { Stack, usePathname } from "expo-router";
 import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -37,13 +36,11 @@ export default function Layout() {
     <SafeAreaProvider>
       <ThemeProvider>
         <RenderReporter />
-        <BottomSheetModalProvider>
-          <View style={{flex:1}} testID={"scene-" + request().scene.id}>
-            <AppGradientBackground/>
-            <Stack screenOptions={{animation:"none", contentStyle:{backgroundColor:"transparent"},headerShown:false}}/>
-          </View>
-          <Overlay/>
-        </BottomSheetModalProvider>
+        <View style={{flex:1}} testID={"scene-" + request().scene.id}>
+          <AppGradientBackground/>
+          <Stack screenOptions={{animation:"none", contentStyle:{backgroundColor:"transparent"},headerShown:false}}/>
+        </View>
+        <Overlay/>
       </ThemeProvider>
     </SafeAreaProvider>
   </GestureHandlerRootView>;

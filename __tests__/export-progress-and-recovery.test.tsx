@@ -84,7 +84,6 @@ jest.mock("@/features/quick-panel/customize/components/ExportSurface", () => {
 const combinedPreset: QuickPanelPreset = {
   id: "test-combined-export",
   label: "Combined",
-  mode: "advanced",
   width: 300,
   height: 400,
   customizationArea: { x: 0, y: 0, width: 300, height: 400, radius: 0 },
@@ -123,9 +122,7 @@ function seedStore() {
     activePreset: combinedPreset,
     image: workingImage,
     lastExportedAdvancedTarget: "controls",
-    lastExportedMode: "advanced",
     selectedAdvancedTarget: "combined",
-    selectedMode: "advanced",
     step: "adjustBackground",
     transform: savedTransform,
   });

@@ -59,7 +59,6 @@ jest.mock(
 const preset: QuickPanelPreset = {
   id: "combined",
   label: "Combined",
-  mode: "advanced",
   width: 300,
   height: 600,
   customizationArea: { x: 0, y: 0, width: 300, height: 600, radius: 0 },

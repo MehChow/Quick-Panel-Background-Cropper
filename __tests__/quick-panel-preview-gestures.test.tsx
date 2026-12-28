@@ -103,7 +103,6 @@ const preset: QuickPanelPreset = {
   height: 300,
   id: "gesture-test",
   label: "Gesture test",
-  mode: "default",
   panels: {},
   visualOrder: [],
   width: 300,

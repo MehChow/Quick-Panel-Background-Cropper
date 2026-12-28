@@ -198,7 +198,11 @@ release/upload validation follow their existing guides.
   last three paths are relative to `src/features/quick-panel`).
 - Root `__tests__` retains screen/controller integration, cross-workflow,
   geometry, cache, export surface, wrapper navigation and locale tests.
-- AniUI component tests live in src/components/ani-ui/__tests__.
+- [Shared control tests](../__tests__/ui-components.test.tsx) cover the active library.
+  [Outer crop](../__tests__/calibration-image-surface.test.tsx) and [sheet sizing](../__tests__/help-sheet-sizing.test.tsx) exercise S4 and S5 directly.
+- Check a production Android export and its source map for the absence of the
+  five [development routes](screen-inventory.md#additional-states), their screens
+  and the capture runtime. Verify the retired link still reaches selection.
 - `__tests__/eslint-boundaries.test.ts` exercises permitted and forbidden
   imports with real ESLint resolution. Keep it aligned with `eslint.config.js`.
 - Keep shared setup limited to genuinely shared mocks; mock heavy leaves locally

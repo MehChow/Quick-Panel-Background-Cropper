@@ -10,8 +10,8 @@ The legacy gallery contains 243 captures including repeated paths. The 89 frames
 | S02 | Mode selection | T1–T3 · Fresh cards and the swipe across the loop (target-loop) |
 | S03 | Advanced target selection | T1–T3 · Saved variants of the same carousel, with direct Continue to P1 |
 | S04 | Developer update preview | L3–L6 · Keep test controls outside the public flow |
-| D01 | Default screenshot import | Retire this path. Shared picker errors still apply to S1–S3 |
-| D02 | Default preset rectangle | Retire this path. No automatic conversion to Controls only |
+| D01 | Default screenshot import | Historical only. Shared picker errors still apply to S1–S3 |
+| D02 | Default preset rectangle | Historical only. No automatic conversion to Controls only |
 | A01 | Screenshot import | S1–S3 · Choose from album, prepare, retry |
 | A02 | Outer area | S4 · Re-import, adjust and validate |
 | A03 | Control selection | S6 · Four switches, partial and empty states, Next requires one Control |
@@ -38,7 +38,7 @@ The legacy gallery contains 243 captures including repeated paths. The 89 frames
 | O05 | Alignment help | R4 · Preserve the active panel |
 | O06 | Review help | R7 · Return to unchanged review |
 | O07 | Image placement help | A8 · Show a square crop using the current transform |
-| O08 | Enlarged tutorial example | No separate frame. Preserve readable detail, dismissal and return to Help |
+| O08 | Enlarged tutorial example | Historical only. S5, R4 and R7 show paired inline diagrams |
 | O09 | Area preview | S7 · Peek at S4 from either selection family, tap anywhere or Back to dismiss |
 | O10 | Custom icon dialog | Q5 · Preset and generic tabs in a sheet |
 | O11 | Leave calibration | R8 · Stay preserves the draft. Leave calibration preserves the prior save |
@@ -60,6 +60,6 @@ The [screenshot runbook](screenshot-reference.md) also uses scenario groups with
 | disabled | Pending panel gesture, duplicate submit, invalid advance and busy actions |
 | keyboard | Q2 search and E1–E2 HEX, including dismissal order |
 
-The planned [upgrade warning](adr/0001-qpbc-2-reset.md) (`O16`, `StartupResetDialog`) has no frozen frame. Exercise both choices, interruption and clean install separately. F5–F7 add explicit progress and distinguish capture failure from potentially partial Gallery writes. D7b and D7c exercise two different Undo operations. Development builds also expose `/theme-reference` (`src/app/theme-reference.tsx`), `/expo-ui-probe` (`src/app/expo-ui-probe.tsx`), `/component-gallery` (`src/app/component-gallery.tsx`), and `/reset-probe` (`src/app/reset-probe.tsx`) — all excluded from production via `__DEV__` — to inspect foundation tokens, `@expo/ui` Android controls, shared 2.0 UI primitives, and isolated 1.x → 2.x reset fixtures on device.
+The [upgrade warning](adr/0001-qpbc-2-reset.md) (`O16`, `StartupResetDialog`) has no frozen frame. Exercise both choices, interruption and clean install separately. F5–F7 add explicit progress and distinguish capture failure from potentially partial Gallery writes. D7b and D7c exercise two different Undo operations. Development builds also expose `/theme-reference` (`src/app/theme-reference.tsx`), `/expo-ui-probe` (`src/app/expo-ui-probe.tsx`), `/component-gallery` (`src/app/component-gallery.tsx`), `/reset-probe` (`src/app/reset-probe.tsx`) and `/update-dialog-preview` (S04) to inspect foundation tokens, `@expo/ui` Android controls, shared 2.0 UI primitives, isolated 1.x → 2.x reset fixtures and update states on device. The [production Metro configuration](../metro.config.js) excludes all five routes from discovery. Their development wrappers also check `__DEV__`.
 
-The active runner covers en, zh and es in both schemes with six fresh and saved journeys. S5 replaces the four legacy outer zoom captures and the scrolled example state with paired inline diagrams, and R4/R7 replace the three remaining alignment/review zoom captures (`O08`) with paired inline vector diagrams. R8 uses the second alignment panel. D01, D02 and O08 remain historical references only. Shared errors and Good Lock fallback now use Controls only.
+The active runner audits 289 scenarios and covers en, zh and es in both schemes with six fresh and saved journeys. S5 replaces the four legacy outer zoom captures and the scrolled example state with paired inline diagrams, and R4/R7 replace the three remaining alignment/review zoom captures (`O08`) with paired inline vector diagrams. R8 uses the second alignment panel. D01, D02 and O08 remain historical references only. The only `/calibration` route is a redirect to `/select-mode`. The runner retains shared picker errors and Good Lock fallback under Controls only, and drops the two obsolete Default error injections.

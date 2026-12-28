@@ -17,3 +17,11 @@ if (process.env.APP_VARIANT === "dev" && process.env.QPBC_CAPTURE === "1" &&
     process.env.NODE_ENV === "development") {
   module.exports.transformer.babelTransformerPath = require.resolve("./screenshots/transformer.cjs");
 }
+
+// Remove development routes from Expo Router’s production context, including their imports.
+if (process.env.NODE_ENV === "production") {
+  module.exports.resolver.blockList = [
+    ...module.exports.resolver.blockList,
+    /(?:^|[\\/])src[\\/]app[\\/](component-gallery|expo-ui-probe|reset-probe|theme-reference|update-dialog-preview)\.tsx$/,
+  ];
+}

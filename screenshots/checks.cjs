@@ -320,6 +320,24 @@ test("Metro opt-in cannot activate in production or a regular development sessio
   }
 });
 
+test("production Metro excludes all inspection routes and keeps the three-target workflow", () => {
+  const { developmentRoutes, owners, scenes, journeys } = audit();
+  const routes = [...new Set([...Object.keys(owners), ...developmentRoutes, "/calibration"])];
+  assert.equal(journeys.length, 6);
+  assert.deepEqual(flows, ["controls", "buttons", "combined"]);
+  assert.equal(scenes.some((s) => ["D01", "D02", "O08"].includes(s.inventory)), false);
+  for (const mode of ["production", "development"]) {
+    const script =
+      'const list = require("./metro.config.js").resolver.blockList;' +
+      'const routes = JSON.parse(process.argv[1]);' +
+      'console.log(JSON.stringify(routes.filter(r => list.some(re => re.test("/repo/src/app"+(r==="/" ? "/index" : r)+".tsx")))))';
+    const blocked = execFileSync(process.execPath, ["-e", script, JSON.stringify(routes)], {
+      encoding: "utf8", windowsHide: true, env: { ...process.env, NODE_ENV: mode },
+    });
+    assert.deepEqual(JSON.parse(blocked).sort(), mode === "production" ? developmentRoutes.sort() : []);
+  }
+});
+
 test("regression heatmap keeps exact and thresholded counts separate", async (t) => {
   const out = path.join(temp(t), "diff.png");
   const image = (data) =>
@@ -375,8 +393,37 @@ test("Compose labels resolve to their nested button and footer Back wins over th
   const tree = '@e1 [button] "Back"\n@e2 [group] "Back"\n  @e3 [button]\n@e4 [group] "Next"\n  @e5 [button]';
   press(tree, "Back", "button");
   press(tree, "Next", "button");
-  assert.deepEqual(pressed, ["@e3", "@e5"]);
+  const footer = '@e6 [group] "cancel"\n  @e7 [text] "取消"\n  @e8 [button]\n@e9 [group] "confirm"\n  @e10 [text] "確認"\n  @e11 [button]';
+  press(footer, "取消", "button");
+  press(footer, "確認", "button");
+  assert.deepEqual(pressed, ["@e3", "@e5", "@e8", "@e11"]);
   assert.throws(() => press('@e1 [group] "Next"\n@e2 [button]', "Next", "button"));
+  assert.throws(() => press('@e1 [group]\n  @e2 [text] "取消"\n@e3 [button]', "取消", "button"));
+  assert.throws(() => press(footer.replace('"取消"', '"取消" [covered]'), "取消", "button"));
+});
+
+test("journey searches require focused, complete input even when a matching suggestion appears", async () => {
+  const calls = [];
+  const field = '@e1 [text-field]';
+  let tree = field;
+  const { fill } = require("./runner/actions.cjs").actions({
+    guard() {},
+    snapshot: () => tree,
+    agent(command, value) {
+      calls.push([command, value]);
+      tree = field + ' [focused] "' + (command === "type" ? value : "") + '"';
+    },
+  }, { wait: (ready) => assert.ok(ready({ keyboard: true })) }, "zh");
+  await fill(tree, "QUICK");
+  assert.deepEqual(calls, [["press", "@e1"], ["type", "QUICK"]]);
+  await assert.rejects(fill(field + " [covered]", "DATA"), /No actionable/);
+  tree = field;
+  await assert.rejects(fill(field + " [focused]", "DATA"), /lost focus/);
+  const partial = field + ' [focused] "DA"\n@e2 [button] "DATA"';
+  const composing = require("./runner/actions.cjs").actions({
+    guard() {}, agent() {}, snapshot: () => partial,
+  }, {}, "es");
+  await assert.rejects(composing.fill(partial, "DATA"), /Incomplete search/);
 });
 
 test("saved journeys must exit recalibration and match the captured source", async (t) => {

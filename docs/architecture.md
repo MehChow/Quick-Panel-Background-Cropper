@@ -2,7 +2,9 @@
 
 ## Code map
 
-- `src/app`: Expo Router entry points and shared providers.
+- `src/app` contains Expo Router entry points and shared providers. The production
+  [Metro block list](../metro.config.js) excludes the four inspectors and
+  `/update-dialog-preview` from route discovery. `/calibration` remains a redirect only.
 - `src/theme`: typed 2.0 foundation tokens (Dark charcoal/plum and Light Caramel cream),
   system-appearance provider (`ThemeProvider`, `useSystemColorScheme`), `NativeSurfaceHost`
   wrapper for `@expo/ui`, and the development-only `theme-reference` inspector.
@@ -49,8 +51,6 @@
 - `release`: current startup announcement descriptor (`ReleaseAnnouncementContent`),
   `@/components/ui` dialog (`ReleaseAnnouncementDialog`), and acknowledgement host
   (`ReleaseAnnouncementHost`).
-- `src/components/ani-ui`: legacy 1.x UI primitives remaining only for unmigrated
-  screens inventoried in `eslint.config.js`.
 - Repository-root `i18next/languages.ts` and `i18next/locales`: supported
   languages and copy.
 
@@ -63,9 +63,9 @@ ESLint enforces resolved import boundaries for relative and alias imports:
 the model stays independent of feature controllers/state and app/UI modules;
 `src/theme` stays independent of Quick Panel features, UI libraries and app routes;
 `src/components/ui` stays independent of Quick Panel workflows, storage, Zustand,
-Expo Router, app routes and AniUI; AniUI stays independent of Quick Panel; and
-new AniUI callers are blocked everywhere outside `src/components/ani-ui` and the
-explicitly inventoried legacy allowlist in `eslint.config.js`. Consumers use
+Expo Router and app routes. Lint rejects imports and re-exports of the retired
+UI kit and Gorhom bottom sheets across the app, harness and tests. No legacy
+callers are exempt. Consumers use
 `store/storage.ts` rather than persistence internals. The export lifecycle
 receives state/navigation integration through callbacks in its wrapper. These
 boundaries are checked by `__tests__/eslint-boundaries.test.ts`. See
@@ -153,7 +153,9 @@ same sunset at each active rectangle. Mini diagrams use solid fills. Real
 preview and export geometry comes from calibrated rectangles, including
 any differences in aspect ratio or spacing.
 
-The retired 1.x Default preset is isolated from target selection. Setup starts from preset-derived or restored geometry.
+The S25+ geometry supplies suggested bounds and initial Control rectangles.
+Only a calibrated target can open Customize. `getTargetState` selects one
+saved branch or sends that target through setup. No mode flag is required.
 Disabled Controls retain their rectangles; validation and export consider only
 enabled panels. Preserve the small inside-edge tolerance in panel constraints.
 
@@ -318,10 +320,8 @@ Neither history crosses the sheet boundary.
 
 ## Persistence contract
 
-The following describes the released 1.x app. The only planned reset is
-the [consent-gated first upgrade to 2.x](adr/0001-qpbc-2-reset.md). It also
-supersedes initialization from the released shared opacity above. Test saved
-appearance examples with settings created by 2.x.
+Only the [first 1.x upgrade](adr/0001-qpbc-2-reset.md) can reset old data.
+Use settings created by 2.x to test returning users.
 
 QPBC 2.x stores active app data in a dedicated versioned MMKV instance (`quick-panel-v2`)
 guarded by a structured `quick-panel.v2.schema` boundary record (`schemaVersion: 2`,
@@ -341,15 +341,15 @@ hydration are strictly lazy so no legacy `"quick-panel"` reads or writes occur b
   and finalizes `state: "ready"`. Interrupted or failed clears resume idempotently with
   Retry / Exit recovery, and read/parse errors never infer a fresh install.
 
-Legacy 1.x MMKV instance ID is `quick-panel`. Keep existing keys and parsers stable:
+The startup gate owns the 1.x instance. Keep these keys and codecs stable in `quick-panel-v2`.
 
 | Key suffix (prefix `quick-panel.`) | Purpose |
 | --- | --- |
-| `calibrations` | Independent default, advancedControls, advancedButtons, advancedCombined branches |
+| `calibrations` | Independent advancedControls, advancedButtons and advancedCombined layouts. The codec preserves a historical default rectangle on sibling writes |
 | `button-customize-settings` | Shared identifier appearance/position/content plus Buttons-only image intensity |
 | `combined-button-image-intensity` | Independent Combined image intensity |
 | `snap-sensitivity` | Global interaction preference, not calibration geometry |
-| `last-exported-mode`, `last-exported-advanced-target` | Successful-export preselection |
+| `last-exported-mode`, `last-exported-advanced-target` | Successful-export preselection. Only the stored advanced marker enables target reuse on launch |
 | `seen-help` | Help acknowledgement |
 | `acknowledged-release-announcement` | Stable announcement acknowledgement |
 | `last-image-disk-cache-clear-at` | Last successful periodic disk-cache clear |

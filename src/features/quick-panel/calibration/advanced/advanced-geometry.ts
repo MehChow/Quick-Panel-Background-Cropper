@@ -63,7 +63,6 @@ export function createAdvancedPreset(
     ...base,
     id: "one-ui-8-5-advanced",
     label: translate("preset.advancedLabel"),
-    mode: "advanced",
     width: calibration.screenshotWidth,
     height: calibration.screenshotHeight,
     customizationArea: calibration.outerRect,

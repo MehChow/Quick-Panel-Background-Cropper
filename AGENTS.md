@@ -54,12 +54,12 @@ Controls and Buttons. Release metadata lives in `app.json`.
 - Use camelCase variables/functions, PascalCase components and lowercase
   hyphenated directories.
 - React Compiler handles memoization. Do not add useMemo, useCallback or
-  React.memo outside src/components/ani-ui.
+  React.memo.
 - Use expo-image for raster images. For 2.0, build shared components with
   Expo UI first. Keep specialized gesture and artwork rendering where needed.
-  Avoid new AniUI callers and retire AniUI after replacing existing ones.
+  Use src/components/ui for shared controls. Keep AniUI and Gorhom out of the app, harness and tests.
 - Use consistent padding and responsive layouts aligned with each theme’s Foundation and Components pages
-  (and legacy responsive bounds in docs/styling.md until migrated).
+  and the responsive bounds in docs/styling.md.
 
 ## Task references
 

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react-native";
+import { render, screen, within } from "@testing-library/react-native";
 import { CombinedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/combined/CombinedCalibrationScreen";
 
 jest.mock("@/data/images", () => ({ images: { tutorialCorrect: "guide" } }));
@@ -53,13 +53,6 @@ const createScreenState = () => ({
     snapSensitivity: "balanced" as const,
   });
 
-jest.mock("@/features/quick-panel/shared/QuickPanelScreenShell", () => ({
-  QuickPanelScreenShell: ({
-    children,
-    footer,
-  }: { children: React.ReactNode; footer: React.ReactNode }) => <>{footer}{children}</>,
-}));
-
 jest.mock("@/features/quick-panel/calibration/advanced/combined/CombinedSelectionStep", () => ({
   CombinedSelectionStep: () => null,
 }));
@@ -88,26 +81,17 @@ jest.mock("@/features/quick-panel/shared/PanelReviewHelpSheet", () => ({
   PanelReviewHelpSheet: () => null,
 }));
 
-jest.mock("@/features/quick-panel/calibration/shared/OuterCalibrationStep", () => ({
-  OuterCalibrationStep: ({ title, subtitle }: { title: string; subtitle: string }) => {
-    const React = jest.requireActual("react");
-    const { Text } = jest.requireActual("react-native");
-    return React.createElement(React.Fragment, null,
-      React.createElement(Text, null, title),
-      React.createElement(Text, null, subtitle),
-    );
-  },
-}));
-
 describe("CombinedCalibrationScreen", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUseCombinedCalibrationScreen.mockReturnValue(createScreenState());
   });
 
-  it("renders the combined calibration title and outer subtitle", async () => {
+  it("pins the import action alongside the initial instructions", async () => {
     await render(<CombinedCalibrationScreen />);
     expect(screen.getByText("setup.importTitle")).toBeTruthy();
+    const footer = screen.getByTestId("advanced-calibration-footer");
+    expect(within(footer).getByText("calibration.chooseFromAlbum")).toBeTruthy();
     expect(screen.getByText("setup.importBody")).toBeTruthy();
   });
 

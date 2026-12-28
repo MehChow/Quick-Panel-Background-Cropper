@@ -1,7 +1,6 @@
 const en = {
   translation: {
     common: {
-      preparingImage: "Preparing image...",
       cancel: "Cancel",
       close: "Close",
       confirm: "Confirm",
@@ -38,10 +37,6 @@ const en = {
       previewPlayLastSong: "Play last song",
       previewMediaOutput: "Media output",
       buildLabel: "Build: {{version}} ({{build}})",
-      calibrated: "Calibrated.",
-      recalibrate: "Want to recalibrate?",
-      calibration: "Calibration",
-      example: "Example",
     },
     playUpdate: {
       title: "Update available",
@@ -103,20 +98,6 @@ const en = {
       },
     },
     calibration: {
-      title: "Calibration",
-      subtitle: "Match your device's layout",
-      greenBoxLabel: "green box",
-      layoutBoundaryLabel: "panel edge",
-      instruction:
-        "Drag any edge or corner to resize the green box around the whole customizable control panel, including Button box, Brightness, Volume and Media player.",
-      bestResultTitle: "For best result",
-      bestResultGood:
-        "Keep the green box just outside the panel edge for the most accurate crop.",
-      bestResultBad: "Do not let the green box edge overlap the panel edge.",
-      helpButton: "Open calibration help",
-      helpTitle: "How to calibrate",
-      importTitle: "Import Quick Panel screenshot",
-      importSubtitle: "Use a fully expanded Quick Panel",
       chooseFromAlbum: "Choose from album",
       reImport: "Re-import",
     },
@@ -129,8 +110,6 @@ const en = {
       pickerTitle: "Choose background",
       buttonPanelOpacity: "Button image intensity",
       buttonAdjustmentImageTab: "Image",
-      buttonAdjustmentHorizontalTab: "Horiz.",
-      buttonAdjustmentVerticalTab: "Vert.",
       buttonIdentifierContentTitle: "Show on Buttons",
       buttonIdentifierContentBoth: "Both",
       buttonIdentifierContentIcon: "Icon",
@@ -160,25 +139,15 @@ const en = {
       buttonsPhotoOnlyNote: "Buttons will show only the photo.",
       fixedSingleCellPlacementNote: "Icons stay centered in single cells.",
       fixedCornerPlacementNote: "This layout uses fixed corner positions.",
-      buttonIdentifierOpacity: "Label intensity",
       horizontalIdentifierPosition: "Horizontal position",
       verticalIdentifierPosition: "Vertical position",
-      buttonIdentifierAppearance: "Label appearance",
-      chooseButtonIdentifierColor: "Choose label color, current {{color}}",
       buttonIdentifierBrightness: "Brightness",
-      buttonIdentifierIntensity: "Intensity",
       buttonIdentifierHex: "HEX color",
       buttonIdentifierBackgroundLight: "Light",
       buttonIdentifierBackgroundDark: "Dark",
-      buttonIdentifierBackgroundThemeChoice:
-        "Icon background, current choice {{theme}}",
-      toggleButtonIdentifierBackgroundTheme:
-        "Switch between Light and Dark icon backgrounds",
-      invalidButtonIdentifierHex: "Enter a valid six-digit HEX color.",
       buttonIdentifierColorWheel: "Label color wheel",
       cancelButtonIdentifierAppearance: "Cancel label appearance changes",
       buttonAppearancePreview: "{{label}} appearance preview",
-      buttonAppearanceOverallPreview: "Preview full layout",
       buttonAppearanceOverallPreviewHint:
         "Tap to open the full layout preview. Tap the dimmed background to close.",
       buttonAppearanceOverallPreviewClose: "Close full layout preview",
@@ -272,15 +241,8 @@ const en = {
     },
     advancedCalibration: {
       title: "Advanced calibration",
-      outerSubtitle: "Wrap the full region you want to calibrate",
-      combinedOuterSubtitle:
-        "Wrap every Control and Button you want to calibrate",
-      combinedButtonSelectionSubtitle:
-        "Pick Quick Settings tiles in QuickStar export order.",
       combinedGridSubtitle:
         "Set 1 - 8 columns and rows so the dots fall between Controls and Buttons.",
-      combinedConfirmSubtitle:
-        "Check every orange box sits cleanly on its panel edges.",
       buttonSelectionSubtitle:
         "Pick Quick Settings tiles in QuickStar export order.",
       gridSubtitle:
@@ -289,8 +251,6 @@ const en = {
         "Set 1 - 8 columns and rows so the dots fall between your Buttons.",
       panelSubtitle: "Drag the box or resize it from the corners.",
       confirmSubtitle: "Check every orange box sits cleanly on its panel edges.",
-      buttonConfirmSubtitle:
-        "Check every orange box sits cleanly on its panel edges.",
       overlapPill: "Overlap",
       outOfBoundsPill: "Out of bounds",
       panelOverlapNotice:
@@ -309,10 +269,6 @@ const en = {
       panelHelpAvoidBadge: "Avoid",
       panelHelpGood: "Edges match panel; dots stay in gaps.",
       panelHelpBad: "Don’t overlap dots or completed boxes.",
-      buttonPanelHelpBody:
-        "Fit the active box cleanly onto its panel edges so snapping grid dots stay in the gaps around it.",
-      buttonPanelHelpGood: "Edges match panel; dots stay in gaps.",
-      buttonPanelHelpBad: "Don’t overlap dots or completed boxes.",
       reviewHelpTitle: "How to check your layout",
       reviewHelpBody:
         "Grid dots should be fully visible and centered in the gaps between orange boxes.",
@@ -330,8 +286,6 @@ const en = {
       increaseRows: "Increase rows",
       back: "Back",
       next: "Next",
-      gridHelpButton: "Grid help",
-      gridControlsTitle: "Set the snapping grid",
       snapStrengthTitle: "Snap strength",
       snapStrengthLow: "Low",
       snapStrengthBalanced: "Balanced",
@@ -410,7 +364,6 @@ const en = {
         "Allow Gallery access to save your PNGs. No images were saved, and your edits are safe.",
       tryAgain: "Try again",
       successTitle: "Exported successfully",
-      successSubtitle: "Apply them in QuickStar in the shown order",
       openGoodLock: "Open Good Lock",
       openingGoodLock: "Opening Good Lock",
       goodLockUnavailableTitle: "Good Lock can’t be opened",
@@ -422,8 +375,6 @@ const en = {
       albumName: "Quick Panel Exports",
     },
     preset: {
-      defaultLabel: "Galaxy S25+ / One UI 8.5 default",
-      calibratedLabel: "{{label}} calibrated",
       advancedLabel: "One UI 8.5 custom advanced layout",
       combinedLabel: "One UI 8.5 combined Controls and Buttons layout",
     },
@@ -468,8 +419,6 @@ const en = {
       "privacy-display": "Privacy Display",
     },
     errors: {
-      mustCalibrate: "Calibrate your Quick Panel area before customizing.",
-      importScreenshotFirst: "Import a Quick Panel screenshot first.",
       mediaLibraryPermission:
         "Media library permission is required to save exports.",
       exportSurfaceMissing: "The export preview for {{panel}} is unavailable.",

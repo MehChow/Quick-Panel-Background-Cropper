@@ -20,7 +20,6 @@ export function createButtonsPreset(calibration: AdvancedButtonsCalibration): Qu
   return {
     id: "one-ui-8-5-buttons",
     label: "Advanced Buttons",
-    mode: "advanced",
     width: calibration.screenshotWidth,
     height: calibration.screenshotHeight,
     customizationArea: calibration.outerRect,

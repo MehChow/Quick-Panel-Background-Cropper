@@ -235,9 +235,6 @@ describe("customize locale strings", () => {
       .toBe("Show icon only");
     expect(enLocale.translation.customize.buttonIdentifierContentNoneAccessibility)
       .toBe("Hide icon and text");
-    expect(enLocale.translation.customize.buttonIdentifierOpacity).toBe(
-      "Label intensity",
-    );
     expect(enLocale.translation.customize.horizontalIdentifierPosition).toBe(
       "Horizontal position",
     );
@@ -250,29 +247,11 @@ describe("customize locale strings", () => {
     expect(enLocale.translation.customize.buttonAdjustmentImageTab).toBe(
       "Image",
     );
-    expect(
-      enLocale.translation.customize.buttonIdentifierAppearance,
-    ).toBeTruthy();
-    expect(
-      enLocale.translation.customize.chooseButtonIdentifierColor,
-    ).toBeTruthy();
-    expect(enLocale.translation.customize.buttonIdentifierIntensity).toBe(
-      "Intensity",
-    );
     expect(enLocale.translation.customize.buttonIdentifierBackgroundLight).toBe(
       "Light",
     );
     expect(enLocale.translation.customize.buttonIdentifierBackgroundDark).toBe(
       "Dark",
-    );
-    expect(
-      enLocale.translation.customize.buttonIdentifierBackgroundThemeChoice,
-    ).toBeTruthy();
-    expect(enLocale.translation.customize.buttonAdjustmentHorizontalTab).toBe(
-      "Horiz.",
-    );
-    expect(enLocale.translation.customize.buttonAdjustmentVerticalTab).toBe(
-      "Vert.",
     );
     expect(zhLocale.translation.customize.buttonIdentifierContentTitle).toBeTruthy();
     expect(zhLocale.translation.customize.buttonIdentifierContentBoth).toBe("全部");
@@ -284,7 +263,6 @@ describe("customize locale strings", () => {
       .toBeTruthy();
     expect(zhLocale.translation.customize.buttonIdentifierContentNoneAccessibility)
       .toBeTruthy();
-    expect(zhLocale.translation.customize.buttonIdentifierOpacity).toBeTruthy();
     expect(
       zhLocale.translation.customize.horizontalIdentifierPosition,
     ).toBeTruthy();
@@ -295,37 +273,16 @@ describe("customize locale strings", () => {
       "圖片",
     );
     expect(
-      zhLocale.translation.customize.buttonIdentifierAppearance,
-    ).toBeTruthy();
-    expect(
-      zhLocale.translation.customize.chooseButtonIdentifierColor,
-    ).toBeTruthy();
-    expect(
-      zhLocale.translation.customize.buttonIdentifierIntensity,
-    ).toBeTruthy();
-    expect(
       zhLocale.translation.customize.buttonIdentifierBackgroundLight,
     ).toBeTruthy();
     expect(
       zhLocale.translation.customize.buttonIdentifierBackgroundDark,
     ).toBeTruthy();
-    expect(
-      zhLocale.translation.customize.buttonIdentifierBackgroundThemeChoice,
-    ).toBeTruthy();
-    expect(zhLocale.translation.customize.buttonAdjustmentHorizontalTab).toBe(
-      "水平",
-    );
-    expect(zhLocale.translation.customize.buttonAdjustmentVerticalTab).toBe(
-      "垂直",
-    );
   });
 
   it("defines focused Button appearance inspector copy in both locales", () => {
     expect(enLocale.translation.customize.buttonAppearancePreview).toBe(
       "{{label}} appearance preview",
-    );
-    expect(enLocale.translation.customize.buttonAppearanceOverallPreview).toBe(
-      "Preview full layout",
     );
     expect(
       enLocale.translation.customize.buttonAppearanceOverallPreviewHint,
@@ -358,9 +315,6 @@ describe("customize locale strings", () => {
     );
     expect(zhLocale.translation.customize.buttonAppearancePreview).toBe(
       "{{label}} 外觀預覽",
-    );
-    expect(zhLocale.translation.customize.buttonAppearanceOverallPreview).toBe(
-      "預覽完整版面",
     );
     expect(
       zhLocale.translation.customize.buttonAppearanceOverallPreviewHint,
@@ -398,22 +352,14 @@ describe("customize locale strings", () => {
 
     expect(english.buttonSelectionSubtitle).toBeTruthy();
     expect(english.buttonGridSubtitle).toBeTruthy();
-    expect(english.buttonConfirmSubtitle).toBeTruthy();
     expect(english.buttonGridSheetSubtitle).toBeTruthy();
-    expect(english.buttonPanelHelpBody).toBeTruthy();
-    expect(english.buttonPanelHelpGood).toBeTruthy();
-    expect(english.buttonPanelHelpBad).toBeTruthy();
     expect(english.snapStrengthTitle).toBe("Snap strength");
     expect(english.snapStrengthLow).toBe("Low");
     expect(english.snapStrengthBalanced).toBe("Balanced");
     expect(english.snapStrengthStrong).toBe("Strong");
     expect(chinese.buttonSelectionSubtitle).toBeTruthy();
     expect(chinese.buttonGridSubtitle).toBeTruthy();
-    expect(chinese.buttonConfirmSubtitle).toBeTruthy();
     expect(chinese.buttonGridSheetSubtitle).toBeTruthy();
-    expect(chinese.buttonPanelHelpBody).toBeTruthy();
-    expect(chinese.buttonPanelHelpGood).toBeTruthy();
-    expect(chinese.buttonPanelHelpBad).toBeTruthy();
     expect(chinese.snapStrengthTitle).toBe("吸附強度");
     expect(chinese.snapStrengthLow).toBe("低");
     expect(chinese.snapStrengthBalanced).toBe("平衡");
@@ -485,14 +431,14 @@ describe("combined Advanced locale strings", () => {
     expect(zhLocale.translation.mode.summary.combined).toBeTruthy();
     const paths = [
       ["mode", "combined"],
-      ["advancedCalibration", "combinedOuterSubtitle"],
+      ["setup", "outerBody"],
       ["setup", "controlsBody"],
       ["setup", "controlsSection"],
       ["setup", "peek"],
       ["setup", "closePeek"],
-      ["advancedCalibration", "combinedButtonSelectionSubtitle"],
+      ["advancedCalibration", "buttonSelectionSubtitle"],
       ["advancedCalibration", "combinedGridSubtitle"],
-      ["advancedCalibration", "combinedConfirmSubtitle"],
+      ["advancedCalibration", "confirmSubtitle"],
       ["advancedCalibration", "combinedGridSheetSubtitle"],
       ["errors", "selectControl"],
       ["errors", "selectCombinedButton"],

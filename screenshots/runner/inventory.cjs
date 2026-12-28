@@ -22,7 +22,6 @@ const combined = "calibration/advanced/combined/CombinedCalibrationScreen";
 const surfaces = {
   ReleaseAnnouncementDialog: "O01",
   ModeHelpSheet: "O02",
-  CalibrationHelpSheet: "O03", // retired Default only
   OuterCropHelpSheet: "O03",
   AdvancedGridSheet: "O04",
   PanelAlignmentHelpSheet: "O05",
@@ -54,6 +53,7 @@ function fingerprint() {
     "screenshots/transformer.cjs",
     "app.json",
     "global.css",
+    "metro.config.js",
     "package-lock.json",
   ].sort()) {
     hash.update(file).update("\0").update(fs.readFileSync(file)).update("\0");
@@ -100,13 +100,13 @@ function audit() {
     .map((f) => f.split("/").pop().replace(".tsx", ""));
   const embedded = [
     "AdvancedSnapGridOverlay",
-    "RectSelectionOverlay",
     "ButtonIdentifierOverlay",
     "PanelOverlay",
-    "HelpSheetZoomImage", // retired Default-only zoom helper; removed with Ticket 21
   ];
   const unmapped = [
-    ...screens.filter((file) => ![...Object.values(owners), combined, "calibration/default/CalibrationScreen"].includes(file)),
+    ...[...devOnlyRoutes, "/calibration"].filter((route) => !routes.includes(route)),
+    ...embedded.filter((name) => !overlays.includes(name)),
+    ...screens.filter((file) => ![...Object.values(owners), combined].includes(file)),
     ...routes.filter((r) => r !== "/calibration" && !owners[r] && !devOnlyRoutes.includes(r)),
     ...overlays.filter((o) => !surfaces[o] && !embedded.includes(o)),
   ];
@@ -135,6 +135,7 @@ function audit() {
   }
   return {
     owners,
+    developmentRoutes: [...devOnlyRoutes, "/update-dialog-preview"],
     screens,
     errors,
     destinations: Object.fromEntries(

@@ -2,7 +2,6 @@ import { UpdateDialogCoordinator } from "@/features/quick-panel/home/play-update
 import { AppGradientBackground } from "@/features/quick-panel/shared/AppGradientBackground";
 import { StartupResetGate } from "@/features/quick-panel/startup/StartupResetGate";
 import { getTheme, ThemeProvider } from "@/theme";
-import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import * as SystemUI from "expo-system-ui";
@@ -26,21 +25,19 @@ export default function RootLayout() {
     <GestureHandlerRootView className="flex-1">
       <SafeAreaProvider>
         <ThemeProvider>
-          <BottomSheetModalProvider>
-            <StartupResetGate>
-              <View style={{ flex: 1 }}>
-                <AppGradientBackground />
-                <Stack
-                  screenOptions={{
-                    animation: "slide_from_right",
-                    contentStyle: { backgroundColor: "transparent" },
-                    headerShown: false,
-                  }}
-                />
-              </View>
-              <UpdateDialogCoordinator />
-            </StartupResetGate>
-          </BottomSheetModalProvider>
+          <StartupResetGate>
+            <View style={{ flex: 1 }}>
+              <AppGradientBackground />
+              <Stack
+                screenOptions={{
+                  animation: "slide_from_right",
+                  contentStyle: { backgroundColor: "transparent" },
+                  headerShown: false,
+                }}
+              />
+            </View>
+            <UpdateDialogCoordinator />
+          </StartupResetGate>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

@@ -7,10 +7,7 @@ import {
   normalizeSnapSensitivity,
   type SnapSensitivity,
 } from "../model/snap-sensitivity";
-import type {
-  AdvancedTarget,
-  CustomizationMode,
-} from "../model/types";
+import type { AdvancedTarget } from "../model/types";
 import {
   parseCalibrations,
   type SavedCalibrations,
@@ -121,6 +118,10 @@ export function loadCalibrations(): SavedCalibrations {
   );
 }
 
+export function saveTargetCalibrations(targets: Omit<SavedCalibrations, "default">) {
+  saveCalibrations({ default: loadCalibrations().default, ...targets });
+}
+
 export function saveCalibrations(calibrations: SavedCalibrations) {
   getV2Storage().set(calibrationsKey, JSON.stringify(calibrations));
 }
@@ -180,12 +181,14 @@ export function saveLastImageDiskCacheClearAt(timestamp: number) {
   getV2Storage().set(lastImageDiskCacheClearAtKey, String(timestamp));
 }
 
-export function loadLastExportedMode(): CustomizationMode | null {
+type StoredMode = "default" | "advanced";
+
+export function loadLastExportedMode(): StoredMode | null {
   const savedMode = getV2Storage().getString(lastExportedModeKey);
-  return isCustomizationMode(savedMode) ? savedMode : null;
+  return isStoredMode(savedMode) ? savedMode : null;
 }
 
-export function saveLastExportedMode(mode: CustomizationMode) {
+export function saveLastExportedMode(mode: StoredMode) {
   getV2Storage().set(lastExportedModeKey, mode);
 }
 
@@ -284,7 +287,7 @@ function parseSeenHelp(value: string | undefined): SavedSeenHelp {
   }
 }
 
-function isCustomizationMode(value: unknown): value is CustomizationMode {
+function isStoredMode(value: unknown): value is StoredMode {
   return value === "default" || value === "advanced";
 }
 

@@ -23,7 +23,6 @@ describe("advanced calibration atomic panel writes", () => {
     const originalBrightness = rect(0, 100, 80, 40);
     useQuickPanelStore.setState({
       ...createInitialQuickPanelStateData(),
-      selectedMode: "advanced",
       selectedAdvancedTarget: "controls",
       advancedDraft: {
         screenshot,
@@ -63,7 +62,6 @@ describe("advanced calibration atomic panel writes", () => {
     };
     useQuickPanelStore.setState({
       ...createInitialQuickPanelStateData(),
-      selectedMode: "advanced",
       selectedAdvancedTarget: "buttons",
       advancedButtonsDraft: { screenshot, outerRect, buttons: [buttonOne, buttonTwo] },
     });
@@ -95,7 +93,6 @@ describe("advanced calibration atomic panel writes", () => {
     };
     useQuickPanelStore.setState({
       ...createInitialQuickPanelStateData(),
-      selectedMode: "advanced",
       selectedAdvancedTarget: "combined",
       advancedCombinedDraft: {
         screenshot,

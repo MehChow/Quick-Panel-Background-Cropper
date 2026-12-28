@@ -253,9 +253,10 @@ describe("ThemeProvider and app-shell system appearance", () => {
     const initialDraftRect = { height: 420, radius: 16, width: 220, x: 18, y: 84 };
     useQuickPanelStore.setState({
       step: "adjustBackground",
-      selectedMode: "advanced",
       selectedAdvancedTarget: "combined",
-      calibrationRect: initialDraftRect,
+      advancedCombinedDraft: {
+        screenshot: null, outerRect: initialDraftRect, enabledControls: ["buttonBox"], controlPanels: null, buttons: [],
+      },
       image: initialPhoto,
       transform: initialTransform,
     });
@@ -274,9 +275,8 @@ describe("ThemeProvider and app-shell system appearance", () => {
     expect(screen.getByTestId("active-scheme").props.children).toBe("light");
     const state = useQuickPanelStore.getState();
     expect(state.step).toBe("adjustBackground");
-    expect(state.selectedMode).toBe("advanced");
     expect(state.selectedAdvancedTarget).toBe("combined");
-    expect(state.calibrationRect).toEqual(initialDraftRect);
+    expect(state.advancedCombinedDraft?.outerRect).toEqual(initialDraftRect);
     expect(state.image).toEqual(initialPhoto);
     expect(state.transform).toEqual(initialTransform);
     expect(new Set(mmkvStore?.keys() ?? [])).toEqual(mmkvKeysBefore);

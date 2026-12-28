@@ -85,6 +85,14 @@ describe("ButtonCustomizeControls", () => {
     expect(onTabChange).toHaveBeenLastCalledWith(false);
   });
 
+  it("does not echo a controlled intensity update back to the owner", async () => {
+    const screen = await render(<ButtonCustomizeControls {...baseProps} />);
+    await screen.rerender(<ButtonCustomizeControls {...baseProps} buttonPanelOpacity={32} />);
+    expect(screen.getByText("32%")).toBeTruthy();
+    expect(baseProps.onButtonPanelOpacityChange).not.toHaveBeenCalled();
+    expect(baseProps.onButtonPanelOpacityCommit).not.toHaveBeenCalled();
+  });
+
   it("routes live intensity separately from completion and rolls back cancellation", async () => {
     const screen = await render(<ButtonCustomizeControls {...baseProps} />);
     const slider = screen.getByTestId("button-panel-opacity-slider");
@@ -99,6 +107,7 @@ describe("ButtonCustomizeControls", () => {
     expect(baseProps.onButtonPanelOpacityCommit).not.toHaveBeenCalled();
     await fireEvent(slider, "responderGrant", touch(76));
     await fireEvent(slider, "responderRelease", touch(124));
+    await fireEvent(slider, "responderRelease", touch(76));
     expect(baseProps.onButtonPanelOpacityCommit).toHaveBeenCalledTimes(1);
     expect(baseProps.onButtonPanelOpacityCommit).toHaveBeenCalledWith(100);
   });
