@@ -1,11 +1,11 @@
 import { AppText } from "@/components/ui";
 import { darkTheme, useAppTheme } from "@/theme";
 import { Lucide, type LucideIconName } from "@react-native-vector-icons/lucide";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
+import { Pressable, View, type ViewStyle } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
-import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from "react-native-reanimated";
 import type { SnapSensitivity } from "../../../model/snap-sensitivity";
 import type { PanelFamily, PanelId, PanelRect } from "../../../model/types";
 import type { AdvancedSnapGrid } from "../advanced-grid";
@@ -13,6 +13,12 @@ import { useAdvancedPanelMoveGesture } from "../hooks/useAdvancedPanelMoveGestur
 import { AdvancedPanelResizeHandle } from "./AdvancedPanelResizeHandle";
 
 const handles = ["topLeft", "top", "topRight", "right", "bottom", "bottomLeft", "bottomRight", "left"] as const;
+const fillCenter = { alignItems: "center", bottom: 0, justifyContent: "center", left: 0, position: "absolute", right: 0, top: 0 } as const;
+
+function boxGeometry(rect: PanelRect, scale: number) {
+  "worklet";
+  return { height: rect.height * scale, left: rect.x * scale, top: rect.y * scale, width: rect.width * scale };
+}
 
 interface Props {
   grid: AdvancedSnapGrid;
@@ -35,18 +41,8 @@ interface Props {
 export function AdvancedPanelBox(props: Props) {
   const { t } = useTranslation();
   const { calibration, radii } = useAppTheme();
-  const draftRect = useSharedValue(props.rect);
+  // Keep tokens monotonic when Back or Fix makes this panel active again.
   const gestureToken = useSharedValue(0);
-  const gesture = useAdvancedPanelMoveGesture({ ...props, draftRect, gestureToken });
-  const animatedStyle = useAnimatedStyle(() => {
-    const rect = draftRect.get();
-    return {
-      height: rect.height * props.scale,
-      left: rect.x * props.scale,
-      top: rect.y * props.scale,
-      width: rect.width * props.scale,
-    };
-  });
   const isInvalid = Boolean(props.invalidReason);
   const isReviewInvalid = Boolean(props.isReview && isInvalid);
   const color = isInvalid
@@ -62,10 +58,6 @@ export function AdvancedPanelBox(props: Props) {
       ? t("advancedCalibration.outOfBoundsPill")
       : props.labelText;
   const captionIcon: LucideIconName = isInvalid ? "circle-alert" : (props.iconName ?? "layout-grid");
-
-  useEffect(() => {
-    draftRect.set(props.rect);
-  }, [draftRect, props.rect]);
 
   const caption = (
     <View style={{
@@ -86,20 +78,22 @@ export function AdvancedPanelBox(props: Props) {
     </View>
   );
 
-  const fillCenter = { alignItems: "center", bottom: 0, justifyContent: "center", left: 0, position: "absolute", right: 0, top: 0 } as const;
+  const style: ViewStyle = {
+    backgroundColor: `${color}${props.isActive && !isInvalid ? "1A" : "26"}`,
+    borderColor: color, borderStyle: isInvalid ? "dashed" : "solid",
+    borderWidth: showPill ? 2.5 : 2, position: "absolute", zIndex: showPill ? 3 : 1,
+  };
+
+  if (props.isActive) {
+    return (
+      <ActivePanelBox panel={props} color={color} gestureToken={gestureToken} style={style}>
+        {caption}
+      </ActivePanelBox>
+    );
+  }
 
   return (
-    <Animated.View
-      style={[
-        {
-          backgroundColor: `${color}${props.isActive && !isInvalid ? "1A" : "26"}`,
-          borderColor: color, borderStyle: isInvalid ? "dashed" : "solid",
-          borderWidth: showPill ? 2.5 : 2, position: "absolute", zIndex: showPill ? 3 : 1,
-        },
-        animatedStyle,
-      ]}
-      testID={`panel-box-${props.label}`}
-    >
+    <View style={[style, boxGeometry(props.rect, props.scale)]} testID={`panel-box-${props.label}`}>
       {isReviewInvalid && props.onPressInvalid ? (
         <Pressable
           accessibilityLabel={t("advancedCalibration.fixPanel", { panel: props.labelText })}
@@ -109,17 +103,39 @@ export function AdvancedPanelBox(props: Props) {
           {caption}
         </Pressable>
       ) : (
-        <GestureDetector gesture={gesture}>
-          <View collapsable={false} pointerEvents={props.isActive ? "auto" : "none"} style={fillCenter}>{caption}</View>
-        </GestureDetector>
+        <View pointerEvents="none" style={fillCenter}>{caption}</View>
       )}
-      {props.isActive
-        ? handles.map((position) => (
-            <AdvancedPanelResizeHandle
-              {...props} color={color} draftRect={draftRect} gestureToken={gestureToken} key={position} position={position}
-            />
-          ))
-        : null}
+    </View>
+  );
+}
+
+interface ActiveProps {
+  panel: Props;
+  children: ReactNode;
+  color: string;
+  gestureToken: SharedValue<number>;
+  style: ViewStyle;
+}
+
+function ActivePanelBox({ panel, children, color, gestureToken, style }: ActiveProps) {
+  const draftRect = useSharedValue(panel.rect);
+  const gesture = useAdvancedPanelMoveGesture({ ...panel, draftRect, gestureToken });
+  const animatedStyle = useAnimatedStyle(() => boxGeometry(draftRect.get(), panel.scale));
+
+  useEffect(() => {
+    draftRect.set(panel.rect);
+  }, [draftRect, panel.rect]);
+
+  return (
+    <Animated.View style={[style, animatedStyle]} testID={`panel-box-${panel.label}`}>
+      <GestureDetector gesture={gesture}>
+        <View collapsable={false} style={fillCenter}>{children}</View>
+      </GestureDetector>
+      {handles.map((position) => (
+        <AdvancedPanelResizeHandle
+          {...panel} color={color} draftRect={draftRect} gestureToken={gestureToken} key={position} position={position}
+        />
+      ))}
     </Animated.View>
   );
 }

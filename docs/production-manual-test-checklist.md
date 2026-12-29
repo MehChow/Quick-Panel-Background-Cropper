@@ -109,6 +109,8 @@ QuickStar. Repeat entry with a saved layout for each target.
       the layout to return to alignment.
 - [ ] Low/Balanced/Strong snapping and haptics work at different canvas sizes.
 - [ ] Move/resize stays within the outer area; completed boxes stay fixed.
+- [ ] Drag a completed box, then revisit it with Back. It should move only
+      once active, starting at its last committed position.
 - [ ] Overlap may occur during editing but blocks Next/save as appropriate.
 - [ ] Rapid move/resize followed by Next cannot lose or misapply the final box.
 - [ ] Back/Next and gesture cancellation cannot commit to the wrong panel.

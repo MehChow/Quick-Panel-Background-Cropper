@@ -204,6 +204,9 @@ In [Step 6](../design/ui-revamp-progress.md#panel-alignment), compare
 Button box, Brightness and Mobile Data at 1, 2 and 9 of 9. Count zero, one and
 eight confirmed orange rectangles respectively. Compare their labels and
 tints with `combined-adjust-brightness` and `combined-adjust-mobile-data`.
+Compare the last panel with `combined-review` and the tappable dashed
+repair box with `combined-bounds-error`. Use the [profiling protocol](../.scratch/qpbc-2-0-0/calibration-profile.md)
+for gesture timing outside the capture window.
 Check that snapped outer sides lie on the green boundary. Check the count below the image and the three-stop slider
 against legacy `combined-adjust-buttonBox`. Match the green outline to Q6.
 Compare [R4](../design/openpencil/alignment-help-dark.png) with R1b behind the sheet.

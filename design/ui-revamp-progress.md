@@ -369,7 +369,8 @@ Back and Next move through the panels. Keep each confirmed rectangle visible
 and fixed, with an orange outline, translucent fill and centered name as in
 legacy `combined-adjust-brightness` and `combined-adjust-mobile-data`.
 R1b shows the confirmed Button box. R2 shows eight confirmed panels.
-Only the active rectangle has handles. Snap its outer sides and handle
+Only the active rectangle has handles and accepts drags. Back restores
+the handles at the last confirmed bounds. Snap its outer sides and handle
 centers directly onto the green boundary. Keep gaps at interior lines only.
 
 The [snap strength slider](../docs/styling.md#shared-layout) follows the legacy

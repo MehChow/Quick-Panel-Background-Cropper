@@ -43,6 +43,7 @@ Unlike generic photo croppers or manual image editors that force users to measur
   - [Select Buttons](design/ui-revamp-progress.md#button-selection) places **Peek** next to search. Chips follow selection order, which determines export order. Drag reordering is unavailable.
   - [Set snapping grid](design/ui-revamp-progress.md#snapping-grid) in both themes shows 4 columns and 8 rows over the same crop as Peek. Help uses numbered examples to count spaces across and down (1 - 8 each). Each count has separate − and + controls above Back and Next.
   - [Step 6](design/ui-revamp-progress.md#panel-alignment) keeps confirmed panels visible in orange while the current panel is adjusted. Outer edges snap directly to the green boundary. The count sits below the crop. A three-stop slider sets snap strength. The example uses four Controls and five standalone Buttons, including Shazam as a custom label.
+    Only the active panel accepts drags. Back lets the user adjust an earlier panel.
   - [Step 7](design/ui-revamp-progress.md#layout-review) keeps the alignment crop and shows all nine panels in orange for review.
     Help shows how to check that grid dots are fully visible and centered between orange panel boxes.
 - **Layout** across both themes follows [vertical centering](docs/styling.md#shared-layout). Center content in the space between fixed elements and allow scrolling when it no longer fits.

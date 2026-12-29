@@ -244,7 +244,8 @@ boundary. Use that same line for the snapped outer edge and handle centers.
 Keep the 21 interior Q6 dots and the 3 px inset on either side of each
 interior line in these examples. Draw each confirmed panel with a 2 px
 `Calibration / Completed` stroke, 15% tint and centered orange name label.
-Draw the active box above them with its icon, name and four handles.
+Use the same scaled bounds when a box switches between active and confirmed.
+Draw the active box above the others with its icon, name and four handles.
 For longer labels such as Spanish “Datos móviles”, reduce horizontal padding
 to 3 px per side in the alignment and review captions when needed. Keep the
 full name visible without moving the panel edges.

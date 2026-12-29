@@ -140,6 +140,12 @@ dashed red box via `focusPanel`, returning directly to the offending panel while
 preserving the rest of the draft intact. R4 and R7 render paired comparison cards
 with explicit width sizing inside `AppBottomSheet`.
 
+`AdvancedPanelBox` keeps the gesture token while a panel stays mounted.
+Only its active child owns a worklet draft, move detector and resize handles.
+Completed panels and review read committed rectangles directly, using the same
+scale and offsets as the active draft. An invalid review panel retains its Fix
+press target. See the [calibration profile](../.scratch/qpbc-2-0-0/calibration-profile.md).
+
 Persist panel rectangles in full screenshot coordinates, even when Advanced
 editing displays a viewport cropped to the outer rectangle. Convert between
 local display and stored coordinates at the canvas boundary. Borders and

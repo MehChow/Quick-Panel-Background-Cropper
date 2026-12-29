@@ -36,6 +36,9 @@ and R2 for confirmed boxes over the Q6 crop. R2 ends on Mobile Data, panel 9 of 
 [createSnapAxis](../src/features/quick-panel/calibration/advanced/advanced-snap-axis.ts)
 and confirmed labels against
 [AdvancedPanelBox](../src/features/quick-panel/calibration/advanced/components/AdvancedPanelBox.tsx).
+The [panel gesture tests](../__tests__/advanced-panel-box-gesture.test.tsx) cover
+static geometry, inactive detectors and token continuity on reactivation.
+Use the [device profile](../.scratch/qpbc-2-0-0/calibration-profile.md) for timing comparisons.
 Compare the slider with
 [AdvancedSnapSensitivityControl](../src/features/quick-panel/calibration/advanced/components/AdvancedSnapSensitivityControl.tsx).
 R3 covers overlap. R4 and R8 use the

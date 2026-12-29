@@ -1,6 +1,17 @@
 import { AdvancedPanelBox } from "@/features/quick-panel/calibration/advanced/components/AdvancedPanelBox";
 import { act, render } from "@testing-library/react-native";
 import type { ReactNode } from "react";
+import "../i18next/i18next";
+
+// Reanimated's default mock creates a fresh token on every render.
+jest.mock("react-native-reanimated", () => {
+  const React = jest.requireActual<typeof import("react")>("react");
+  const mock = jest.requireActual<typeof import("react-native-reanimated")>("react-native-reanimated/mock");
+  return {
+    ...mock,
+    useSharedValue: (initial: unknown) => React.useState(() => mock.useSharedValue(initial))[0],
+  };
+});
 
 interface MockPanEvent {
   translationX: number;
@@ -88,6 +99,38 @@ describe("AdvancedPanelBox gestures", () => {
     scheduledJobs.length = 0;
     baseProps.onGestureBegin.mockClear();
     baseProps.onGestureCommit.mockClear();
+  });
+
+  it("shows the committed geometry without registering gestures on completed panels", async () => {
+    const view = await render(<AdvancedPanelBox {...baseProps} isActive={false} scale={0.5} />);
+    expect(mockPanGestures).toHaveLength(0);
+    expect(view.getByTestId("panel-box-button-1")).toHaveStyle({
+      left: 25, top: 30, width: 40, height: 50,
+    });
+
+    await view.rerender(
+      <AdvancedPanelBox {...baseProps} isActive={false} isReview rect={{ ...baseProps.rect, x: 90 }} />,
+    );
+    expect(view.getByTestId("panel-box-button-1")).toHaveStyle({ left: 90, top: 60, width: 80, height: 100 });
+    expect(mockPanGestures).toHaveLength(0);
+  });
+
+  it("keeps gesture tokens increasing when returning to a completed panel", async () => {
+    const view = await render(<AdvancedPanelBox {...baseProps} />);
+    const move = async () => {
+      const handlers = mockPanGestures[0];
+      await act(() => {
+        handlers.onBegin?.();
+        handlers.onEnd?.();
+        flushScheduledJobs();
+      });
+    };
+    await move();
+    await view.rerender(<AdvancedPanelBox {...baseProps} isActive={false} />);
+    mockPanGestures.length = 0;
+    await view.rerender(<AdvancedPanelBox {...baseProps} />);
+    await move();
+    expect(baseProps.onGestureBegin.mock.calls).toEqual([["button-1", 1], ["button-1", 2]]);
   });
 
   it("updates the animated draft without committing during move updates", async () => {

@@ -126,7 +126,8 @@ columns and the Button box spans two rows.
 In [Step 6](../design/ui-revamp-progress.md#panel-alignment), Back and
 Next move through the selected panels one at a time. Show the active box on
 the confirmed crop and the panel count below it. Keep earlier panels visible
-as fixed, labeled orange rectangles. Only the active panel has resize handles.
+as fixed, labeled orange rectangles. Only the active panel can move or resize.
+Back makes the previous panel editable at its last committed position.
 The outermost snap positions coincide with the green boundary. Leave gaps
 only around interior grid lines. Use the three-stop snap strength slider.
 

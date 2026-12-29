@@ -122,6 +122,7 @@ the handle centers in the Help diagram too. Compare the slider with legacy `comb
 at 6 of 9 in R3. Compare R4 and R8 with R1b before dimming. Check that
 R4 places Got it directly below the examples. In [layout review](../design/ui-revamp-progress.md#layout-review),
 compare R5 with R2. Keep the crop, dots and all nine panel bounds identical.
+Return with Back and check that only Mobile Data regains its handles.
 Check that Shazam spans two rows and Mobile Data uses the completed orange
 style without handles. R5 has no green status card.
 Compare R6 with R5: keep the same confirmed outer-area crop (green guide area

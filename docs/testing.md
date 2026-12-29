@@ -40,7 +40,8 @@ nine-panel Combined and six-step single-family alignment, 21 interior dots on
 both alignment and review, R3 named overlap blocking, R6 one-tap named Fix and
 dashed-box tap repair preserving the rest of the draft, disabled-Control
 exclusion, independent saves, abandoned recalibration and R4/R7 `AppBottomSheet`
-diagrams.
+diagrams. The [panel box tests](../__tests__/advanced-panel-box-gesture.test.tsx)
+check committed geometry, gesture registration and tokens across Back.
 
 Run [saved-layout journeys at three widths](../__tests__/photo-workflow.test.tsx),
 [photo workflow](../__tests__/customize-screen.test.tsx),
