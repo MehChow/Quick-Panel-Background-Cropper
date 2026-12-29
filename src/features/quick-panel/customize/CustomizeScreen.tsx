@@ -62,19 +62,21 @@ export function CustomizeScreen() {
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <View collapsable={false} style={{ flex: 1 }}>
       <View
+        collapsable={false}
         accessibilityElementsHidden={isExporting}
         importantForAccessibility={isExporting ? "no-hide-descendants" : "auto"}
         pointerEvents={isExporting ? "none" : "auto"}
         style={{ flex: 1 }}
+        testID="customize-content-shell"
       >
         <ScreenShell
           scrollable={!editing}
           contentStyle={editing ? { paddingVertical: 0 } : undefined}
           onBackPress={() => isExporting}
           header={
-            <View pointerEvents={blocked ? "none" : "auto"}>
+            <View collapsable={false} pointerEvents={blocked ? "none" : "auto"} testID="customize-header-gate">
               <QuietToolbar testID="customize-header" prominentTitle
                 backAccessibilityLabel={t("advancedCalibration.back")} onBack={busy && !editing ? undefined : () => router.back()}
                 helpAccessibilityLabel={t("customize.imagePlacementHelpButton")}
@@ -92,7 +94,7 @@ export function CustomizeScreen() {
           )}
         >
           {editing ? (
-            <View style={{ flex: 1 }} testID="customize-middle-area" pointerEvents={blocked ? "none" : "auto"}>
+            <View collapsable={false} style={{ flex: 1 }} testID="customize-middle-area" pointerEvents={blocked ? "none" : "auto"}>
               <CustomizePreviewSection
                 identifiers={identifiers} onTabChange={setIdentifiers}
                 buttonControls={buttonControls} image={image}

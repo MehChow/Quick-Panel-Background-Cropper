@@ -95,6 +95,7 @@ export function ButtonAppearanceColorControls({
 
   return (
     <View
+      collapsable={false}
       accessibilityElementsHidden={hidden}
       importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}
       pointerEvents={hidden ? "none" : "auto"}

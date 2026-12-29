@@ -47,7 +47,7 @@ export function ExportProgressOverlay({
   const countLabel = t("export.progressCount", { completed, total });
 
   return (
-    <View style={StyleSheet.absoluteFill} testID="export-progress-overlay">
+    <View collapsable={false} style={StyleSheet.absoluteFill} testID="export-progress-overlay">
       <AppGradientBackground />
       <ScreenShell
         avoidKeyboard={false}

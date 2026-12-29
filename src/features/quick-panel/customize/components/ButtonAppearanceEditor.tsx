@@ -58,6 +58,7 @@ export function ButtonAppearanceEditor({
       ) : null}
 
       <View
+        collapsable={false}
         style={draft.isHexEditing ? { display: "none" } : { gap: 14, width: "100%" }}
         accessibilityElementsHidden={draft.isHexEditing}
         importantForAccessibility={draft.isHexEditing ? "no-hide-descendants" : "auto"}

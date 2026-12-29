@@ -67,7 +67,7 @@ export function TargetCarousel({ target, move }: TargetCarouselProps) {
             {[-1, 0, 1].map((offset) => {
               const page = adjacentTarget(target, offset);
               return (
-                <View key={page} style={{ opacity: offset ? 0.54 : 1 }}>
+                <View collapsable={false} key={page} style={{ opacity: offset ? 0.54 : 1 }}>
                   <QuickPanelCard size={offset ? "side" : "center"} target={page} />
                 </View>
               );

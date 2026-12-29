@@ -110,7 +110,7 @@ export function AdvancedPanelBox(props: Props) {
         </Pressable>
       ) : (
         <GestureDetector gesture={gesture}>
-          <View pointerEvents={props.isActive ? "auto" : "none"} style={fillCenter}>{caption}</View>
+          <View collapsable={false} pointerEvents={props.isActive ? "auto" : "none"} style={fillCenter}>{caption}</View>
         </GestureDetector>
       )}
       {props.isActive

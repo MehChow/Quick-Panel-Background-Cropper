@@ -323,4 +323,36 @@ describe("export progress and recovery integration", () => {
     expect(screen.getByText(i18n.t("export.keepAppOpen"))).toBeTruthy();
     dimSpy.mockRestore();
   });
+
+  it("keeps dynamic pointerEvents/accessibility wrappers non-collapsable across export completion", async () => {
+    await render(<CustomizeScreen />);
+
+    const assertNonCollapsable = (expectedPointerEvents: "auto" | "none") => {
+      for (const testId of [
+        "customize-content-shell",
+        "customize-header-gate",
+        "customize-middle-area",
+      ]) {
+        const node = screen.getByTestId(testId, { includeHiddenElements: true });
+        expect(node.props.collapsable).toBe(false);
+        expect(node.props.pointerEvents).toBe(expectedPointerEvents);
+      }
+    };
+
+    assertNonCollapsable("auto");
+
+    await fireEvent.press(screen.getByText("Export PNGs"));
+    const overlay = await screen.findByTestId("export-progress-overlay");
+    expect(overlay.props.collapsable).toBe(false);
+    assertNonCollapsable("none");
+
+    await act(() => screen.getByTestId("export-image-ready-buttonBox").props.onSignal());
+    await screen.findByTestId("mock-export-surface-button-1");
+    await act(() => screen.getByTestId("export-image-ready-button-1").props.onSignal());
+    await act(() => screen.getByTestId("export-identifier-ready-button-1").props.onSignal());
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/result"));
+    assertNonCollapsable("auto");
+    expect(screen.queryByTestId("export-progress-overlay")).toBeNull();
+  });
 });

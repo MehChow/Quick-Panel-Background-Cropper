@@ -54,6 +54,7 @@ export function ButtonAppearanceSheetFrame({
 
   const normalContent = (
     <View
+      collapsable={false}
       accessibilityElementsHidden={!!fullScreenContent}
       importantForAccessibility={fullScreenContent ? "no-hide-descendants" : "auto"}
       pointerEvents={fullScreenContent ? "none" : "auto"}
