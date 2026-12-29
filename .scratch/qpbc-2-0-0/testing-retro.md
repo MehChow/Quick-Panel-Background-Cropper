@@ -44,16 +44,15 @@ The full chat transcript was unavailable.
    per navigation mode, verified settings and restoration on exit. Keep a
    single device job active. Record build and navigation mode alongside the
    source fingerprint before reusing results.
-4. **Measure the runner before changing waits.** Add elapsed time per
-   journey and separate input, snapshot, readiness and retry time in
-   [the runner](../../screenshots/runner/journeys.cjs). Trial waiting for
+4. **Measure the runner before changing waits.** Use the [journey timings](../../docs/screenshot-reference.md#recover-a-run)
+   to separate input, snapshot, readiness and retry time. Trial waiting for
    the expected state with a bounded timeout where fixed delays dominate.
    Compare duration, failure rate and assertions on the same build and inputs.
    Preserve focus, identity, transition completion and export checks.
 5. **Run cheap checks earlier.** [CI](../../.github/workflows/verify.yml)
-   runs `npm run verify` on pull requests but skips direct `ui/revamp`
-   pushes. Consider including `npm run screenshots:test` in CI after
-   confirming it passes on a clean checkout without private fixtures.
+   runs `npm run verify` and `npm run screenshots:test` on pull requests,
+   tags and branch pushes, including `arch/revamp` and `ui/revamp`.
+   Both checks run without private fixtures.
    Keep the full host suite for shared and release-sensitive changes.
 
 ## Example · Search row above the keyboard

@@ -335,7 +335,7 @@ function checkScene(scene, state, tree, t) {
     visible(tree, t("export.tryAgain"));
   }
 }
-function actions(device, bridge, locale) {
+function actions(device, bridge, locale, settle = delay) {
   const t = translate(locale);
   const press = (tree, label, role) => {
     // Compose can expose a button's label on its group or a sibling text node.
@@ -363,7 +363,7 @@ function actions(device, bridge, locale) {
   const swipe = async (...coords) => {
     device.guard();
     device.agent("swipe", ...coords.map(String));
-    await delay(800);
+    await settle(800);
   };
   async function fill(tree, text) {
     const field = (snapshot) => snapshot.split("\n").find((entry) =>
@@ -378,7 +378,7 @@ function actions(device, bridge, locale) {
     if (!field(device.snapshot())?.includes("[focused]")) throw new Error("Search lost focus");
     device.guard();
     device.agent("type", text);
-    await delay(450);
+    await settle(450);
     if (!field(device.snapshot())?.includes(JSON.stringify(text))) throw new Error("Incomplete search input");
   }
   async function interact(scene, tree) {

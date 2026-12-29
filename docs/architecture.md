@@ -5,6 +5,10 @@
 - `src/app` contains Expo Router entry points and shared providers. The production
   [Metro block list](../metro.config.js) excludes the four inspectors and
   `/update-dialog-preview` from route discovery. `/calibration` remains a redirect only.
+- The [capture transformer](../screenshots/transformer.cjs) runs only in the
+  [opt-in Android development session](screenshot-reference.md#coverage-and-boundaries).
+  Missing hook seeds or source patches fail the capture build. Production
+  uses the normal Metro transformer and has no imports from `screenshots/runtime`.
 - `src/theme`: typed 2.0 foundation tokens (Dark charcoal/plum and Light Caramel cream),
   system-appearance provider (`ThemeProvider`, `useSystemColorScheme`), `NativeSurfaceHost`
   wrapper for `@expo/ui`, and the development-only `theme-reference` inspector.

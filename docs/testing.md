@@ -88,6 +88,7 @@ Run from the repository root:
 
 ```sh
 npm run verify
+npm run screenshots:test
 ```
 
 `verify` runs `test:ci` (Jest in one process), `typecheck`, `lint`,
@@ -98,11 +99,13 @@ Run the full suite after shared rendering, storage, localization, or broad
 cleanup changes. Do not install an older jest-expo from historical examples.
 
 [Verify CI](../.github/workflows/verify.yml) runs on pull requests, tags and
-branch pushes except direct pushes to `ui/revamp`. It uses Node 24 on Ubuntu,
-installs with `npm ci` and runs `npm run verify`. Screenshot host checks run
-separately. Hosted CI status is separate from a local passing run. This
-workflow covers JavaScript checks; native builds, device acceptance and signed
-release/upload validation follow their existing guides.
+all branch pushes, including `arch/revamp` and `ui/revamp`. It uses Node 24 on
+Ubuntu, installs with `npm ci` and runs both commands above. The
+[screenshot host tests](../screenshots/checks.cjs) transform the current app
+modules, exercise deliberate mismatches and check journey timing without
+private fixtures or a phone. Record hosted CI status separately from local
+results. Native builds, device acceptance and signed release checks follow
+their existing guides.
 
 ## Test boundaries
 

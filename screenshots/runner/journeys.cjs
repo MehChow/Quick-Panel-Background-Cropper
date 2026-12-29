@@ -1,20 +1,58 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { setTimeout: delay } = require("node:timers/promises");
+const timers = require("node:timers/promises");
 const { actions, visible, contains } = require("./actions.cjs");
 const { flows } = require("../inventory.ts");
 const { diagnose } = require("./device.cjs");
-const { fingerprint } = require("./inventory.cjs");
+const inventory = require("./inventory.cjs");
 
 const controlOrder = ["buttonBox", "brightness", "volume", "mediaPlayer"];
 const selectedControls = ["buttonBox", "brightness", "mediaPlayer"];
 
+const now = () => Math.round(performance.now());
+
+// Keep device calls synchronous. Time waits through settlement, including failures.
+function timedAttempt(device, bridge, retryMs) {
+  const started = now();
+  const timing = { inputMs: 0, snapshotMs: 0, readinessMs: 0, retryMs };
+  const measure = (phase, fn) => (...args) => {
+    const start = now();
+    try {
+      return fn(...args);
+    } finally {
+      timing[phase] += now() - start;
+    }
+  };
+  const wait = (phase, fn) => async (...args) => {
+    const start = now();
+    try {
+      return await fn(...args);
+    } finally {
+      timing[phase] += now() - start;
+    }
+  };
+  return {
+    dev: {
+      guard: measure("inputMs", device.guard),
+      agent: measure("inputMs", device.agent),
+      snapshot: measure("snapshotMs", device.snapshot),
+    },
+    link: {
+      show: wait("readinessMs", bridge.show),
+      wait: wait("readinessMs", bridge.wait),
+    },
+    delay: wait("readinessMs", timers.setTimeout),
+    retryDelay: wait("retryMs", timers.setTimeout),
+    report: () => ({ elapsedMs: retryMs + now() - started, ...timing }),
+  };
+}
+
 // A journey starts at Home. Only the picker, precise calibration coordinates and
 // album I/O are substituted. Each Next, selection, reset and export is a real tap.
-async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
+async function journey({ dev, link, delay, retryDelay }, locale, colorScheme, flow, kind, steps) {
   const id = flow + "-journey-" + kind;
-  const { press, fill, swipe, t } = actions(dev, link, locale);
+  const { press, fill, swipe, t } = actions(dev, link, locale, delay);
   // Uppercase ASCII bypasses phonetic composition without changing the system IME.
   const customLabel = "SHAZAM";
   const hasButtons = flow === "buttons" || flow === "combined";
@@ -25,7 +63,7 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
   async function tap(label, role, expected) {
     press(tree, label, role);
     for (let retry = 0; retry < 9; retry++) {
-      await delay(240);
+      await (retry ? retryDelay : delay)(240);
       tree = dev.snapshot();
       if (!expected || contains(tree, expected)) break;
     }
@@ -442,7 +480,7 @@ async function journey(dev, link, locale, colorScheme, flow, kind, steps) {
 async function journeys(dev, link, dir, { locale, colorScheme, flow: selected, diagnose: diagnostics, retries, resume }) {
   const file = path.join(dir, "journeys.json");
   const meta = path.join(dir, "journey-source.json");
-  const input = { locale, colorScheme, flow: selected ?? "all", source: fingerprint() };
+  const input = { locale, colorScheme, flow: selected ?? "all", source: inventory.fingerprint() };
   if (resume) assert.deepEqual(JSON.parse(fs.readFileSync(meta)), input, "Journey inputs changed");
   else fs.writeFileSync(meta, JSON.stringify(input, null, 2));
   const results = resume ? JSON.parse(fs.readFileSync(file)) : [];
@@ -457,16 +495,18 @@ async function journeys(dev, link, dir, { locale, colorScheme, flow: selected, d
       const previous = results.findIndex((outcome) => outcome.id === id);
       if (previous !== -1 && !results[previous].error) continue;
       const index = previous === -1 ? results.length : previous;
+      // Charge discarded attempts to retries, excluding idle time between runs.
       for (let attempt = 0; attempt <= Number(retries); attempt++) {
         const steps = [];
+        const timed = timedAttempt(dev, link, results[index]?.timing?.elapsedMs ?? 0);
         try {
-          const verified = await journey(dev, link, locale, colorScheme, flow, kind, steps);
+          const verified = await journey(timed, locale, colorScheme, flow, kind, steps);
+          results[index] = { ...verified, timing: timed.report() };
           console.log("Journey verified", verified.id, steps.length, "taps");
-          results[index] = verified;
           break;
         } catch (error) {
           console.error("Journey failed", flow, kind, steps.at(-1), error.message.slice(0, 300));
-          results[index] = { id, steps, error: error.message.slice(0, 400) };
+          results[index] = { id, steps, error: error.message.slice(0, 400), timing: timed.report() };
           save();
           if (error.message.includes("not in focus") || !link.connected()) throw error;
           if (diagnostics)
