@@ -1,5 +1,5 @@
 import { useOwnedImageCache } from "../../cache/useOwnedImageCache";
-import { useImageImport } from "../../shared/useImageImport";
+import { useImageImport } from "../../image-import/useImageImport";
 import { useQuickPanelStore } from "../../store/quick-panel-store";
 
 export function useCustomizeActions() {
@@ -9,7 +9,7 @@ export function useCustomizeActions() {
     const state = useQuickPanelStore.getState();
     ownedImageCache.track(image);
     state.finishImageProcessing(image);
-    ownedImageCache.release(state.image);
+    ownedImageCache.release(state.image, image);
   });
   return { pickImage, resetFit };
 }

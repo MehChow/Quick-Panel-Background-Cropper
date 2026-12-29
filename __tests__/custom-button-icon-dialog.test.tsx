@@ -3,6 +3,7 @@ import {
   buttonLabelCatalog,
   customButtonIconChoices,
 } from "@/features/quick-panel/model/button-labels";
+import { ThemeProvider } from "@/theme";
 import { fireEvent, render } from "@testing-library/react-native";
 
 const iconLabels: Record<string, string> = {
@@ -38,101 +39,123 @@ const iconLabels: Record<string, string> = {
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string) => ({
-      "advancedCalibration.customIconPresetTab": "Preset buttons",
-      "advancedCalibration.customIconOtherTab": "Other icons",
-      "advancedCalibration.customIconDialogTitle": "Choose an icon",
-      "advancedCalibration.customIconDialogBody": "Choose an icon for My scene",
-      ...iconLabels,
-      "common.cancel": "Cancel",
-    })[key] ?? key,
+    t: (key: string, options?: Record<string, string | number>) => {
+      const map: Record<string, string> = {
+        "advancedCalibration.customIconPresetTab": "Preset",
+        "advancedCalibration.customIconOtherTab": "Generic",
+        "advancedCalibration.customIconDialogTitle": "Choose a Button icon",
+        "advancedCalibration.customIconDialogBody": `Pick an icon for “${options?.label ?? ""}” to identify it during alignment and customization.`,
+        "advancedCalibration.addCustomButtonLabel": `Add “${options?.label ?? ""}”`,
+        "advancedCalibration.customIconGridCount": `SHOWING ${options?.visible ?? 0} OF ${options?.total ?? 0}`,
+        ...iconLabels,
+      };
+      return map[key] ?? key;
+    },
   }),
 }));
 
-describe("CustomButtonIconDialog", () => {
-  it("returns the selected accessible icon choice", () => {
+jest.mock("expo-system-ui", () => ({
+  setBackgroundColorAsync: () => Promise.resolve(),
+}));
+jest.mock("expo-status-bar", () => ({ StatusBar: () => null }));
+jest.mock("expo-navigation-bar", () => {
+  const NavigationBar = () => null;
+  NavigationBar.setStyle = jest.fn();
+  return { NavigationBar };
+});
+jest.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ bottom: 15, left: 0, right: 0, top: 34 }),
+}));
+
+describe("CustomButtonIconDialog (Q5)", () => {
+  it("selects an icon and commits only when the Add CTA is pressed", async () => {
     const onSelect = jest.fn();
-    const screen = render(
-      <CustomButtonIconDialog
-        label="My scene"
-        onClose={jest.fn()}
-        onSelect={onSelect}
-        open
-      />,
+    const screen = await render(
+      <ThemeProvider>
+        <CustomButtonIconDialog
+          label="Shazam"
+          onClose={jest.fn()}
+          onSelect={onSelect}
+          open
+        />
+      </ThemeProvider>,
     );
 
-    expect(screen.getByText("Choose an icon").props.className).toContain(
-      "text-white",
-    );
+    expect(screen.getByText("Choose a Button icon")).toBeTruthy();
+    expect(screen.getByText("SHOWING 12 OF 32")).toBeTruthy();
 
-    fireEvent.press(screen.getByLabelText("buttonLabels.wi-fi"));
+    // Pressing Add before selecting an icon does nothing
+    await fireEvent.press(screen.getByTestId("custom-button-icon-confirm"));
+    expect(onSelect).not.toHaveBeenCalled();
 
+    // Selecting a preset icon enables Add “Shazam”
+    await fireEvent.press(screen.getByLabelText("buttonLabels.wi-fi"));
+    expect(onSelect).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId("custom-button-icon-confirm"));
     expect(onSelect).toHaveBeenCalledWith("wifi");
-    expect(screen.queryByText("buttonLabels.wi-fi")).toBeNull();
   });
 
   it.each([
+    ["Music", "music"],
     ["Dark mode", "moon"],
     ["Sound", "volume-2"],
     ["Vibrate", "volume-1"],
     ["Mute", "volume-x"],
-  ])("selects the %s custom icon", (label, iconId) => {
+  ])("selects the %s generic icon for Shazam", async (label, iconId) => {
     const onSelect = jest.fn();
-    const screen = render(
-      <CustomButtonIconDialog label="My scene" onClose={jest.fn()} onSelect={onSelect} open />,
+    const screen = await render(
+      <ThemeProvider>
+        <CustomButtonIconDialog
+          label="Shazam"
+          onClose={jest.fn()}
+          onSelect={onSelect}
+          open
+        />
+      </ThemeProvider>,
     );
-    fireEvent.press(screen.getByRole("tab", { name: "Other icons" }));
-    fireEvent.press(screen.getByLabelText(label));
+    await fireEvent.press(screen.getByRole("tab", { name: "Generic (28)" }));
+    expect(screen.getByText("SHOWING 12 OF 28")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText(label));
+    await fireEvent.press(screen.getByTestId("custom-button-icon-confirm"));
     expect(onSelect).toHaveBeenCalledWith(iconId);
   });
 
-  it("closes without selecting when canceled", () => {
+  it("closes without selecting when dismissed", async () => {
     const onClose = jest.fn();
     const onSelect = jest.fn();
-    const screen = render(
-      <CustomButtonIconDialog
-        label="My scene"
-        onClose={onClose}
-        onSelect={onSelect}
-        open
-      />,
+    const screen = await render(
+      <ThemeProvider>
+        <CustomButtonIconDialog
+          label="Shazam"
+          onClose={onClose}
+          onSelect={onSelect}
+          open
+        />
+      </ThemeProvider>,
     );
 
-    fireEvent.press(screen.getByText("Cancel"));
+    await fireEvent.press(screen.getByLabelText("buttonLabels.wi-fi"));
+    await fireEvent.press(
+      screen.getByTestId("custom-button-icon-sheet-scrim", {
+        includeHiddenElements: true,
+      }),
+    );
 
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it("keeps both tab labels centered after switching tabs", () => {
-    const screen = render(
-      <CustomButtonIconDialog
-        label="My scene"
-        onClose={jest.fn()}
-        onSelect={jest.fn()}
-        open
-      />,
-    );
-
-    fireEvent.press(screen.getByRole("tab", { name: "Other icons" }));
-
-    expect(screen.getByText("Preset buttons").props.className).toContain(
-      "text-center",
-    );
-    expect(screen.getByText("Other icons").props.className).toContain(
-      "text-center",
-    );
-  });
-
-  it("renders both catalogs and resets to presets for a new label", () => {
+  it("renders both catalogs and resets tab and selection for a new label", async () => {
     const onSelect = jest.fn();
-    const rendered = render(
-      <CustomButtonIconDialog
-        label="My scene"
-        onClose={jest.fn()}
-        onSelect={onSelect}
-        open
-      />,
+    const rendered = await render(
+      <ThemeProvider>
+        <CustomButtonIconDialog
+          label="Shazam"
+          onClose={jest.fn()}
+          onSelect={onSelect}
+          open
+        />
+      </ThemeProvider>,
     );
 
     for (const item of buttonLabelCatalog) {
@@ -142,48 +165,29 @@ describe("CustomButtonIconDialog", () => {
       rendered.queryByLabelText(customButtonIconChoices[0].translationKey),
     ).toBeNull();
 
-    fireEvent.press(rendered.getByRole("tab", { name: "Other icons" }));
-
+    await fireEvent.press(rendered.getByRole("tab", { name: "Generic (28)" }));
     for (const item of customButtonIconChoices) {
       expect(rendered.getByLabelText(iconLabels[item.translationKey])).toBeTruthy();
     }
 
-    fireEvent.press(rendered.getByLabelText("Timer"));
-    expect(onSelect).toHaveBeenCalledWith("timer");
-
-    rendered.rerender(
-      <CustomButtonIconDialog
-        label="Another scene"
-        onClose={jest.fn()}
-        onSelect={onSelect}
-        open
-      />,
+    await fireEvent.press(rendered.getByLabelText("Timer"));
+    await rendered.rerender(
+      <ThemeProvider>
+        <CustomButtonIconDialog
+          label="Another scene"
+          onClose={jest.fn()}
+          onSelect={onSelect}
+          open
+        />
+      </ThemeProvider>,
     );
 
     expect(rendered.getByLabelText("buttonLabels.wi-fi")).toBeTruthy();
     expect(rendered.queryByLabelText("Timer")).toBeNull();
-
     expect(rendered.getByTestId("preset-button-icon-grid").props.style).toEqual(
       expect.objectContaining({ maxHeight: expect.any(Number) }),
     );
-  });
-
-  it("keeps the final row tiles in equal-width grid slots", () => {
-    const screen = render(
-      <CustomButtonIconDialog
-        label="My scene"
-        onClose={jest.fn()}
-        onSelect={jest.fn()}
-        open
-      />,
-    );
-
-    const tiles = screen
-      .getAllByRole("button")
-      .filter((tile) => tile.props.accessibilityLabel?.startsWith("buttonLabels."));
-
-    expect(tiles).toHaveLength(32);
-    expect(tiles.slice(-2).every((tile) => tile.props.className.includes("w-full")))
-      .toBe(true);
+    await fireEvent.press(rendered.getByTestId("custom-button-icon-confirm"));
+    expect(onSelect).not.toHaveBeenCalled();
   });
 });

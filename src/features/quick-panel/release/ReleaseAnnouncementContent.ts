@@ -11,8 +11,15 @@ export interface ReleaseAnnouncementDescriptor {
 }
 
 export const activeReleaseAnnouncement: ReleaseAnnouncementDescriptor = {
-  actionKey: "releaseAnnouncement.v1_7_4.gotIt",
-  bodyKey: "releaseAnnouncement.v1_7_4.body",
+  actionKey: "releaseAnnouncement.v2_0.gotIt",
+  bodyKey: "releaseAnnouncement.v2_0.body",
   id: activeReleaseAnnouncementId,
-  titleKey: "releaseAnnouncement.v1_7_4.title",
+  titleKey: "releaseAnnouncement.v2_0.title",
 };
+
+export function parseReleaseAnnouncementItems(body: string): string[] {
+  return body
+    .split("\n")
+    .map((line) => line.trim().replace(/^[•\-*]\s*/, ""))
+    .filter((line) => line.length > 0);
+}

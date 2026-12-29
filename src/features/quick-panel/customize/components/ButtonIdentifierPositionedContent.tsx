@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import { type LayoutChangeEvent, View } from "react-native";
 import {
+  defaultHorizontalIdentifierPadding,
+  getApartSidePadding,
   getConstrainedAxisOffset,
+  type ButtonIdentifierArrangement,
   type ButtonIdentifierBounds,
   type ButtonIdentifierLayout,
   type ButtonIdentifierPositions,
@@ -9,22 +12,74 @@ import {
 import { buttonIdentifierStyles as styles } from "./button-identifier-content";
 
 interface ButtonIdentifierPositionedContentProps {
+  apartIcon?: ReactNode;
+  apartLabel?: ReactNode;
   bounds: ButtonIdentifierBounds;
   children: ReactNode;
+  effectiveArrangement?: ButtonIdentifierArrangement;
   layout: ButtonIdentifierLayout;
   measuredWidth: number | null;
+  measurementKey?: string;
   onHorizontalLayout: (event: LayoutChangeEvent) => void;
   positions: ButtonIdentifierPositions;
 }
 
 export function ButtonIdentifierPositionedContent({
+  apartIcon,
+  apartLabel,
   bounds,
   children,
+  effectiveArrangement = "together",
   layout,
   measuredWidth,
+  measurementKey,
   onHorizontalLayout,
   positions,
 }: ButtonIdentifierPositionedContentProps) {
+  if (layout.kind === "horizontal" && effectiveArrangement === "apart") {
+    const padding = getApartSidePadding({
+      axisLength: bounds.width,
+      gap: layout.gap,
+      iconBackgroundSize: layout.iconBackgroundSize,
+      labelWidth: measuredWidth ?? layout.apartMaxLabelWidth,
+      maxPadding: layout.apartMaxPadding,
+      minPadding: layout.apartMinPadding,
+      paddingFraction:
+        positions.horizontalPadding ?? defaultHorizontalIdentifierPadding / 100,
+    });
+    return (
+      <>
+        <View
+          testID="button-identifier-apart-icon"
+          style={[
+            styles.apartIcon,
+            {
+              left: 0,
+              transform: [{ translateX: padding }],
+            },
+          ]}
+        >
+          {apartIcon}
+        </View>
+        <View
+          key={measurementKey}
+          onLayout={onHorizontalLayout}
+          testID="button-identifier-movable-content"
+          style={[
+            styles.apartLabel,
+            {
+              maxWidth: measuredWidth !== null ? layout.apartMaxLabelWidth : undefined,
+              right: 0,
+              // Keep label measurement constraints fixed while symmetric padding changes.
+              transform: [{ translateX: -padding }],
+            },
+          ]}
+        >
+          {apartLabel}
+        </View>
+      </>
+    );
+  }
   if (layout.kind === "horizontal") {
     const maxWidth = Math.max(0, bounds.width - layout.inset * 2);
     const left = getConstrainedAxisOffset({
@@ -35,15 +90,19 @@ export function ButtonIdentifierPositionedContent({
     });
     return (
       <View
+        key={measurementKey}
         onLayout={onHorizontalLayout}
         testID="button-identifier-movable-content"
-        style={[styles.horizontal, {
-          gap: layout.gap,
-          left: layout.inset,
-          maxWidth,
-          // Moving the row must not change its text measurement constraints.
-          transform: [{ translateX: left - layout.inset }],
-        }]}
+        style={[
+          styles.horizontal,
+          {
+            gap: layout.gap,
+            left: layout.inset,
+            maxWidth,
+            // Moving the row must not change its text measurement constraints.
+            transform: [{ translateX: left - layout.inset }],
+          },
+        ]}
       >
         {children}
       </View>
@@ -59,11 +118,14 @@ export function ButtonIdentifierPositionedContent({
     return (
       <View
         testID="button-identifier-movable-content"
-        style={[styles.vertical, {
-          height: layout.iconBackgroundSize,
-          top,
-          width: bounds.width,
-        }]}
+        style={[
+          styles.vertical,
+          {
+            height: layout.iconBackgroundSize,
+            top,
+            width: bounds.width,
+          },
+        ]}
       >
         {children}
       </View>

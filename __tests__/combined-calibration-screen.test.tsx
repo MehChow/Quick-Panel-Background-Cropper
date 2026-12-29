@@ -1,5 +1,10 @@
-import { render, screen } from "@testing-library/react-native";
+import { render, screen, within } from "@testing-library/react-native";
 import { CombinedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/combined/CombinedCalibrationScreen";
+
+jest.mock("@/data/images", () => ({ images: { tutorialCorrect: "guide" } }));
+jest.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 34, bottom: 24, left: 0, right: 0 }),
+}));
 
 const mockUseCombinedCalibrationScreen = jest.fn();
 const mockAdvancedCalibrationControls = jest.fn((_props: unknown) => null);
@@ -48,17 +53,6 @@ const createScreenState = () => ({
     snapSensitivity: "balanced" as const,
   });
 
-jest.mock("@/features/quick-panel/shared/QuickPanelScreenShell", () => ({
-  QuickPanelScreenShell: ({
-    children,
-    footer,
-  }: { children: React.ReactNode; footer: React.ReactNode }) => <>{footer}{children}</>,
-}));
-
-jest.mock("@/features/quick-panel/shared/SubPageHeader", () => ({
-  SubPageHeader: ({ title, subtitle }: { title: string; subtitle: string }) => <>{title}{subtitle}</>,
-}));
-
 jest.mock("@/features/quick-panel/calibration/advanced/combined/CombinedSelectionStep", () => ({
   CombinedSelectionStep: () => null,
 }));
@@ -87,30 +81,21 @@ jest.mock("@/features/quick-panel/shared/PanelReviewHelpSheet", () => ({
   PanelReviewHelpSheet: () => null,
 }));
 
-jest.mock("@/features/quick-panel/calibration/shared/OuterCalibrationStep", () => ({
-  OuterCalibrationStep: ({ title, subtitle }: { title: string; subtitle: string }) => {
-    const React = jest.requireActual("react");
-    const { Text } = jest.requireActual("react-native");
-    return React.createElement(React.Fragment, null,
-      React.createElement(Text, null, title),
-      React.createElement(Text, null, subtitle),
-    );
-  },
-}));
-
 describe("CombinedCalibrationScreen", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUseCombinedCalibrationScreen.mockReturnValue(createScreenState());
   });
 
-  it("renders the combined calibration title and outer subtitle", () => {
-    render(<CombinedCalibrationScreen />);
-    expect(screen.getByText("advancedCalibration.title")).toBeTruthy();
-    expect(screen.getByText("advancedCalibration.combinedOuterSubtitle")).toBeTruthy();
+  it("pins the import action alongside the initial instructions", async () => {
+    await render(<CombinedCalibrationScreen />);
+    expect(screen.getByText("setup.importTitle")).toBeTruthy();
+    const footer = screen.getByTestId("advanced-calibration-footer");
+    expect(within(footer).getByText("calibration.chooseFromAlbum")).toBeTruthy();
+    expect(screen.getByText("setup.importBody")).toBeTruthy();
   });
 
-  it("passes snap sensitivity to the panel footer and canvas", () => {
+  it("passes snap sensitivity to the panel footer and canvas", async () => {
     const state = {
       ...createScreenState(),
       advancedDraft: {
@@ -132,7 +117,7 @@ describe("CombinedCalibrationScreen", () => {
     };
     mockUseCombinedCalibrationScreen.mockReturnValue(state);
 
-    render(<CombinedCalibrationScreen />);
+    await render(<CombinedCalibrationScreen />);
 
     expect(mockAdvancedCalibrationControls.mock.calls[0][0]).toEqual(
       expect.objectContaining({
@@ -146,7 +131,7 @@ describe("CombinedCalibrationScreen", () => {
     );
   });
 
-  it("hides snap strength during Combined review", () => {
+  it("hides snap strength during Combined review", async () => {
     mockUseCombinedCalibrationScreen.mockReturnValue({
       ...createScreenState(),
       advancedDraft: {
@@ -166,7 +151,7 @@ describe("CombinedCalibrationScreen", () => {
       phase: "confirm" as const,
     });
 
-    render(<CombinedCalibrationScreen />);
+    await render(<CombinedCalibrationScreen />);
 
     expect(mockAdvancedCalibrationControls.mock.calls[0][0]).toEqual(
       expect.objectContaining({ isPanelPhase: false }),

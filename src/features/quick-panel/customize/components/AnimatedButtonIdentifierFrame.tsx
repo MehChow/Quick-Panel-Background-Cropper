@@ -1,30 +1,23 @@
 import type { PropsWithChildren } from "react";
-import type { ViewStyle } from "react-native";
-import Animated, { useAnimatedStyle } from "react-native-reanimated";
-import type { SharedValue } from "react-native-reanimated";
+import { View, type ViewStyle } from "react-native";
 
 interface AnimatedButtonIdentifierFrameProps extends PropsWithChildren {
   baseStyle: ViewStyle;
   hidden: boolean;
-  opacity: SharedValue<number>;
 }
 
 export function AnimatedButtonIdentifierFrame({
   baseStyle,
   children,
   hidden,
-  opacity,
 }: AnimatedButtonIdentifierFrameProps) {
-  const animatedStyle = useAnimatedStyle(() => ({
-    opacity: hidden ? 0 : opacity.get(),
-  }));
   return (
-    <Animated.View
+    <View
       pointerEvents="none"
-      style={[baseStyle, animatedStyle]}
+      style={[baseStyle, { opacity: hidden ? 0 : 1 }]}
       testID="button-identifier-overlay"
     >
       {children}
-    </Animated.View>
+    </View>
   );
 }

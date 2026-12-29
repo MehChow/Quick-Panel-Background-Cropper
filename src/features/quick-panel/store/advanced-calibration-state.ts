@@ -1,3 +1,4 @@
+import { validOuterRect } from "@/features/quick-panel/calibration/shared/calibration-rect";
 import {
   arePanelsValid,
   scaleControlPanelsToOuter,
@@ -47,7 +48,7 @@ export function getCalibrationFromDraft(
 ): AdvancedCalibration | null {
   if (
     !draft?.screenshot ||
-    !draft.outerRect ||
+    !validOuterRect(draft.outerRect, draft.screenshot) ||
     !draft.panels ||
     !arePanelsValid(draft.panels, draft.outerRect, draft.enabledPanels)
   ) {
@@ -96,7 +97,7 @@ export function getButtonsCalibrationFromDraft(
 ): AdvancedButtonsCalibration | null {
   if (
     !draft?.screenshot ||
-    !draft.outerRect ||
+    !validOuterRect(draft.outerRect, draft.screenshot) ||
     !areButtonsValid(draft.buttons, draft.outerRect)
   ) {
     return null;

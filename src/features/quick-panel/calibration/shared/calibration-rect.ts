@@ -11,6 +11,7 @@ export type HandlePosition =
   | "left";
 
 export function clampRect(rect: PanelRect, screenshot: PickedImage): PanelRect {
+  "worklet";
   const minSize = Math.min(screenshot.width, screenshot.height) * 0.1;
   const width = Math.max(minSize, Math.min(screenshot.width, rect.width));
   const height = Math.max(minSize, Math.min(screenshot.height, rect.height));
@@ -29,6 +30,7 @@ export function clampResizedRect(
   screenshot: PickedImage,
   position: HandlePosition,
 ): PanelRect {
+  "worklet";
   const minSize = Math.min(screenshot.width, screenshot.height) * 0.1;
   let left = rect.x;
   let top = rect.y;
@@ -109,4 +111,15 @@ export function resizeRect(
     return { ...rect, x: rect.x + dx, width: rect.width - dx };
   }
   return { ...rect, width: rect.width + dx, height: rect.height + dy };
+}
+
+export function validOuterRect(
+  rect: PanelRect | null | undefined,
+  image: PickedImage | null | undefined,
+): rect is PanelRect {
+  if (!image || !rect) return false;
+  const { x, y, width, height } = rect;
+  return [image.width, image.height, x, y, width, height].every(Number.isFinite)
+    && x >= 0 && y >= 0 && width > 0 && height > 0
+    && x + width <= image.width + 1e-6 && y + height <= image.height + 1e-6;
 }

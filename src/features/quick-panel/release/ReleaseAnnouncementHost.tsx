@@ -3,12 +3,18 @@ import {
   acknowledgeReleaseAnnouncement,
   loadAcknowledgedReleaseAnnouncement,
 } from "../store/storage";
-import {
-  activeReleaseAnnouncement,
-} from "./ReleaseAnnouncementContent";
+import { activeReleaseAnnouncement } from "./ReleaseAnnouncementContent";
 import { ReleaseAnnouncementDialog } from "./ReleaseAnnouncementDialog";
 
-export function ReleaseAnnouncementHost() {
+interface ReleaseAnnouncementHostProps {
+  blocked?: boolean;
+  onAcknowledge?: () => void;
+}
+
+export function ReleaseAnnouncementHost({
+  blocked = false,
+  onAcknowledge,
+}: ReleaseAnnouncementHostProps) {
   const [isOpen, setIsOpen] = useState(
     () => loadAcknowledgedReleaseAnnouncement() !== activeReleaseAnnouncement.id,
   );
@@ -16,13 +22,14 @@ export function ReleaseAnnouncementHost() {
   const acknowledge = () => {
     acknowledgeReleaseAnnouncement(activeReleaseAnnouncement.id);
     setIsOpen(false);
+    onAcknowledge?.();
   };
 
   return (
     <ReleaseAnnouncementDialog
       descriptor={activeReleaseAnnouncement}
       onDismiss={acknowledge}
-      open={isOpen}
+      open={isOpen && !blocked}
     />
   );
 }

@@ -1,15 +1,8 @@
-import {
-  ButtonCustomizeControls,
-  getButtonIdentifierColorButtonStyle,
-} from "@/features/quick-panel/customize/components/ButtonCustomizeControls";
+import { ButtonCustomizeControls } from "@/features/quick-panel/customize/components/ButtonCustomizeControls";
+import { darkTheme, lightTheme } from "@/theme";
 import { act, fireEvent, render } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { Appearance, StyleSheet } from "react-native";
 
-jest.mock("@/components/ani-ui/slider", () => {
-  const React = jest.requireActual("react");
-  const { View } = jest.requireActual("react-native");
-  return { Slider: (props: Record<string, unknown>) => React.createElement(View, props) };
-});
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, values?: { color?: string }) =>
@@ -23,163 +16,250 @@ jest.mock("@react-native-vector-icons/lucide", () => {
 });
 
 const baseProps = {
-  buttonIdentifierBackgroundTheme: "dark" as const,
-  buttonIdentifierColor: "#1A2B3C",
+  buttonIdentifierAppearance: {
+    circle: { color: "#D5BDF7", opacity: 82 },
+    icon: { color: "#7E5BA8", opacity: 100 },
+    label: { color: "#FFDAA8", opacity: 95 },
+  },
+  buttonIdentifierArrangement: "together" as const,
   buttonPanelOpacity: 78,
+  hasCornerButtons: false,
   hasHorizontalButtons: true,
-  hasVerticalButtons: true,
-  horizontalIdentifierPosition: 50,
+  hasSingleButtons: false,
+  hasVerticalButtons: false,
   onButtonPanelOpacityChange: jest.fn(),
   onButtonPanelOpacityCommit: jest.fn(),
   onButtonIdentifierContentModeChange: jest.fn(),
-  onHorizontalIdentifierPositionChange: jest.fn(),
-  onHorizontalIdentifierPositionCommit: jest.fn(),
   onOpenButtonIdentifierAppearance: jest.fn(),
-  onVerticalIdentifierPositionChange: jest.fn(),
-  onVerticalIdentifierPositionCommit: jest.fn(),
+  onOpenButtonIdentifierPosition: jest.fn(),
   buttonIdentifierContentMode: "both" as const,
-  verticalIdentifierPosition: 50,
 };
 
 describe("ButtonCustomizeControls", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it("shows Image and available position tabs with Both content", () => {
-    const screen = render(<ButtonCustomizeControls {...baseProps} />);
+  it("starts on Image, syncs the Identifiers tab symbol and keeps tool slot bounds fixed across tabs and modes", async () => {
+    const onTabChange = jest.fn();
+    const screen = await render(<ButtonCustomizeControls {...baseProps} onTabChange={onTabChange} />);
 
+    expect(screen.getByText("78%")).toBeTruthy();
+    expect(screen.queryByTestId("button-identifier-content-row")).toBeNull();
     expect(
-      screen.getByTestId("button-adjustment-image-tab").props.accessibilityState,
-    ).toEqual({ disabled: false, selected: true });
-    expect(
-      screen.getByTestId("button-adjustment-image-tab").props.className,
-    ).toContain("bg-black");
-    expect(
-      screen.getByText("customize.buttonAdjustmentImageTab").props.className,
-    ).toContain("text-white");
-    expect(screen.getByTestId("button-panel-opacity-slider").props).toMatchObject({
-      disabled: false,
-      value: 78,
+      screen.getByTestId("button-adjustment-identifier-symbol-both", {
+        includeHiddenElements: true,
+      }),
+    ).toBeTruthy();
+    expect(screen.getByTestId("button-adjustment-identifier-tab").props.accessibilityValue).toEqual({
+      text: "customize.buttonIdentifierContentBoth",
     });
-    expect(screen.queryByTestId("button-identifier-opacity-slider")).toBeNull();
-    expect(
-      screen.queryByTestId("horizontal-identifier-position-slider"),
-    ).toBeNull();
-    expect(
-      screen.queryByTestId("vertical-identifier-position-slider"),
-    ).toBeNull();
-    expect(screen.getByTestId("button-adjustment-horizontal-tab")).toBeTruthy();
-    expect(screen.getByTestId("button-adjustment-vertical-tab")).toBeTruthy();
-    expect(screen.queryByTestId("button-adjustment-identifier-tab")).toBeNull();
-    expect(
-      screen.getByTestId("button-content-both").props.accessibilityState,
-    ).toEqual({ selected: true });
 
-    fireEvent.press(screen.getByTestId("button-adjustment-horizontal-tab"));
-    expect(
-      screen.getByTestId("button-adjustment-image-tab").props.className,
-    ).not.toContain("bg-black");
+    const imageToolHeight = StyleSheet.flatten(
+      screen.getByTestId("button-customize-tool-slot").props.style,
+    ).height as number;
+
+    await fireEvent.press(screen.getByTestId("button-adjustment-identifier-tab"));
+    expect(onTabChange).toHaveBeenCalledWith(true);
+
+    for (const mode of ["both", "icon", "none"] as const) {
+      await screen.rerender(
+        <ButtonCustomizeControls
+          {...baseProps}
+          buttonIdentifierContentMode={mode}
+          identifiers
+          onTabChange={onTabChange}
+        />,
+      );
+      expect(
+        screen.getByTestId(`button-adjustment-identifier-symbol-${mode}`, {
+          includeHiddenElements: true,
+        }),
+      ).toBeTruthy();
+      // Identifiers slot absorbs the 48 dp secondary row + 10 dp gap from Image tab footer.
+      const identifiersHeight = StyleSheet.flatten(
+        screen.getByTestId("button-customize-tool-slot").props.style,
+      ).height as number;
+      expect(identifiersHeight).toBe(imageToolHeight + 58);
+    }
+
+    await fireEvent.press(screen.getByTestId("button-adjustment-image-tab"));
+    expect(onTabChange).toHaveBeenLastCalledWith(false);
   });
 
-  it("opens appearance from a committed-color swatch", () => {
-    const screen = render(<ButtonCustomizeControls {...baseProps} />);
-    const trigger = screen.getByTestId("button-identifier-color-trigger");
-    expect(trigger.props.accessibilityLabel).toContain("#1A2B3C");
-    expect(trigger.props.className).toContain("h-11");
-    expect(StyleSheet.flatten(trigger.props.style)).toMatchObject({
-      backgroundColor: "#1A2B3C",
-    });
-    expect(screen.getByTestId("button-identifier-color-icon").props.color)
-      .toBe("#666666");
-    fireEvent.press(trigger);
+  it("does not echo a controlled intensity update back to the owner", async () => {
+    const screen = await render(<ButtonCustomizeControls {...baseProps} />);
+    await screen.rerender(<ButtonCustomizeControls {...baseProps} buttonPanelOpacity={32} />);
+    expect(screen.getByText("32%")).toBeTruthy();
+    expect(baseProps.onButtonPanelOpacityChange).not.toHaveBeenCalled();
+    expect(baseProps.onButtonPanelOpacityCommit).not.toHaveBeenCalled();
+  });
+
+  it("routes live intensity separately from completion and rolls back cancellation", async () => {
+    const screen = await render(<ButtonCustomizeControls {...baseProps} />);
+    const slider = screen.getByTestId("button-panel-opacity-slider");
+    await act(() => slider.props.onLayout({ nativeEvent: { layout: { width: 124 } } }));
+    const touch = (locationX: number) => ({ nativeEvent: { locationX } });
+    await fireEvent(slider, "responderGrant", touch(0));
+    expect(baseProps.onButtonPanelOpacityChange).toHaveBeenLastCalledWith(0);
+    await fireEvent(slider, "responderMove", touch(44));
+    expect(baseProps.onButtonPanelOpacityChange).toHaveBeenLastCalledWith(32);
+    await fireEvent(slider, "responderTerminate");
+    expect(baseProps.onButtonPanelOpacityChange).toHaveBeenLastCalledWith(78);
+    expect(baseProps.onButtonPanelOpacityCommit).not.toHaveBeenCalled();
+    await fireEvent(slider, "responderGrant", touch(76));
+    await fireEvent(slider, "responderRelease", touch(124));
+    await fireEvent(slider, "responderRelease", touch(76));
+    expect(baseProps.onButtonPanelOpacityCommit).toHaveBeenCalledTimes(1);
+    expect(baseProps.onButtonPanelOpacityCommit).toHaveBeenCalledWith(100);
+  });
+
+  it.each([
+    ["dark", darkTheme],
+    ["light", lightTheme],
+  ] as const)("applies theme highlight outline and configuration row tokens in %s mode", async (scheme, theme) => {
+    const schemeSpy = jest.spyOn(Appearance, "getColorScheme").mockReturnValue(scheme);
+    try {
+      const screen = await render(
+        <ButtonCustomizeControls {...baseProps} identifiers buttonIdentifierContentMode="icon" />,
+      );
+
+      const iconOptionStyle = StyleSheet.flatten(
+        screen.getByTestId("button-content-icon").props.style,
+      );
+      expect(iconOptionStyle).toMatchObject({
+        backgroundColor: theme.colors.surfaceActive,
+        borderColor: theme.colors.highlight,
+      });
+      const positionRowStyle = StyleSheet.flatten(
+        screen.getByTestId("button-identifier-position-trigger").props.style,
+      );
+      expect(positionRowStyle).toMatchObject({
+        backgroundColor: theme.colors.configurationRow,
+        borderColor: theme.colors.configurationBorder,
+      });
+    } finally {
+      schemeSpy.mockRestore();
+    }
+  });
+
+  it("shows Position summaries and 3 vs 2 Appearance swatches across horizontal, vertical and mixed layouts", async () => {
+    const screen = await render(<ButtonCustomizeControls {...baseProps} identifiers />);
+
+    expect(screen.getByText("customize.positionSummaryTogether")).toBeTruthy();
+    expect(screen.getByTestId("appearance-swatch-circle")).toBeTruthy();
+    expect(screen.getByTestId("appearance-swatch-icon")).toBeTruthy();
+    expect(screen.getByTestId("appearance-swatch-label")).toBeTruthy();
+    expect(
+      StyleSheet.flatten(screen.getByTestId("appearance-swatch-icon").props.style),
+    ).toMatchObject({ backgroundColor: "#7E5BA8" });
+
+    await fireEvent.press(screen.getByTestId("button-identifier-position-trigger"));
+    expect(baseProps.onOpenButtonIdentifierPosition).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByTestId("button-identifier-color-trigger"));
     expect(baseProps.onOpenButtonIdentifierAppearance).toHaveBeenCalledTimes(1);
+
+    await screen.rerender(
+      <ButtonCustomizeControls
+        {...baseProps}
+        buttonIdentifierArrangement="apart"
+        hasHorizontalButtons
+        hasVerticalButtons
+        identifiers
+      />,
+    );
+    expect(screen.getByText("customize.positionSummaryApart")).toBeTruthy();
+
+    await screen.rerender(
+      <ButtonCustomizeControls
+        {...baseProps}
+        buttonIdentifierArrangement="together"
+        hasHorizontalButtons
+        hasVerticalButtons
+        identifiers
+      />,
+    );
+    expect(screen.getByText("customize.positionSummaryTogether")).toBeTruthy();
+
+    await screen.rerender(
+      <ButtonCustomizeControls {...baseProps} identifiers buttonIdentifierContentMode="icon" />,
+    );
+    expect(screen.getByText("customize.positionSummaryHorizontal")).toBeTruthy();
+    expect(screen.getByTestId("appearance-swatch-circle")).toBeTruthy();
+    expect(screen.getByTestId("appearance-swatch-icon")).toBeTruthy();
+    expect(screen.queryByTestId("appearance-swatch-label")).toBeNull();
+
+    await screen.rerender(
+      <ButtonCustomizeControls
+        {...baseProps}
+        identifiers
+        hasHorizontalButtons
+        hasVerticalButtons
+        buttonIdentifierContentMode="icon"
+      />,
+    );
+    expect(screen.getByText("customize.positionSummaryBothAxes")).toBeTruthy();
+
+    await screen.rerender(
+      <ButtonCustomizeControls
+        {...baseProps}
+        identifiers
+        hasHorizontalButtons={false}
+        hasVerticalButtons
+        buttonIdentifierContentMode="icon"
+      />,
+    );
+    expect(screen.getByText("customize.positionSummaryVertical")).toBeTruthy();
   });
 
-  it("uses compact icons for label content choices beside the title", () => {
-    const screen = render(<ButtonCustomizeControls {...baseProps} />);
-
-    expect(screen.getByTestId("button-identifier-content-row").props.className)
-      .toContain("flex-row");
-    expect(screen.getByTestId("button-identifier-content-title").props.className)
-      .toContain("flex-1");
-    expect(screen.getByTestId("button-content-both-icon").props.name).toBe("scan-text");
-    expect(screen.getByTestId("button-content-icon-icon").props.name).toBe("image");
-    expect(screen.getByTestId("button-content-none-icon").props.name).toBe("eye-off");
-    expect(screen.getByTestId("button-content-both").props.className)
-      .toContain("bg-transparent");
-    expect(screen.getByTestId("button-content-both").props.className)
-      .not.toContain("bg-[#f5d6aa]");
-    expect(screen.getByTestId("button-content-both").props.className).toContain("p-0");
-    expect(screen.getByTestId("button-content-none").props.className).toContain("p-0");
-    expect(screen.getByTestId("button-content-separator-1")).toBeTruthy();
-    expect(screen.getByTestId("button-content-separator-2")).toBeTruthy();
-    expect(screen.getByTestId("button-content-both-icon").props.color).toBe("#f5d6aa");
-    expect(screen.getByTestId("button-content-icon-icon").props.color).toBe("#000000");
-    expect(screen.getByTestId("button-content-none-icon").props.color).toBe("#000000");
-    expect(screen.queryByText("customize.buttonIdentifierContentBoth")).toBeNull();
-    expect(screen.queryByText("customize.buttonIdentifierContentIcon")).toBeNull();
-    expect(screen.queryByText("customize.buttonIdentifierContentNone")).toBeNull();
-  });
-
-  it("keeps the swatch and position tabs enabled for Icon content", () => {
-    const screen = render(
-      <ButtonCustomizeControls {...baseProps} buttonIdentifierContentMode="icon" />,
+  it("omits Position on 1x1 single-cell (C5) and multi-row corner (C7) layouts and hides both rows in None (C4)", async () => {
+    const screen = await render(
+      <ButtonCustomizeControls
+        {...baseProps}
+        identifiers
+        buttonIdentifierContentMode="icon"
+        hasHorizontalButtons={false}
+        hasVerticalButtons={false}
+        hasSingleButtons
+        hasCornerButtons={false}
+      />,
     );
-    const trigger = screen.getByTestId("button-identifier-color-trigger");
-    expect(trigger.props.accessibilityState).toEqual({ disabled: false });
-    expect(getButtonIdentifierColorButtonStyle(false, false)).toEqual({ opacity: 1 });
-    expect(screen.getByTestId("button-adjustment-horizontal-tab").props.accessibilityState)
-      .toMatchObject({ disabled: false });
-  });
 
-  it("dims controls and returns to Image when content is None", () => {
-    const screen = render(<ButtonCustomizeControls {...baseProps} />);
-    fireEvent.press(screen.getByTestId("button-adjustment-horizontal-tab"));
-    screen.rerender(
-      <ButtonCustomizeControls {...baseProps} buttonIdentifierContentMode="none" />,
+    expect(screen.queryByTestId("button-identifier-position-trigger")).toBeNull();
+    expect(screen.getByTestId("identifier-fixed-placement-note").props.children).toBe(
+      "customize.fixedSingleCellPlacementNote",
     );
-    expect(screen.getByTestId("button-adjustment-image-tab").props.accessibilityState)
-      .toMatchObject({ selected: true });
-    expect(screen.getByTestId("button-identifier-color-trigger").props.accessibilityState)
-      .toEqual({ disabled: true });
-    expect(screen.getByTestId("button-adjustment-horizontal-tab").props.accessibilityState)
-      .toMatchObject({ disabled: true });
-  });
+    expect(screen.getByTestId("button-identifier-color-trigger")).toBeTruthy();
 
-  it("routes content mode changes through the typed callback", () => {
-    const screen = render(<ButtonCustomizeControls {...baseProps} />);
-
-    fireEvent.press(screen.getByTestId("button-content-icon"));
-
-    expect(baseProps.onButtonIdentifierContentModeChange)
-      .toHaveBeenCalledWith("icon");
-    expect(screen.getByTestId("button-content-icon").props.accessibilityLabel)
-      .toBe("customize.buttonIdentifierContentIconAccessibility");
-  });
-
-  it("routes each slider completion to its matching persistence callback", () => {
-    const screen = render(<ButtonCustomizeControls {...baseProps} />);
-
-    act(() =>
-      screen
-        .getByTestId("button-panel-opacity-slider")
-        .props.onSlidingComplete(64),
+    await screen.rerender(
+      <ButtonCustomizeControls
+        {...baseProps}
+        identifiers
+        buttonIdentifierContentMode="both"
+        hasHorizontalButtons={false}
+        hasVerticalButtons={false}
+        hasSingleButtons={false}
+        hasCornerButtons
+      />,
     );
-    expect(baseProps.onButtonPanelOpacityCommit).toHaveBeenCalledWith(64);
-
-    fireEvent.press(screen.getByTestId("button-adjustment-horizontal-tab"));
-    act(() =>
-      screen
-        .getByTestId("horizontal-identifier-position-slider")
-        .props.onSlidingComplete(24),
+    expect(screen.queryByTestId("button-identifier-position-trigger")).toBeNull();
+    expect(screen.getByTestId("identifier-fixed-placement-note").props.children).toBe(
+      "customize.fixedCornerPlacementNote",
     );
-    expect(baseProps.onHorizontalIdentifierPositionCommit).toHaveBeenCalledWith(24);
+    expect(screen.getByTestId("button-identifier-color-trigger")).toBeTruthy();
+    expect(screen.getByTestId("appearance-swatch-label")).toBeTruthy();
 
-    fireEvent.press(screen.getByTestId("button-adjustment-vertical-tab"));
-    act(() =>
-      screen
-        .getByTestId("vertical-identifier-position-slider")
-        .props.onSlidingComplete(76),
+    await screen.rerender(
+      <ButtonCustomizeControls
+        {...baseProps}
+        identifiers
+        buttonIdentifierContentMode="none"
+        hasHorizontalButtons
+        hasVerticalButtons
+      />,
     );
-    expect(baseProps.onVerticalIdentifierPositionCommit).toHaveBeenCalledWith(76);
+    expect(screen.queryByTestId("button-identifier-position-trigger")).toBeNull();
+    expect(screen.queryByTestId("button-identifier-color-trigger")).toBeNull();
+    expect(screen.getByTestId("identifier-none-note").props.children).toBe(
+      "customize.buttonsPhotoOnlyNote",
+    );
   });
 });

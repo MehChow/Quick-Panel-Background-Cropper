@@ -15,8 +15,29 @@ QPBC follows an ownership-based cleanup policy:
 - ImagePicker copies and ImageManipulator results are tracked as app-owned
   cache files. They are deleted when replaced or when their calibration or
   Customize screen finishes using them.
+  Re-import keeps the prior screenshot on cancellation or failure.
+  A successful replacement releases only owned URIs absent from its successor.
+  Leaving during preparation invalidates the request and discards late output.
+- The photo handoff tracks the new working source before releasing the old
+  selection. Both successful and abandoned imports exclude retained URIs.
+  Keep current, a cancelled picker and opening A8 leave the edit intact.
+  Proxy readiness belongs to one selection, even if the next pick reuses
+  the same path and dimensions.
 - Preview proxies remain temporary and are deleted when Customize changes
   source or unmounts.
+- In [Customize 3](../design/ui-revamp-progress.md#customize-3), switching
+  tabs or previewing Position or Appearance keeps the source in use.
+  Both Cancel and Confirm return to the editor with the same photo proxy.
+  In Appearance, Quick and Parts reuse that proxy for color, opacity and
+  direct Restore defaults adjustments. Fitting a multi-row sample into the
+  fixed preview stage also reuses the proxy.
+  The Identifiers tab icon and selection outline use the same setting.
+  Neither requires a new preview. Switching the app palette also leaves
+  the working image and its proxy unchanged. Icons and labels scale with the grid
+  and need no new photo proxy. After Change
+  photo (F3–F4), retain the current image and preview until replacement succeeds.
+  Scaling the illustrated grid or showing a different span does not change
+  which source and proxy the editor owns.
 - Export captures live in a dedicated `qpbc-exports` cache directory. They stay
   available long enough to render Result, then are deleted after Result
   unmounts. The copies already saved to the media library are unaffected.

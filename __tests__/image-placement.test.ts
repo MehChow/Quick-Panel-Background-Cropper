@@ -9,7 +9,6 @@ import type { PickedImage, QuickPanelPreset } from "@/features/quick-panel/model
 const advancedFiveByFourPreset: QuickPanelPreset = {
   id: "advanced-five-by-four",
   label: "Advanced",
-  mode: "advanced",
   width: 1000,
   height: 1000,
   customizationArea: { x: 50, y: 100, width: 850, height: 970, radius: 0 },

@@ -44,9 +44,11 @@ const sharedTransform = {
 } as unknown as SharedValue<ImageTransform>;
 
 const baseProps = {
-  buttonIdentifierBackgroundTheme: "dark" as const,
-  buttonIdentifierColor: "#FFFFFF",
-  buttonIdentifierOpacity: 0.7,
+  buttonIdentifierAppearance: {
+    circle: { color: "#666666", opacity: 70 },
+    icon: { color: "#FFFFFF", opacity: 70 },
+    label: { color: "#666666", opacity: 70 },
+  },
   buttonPanelOpacity: 0.78,
   handleLayout: jest.fn(),
   identifierPositions: { horizontal: 0.5, vertical: 0.5 },
@@ -58,7 +60,6 @@ const baseProps = {
     height: 100,
     id: "test",
     label: "Test",
-    mode: "advanced" as const,
     panels: {
       brightness: {
         family: "control" as const,
@@ -81,11 +82,11 @@ const baseProps = {
 };
 
 describe("QuickPanelPreviewStage background", () => {
-  it("clips the requested gradient to each panel frame", () => {
-    const screen = render(<QuickPanelPreviewStage {...baseProps} />);
+  it("clips the requested gradient to each panel frame", async () => {
+    const screen = await render(<QuickPanelPreviewStage {...baseProps} />);
     expect(screen.queryByTestId("app-gradient")).toBeNull();
 
-    screen.rerender(
+    await screen.rerender(
       <QuickPanelPreviewStage
         {...baseProps}
         showAppGradientBackground
@@ -107,8 +108,8 @@ describe("QuickPanelPreviewStage background", () => {
     });
   });
 
-  it("keeps the gradient outside the preview content opacity", () => {
-    const screen = render(
+  it("keeps the gradient outside the preview content opacity", async () => {
+    const screen = await render(
       <QuickPanelPreviewStage
         {...baseProps}
         showAppGradientBackground

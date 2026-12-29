@@ -1,16 +1,17 @@
+import { validOuterRect } from "../calibration/shared/calibration-rect";
 import { create } from "zustand";
 import {
   getInitialAdvancedPanels,
   scaleControlPanelsToOuter,
   scalePanelsToOuter,
 } from "../calibration/advanced/advanced-geometry";
+import type { ExportFailure, ExportProgress } from "../model/export-status";
 import type {
   AdvancedButtonsDraft,
   AdvancedSnapGrid,
   AdvancedTarget,
   ButtonCalibrationItem,
   ControlPanelId,
-  CustomizationMode,
   GeneratedExport,
   ImageTransform,
   PanelRect,
@@ -18,6 +19,7 @@ import type {
 } from "../model/types";
 import { translate } from "../model/i18n";
 import {
+  createEmptyQuickPanelStateData,
   createInitialQuickPanelStateData,
   type QuickPanelStateData,
 } from "./quick-panel-defaults";
@@ -25,11 +27,12 @@ import {
   getAcceptAdvancedCalibrationResult,
   getAcceptAdvancedButtonsCalibrationResult,
   getAcceptAdvancedCombinedCalibrationResult,
-  getAcceptCalibrationResult,
   getAdvancedButtonsCalibrationState,
   getAdvancedCombinedCalibrationState,
   getAdvancedCalibrationState,
-  getDefaultCalibrationState,
+  getCancelExportState,
+  getClearExportFailureState,
+  getExportProgressState,
   getFailExportState,
   getFinishExportState,
   getImageState,
@@ -37,14 +40,14 @@ import {
   getFailImageProcessingState,
   getLandingState,
   getModeSelectionState,
-  getModeState,
+  getTargetState,
   getResetFitState,
   getStartImageProcessingState,
   getStartExportState,
   getTransformState,
 } from "./quick-panel-transitions";
 import {
-  saveCalibrations,
+  saveTargetCalibrations,
   saveLastExportedAdvancedTarget,
   saveLastExportedMode,
 } from "./storage";
@@ -62,19 +65,15 @@ import {
 } from "./advanced-calibration-state";
 
 export interface QuickPanelState extends QuickPanelStateData {
+  hydrateFromStorage: () => void;
   goToLanding: () => void;
   goToModeSelection: () => void;
-  selectMode: (mode: CustomizationMode) => boolean;
   selectAdvancedTarget: (target: AdvancedTarget) => boolean;
-  goToCalibration: () => void;
   goToAdvancedCalibration: () => void;
   setError: (error: string | null) => void;
-  setScreenshot: (screenshot: PickedImage, rect: PanelRect) => void;
-  setCalibrationRect: (rect: PanelRect) => void;
-  acceptCalibration: () => boolean;
   setAdvancedScreenshot: (screenshot: PickedImage, suggestedOuter: PanelRect) => void;
   setAdvancedOuterRect: (rect: PanelRect) => void;
-  confirmAdvancedOuterRect: () => void;
+  confirmAdvancedOuterRect: () => boolean;
   setAdvancedEnabledPanels: (enabledPanels: ControlPanelId[]) => void;
   setAdvancedPanel: (id: ControlPanelId, rect: PanelRect) => void;
   setAdvancedButtons: (buttons: ButtonCalibrationItem[]) => void;
@@ -82,7 +81,7 @@ export interface QuickPanelState extends QuickPanelStateData {
   acceptAdvancedCalibration: (grid: AdvancedSnapGrid) => boolean;
   setCombinedScreenshot: (screenshot: PickedImage, suggestedOuter: PanelRect) => void;
   setCombinedOuterRect: (rect: PanelRect) => void;
-  confirmCombinedOuterRect: () => void;
+  confirmCombinedOuterRect: () => boolean;
   setCombinedEnabledControls: (ids: ControlPanelId[]) => void;
   setCombinedButtons: (buttons: ButtonCalibrationItem[]) => void;
   setCombinedPanel: (id: ControlPanelId | ButtonCalibrationItem["id"], rect: PanelRect) => void;
@@ -93,63 +92,35 @@ export interface QuickPanelState extends QuickPanelStateData {
   setImage: (image: PickedImage) => void;
   setTransform: (transform: ImageTransform) => void;
   resetFit: () => void;
-  startExport: () => void;
+  startExport: (progress?: ExportProgress | null) => void;
+  setExportProgress: (progress: ExportProgress | null) => void;
   finishExport: (exports: GeneratedExport[]) => void;
-  failExport: (message: string) => void;
+  failExport: (message: string, failure?: ExportFailure | null) => void;
+  cancelExport: () => void;
+  clearExportFailure: () => void;
 }
 
-const initialState = createInitialQuickPanelStateData();
+const initialState = createEmptyQuickPanelStateData();
 
 export const useQuickPanelStore = create<QuickPanelState>((set, get) => ({
   ...initialState,
+  hydrateFromStorage: () => set(createInitialQuickPanelStateData()),
   goToLanding: () => set(getLandingState()),
   goToModeSelection: () => set(getModeSelectionState()),
-  selectMode: (mode) => {
-    const state = get();
-    const hasCalibration = mode === "default"
-      ? Boolean(state.defaultCalibration)
-      : false;
-    set(getModeState(mode, state.defaultCalibration, state.advancedCalibration, state.advancedButtonsCalibration, state.advancedCombinedCalibration, null));
-    return hasCalibration;
-  },
   selectAdvancedTarget: (target) => {
-    const state = get();
-    const hasCalibration = target === "controls"
-      ? Boolean(state.advancedCalibration)
-      : target === "buttons"
-        ? Boolean(state.advancedButtonsCalibration)
-        : Boolean(state.advancedCombinedCalibration);
-    set(getModeState("advanced", state.defaultCalibration, state.advancedCalibration, state.advancedButtonsCalibration, state.advancedCombinedCalibration, target));
-    return hasCalibration;
+    const next = getTargetState(target, get());
+    set(next);
+    return next.step === "imageSelection";
   },
-  goToCalibration: () => set(getDefaultCalibrationState(get().defaultCalibration)),
   goToAdvancedCalibration: () => {
     const state = get();
     set(state.selectedAdvancedTarget === "buttons"
       ? getAdvancedButtonsCalibrationState(state.advancedButtonsCalibration)
       : state.selectedAdvancedTarget === "combined"
         ? getAdvancedCombinedCalibrationState(state.advancedCombinedCalibration)
-        : getAdvancedCalibrationState(state.advancedCalibration, "controls"));
+        : getAdvancedCalibrationState(state.advancedCalibration));
   },
   setError: (error) => set({ error }),
-  setScreenshot: (screenshot, rect) => set({ screenshot, calibrationRect: rect, error: null }),
-  setCalibrationRect: (rect) => set({ calibrationRect: rect, error: null }),
-  acceptCalibration: () => {
-    const result = getAcceptCalibrationResult(get().calibrationRect);
-    if (!result.didAccept || !result.defaultCalibration) {
-      set(result.state);
-      return false;
-    }
-    const state = get();
-    saveCalibrations({
-      default: result.defaultCalibration,
-      advancedControls: state.advancedCalibration,
-      advancedButtons: state.advancedButtonsCalibration,
-      advancedCombined: state.advancedCombinedCalibration,
-    });
-    set(result.state);
-    return true;
-  },
   setAdvancedScreenshot: (screenshot, suggestedOuter) => set((state) => state.selectedAdvancedTarget === "buttons"
     ? {
         advancedButtonsDraft: createAdvancedButtonsDraft(screenshot, suggestedOuter, state.advancedButtonsCalibration),
@@ -185,33 +156,29 @@ export const useQuickPanelStore = create<QuickPanelState>((set, get) => ({
       error: null,
     };
   }),
-  confirmAdvancedOuterRect: () => set((state) => {
-    if (state.selectedAdvancedTarget === "buttons") {
-      const draft = state.advancedButtonsDraft;
-      return draft?.outerRect
-        ? { error: null }
-        : { error: translate("errors.confirmOuterFirst") };
+  confirmAdvancedOuterRect: () => {
+    const state = get();
+    const draft = state.selectedAdvancedTarget === "buttons" ? state.advancedButtonsDraft : state.advancedDraft;
+    if (!draft || !validOuterRect(draft.outerRect, draft.screenshot)) {
+      set({ error: translate("errors.confirmOuterFirst"), errorKey: null });
+      return false;
     }
-    const draft = state.advancedDraft;
-    if (!draft?.outerRect) {
-      return { error: translate("errors.confirmOuterFirst") };
-    }
-    return {
-      advancedDraft: {
-        ...draft,
-        panels: draft.panels ?? getInitialAdvancedPanels(draft.outerRect),
-      },
-      error: null,
-    };
-  }),
+    const clearError = { error: null, errorKey: null };
+    set("panels" in draft ? {
+      ...clearError,
+      advancedDraft: { ...draft, panels: draft.panels ?? getInitialAdvancedPanels(draft.outerRect) },
+    } : clearError);
+    return true;
+  },
   setAdvancedEnabledPanels: (enabledPanels) => set((state) => ({
     advancedDraft: state.advancedDraft
       ? { ...state.advancedDraft, enabledPanels }
       : null,
-    error: enabledPanels.length > 0 ? null : translate("errors.selectAdvancedPanel"),
+    error: enabledPanels.length > 0 ? null : translate("errors.selectControl"),
+    errorKey: null,
   })),
   setAdvancedPanel: (id, rect) => set((state) => ({
-    advancedDraft: state.advancedDraft?.panels
+    advancedDraft: state.advancedDraft?.panels && state.advancedDraft.enabledPanels.includes(id)
       ? {
           ...state.advancedDraft,
           panels: { ...state.advancedDraft.panels, [id]: rect },
@@ -250,21 +217,21 @@ export const useQuickPanelStore = create<QuickPanelState>((set, get) => ({
       : null,
     error: null,
   })),
-  confirmCombinedOuterRect: () => set((state) => {
-    const draft = state.advancedCombinedDraft;
-    if (!draft?.outerRect) {
-      return { error: translate("errors.confirmOuterFirst") };
+  confirmCombinedOuterRect: () => {
+    const draft = get().advancedCombinedDraft;
+    if (!draft || !validOuterRect(draft.outerRect, draft.screenshot)) {
+      set({ error: translate("errors.confirmOuterFirst"), errorKey: null });
+      return false;
     }
-    return {
-      advancedCombinedDraft: initializeCombinedControlPanels(draft),
-      error: null,
-    };
-  }),
+    set({ advancedCombinedDraft: initializeCombinedControlPanels(draft), error: null, errorKey: null });
+    return true;
+  },
   setCombinedEnabledControls: (ids) => set((state) => ({
     advancedCombinedDraft: state.advancedCombinedDraft
       ? { ...state.advancedCombinedDraft, enabledControls: ids }
       : null,
-    error: ids.length > 0 ? null : translate("errors.selectCombinedControl"),
+    error: ids.length > 0 ? null : translate("errors.selectControl"),
+    errorKey: null,
   })),
   setCombinedButtons: (buttons) => set((state) => ({
     advancedCombinedDraft: state.advancedCombinedDraft
@@ -310,8 +277,7 @@ export const useQuickPanelStore = create<QuickPanelState>((set, get) => ({
         set({ error: translate("errors.invalidAdvancedPanels") });
         return false;
       }
-      saveCalibrations({
-        default: state.defaultCalibration,
+      saveTargetCalibrations({
         advancedControls: state.advancedCalibration,
         advancedButtons: calibration,
         advancedCombined: state.advancedCombinedCalibration,
@@ -327,8 +293,7 @@ export const useQuickPanelStore = create<QuickPanelState>((set, get) => ({
       set({ error: translate("errors.invalidAdvancedPanels") });
       return false;
     }
-    saveCalibrations({
-      default: state.defaultCalibration,
+    saveTargetCalibrations({
       advancedControls: calibration,
       advancedButtons: state.advancedButtonsCalibration,
       advancedCombined: state.advancedCombinedCalibration,
@@ -340,7 +305,7 @@ export const useQuickPanelStore = create<QuickPanelState>((set, get) => ({
     const state = get();
     const draft = state.advancedCombinedDraft;
     if (!draft || draft.enabledControls.length === 0) {
-      set({ error: translate("errors.selectCombinedControl") });
+      set({ error: translate("errors.selectControl") });
       return false;
     }
     if (draft.buttons.length === 0) {
@@ -352,8 +317,7 @@ export const useQuickPanelStore = create<QuickPanelState>((set, get) => ({
       set({ error: translate("errors.invalidCombinedPanels") });
       return false;
     }
-    saveCalibrations({
-      default: state.defaultCalibration,
+    saveTargetCalibrations({
       advancedControls: state.advancedCalibration,
       advancedButtons: state.advancedButtonsCalibration,
       advancedCombined: calibration,
@@ -372,25 +336,25 @@ export const useQuickPanelStore = create<QuickPanelState>((set, get) => ({
     const nextState = getResetFitState(get().image, get().activePreset);
     if (nextState) set(nextState);
   },
-  startExport: () => set(getStartExportState()),
+  startExport: (progress = null) => set(getStartExportState(progress)),
+  setExportProgress: (progress) => set(getExportProgressState(progress)),
   finishExport: (exports) => {
-    const { selectedAdvancedTarget, selectedMode } = get();
-    if (exports.length > 0 && selectedMode) {
-      saveLastExportedMode(selectedMode);
-      if (selectedMode === "advanced" && selectedAdvancedTarget) {
-        saveLastExportedAdvancedTarget(selectedAdvancedTarget);
-      }
+    const { selectedAdvancedTarget } = get();
+    const result = getFinishExportState(exports);
+    if (!exports.length || !selectedAdvancedTarget) {
+      set(result);
+      return;
     }
+    saveLastExportedAdvancedTarget(selectedAdvancedTarget);
+    saveLastExportedMode("advanced");
     set({
-      ...getFinishExportState(exports),
-      lastExportedAdvancedTarget:
-        exports.length > 0 && selectedMode === "advanced"
-          ? selectedAdvancedTarget
-          : get().lastExportedAdvancedTarget,
-      lastExportedMode: exports.length > 0 ? selectedMode : get().lastExportedMode,
+      ...result,
+      lastExportedAdvancedTarget: selectedAdvancedTarget,
     });
   },
-  failExport: (message) => set(getFailExportState(message)),
+  failExport: (message, failure = null) => set(getFailExportState(message, failure)),
+  cancelExport: () => set(getCancelExportState()),
+  clearExportFailure: () => set(getClearExportFailureState()),
 }));
 
 function scaleButtonRects(

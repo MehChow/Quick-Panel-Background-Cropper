@@ -3,7 +3,7 @@ import type { PickedImage } from "../model/types";
 import { deleteOwnedCacheUris } from "./cache-files";
 
 export interface OwnedImageCache {
-  release: (image: PickedImage | null) => void;
+  release: (image: PickedImage | null, retained?: PickedImage) => void;
   track: (image: PickedImage | null) => void;
 }
 
@@ -16,9 +16,9 @@ export function useOwnedImageCache(): OwnedImageCache {
     }
   };
 
-  const release = (image: PickedImage | null) => {
+  const release = (image: PickedImage | null, retained?: PickedImage) => {
     const uris = (image?.ownedCacheUris ?? []).filter((uri) => {
-      if (!trackedUris.current.has(uri)) {
+      if (!trackedUris.current.has(uri) || retained?.ownedCacheUris?.includes(uri)) {
         return false;
       }
       trackedUris.current.delete(uri);

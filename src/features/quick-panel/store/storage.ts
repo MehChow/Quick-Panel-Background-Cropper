@@ -1,57 +1,95 @@
-import { createMMKV, useMMKVString } from "react-native-mmkv";
+import { useMMKVString } from "react-native-mmkv";
 import {
-  defaultButtonIdentifierBackgroundTheme,
-  defaultButtonIdentifierColor,
-  normalizeButtonIdentifierBackgroundTheme,
-  normalizeButtonIdentifierColor,
-  type ButtonIdentifierBackgroundTheme,
-} from "../customize/button-identifier-color";
-import {
-  getBuiltInButtonLabel,
-  isCustomButtonIconId,
-} from "../model/button-labels";
-import { panelIds } from "../model/panel-ids";
+  defaultCombinedButtonImageIntensity,
+  type ButtonCustomizeSettings,
+} from "../model/button-customize-settings";
 import {
   normalizeSnapSensitivity,
   type SnapSensitivity,
 } from "../model/snap-sensitivity";
+import type { AdvancedTarget } from "../model/types";
 import {
-  normalizeButtonIdentifierContentMode,
-  type ButtonIdentifierContentMode,
-} from "../model/button-identifier-content";
-import type {
-  AdvancedButtonsCalibration,
-  AdvancedCalibration,
-  AdvancedCombinedCalibration,
-  AdvancedSnapGrid,
-  AdvancedTarget,
-  ButtonCalibrationItem,
-  ButtonPanelId,
-  ControlPanelId,
-  ControlPanelRects,
-  CustomizationMode,
-  DefaultCalibration,
-  PanelRect,
-} from "../model/types";
+  parseCalibrations,
+  type SavedCalibrations,
+} from "./persistence/calibration-codecs";
+import {
+  parseButtonCustomizeSettings,
+  parsePercentage,
+} from "./persistence/customize-settings-codec";
+import {
+  applyDevStorageFixture,
+  confirmLegacyResetAndInitializeV2 as confirmLegacyResetAndInitializeV2Impl,
+  inspectAndPrepareStartupStorage as inspectAndPrepareStartupStorageImpl,
+  inspectDevStorageDiagnostics,
+  readStorageBoundaryRecord,
+  resetStorageRuntimeForTests,
+  type StartupStorageResolution,
+  type StorageBoundaryOrigin,
+  type StorageBoundaryState,
+  type StorageDiagnosticsSnapshot,
+  type StorageV2BoundaryRecord,
+} from "./persistence/startup-reset-boundary";
+import {
+  LEGACY_STORAGE_ID,
+  STORAGE_V2_ID,
+  buttonCustomizeSettingsKey,
+  calibrationsKey,
+  combinedButtonImageIntensityKey,
+  declinedPlayUpdateKey,
+  getV2Storage,
+  lastExportedAdvancedTargetKey,
+  lastExportedModeKey,
+  lastImageDiskCacheClearAtKey,
+  pendingPlayUpdateKey,
+  releaseAnnouncementKey,
+  seenHelpKey,
+  snapSensitivityKey,
+  storageBoundaryKey,
+} from "./persistence/storage-instance";
 
-const calibrationsKey = "quick-panel.calibrations";
-const buttonCustomizeSettingsKey = "quick-panel.button-customize-settings";
-const lastExportedModeKey = "quick-panel.last-exported-mode";
-const lastExportedAdvancedTargetKey =
-  "quick-panel.last-exported-advanced-target";
-const seenHelpKey = "quick-panel.seen-help";
-const releaseAnnouncementKey = "quick-panel.acknowledged-release-announcement";
-const combinedButtonImageIntensityKey =
-  "quick-panel.combined-button-image-intensity";
-const snapSensitivityKey = "quick-panel.snap-sensitivity";
-const lastImageDiskCacheClearAtKey =
-  "quick-panel.last-image-disk-cache-clear-at";
+export {
+  isSupportedLanguage,
+  supportedLanguages,
+  type SupportedLanguage,
+} from "../../../../i18next/languages";
+export {
+  defaultButtonCustomizeSettings,
+  defaultCombinedButtonImageIntensity,
+  type ButtonCustomizeSettings,
+} from "../model/button-customize-settings";
+export {
+  LEGACY_STORAGE_ID,
+  STORAGE_V2_ID,
+  applyDevStorageFixture,
+  inspectDevStorageDiagnostics,
+  readStorageBoundaryRecord,
+  resetStorageRuntimeForTests,
+  storageBoundaryKey,
+};
+
+export function inspectAndPrepareStartupStorage(
+  now?: number,
+): StartupStorageResolution {
+  return inspectAndPrepareStartupStorageImpl(now);
+}
+
+export function confirmLegacyResetAndInitializeV2(
+  now?: number,
+): StartupStorageResolution {
+  return confirmLegacyResetAndInitializeV2Impl(now);
+}
+export type {
+  SavedCalibrations,
+  StartupStorageResolution,
+  StorageBoundaryOrigin,
+  StorageBoundaryState,
+  StorageDiagnosticsSnapshot,
+  StorageV2BoundaryRecord,
+};
 
 export const activeReleaseAnnouncementId =
-  "v1.7.4-large-image-custom-icons-announcement";
+  "v2.0-guided-revamp-announcement";
 
-export const supportedLanguages = ["en", "zh", "es"] as const;
-export type SupportedLanguage = (typeof supportedLanguages)[number];
 export const helpEntryIds = [
   "select-mode",
   "calibration-outer",
@@ -61,42 +99,17 @@ export const helpEntryIds = [
 ] as const;
 export type HelpEntryId = (typeof helpEntryIds)[number];
 
-const storage = createMMKV({ id: "quick-panel" });
-
-export interface SavedCalibrations {
-  default: DefaultCalibration | null;
-  advancedControls: AdvancedCalibration | null;
-  advancedButtons: AdvancedButtonsCalibration | null;
-  advancedCombined: AdvancedCombinedCalibration | null;
-}
-
-export interface ButtonCustomizeSettings {
-  buttonIdentifierBackgroundTheme: ButtonIdentifierBackgroundTheme;
-  buttonIdentifierColor: string;
-  buttonIdentifierContentMode: ButtonIdentifierContentMode;
-  buttonIdentifierOpacity: number;
-  buttonPanelOpacity: number;
-  horizontalIdentifierPosition: number;
-  verticalIdentifierPosition: number;
-}
-
-export const defaultButtonCustomizeSettings: ButtonCustomizeSettings = {
-  buttonIdentifierBackgroundTheme: defaultButtonIdentifierBackgroundTheme,
-  buttonIdentifierColor: defaultButtonIdentifierColor,
-  buttonIdentifierContentMode: "both",
-  buttonIdentifierOpacity: 70,
-  buttonPanelOpacity: 78,
-  horizontalIdentifierPosition: 50,
-  verticalIdentifierPosition: 50,
-};
-
-export const defaultCombinedButtonImageIntensity = 78;
-
 type SavedSeenHelp = Partial<Record<HelpEntryId, true>>;
+
+export function getDefaultPreselectedTarget(
+  savedTarget: AdvancedTarget | null = loadLastExportedAdvancedTarget(),
+): AdvancedTarget {
+  return savedTarget ?? "controls";
+}
 
 export function loadCalibrations(): SavedCalibrations {
   return (
-    parseCalibrations(storage.getString(calibrationsKey)) ?? {
+    parseCalibrations(getV2Storage().getString(calibrationsKey)) ?? {
       default: null,
       advancedControls: null,
       advancedButtons: null,
@@ -105,22 +118,26 @@ export function loadCalibrations(): SavedCalibrations {
   );
 }
 
+export function saveTargetCalibrations(targets: Omit<SavedCalibrations, "default">) {
+  saveCalibrations({ default: loadCalibrations().default, ...targets });
+}
+
 export function saveCalibrations(calibrations: SavedCalibrations) {
-  storage.set(calibrationsKey, JSON.stringify(calibrations));
+  getV2Storage().set(calibrationsKey, JSON.stringify(calibrations));
 }
 
 export function loadButtonCustomizeSettings(): ButtonCustomizeSettings {
   return parseButtonCustomizeSettings(
-    storage.getString(buttonCustomizeSettingsKey),
+    getV2Storage().getString(buttonCustomizeSettingsKey),
   );
 }
 
 export function saveButtonCustomizeSettings(settings: ButtonCustomizeSettings) {
-  storage.set(buttonCustomizeSettingsKey, JSON.stringify(settings));
+  getV2Storage().set(buttonCustomizeSettingsKey, JSON.stringify(settings));
 }
 
 export function loadCombinedButtonImageIntensity(): number {
-  const saved = Number(storage.getString(combinedButtonImageIntensityKey));
+  const saved = Number(getV2Storage().getString(combinedButtonImageIntensityKey));
   return parsePercentage(
     Number.isFinite(saved) ? saved : undefined,
     defaultCombinedButtonImageIntensity,
@@ -128,15 +145,15 @@ export function loadCombinedButtonImageIntensity(): number {
 }
 
 export function saveCombinedButtonImageIntensity(value: number) {
-  storage.set(combinedButtonImageIntensityKey, String(value));
+  getV2Storage().set(combinedButtonImageIntensityKey, String(value));
 }
 
 export function loadSnapSensitivity(): SnapSensitivity {
-  return normalizeSnapSensitivity(storage.getString(snapSensitivityKey));
+  return normalizeSnapSensitivity(getV2Storage().getString(snapSensitivityKey));
 }
 
 export function saveSnapSensitivity(value: SnapSensitivity) {
-  storage.set(snapSensitivityKey, value);
+  getV2Storage().set(snapSensitivityKey, value);
 }
 
 export function useSnapSensitivityPreference(): {
@@ -145,7 +162,7 @@ export function useSnapSensitivityPreference(): {
 } {
   const [savedValue, setSavedValue] = useMMKVString(
     snapSensitivityKey,
-    storage,
+    getV2Storage(),
   );
   const snapSensitivity = normalizeSnapSensitivity(savedValue);
   const setSnapSensitivity = (value: SnapSensitivity) => {
@@ -156,42 +173,80 @@ export function useSnapSensitivityPreference(): {
 }
 
 export function loadLastImageDiskCacheClearAt(): number | null {
-  const value = Number(storage.getString(lastImageDiskCacheClearAtKey));
+  const value = Number(getV2Storage().getString(lastImageDiskCacheClearAtKey));
   return Number.isFinite(value) && value >= 0 ? value : null;
 }
 
 export function saveLastImageDiskCacheClearAt(timestamp: number) {
-  storage.set(lastImageDiskCacheClearAtKey, String(timestamp));
+  getV2Storage().set(lastImageDiskCacheClearAtKey, String(timestamp));
 }
 
-export function loadLastExportedMode(): CustomizationMode | null {
-  const savedMode = storage.getString(lastExportedModeKey);
-  return isCustomizationMode(savedMode) ? savedMode : null;
+type StoredMode = "default" | "advanced";
+
+export function loadLastExportedMode(): StoredMode | null {
+  const savedMode = getV2Storage().getString(lastExportedModeKey);
+  return isStoredMode(savedMode) ? savedMode : null;
 }
 
-export function saveLastExportedMode(mode: CustomizationMode) {
-  storage.set(lastExportedModeKey, mode);
+export function saveLastExportedMode(mode: StoredMode) {
+  getV2Storage().set(lastExportedModeKey, mode);
 }
 
 export function loadLastExportedAdvancedTarget(): AdvancedTarget | null {
-  const savedTarget = storage.getString(lastExportedAdvancedTargetKey);
+  const savedTarget = getV2Storage().getString(lastExportedAdvancedTargetKey);
   return isAdvancedTarget(savedTarget) ? savedTarget : null;
 }
 
 export function saveLastExportedAdvancedTarget(target: AdvancedTarget) {
-  storage.set(lastExportedAdvancedTargetKey, target);
+  getV2Storage().set(lastExportedAdvancedTargetKey, target);
 }
 
 export function loadAcknowledgedReleaseAnnouncement(): string | null {
-  return storage.getString(releaseAnnouncementKey) ?? null;
+  return getV2Storage().getString(releaseAnnouncementKey) ?? null;
 }
 
 export function acknowledgeReleaseAnnouncement(id: string) {
-  storage.set(releaseAnnouncementKey, id);
+  getV2Storage().set(releaseAnnouncementKey, id);
+}
+
+export function usePlayUpdatePreferences() {
+  const v2Storage = getV2Storage();
+  const [declinedVersion, setDeclinedVersion] = useMMKVString(declinedPlayUpdateKey, v2Storage);
+  const [announcement] = useMMKVString(releaseAnnouncementKey, v2Storage);
+  return {
+    declinedVersion,
+    setDeclinedVersion,
+    announcementAcknowledged: announcement === activeReleaseAnnouncementId,
+  };
+}
+
+export function savePendingPlayUpdate(version: number) {
+  if (Number.isSafeInteger(version) && version > 0) {
+    getV2Storage().set(pendingPlayUpdateKey, String(version));
+  }
+}
+
+export function clearPendingPlayUpdate() {
+  getV2Storage().remove(pendingPlayUpdateKey);
+}
+
+export function hasCompletedPlayUpdate(installedVersion: string | null): boolean {
+  const target = getV2Storage().getString(pendingPlayUpdateKey);
+  if (!target || !installedVersion || !/^\d+$/.test(target) || !/^\d+$/.test(installedVersion)) {
+    return false;
+  }
+  const expected = Number(target);
+  const installed = Number(installedVersion);
+  return (
+    Number.isSafeInteger(expected) &&
+    expected > 0 &&
+    Number.isSafeInteger(installed) &&
+    installed >= expected
+  );
 }
 
 export function loadSeenHelp(): SavedSeenHelp {
-  return parseSeenHelp(storage.getString(seenHelpKey));
+  return parseSeenHelp(getV2Storage().getString(seenHelpKey));
 }
 
 export function hasSeenHelp(helpId: HelpEntryId): boolean {
@@ -201,7 +256,7 @@ export function hasSeenHelp(helpId: HelpEntryId): boolean {
 export function useHasSeenHelp(
   helpId: HelpEntryId | null | undefined,
 ): boolean {
-  const [seenHelpValue] = useMMKVString(seenHelpKey, storage);
+  const [seenHelpValue] = useMMKVString(seenHelpKey, getV2Storage());
   if (!helpId) {
     return false;
   }
@@ -209,43 +264,13 @@ export function useHasSeenHelp(
 }
 
 export function markHelpSeen(helpId: HelpEntryId) {
-  storage.set(
+  getV2Storage().set(
     seenHelpKey,
     JSON.stringify({
       ...loadSeenHelp(),
       [helpId]: true,
     }),
   );
-}
-
-export function isSupportedLanguage(
-  language: string | undefined,
-): language is SupportedLanguage {
-  return supportedLanguages.includes(language as SupportedLanguage);
-}
-
-function parseCalibrations(
-  value: string | undefined,
-): SavedCalibrations | null {
-  try {
-    const parsed = value
-      ? (JSON.parse(value) as Partial<SavedCalibrations>)
-      : null;
-    if (!parsed || typeof parsed !== "object") {
-      return null;
-    }
-
-    return {
-      default: parseDefaultCalibration(parsed.default),
-      advancedControls: parseAdvancedCalibration(parsed.advancedControls),
-      advancedButtons: parseAdvancedButtonsCalibration(parsed.advancedButtons),
-      advancedCombined: parseAdvancedCombinedCalibration(
-        parsed.advancedCombined,
-      ),
-    };
-  } catch {
-    return null;
-  }
 }
 
 function parseSeenHelp(value: string | undefined): SavedSeenHelp {
@@ -262,293 +287,10 @@ function parseSeenHelp(value: string | undefined): SavedSeenHelp {
   }
 }
 
-function parseButtonCustomizeSettings(
-  value: string | undefined,
-): ButtonCustomizeSettings {
-  try {
-    const parsed = value
-      ? (JSON.parse(value) as Partial<ButtonCustomizeSettings> & {
-        showButtonIdentifiers?: unknown;
-      })
-      : {};
-    if (!parsed || typeof parsed !== "object") {
-      return defaultButtonCustomizeSettings;
-    }
-    return {
-      buttonIdentifierBackgroundTheme:
-        normalizeButtonIdentifierBackgroundTheme(
-          parsed.buttonIdentifierBackgroundTheme,
-        ) ?? defaultButtonIdentifierBackgroundTheme,
-      buttonIdentifierColor:
-        normalizeButtonIdentifierColor(parsed.buttonIdentifierColor) ??
-        defaultButtonIdentifierColor,
-      buttonIdentifierContentMode:
-        normalizeButtonIdentifierContentMode(
-          parsed.buttonIdentifierContentMode,
-        )
-        ?? (
-          typeof parsed.showButtonIdentifiers === "boolean"
-            ? parsed.showButtonIdentifiers
-              ? "both"
-              : "none"
-            : defaultButtonCustomizeSettings.buttonIdentifierContentMode
-        ),
-      buttonIdentifierOpacity: parsePercentage(
-        parsed.buttonIdentifierOpacity,
-        defaultButtonCustomizeSettings.buttonIdentifierOpacity,
-      ),
-      buttonPanelOpacity: parsePercentage(
-        parsed.buttonPanelOpacity,
-        defaultButtonCustomizeSettings.buttonPanelOpacity,
-      ),
-      horizontalIdentifierPosition: parsePercentage(
-        parsed.horizontalIdentifierPosition,
-        defaultButtonCustomizeSettings.horizontalIdentifierPosition,
-      ),
-      verticalIdentifierPosition: parsePercentage(
-        parsed.verticalIdentifierPosition,
-        defaultButtonCustomizeSettings.verticalIdentifierPosition,
-      ),
-    };
-  } catch {
-    return defaultButtonCustomizeSettings;
-  }
-}
-
-function parseDefaultCalibration(value: unknown): DefaultCalibration | null {
-  if (!value || typeof value !== "object" || !("rect" in value)) {
-    return null;
-  }
-  const rect = parseRectValue(value.rect);
-  return rect ? { rect } : null;
-}
-
-function parseAdvancedCalibration(value: unknown): AdvancedCalibration | null {
-  if (!value || typeof value !== "object") {
-    return null;
-  }
-  const item = value as Partial<AdvancedCalibration>;
-  const outerRect = parseRectValue(item.outerRect);
-  const panels = parsePanelRects(item.panels);
-  const grid = parseAdvancedGrid(item.grid);
-  const enabledPanels = parseEnabledPanels(item.enabledPanels);
-  if (
-    typeof item.screenshotWidth !== "number" ||
-    typeof item.screenshotHeight !== "number" ||
-    !grid ||
-    !outerRect ||
-    !panels
-  ) {
-    return null;
-  }
-  return {
-    screenshotWidth: item.screenshotWidth,
-    screenshotHeight: item.screenshotHeight,
-    grid,
-    outerRect,
-    enabledPanels,
-    panels,
-  };
-}
-
-function parseEnabledPanels(value: unknown): ControlPanelId[] {
-  if (!Array.isArray(value)) {
-    return panelIds;
-  }
-  const panels = value.filter(
-    (item): item is ControlPanelId =>
-      typeof item === "string" && panelIds.includes(item as ControlPanelId),
-  );
-  const uniquePanels = panels.filter(
-    (id, index) => panels.indexOf(id) === index,
-  );
-  return uniquePanels.length > 0
-    ? panelIds.filter((id) => uniquePanels.includes(id))
-    : panelIds;
-}
-
-function parseCombinedEnabledControls(value: unknown): ControlPanelId[] | null {
-  if (!Array.isArray(value)) {
-    return null;
-  }
-  const controls = value.filter(
-    (item): item is ControlPanelId =>
-      typeof item === "string" && panelIds.includes(item as ControlPanelId),
-  );
-  const uniqueControls = controls.filter(
-    (id, index) => controls.indexOf(id) === index,
-  );
-  return uniqueControls.length > 0
-    ? panelIds.filter((id) => uniqueControls.includes(id))
-    : null;
-}
-
-function parsePanelRects(value: unknown): ControlPanelRects | null {
-  if (!value || typeof value !== "object") {
-    return null;
-  }
-  const panels = value as Partial<ControlPanelRects>;
-  const buttonBox = parseRectValue(panels.buttonBox);
-  const brightness = parseRectValue(panels.brightness);
-  const volume = parseRectValue(panels.volume);
-  const mediaPlayer = parseRectValue(panels.mediaPlayer);
-  return buttonBox && brightness && volume && mediaPlayer
-    ? { buttonBox, brightness, volume, mediaPlayer }
-    : null;
-}
-
-function parseAdvancedButtonsCalibration(
-  value: unknown,
-): AdvancedButtonsCalibration | null {
-  if (!value || typeof value !== "object") {
-    return null;
-  }
-  const item = value as Partial<AdvancedButtonsCalibration>;
-  const outerRect = parseRectValue(item.outerRect);
-  const grid = parseAdvancedGrid(item.grid);
-  const buttons = parseButtonItems(item.buttons);
-  if (
-    typeof item.screenshotWidth !== "number" ||
-    typeof item.screenshotHeight !== "number" ||
-    !grid ||
-    !outerRect ||
-    !buttons ||
-    buttons.length === 0
-  ) {
-    return null;
-  }
-  return {
-    screenshotWidth: item.screenshotWidth,
-    screenshotHeight: item.screenshotHeight,
-    grid,
-    outerRect,
-    buttons,
-  };
-}
-
-function parseAdvancedCombinedCalibration(
-  value: unknown,
-): AdvancedCombinedCalibration | null {
-  if (!value || typeof value !== "object") {
-    return null;
-  }
-  const item = value as Partial<AdvancedCombinedCalibration>;
-  const outerRect = parseRectValue(item.outerRect);
-  const grid = parseAdvancedGrid(item.grid);
-  const controlPanels = parsePanelRects(item.controlPanels);
-  const enabledControls = parseCombinedEnabledControls(item.enabledControls);
-  const buttons = parseButtonItems(item.buttons);
-  if (
-    typeof item.screenshotWidth !== "number" ||
-    typeof item.screenshotHeight !== "number" ||
-    !grid ||
-    !outerRect ||
-    !enabledControls ||
-    !controlPanels ||
-    !buttons ||
-    buttons.length === 0
-  ) {
-    return null;
-  }
-  return {
-    screenshotWidth: item.screenshotWidth,
-    screenshotHeight: item.screenshotHeight,
-    grid,
-    outerRect,
-    enabledControls,
-    controlPanels,
-    buttons,
-  };
-}
-
-function parseButtonItems(value: unknown): ButtonCalibrationItem[] | null {
-  if (!Array.isArray(value)) {
-    return null;
-  }
-  const buttons: ButtonCalibrationItem[] = [];
-  for (const item of value) {
-    if (!item || typeof item !== "object") {
-      return null;
-    }
-    const button = item as Partial<ButtonCalibrationItem>;
-    const rect = parseRectValue(button.rect);
-    const isBuiltIn =
-      typeof button.label === "string" &&
-      Boolean(getBuiltInButtonLabel(button.label));
-    if (
-      !isButtonPanelId(button.id) ||
-      typeof button.label !== "string" ||
-      !button.label.trim() ||
-      !rect
-    ) {
-      return null;
-    }
-    let customIconId: ButtonCalibrationItem["customIconId"];
-    if (isBuiltIn) {
-      if (button.customIconId !== null) return null;
-      customIconId = null;
-    } else {
-      if (!isCustomButtonIconId(button.customIconId)) return null;
-      customIconId = button.customIconId;
-    }
-    buttons.push({
-      id: button.id,
-      label: button.label,
-      customIconId,
-      rect,
-    });
-  }
-  return buttons;
-}
-
-function parseAdvancedGrid(value: unknown): AdvancedSnapGrid | null {
-  if (!value || typeof value !== "object") {
-    return null;
-  }
-  const grid = value as Partial<AdvancedSnapGrid>;
-  return isGridValue(grid.columns) && isGridValue(grid.rows)
-    ? { columns: grid.columns, rows: grid.rows }
-    : null;
-}
-
-function parseRectValue(value: unknown): PanelRect | null {
-  if (!value || typeof value !== "object") {
-    return null;
-  }
-  const rect = value as Partial<PanelRect>;
-  return ["x", "y", "width", "height", "radius"].every(
-    (key) => typeof rect[key as keyof PanelRect] === "number",
-  )
-    ? (rect as PanelRect)
-    : null;
-}
-
-function isGridValue(value: unknown): value is number {
-  return (
-    typeof value === "number" &&
-    Number.isInteger(value) &&
-    value >= 1 &&
-    value <= 8
-  );
-}
-
-function parsePercentage(value: unknown, fallback: number): number {
-  return typeof value === "number" &&
-    Number.isFinite(value) &&
-    value >= 0 &&
-    value <= 100
-    ? value
-    : fallback;
-}
-
-function isCustomizationMode(value: unknown): value is CustomizationMode {
+function isStoredMode(value: unknown): value is StoredMode {
   return value === "default" || value === "advanced";
 }
 
 function isAdvancedTarget(value: unknown): value is AdvancedTarget {
   return value === "controls" || value === "buttons" || value === "combined";
-}
-
-function isButtonPanelId(value: unknown): value is ButtonPanelId {
-  return typeof value === "string" && /^button-\d+$/.test(value);
 }

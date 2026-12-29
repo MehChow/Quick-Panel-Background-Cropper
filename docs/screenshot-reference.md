@@ -1,0 +1,101 @@
+# QPBC Dev screenshot references
+
+Use this runbook to capture and validate QPBC Dev screens and journeys on the
+paired Samsung Galaxy S25+. For visual truth (tokens, layouts, copy, overlays),
+inspect [qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig) via
+OpenPencil MCP ([lookup guide](ui-revamp-workflow.md)). For scenario IDs, read
+[screenshots/inventory.ts](../screenshots/inventory.ts) or
+`.agents/skills/verify-qpbc/features.md`. This workflow never writes to `flow/`.
+
+## Run a refresh
+
+[Choose checks by scope](testing.md#choose-checks-for-the-change) first. Start
+with [selected states](#select-states-and-languages) and `--partial` validation
+while iterating; reserve full runs for new baselines.
+
+Requirements: Node 24, `npm ci`, Android platform tools, global `agent-device`
+CLI (tested with 0.21.15), installed debuggable QPBC Dev, and private local
+fixtures `screenshots/fixtures/quick-panel.jpeg` (1080 × 2340) and
+`screenshots/fixtures/background.png` (2432 × 1664) (ignored by Git; keep local).
+
+```powershell
+$env:QPBC_SERIAL = '<IP>:<PORT>'  # from Android Wireless debugging
+adb connect $env:QPBC_SERIAL
+npm run device:doctor
+npm run screenshots:inventory
+npm run screenshots:test
+npm run screenshots -- --run first --diagnose
+npm run screenshots -- --run second --baseline first --diagnose
+npm run screenshots:journeys -- --run navigation
+```
+
+Run one job at a time with an unlocked phone and no incoming overlays. Do not
+change system language, keyboard, or display settings or edit app code mid-run.
+The runner uses dedicated loopback ports `8173` (capture Metro) and `8174`
+(dispatcher) via ADB reverse, leaves port `8081` untouched, verifies the
+Samsung model and `com.meh_chow.quickpanelbackgroundcropper.dev`, and removes
+only reverse mappings it created.
+
+### Select states and languages
+
+```powershell
+npm run screenshots -- --run editor --group O12 --baseline first --scheme dark
+npm run screenshots -- --run combined --flow combined --scheme dark
+npm run screenshots -- --run pair --ids target-controls-saved,target-buttons,target-combined,mode-help --scheme light
+npm run screenshots -- --run languages --locale zh --scheme dark
+npm run screenshots -- --run spanish-light --locale es --scheme light
+npm run screenshots:journeys -- --run combined-paths --flow combined --scheme dark
+npm run screenshots:report -- --run second --baseline first --locale en --scheme dark
+```
+
+- Locales: `en` (default), `zh`, `es` (switched in memory). Flows: `shared`, `controls`, `buttons`, `combined`. Filters intersect.
+- Passing `--scheme light|dark` asserts the device scheme before capture (omitting it locks the detected scheme). Outputs live under `.screenshot-results/<run>/<scheme>/<locale>/`. Use matching scheme and locale when validating or comparing baselines.
+
+### Recover a run
+
+```powershell
+npm run screenshots -- --run interrupted --limit 12
+npm run screenshots -- --run interrupted --resume --diagnose
+```
+
+Accepted frames are atomically recorded in `run.json` (and journeys in
+`journeys.json`). Reconnect only to the paired device, verify `npm run device:doctor`,
+and repeat the same command with `--resume` (omitting `--limit`). Start a new
+run if app code, fixtures, or selection changed. Use `--retries 0`..`5` to tune
+scenario remounts. Inspect `run.json`, `diagnostics/`, and
+`.screenshot-results/metro.log` on failure. Never reset app storage or kill
+unrelated processes.
+
+## Review and validate
+
+```powershell
+npm run screenshots:validate -- --run first
+npm run screenshots:validate -- --run second --repeat --journeys navigation
+npm run screenshots:validate -- --run editor --partial
+```
+
+- Open `.screenshot-results/<run>/<scheme>/<locale>/index.html` offline to inspect `images/` (1080 × 2340 PNGs) and `diff/` heatmaps (blue: 1–12 RGB diff; coral: >12). Keep compared run folders together under `.screenshot-results/`.
+- `screenshots:validate` checks inventory alignment, unique capture tokens, locale, color scheme, route, store step, seeds, SHA-256 hashes, missing files, and gallery syntax. Use `--partial` for subsets; use `--repeat` only for identical-source repeatability checks. Validation does not approve intentional visual changes.
+- Dynamic elements (spinners, export skeleton, cursor, 1 px rounding) can vary; a matching screenshot alone does not prove behavior.
+
+## Coverage and boundaries
+
+[screenshots/inventory.ts](../screenshots/inventory.ts) expands to **289 scenarios**
+per locale and theme (`18` Shared, `58` Controls only, `102` Buttons only, `111`
+Controls + Buttons). The capture Metro transformer (`APP_VARIANT=dev`,
+`QPBC_CAPTURE=1`) mounts real Expo Router screens in QPBC Dev while isolating
+picker, storage, export destination, and external links.
+
+- Each customization target has fresh and saved journeys using real `agent-device` taps, navigation, validation, and sequential PNG rendering into temporary app files.
+- Excluded from automated capture (verify manually per [manual acceptance](production-manual-test-checklist.md)): system picker/permission UI, external Good Lock / Galaxy Store, applied QuickStar panel, production version label, native cold-start splash, and `__DEV__`-only inspection routes (`/theme-reference`, `/expo-ui-probe`, `/component-gallery`, `/reset-probe`, `/update-dialog-preview`).
+
+## Placement and maintenance
+
+Fixture coordinates in [screenshots/runtime/geometry.ts](../screenshots/runtime/geometry.ts)
+map wallpaper focal point `(0.487, 0.337)` with per-target zoom (`controls`: `1.13`
+at `(0.49, 0.20)`, `buttons`: `1.46` at `(0.50, 0.057)`, `combined`: `1.08` at
+`(0.49, 0.25)`).
+
+1. When adding/changing screens or states, update `screenshots/inventory.ts`, `runner/inventory.cjs`, and `.agents/skills/verify-qpbc/features.md`.
+2. Add interactive selectors in `runner/actions.cjs` and destination checks in `runner/identity.cjs`; keep dev harness imports completely excluded from production bundles.
+3. Run `npm run screenshots:inventory`, `npm run screenshots:test`, selective device captures/journeys, and `npm run verify`. Historical Ticket 09–22 device verification logs remain in Git history.

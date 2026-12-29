@@ -1,6 +1,17 @@
 import { AdvancedPanelBox } from "@/features/quick-panel/calibration/advanced/components/AdvancedPanelBox";
 import { act, render } from "@testing-library/react-native";
 import type { ReactNode } from "react";
+import "../i18next/i18next";
+
+// Reanimated's default mock creates a fresh token on every render.
+jest.mock("react-native-reanimated", () => {
+  const React = jest.requireActual<typeof import("react")>("react");
+  const mock = jest.requireActual<typeof import("react-native-reanimated")>("react-native-reanimated/mock");
+  return {
+    ...mock,
+    useSharedValue: (initial: unknown) => React.useState(() => mock.useSharedValue(initial))[0],
+  };
+});
 
 interface MockPanEvent {
   translationX: number;
@@ -90,12 +101,44 @@ describe("AdvancedPanelBox gestures", () => {
     baseProps.onGestureCommit.mockClear();
   });
 
-  it("updates the animated draft without committing during move updates", () => {
-    render(<AdvancedPanelBox {...baseProps} />);
+  it("shows the committed geometry without registering gestures on completed panels", async () => {
+    const view = await render(<AdvancedPanelBox {...baseProps} isActive={false} scale={0.5} />);
+    expect(mockPanGestures).toHaveLength(0);
+    expect(view.getByTestId("panel-box-button-1")).toHaveStyle({
+      left: 25, top: 30, width: 40, height: 50,
+    });
+
+    await view.rerender(
+      <AdvancedPanelBox {...baseProps} isActive={false} isReview rect={{ ...baseProps.rect, x: 90 }} />,
+    );
+    expect(view.getByTestId("panel-box-button-1")).toHaveStyle({ left: 90, top: 60, width: 80, height: 100 });
+    expect(mockPanGestures).toHaveLength(0);
+  });
+
+  it("keeps gesture tokens increasing when returning to a completed panel", async () => {
+    const view = await render(<AdvancedPanelBox {...baseProps} />);
+    const move = async () => {
+      const handlers = mockPanGestures[0];
+      await act(() => {
+        handlers.onBegin?.();
+        handlers.onEnd?.();
+        flushScheduledJobs();
+      });
+    };
+    await move();
+    await view.rerender(<AdvancedPanelBox {...baseProps} isActive={false} />);
+    mockPanGestures.length = 0;
+    await view.rerender(<AdvancedPanelBox {...baseProps} />);
+    await move();
+    expect(baseProps.onGestureBegin.mock.calls).toEqual([["button-1", 1], ["button-1", 2]]);
+  });
+
+  it("updates the animated draft without committing during move updates", async () => {
+    await render(<AdvancedPanelBox {...baseProps} />);
     const moveHandlers = mockPanGestures[0];
 
     expect(moveHandlers).toBeDefined();
-    act(() => {
+    await act(() => {
       moveHandlers.onBegin?.();
       moveHandlers.onUpdate?.({ translationX: 12, translationY: 8 });
       moveHandlers.onUpdate?.({ translationX: 24, translationY: 16 });
@@ -103,11 +146,11 @@ describe("AdvancedPanelBox gestures", () => {
     expect(baseProps.onGestureBegin).not.toHaveBeenCalled();
     expect(baseProps.onGestureCommit).not.toHaveBeenCalled();
 
-    act(() => moveHandlers.onEnd?.());
+    await act(() => moveHandlers.onEnd?.());
     expect(baseProps.onGestureBegin).not.toHaveBeenCalled();
     expect(baseProps.onGestureCommit).not.toHaveBeenCalled();
 
-    act(flushScheduledJobs);
+    await act(flushScheduledJobs);
     expect(baseProps.onGestureBegin).toHaveBeenCalledWith("button-1", 1);
     expect(baseProps.onGestureCommit).toHaveBeenCalledWith(
       "button-1",
@@ -116,19 +159,19 @@ describe("AdvancedPanelBox gestures", () => {
     );
   });
 
-  it("commits the last valid resize rectangle when cancelled", () => {
-    render(<AdvancedPanelBox {...baseProps} />);
+  it("commits the last valid resize rectangle when cancelled", async () => {
+    await render(<AdvancedPanelBox {...baseProps} />);
     const bottomRightHandlers = mockPanGestures[7];
 
     expect(bottomRightHandlers).toBeDefined();
-    act(() => {
+    await act(() => {
       bottomRightHandlers.onBegin?.();
       bottomRightHandlers.onUpdate?.({ translationX: 20, translationY: 20 });
       bottomRightHandlers.onFinalize?.({}, false);
     });
 
     expect(baseProps.onGestureCommit).not.toHaveBeenCalled();
-    act(flushScheduledJobs);
+    await act(flushScheduledJobs);
     expect(baseProps.onGestureCommit).toHaveBeenCalledTimes(1);
     expect(baseProps.onGestureCommit).toHaveBeenCalledWith(
       "button-1",
@@ -137,26 +180,26 @@ describe("AdvancedPanelBox gestures", () => {
     );
   });
 
-  it("does not commit twice when a successful gesture finalizes", () => {
-    render(<AdvancedPanelBox {...baseProps} />);
+  it("does not commit twice when a successful gesture finalizes", async () => {
+    await render(<AdvancedPanelBox {...baseProps} />);
     const moveHandlers = mockPanGestures[0];
 
-    act(() => {
+    await act(() => {
       moveHandlers.onBegin?.();
       moveHandlers.onUpdate?.({ translationX: 24, translationY: 16 });
       moveHandlers.onEnd?.();
       moveHandlers.onFinalize?.({}, true);
     });
 
-    act(flushScheduledJobs);
+    await act(flushScheduledJobs);
     expect(baseProps.onGestureCommit).toHaveBeenCalledTimes(1);
   });
 
-  it("uses a changed sensitivity on the next gesture", () => {
-    const view = render(<AdvancedPanelBox {...baseProps} />);
+  it("uses a changed sensitivity on the next gesture", async () => {
+    const view = await render(<AdvancedPanelBox {...baseProps} />);
     const balancedMove = mockPanGestures[0];
 
-    view.rerender(
+    await view.rerender(
       <AdvancedPanelBox
         {...baseProps}
         snapSensitivity="strong"

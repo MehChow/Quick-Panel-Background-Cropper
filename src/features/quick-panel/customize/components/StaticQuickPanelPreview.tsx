@@ -10,9 +10,7 @@ import { QuickPanelPreviewStage } from "./QuickPanelPreviewStage";
 
 export function StaticQuickPanelPreview({
   animatedButtonIdentifierAppearance,
-  buttonIdentifierBackgroundTheme,
-  buttonIdentifierColor,
-  buttonIdentifierOpacity,
+  buttonIdentifierAppearance,
   buttonPanelOpacity,
   identifierPositions,
   image,
@@ -47,9 +45,7 @@ export function StaticQuickPanelPreview({
       <View style={{ width: previewWidth }}>
         <QuickPanelPreviewStage
           animatedButtonIdentifierAppearance={animatedButtonIdentifierAppearance}
-          buttonIdentifierBackgroundTheme={buttonIdentifierBackgroundTheme}
-          buttonIdentifierColor={buttonIdentifierColor}
-          buttonIdentifierOpacity={buttonIdentifierOpacity}
+          buttonIdentifierAppearance={buttonIdentifierAppearance}
           buttonPanelOpacity={buttonPanelOpacity}
           handleLayout={handleLayout}
           identifierPositions={identifierPositions}

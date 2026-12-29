@@ -1,22 +1,22 @@
-import { Button } from "@/components/ani-ui/button";
+import { InlineNotice, PairedActionFooter } from "@/components/ui";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import type { SnapSensitivity } from "../../model/snap-sensitivity";
 import { AdvancedGridControls } from "./components/AdvancedGridControls";
 import { AdvancedSnapSensitivityControl } from "./components/AdvancedSnapSensitivityControl";
-import type { SnapSensitivity } from "../../model/snap-sensitivity";
 
 interface Props {
   canGoBack: boolean;
   columns: number;
+  errorNotice?: string | null;
+  fixPanelLabel?: string | null;
   isConfirmPhase: boolean;
   isGridPhase: boolean;
   isNextDisabled: boolean;
-  isOuterPhase: boolean;
   isPanelPhase: boolean;
   onBack: () => void;
   onColumnsChange: (value: number) => void;
-  onGridHelpPress: () => void;
-  onImport: () => void;
+  onFixPanel?: () => void;
   onNext: () => void;
   onRowsChange: (value: number) => void;
   onSave: () => void;
@@ -28,15 +28,15 @@ interface Props {
 export function AdvancedCalibrationControls({
   canGoBack,
   columns,
+  errorNotice,
+  fixPanelLabel,
   isConfirmPhase,
   isGridPhase,
   isNextDisabled,
-  isOuterPhase,
   isPanelPhase,
   onBack,
   onColumnsChange,
-  onGridHelpPress,
-  onImport,
+  onFixPanel,
   onNext,
   onRowsChange,
   onSave,
@@ -45,14 +45,21 @@ export function AdvancedCalibrationControls({
   snapSensitivity,
 }: Props) {
   const { t } = useTranslation();
+  const showFixAction = Boolean(isConfirmPhase && fixPanelLabel && onFixPanel);
 
   return (
-    <View className="gap-3 py-4">
+    <View style={{ gap: isGridPhase ? 16 : errorNotice ? 8 : 10 }}>
+      {errorNotice ? (
+        <InlineNotice
+          message={errorNotice}
+          testID="calibration-validation-notice"
+          tone="error"
+        />
+      ) : null}
       {isGridPhase ? (
         <AdvancedGridControls
           columns={columns}
           onColumnsChange={onColumnsChange}
-          onGridHelpPress={onGridHelpPress}
           onRowsChange={onRowsChange}
           rows={rows}
         />
@@ -63,53 +70,28 @@ export function AdvancedCalibrationControls({
           value={snapSensitivity}
         />
       ) : null}
-      {isOuterPhase ? (
-        <View className="flex-row gap-3">
-          <Button
-            className="flex-1 bg-white"
-            onPress={onImport}
-            textClassName="font-semibold text-black"
-          >
-            {t("calibration.reImport")}
-          </Button>
-          <Button
-            className="flex-1 bg-green-200/90 px-0"
-            onPress={onNext}
-            textClassName="font-semibold text-green-900 w-full"
-          >
-            {t("advancedCalibration.next")}
-          </Button>
-        </View>
-      ) : (
-        <View className="flex-row gap-3">
-          <Button
-            className="flex-1 bg-white"
-            disabled={!canGoBack}
-            onPress={onBack}
-            textClassName="font-semibold text-black"
-          >
-            {t("advancedCalibration.back")}
-          </Button>
-          {isConfirmPhase ? (
-            <Button
-              className="flex-1 bg-green-200/90 px-0"
-              onPress={onSave}
-              textClassName="font-semibold text-green-900 w-full"
-            >
-              {t("common.confirm")}
-            </Button>
-          ) : (
-            <Button
-              className="flex-1 bg-green-200/90 px-0"
-              disabled={isNextDisabled}
-              onPress={onNext}
-              textClassName="font-semibold text-green-900 w-full"
-            >
-              {t("advancedCalibration.next")}
-            </Button>
-          )}
-        </View>
-      )}
+      <PairedActionFooter
+        primaryAction={
+          showFixAction && fixPanelLabel && onFixPanel
+            ? {
+                label: fixPanelLabel,
+                onPress: onFixPanel,
+                testID: "calibration-fix-panel-action",
+              }
+            : {
+                label: t(isConfirmPhase ? "common.confirm" : "advancedCalibration.next"),
+                disabled: isNextDisabled,
+                onPress: isConfirmPhase ? onSave : onNext,
+              }
+        }
+        primaryFlex={showFixAction ? 1.65 : 1}
+        secondaryAction={{
+          label: t("advancedCalibration.back"),
+          onPress: onBack,
+          disabled: !canGoBack,
+        }}
+        secondaryFlex={1}
+      />
     </View>
   );
 }

@@ -12,33 +12,139 @@ switcher. User-facing changes must stay synchronized across all three locales.
 
 ## Workflow
 
-Landing -> mode selection -> calibration when needed -> background selection
--> image adjustment -> export result. Saved calibration lets later sessions
-skip calibration. Recalibration remains available. Successful exports remember
-the main mode and Advanced target for subsequent preselection.
+The [2.0.0 specification](../.scratch/qpbc-2-0-0/spec.md)
+retires Default and adds a [one-time upgrade choice](adr/0001-qpbc-2-reset.md).
+The 2.0 interface follows device appearance independently of identifier colors.
 
-| Path | Calibration sequence |
+On cold start or direct route entry, `StartupResetGate` checks the versioned 2.x storage
+boundary before any store hydration, cache maintenance, launch announcement, Play update check,
+or route side effect runs. Clean installs skip the warning and start at **Controls only**.
+Returning 1.x devices with any legacy `quick-panel` record (including preference-only, retired,
+or unrecognized keys) see the localized Continue / Exit warning (`StartupResetDialog`, `O16`):
+Exit, Android Back, or process death leaves legacy data untouched and re-offers the choice on
+next launch; only Continue permanently clears legacy `quick-panel` (preserving other stores,
+photos, and Gallery exports) and opens fresh 2.x state independently of launch announcements.
+Unreadable storage or interrupted cleanup keeps editing blocked with Retry / Exit recovery and
+never erases an initialized 2.x store.
+
+Once `StartupResetGate` reaches ready state, the app opens on the redesigned 2.0
+Landing screen (`L1`, vertically centered hero copy, continuous four-panel
+preview artwork using the bundled sunset photo, anchored **Start customizing**
+CTA, and production-only build metadata) and mounts `UpdateDialogCoordinator`:
+
+- If a release announcement (`L2`, **What's new**) is queued, it is shown once
+  with the installed version badge, suppresses **Update complete** (`L6`), and
+  consumes any verified completed-update flag so users never pass through two
+  sequential launch gates.
+- **Update complete** (`L6`) is shown only for a verified Play update completion
+  when no announcement is queued, and dismissing it via CTA, outside tap, or
+  Android Back consumes the flag.
+- Relaunching with no queued notice shows neither `L2` nor `L6`.
+- When an in-app Play update is offered (`L3`), **Not now** postpones that
+  version while **Update** disables actions until Play responds. Active
+  downloads (`L4`, unknown or known percentage progress) and installation are
+  strictly non-dismissible, block duplicate starts and editing, and restart
+  automatically when ready; failures (`L5`) allow **Try again** or **Not now**.
+
+**Start customizing** opens one looping carousel. The middle card starts on
+**Controls only** until the first successful 2.x export. After that the last
+successful target opens first. Browsing, dismissing Help, cancelling setup
+or abandoning an export leaves that preference unchanged. Swipe or use the
+chevrons to move between Buttons only, Controls only and Controls + Buttons.
+Help shows the three choices and returns to the same card.
+
+**Continue** reads only that target’s calibration. **Saved layout** goes to
+Choose background (P1) with recalibration available. **Needs setup** goes
+to Import screenshot (S1). Old `/calibration` links redirect to `/select-mode`, even when a historical
+rectangle exists. Only a saved calibration for the chosen target enables reuse.
+
+| Target | Calibration sequence |
 | --- | --- |
-| Default | Import expanded screenshot -> confirm one outer Controls rectangle |
-| Advanced Controls only | Outer area -> Control selection -> grid -> enabled Controls -> review |
-| Advanced Buttons only | Outer area -> Button selection -> grid -> selected Buttons -> review |
-| Advanced Controls + Buttons | Outer area -> Control selection -> Button selection -> grid -> enabled Controls -> selected Buttons -> review |
+| Controls only | Import → Outer area → Controls → Grid → Alignment → Review |
+| Buttons only | Import → Outer area → Buttons → Grid → Alignment → Review |
+| Controls + Buttons | Import → Outer area → Controls → Buttons → Grid → Alignment → Review |
 
 Controls are Button box, Media player, Brightness, and Volume. Guided calibration
 order is Button box, Brightness, Volume, Media player. Disabled Controls retain
 geometry but do not participate in validation or export. Combined requires at
-least one Control and one Button. Each of the four paths stores calibration
+least one Control and one Button. Each of the three targets stores calibration
 independently.
 
+The [shared calibration header](../design/ui-revamp-progress.md#calibration-target)
+shows the selected target above the step count throughout calibration.
+The target stays the same while selecting Controls or Buttons, aligning
+individual panels, reviewing the layout and recalibrating.
+The [Back arrow](../design/ui-revamp-progress.md#calibration-navigation)
+stays at the top left from import through layout review.
+
+**Re-import** keeps the existing screenshot and outer area until a new
+screenshot is ready. Cancelling or failing leaves both editable. Drag inside
+the green box to move it, or drag an edge or corner to resize it. **Next**
+waits for the gesture to finish and requires a valid box inside the screenshot.
+The same bounds carry through selection, grid, alignment and review.
+
+Footer **Back** returns to the previous panel or step. Header and Android
+Back close an open overlay first. On import or the outer area they exit
+directly. On later steps they open **Leave calibration?** (R8). **Stay**
+keeps the draft. **Leave calibration** returns to target selection for a
+fresh layout, or to Choose background with the original layout when recalibrating.
+Neither path changes the last successful export.
+
+In S6, tap anywhere on a labeled row to change its switch. All four start
+on for a fresh layout. Recalibration starts from that target’s saved choices.
+With all four off, the note turns red and Next is disabled. Enabling one
+restores Next. Controls only proceeds to Grid and Controls + Buttons proceeds
+to Select Buttons. Buttons only skips S6.
+
+**Peek** opens the [outer area preview](../design/ui-revamp-progress.md#outer-area-preview).
+The centered Controls section stays in place behind the dimming layer,
+including the heading, Peek button, switches and explanatory note.
+The preview shows only the green rectangle drawn in S4 and the screenshot
+content inside it.
+Individual Control positions are still unknown. Tapping anywhere or pressing
+Android Back dismisses the preview and preserves the current selections.
+
+On import, the screenshot stays at full brightness on the left. While loading, the
+status message replaces the instruction on the right and a spinner replaces
+the disabled **Choose from album** label in S2. If import fails, the right column explains
+the error and suggests another screenshot from Gallery. **Choose from album**
+becomes available again.
+
+The [S5 tutorial](../design/ui-revamp-progress.md#outer-area-tutorial)
+shows how to fit the crop box to the outermost panel edges without
+leaving gaps or clipping panels.
+
 Advanced grids are required, with independent per-target row/column counts
-between 1 and 8. Grid counts are edited in the dedicated grid step. Panel move
-and resize support snapping and haptics, constrained to the outer area. Global
+between 1 and 8. Grid counts are edited in the dedicated grid step.
+The [Q6 design](../design/ui-revamp-progress.md#snapping-grid) exposes
+both counts together. The grid covers the same crop as Peek.
+In the 4 × 8 example only Rows + is disabled.
+Help opens Q7 over the same grid. It uses small Buttons to count spaces
+across and down (1 - 8 each). The two examples show how Wi-Fi spans two
+columns and the Button box spans two rows.
+
+In [Step 6](../design/ui-revamp-progress.md#panel-alignment), Back and
+Next move through the selected panels one at a time. Show the active box on
+the confirmed crop and the panel count below it. Keep earlier panels visible
+as fixed, labeled orange rectangles. Only the active panel can move or resize.
+Back makes the previous panel editable at its last committed position.
+The outermost snap positions coincide with the green boundary. Leave gaps
+only around interior grid lines. Use the three-stop snap strength slider.
+
+Panel move and resize support snapping and haptics, constrained to the outer area. Global
 Low / Balanced / Strong snap strength affects interaction only. There is no
 snapping Off mode.
 
 Active Controls are purple, active Buttons blue, and completed boxes orange.
-Editing may temporarily overlap completed boxes; Next and final save reject
-overlap with visible completed boxes. Pending gestures must commit before Next.
+While editing, panels may overlap temporarily. Next checks earlier panels in
+the sequence and blocks progression across all three targets with a dashed error
+outline, alert pill, and named conflict notice (R3) until the overlap or bounds
+issue is cleared. Review (Step 7, R5–R7) displays all selected panels in orange
+alongside the interior grid dots and checks every enabled/selected panel for
+bounds and overlap (ignoring disabled Controls). Any invalid panel renders in the
+dashed error style with a named notice and a one-tap **Fix \<panel\>** action
+(and tappable red box) that returns directly to that panel while keeping the rest
+of the draft intact. Pending gestures must commit before Next.
 
 ## Buttons and identifiers
 
@@ -48,23 +154,145 @@ icon IDs are defined in `src/features/quick-panel/model/button-labels.ts`.
 Selection order determines calibration and export order; at least one Button
 is required for either Button-containing target.
 
-Buttons-only and Combined share identifier settings: Both / Icon / None,
-horizontal and vertical position, glyph color, identifier intensity, and
-Light / Dark neutral background theme. None removes identifiers and disables
-their appearance and position controls. Icon preserves safe dynamic horizontal
-positioning without the text. Exact grid spans determine applicable layouts
-and position controls; see the shared identifier-layout model.
+In [Q1–Q5](../design/ui-revamp-progress.md#button-selection) (including
+`Q1b`), **Peek** stays pinned beside search (including when the keyboard is
+open) and opens the confirmed outer area preview. Search filters the full
+32-item catalog across both localized and canonical English names. Select a
+catalog row to add its Button; selected rows show a checkmark and highlight.
+Tap a selected row or its chip’s × to remove it. Chips stay in selection order,
+cannot be dragged, keep non-overlapping 48 dp touch targets, and use distinct
+colors for built-in (blue) vs. custom (amber) Buttons. With zero Buttons
+selected, empty guidance and an inline error notice stay visible while **Next**
+remains disabled. Searching an already-selected canonical, localized, or custom
+label shows duplicate feedback without offering a duplicate custom row;
+non-built-in queries offer a single-line `"Add “…”"` row that opens the Q5
+icon sheet (`Preset (32)` / `Generic (28)`, peeking 4-column grid with bottom
+scroll fade, and `"Add “…”"` primary CTA). Dismissing Q5 via scrim, swipe, or
+Android Back preserves the search query and existing selections. In the gallery,
+Q1b shows Wi-Fi, Bluetooth, custom Shazam (Music icon), Quick Share and Mobile
+Data. Together with the four S6 Controls, they give nine panels for alignment
+and [review](../design/ui-revamp-progress.md#layout-review). R5 keeps the R2
+crop and shows all nine panels in orange once Mobile Data is confirmed.
+R7 Help shows how to check that grid dots are fully visible and centered
+between orange panel boxes. It illustrates how to correct a box that sits too high.
+**Got it** returns to review. Use **Back** below the layout to revisit alignment.
 
-Glyph color/brightness changes only the icon glyph. Label and icon-circle
-neutral color is white for Light and #666666 for Dark. Identifier intensity
-applies to the complete overlay. Appearance changes are transactional: Confirm
-persists; Cancel, backdrop dismissal, and closing with Android Back discard.
-The full-layout preview returns to the same picker draft and adjustment tab.
+Buttons-only and Combined share identifier settings: Both / Icon / None,
+horizontal and vertical position, and independent per-part Circle, Icon, and
+Label colors and opacities (`#666666` dark neutral circle and label, `#FFFFFF`
+icon, and `70%` opacity per part by default, without multiplying by any retired
+group fade). This setting is independent of the
+[app theme](../design/ui-revamp-progress.md#light-theme).
+None removes identifiers and disables
+their appearance and position controls. Icon hides Label controls while
+preserving saved hidden label color and opacity, and preserves safe dynamic
+horizontal positioning without the text. Exact grid spans determine applicable
+layouts and position controls; see the shared identifier-layout model.
+
+In the 2.0 Appearance sheet (`D1`–`D7c`, `E1`, `E2`, `E4`–`E7`, `E5b`, `G1`–`G6`),
+Quick and Parts share one transactional draft across the fixed `96 dp` sample
+stage, cycling arrows, color wheel, brightness slider (preserving hue at zero
+brightness), pencil-marked HEX editor with six-digit validation, checkerboard
+opacity tracks, Restore defaults, and Full preview (`E6`). Setting a part to
+`0%` renders it hidden with a checkerboard swatch, `0% · Hidden` readout, dimmed
+color controls, and an inline recovery cue while keeping the other parts
+unaffected. Confirm saves across both Button targets; Cancel, backdrop
+dismissal, and Android Back discard (with Back closing Full preview, the
+keyboard, HEX editor or pending Match opacity slider before cancelling the sheet).
 
 Button image intensity defaults to 78%. Combined persists its intensity
 separately from Buttons-only, while the identifier settings remain shared.
 
 ## Image import, preview and export
+
+P1 names the active target under Customize. **Choose image** opens the
+photo picker. The recalibration link opens Step 1 for that same target.
+**Preparing photo** covers selection and working decode. **Preparing preview**
+holds the editor until the proxy or working-image fallback is ready.
+An initial error keeps the picker available with a localized explanation.
+
+**Change photo** keeps the current layout visible behind F3. Cancellation
+returns directly. F4 offers **Keep current** and **Try another**. Back or
+outside dismissal also keeps the exact prior framing. **Reset fit** affects
+only placement. Help shows the visible slice of a square export and explains
+how zooming creates room to pan. Neither opening nor closing it changes the edit.
+
+The Image tab starts at 78% on a new Button target and saves the final
+slider value on release. Controls only has no tabs or intensity control.
+The Identifiers tab uses the 2.0 **Show on Buttons** selector (`Both`,
+`Icon`, `None`) with synchronized tab symbols, theme highlight outlines,
+conditional **Position** and **Appearance** rows, fixed-layout single-cell
+and corner notes, and `None` photo-only feedback while keeping preview
+bounds, image placement, and **Export PNGs** fixed. Static and animated
+identifier artwork renders shadow-free without OS font-scale
+distortion. **Position** opens the transactional 2.0 Position sheet
+(`B2`–`B7`, `C1`–`C3`, `C6`, `G7`) with equal-width `Cancel` and `Confirm`
+actions, live Button previewing over a separate placement draft, axis gating
+from calibrated Button spans, **Together** and **Apart** arrangement cards
+for `Both` on wide single-row Buttons, separate retention of Together offset
+and symmetric Apart side padding (validated `35%` reset default with safe
+per-Button capping and Android single-line fitting across English, Traditional
+Chinese and Spanish), independent vertical positioning, and Icon-only
+horizontal placement free of an invisible label; Confirm applies across both
+Button targets without altering the working-image transform, while Cancel,
+Android Back, and backdrop dismissal discard edits. **Appearance** opens the
+transactional 2.0 per-part Appearance sheet (`D1`–`D7c`, `E1`, `E2`, `E4`–`E7`,
+`E5b`, `G1`–`G6`) with live per-part swatches on the Identifiers row (three
+swatches in `Both`, two in `Icon`, checkerboard at `0%`), sharing one draft
+across Quick presets, Parts, the wheel, brightness, pencil-marked HEX entry,
+checkerboard opacity sliders, cycling arrows, and Full preview (`E6`).
+In D7, Quick identifies custom neutrals independently of mixed opacity.
+Match opacity starts at Icon with a **Mixed** readout. The first changed
+percentage applies to all visible parts (D7b). Its Undo keeps later color
+edits. Restore defaults swaps immediately to **Defaults restored · Undo**
+(D7c) for the current scope. Undo returns to the pre-reset draft, including
+any earlier match action. Neither operation changes Position, image
+intensity or framing.
+
+The [Customize 3 mockups](../design/ui-revamp-progress.md#customize-3) in both themes
+keep the preview, tabs and export action in place when switching between
+Image and Identifiers. The Identifiers tab repeats the symbol of the
+selected option under Show on Buttons. Tap that tab to see the three
+labeled choices. The theme highlight follows the selection. The shaded rows
+below it open the available settings.
+The image editor places two text-only secondary actions, Change photo and
+Reset fit, directly above the primary Export PNGs button.
+Identifiers opens Position and Appearance as separate sheets. Position
+previews changes until Confirm. Cancel, Back or dismissal discards them.
+In both themes, both sheets give Cancel and Confirm equal width.
+With Both selected, Position offers Together or Apart on wide Buttons. Apart replaces horizontal
+position with symmetric side padding. Vertical position remains independent.
+Icons and labels scale with the grid cell and stay the same size when
+image intensity changes. Long labels can shrink to fit on one line.
+Fixed layouts omit Position. None hides both rows. Controls only skips the tabs.
+
+In the revamp’s Appearance row on Identifiers, circular swatches preview the
+active colors from left to right — Circle (icon background), Icon (glyph), and
+Label (text) in Both, or Circle and Icon right-aligned in Icon-only mode.
+In Appearance, both tabs keep fixed preview bounds (including multi-row
+Buttons in E5b). Both tabs use the same wheel, brightness slider, pencil-marked
+HEX field and checkerboard-backed opacity track. Switching tabs keeps the
+field in place and updates its label to identify the color being edited.
+**Quick** offers Light and Dark neutrals, icon color (tapping the HEX field
+opens HEX entry directly) and shared opacity. When Parts sets custom circle or
+label colors, Quick shows a **Custom in Parts** swatch cue beside Circle and
+label so both unselected presets are explained.
+In **Parts**, users edit Circle, Icon and Label independently from a swatch-badged
+selector. Dark colors have a stronger outline on either segment background.
+Each part has its own opacity slider. At 0% opacity, color controls dim
+with an inline hidden-part hint.
+When values differ, Quick shows a percentage in the theme’s mixed opacity color beside each
+visible part’s name. Match opacity opens the shared slider without changing
+the preview. Back exits matching.
+Adjusting the slider sets one value for all shown parts. Undo restores the
+previous opacities without changing colors or the background photo.
+Full preview opens from the header. Restore defaults directly restores the
+current page’s settings within the draft — all visible parts in Quick, or the
+selected part in Parts — without an intermediate review screen, and offers an
+inline **Undo** (`Defaults restored · Undo`) in place so accidental resets can
+be reversed without cancelling the rest of the draft.
+Both footer actions have equal width in the editor, including during HEX entry.
+Switching modes keeps the draft. Only Confirm saves across Buttons.
 
 All calibration and background selection use the same import pipeline. Images
 at or below a 2048-pixel long edge remain unchanged; larger inputs are decoded
@@ -83,15 +311,61 @@ Good Lock order: Button box, Media player, Brightness, Volume. Buttons follow
 selection order. Combined exports enabled Controls first, then Buttons, with
 one contiguous family-aware filename sequence.
 
-Capture is sequential. A capture failure prevents a partial result and media
-save begins only after all captures succeed. A media-library failure stops the
-run; already-created gallery assets are not rolled back by the current API loop.
-Result shows successful exports and supports opening Good Lock for manual use.
+Capture is sequential, mounting one off-screen surface at a time while F5
+(`ExportProgressOverlay`) locks controls, blocks Android Back, shows the static
+calibrated preview, and reports real completed/total progress across two
+distinct phases: **Creating images** and **Saving to Gallery**. All panels are
+captured before any Gallery writes start. Failures are classified structurally
+without matching error text and shown in `ExportFailureDialog` over the dimmed
+editor with equal-width **Close** and **Try again** actions while keeping all
+edits intact, cleaning only run-owned temporary captures, and leaving Result
+and the last-exported target unchanged:
+
+- **Capture failure (F6 — Export interrupted):** zero images were saved to
+  Gallery; all edits remain safe.
+- **Permission denied (Gallery access needed):** explains that Gallery access
+  is required and confirms no images were saved.
+- **Pre-write Gallery failure:** confirms no images were saved to Gallery
+  without a false partial-save warning.
+- **Gallery failure after at least one write (F7 — Couldn’t save images):**
+  warns that some images may already be in the user’s gallery and suggests
+  checking before trying again, since media writes are sequential and not
+  rolled back.
+
+Successful writes alone open Result and update the remembered target. Result
+(`X1`) renders the theme accent radial glow and concentric check emblem above a
+centered **Exported successfully** title (no subtitle or green card), a
+frameless two-column grid of `RadiusLarge` (`24 dp`) shadowed tiles with
+continuous zero-padded order badges (`01`, `02`, …) and panel-name-only labels
+(centered for a single tile and vertically centered when all rows fit; peeking
+under a seamless bottom scroll fade when scrollable), and equal-height `56 dp`
+**Open Good Lock** (with inline external-link icon) and **Back home** footer
+actions. External launches guard against duplicate taps while in flight and
+preserve the Result screen while external apps open. If Good Lock cannot open,
+the shared `Tone=Neutral` dialog (`X2`) offers **Close**, **Galaxy Store**, and
+localized manual Gallery guidance referencing the active album (`Gallery → Quick
+Panel Exports`, `相簿 → Quick Panel 匯出`, or `Galería → Exportaciones del Panel
+rápido`). **Back home** releases only Result-owned temporary captures on unmount
+while Gallery copies and the last-success target preselection survive.
 
 ## UI revamp boundary
 
-Layout, visual tokens, and UI primitives can be redesigned. Preserve the four
-paths, validation, accessibility, localization, persistence, image composition,
-and export contracts above. Current screenshots remain in `flow/`; current
-styling is documented separately. The deferred My Icons proposal adds features
-and is not part of a feature-preserving revamp.
+The [OpenPencil panel grid](../design/ui-revamp-progress.md#panel-grid)
+uses a 4×2 Button box and three 4×1 Controls for default illustrations.
+Both galleries show panel labels without text shadows.
+The Mode selection cards scale the corners with each cell so the eight
+circles stay clear of the edges. In both themes, T1–T4 show the sunset on the panels
+included in each target. Users calibrate against their actual screenshot.
+In each gallery’s `2. Choose target` (T1–T3), the header subtitle clarifies that the
+cards show panel types rather than fixed layouts (`"Cards show panels — any layout works."`)
+while moving per-target panel descriptions into the `Which target should I choose?` Help sheet (T4)
+to keep the main carousel concise and avoid duplicate copy.
+
+In 2.0, **Continue** opens setup or Choose background for the selected target.
+Use six consecutive steps for Controls only and Buttons only, and seven for
+Controls + Buttons. Preserve validation, accessibility, localization, image
+composition and export contracts. Legacy UI captures remain in
+[qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig)
+(`Legacy UI · Screenshots & flows`); current styling is documented separately.
+The deferred My Icons proposal adds features and is not part of a
+feature-preserving revamp.

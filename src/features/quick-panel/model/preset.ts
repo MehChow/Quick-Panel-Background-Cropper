@@ -16,9 +16,8 @@ export const goodLockOrder: ControlPanelId[] = [
 ];
 
 export const s25PlusOneUi85Preset: QuickPanelPreset = {
-  id: "s25-plus-one-ui-8-5-default",
-  label: translate("preset.defaultLabel"),
-  mode: "default",
+  id: "s25-plus-one-ui-8-5-controls",
+  label: translate("preset.advancedLabel"),
   width: 298,
   height: 654,
   customizationArea: { x: 14, y: 164, width: 272, height: 311, radius: 0 },

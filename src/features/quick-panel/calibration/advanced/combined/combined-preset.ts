@@ -50,7 +50,6 @@ export function createCombinedPreset(
   return {
     id: "one-ui-8-5-combined",
     label: translate("preset.combinedLabel"),
-    mode: "advanced",
     width: calibration.screenshotWidth,
     height: calibration.screenshotHeight,
     customizationArea: calibration.outerRect,

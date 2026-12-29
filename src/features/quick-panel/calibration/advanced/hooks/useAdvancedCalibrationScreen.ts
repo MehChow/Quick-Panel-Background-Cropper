@@ -1,17 +1,21 @@
+import { useCalibrationSetup } from "./useCalibrationSetup";
 import { useRouter } from "expo-router";
-import { useEffect, useEffectEvent, useState } from "react";
-import { BackHandler } from "react-native";
+import { useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import {
+  clampGridValue,
   getDefaultAdvancedSnapGrid,
 } from "../advanced-grid";
 import { getButtonPanelItems, getButtonPanelRects } from "../buttons-geometry";
 import {
-  getNextPhase,
-  getPreviousPhase,
+  advancedPanelPhases,
+  getVisiblePanelIds,
+  phaseOrder,
   isPanelPhase,
   type AdvancedCalibrationPhase,
 } from "../advanced-steps";
+import { getActivePanelIssue, getReviewLayoutIssue } from "../panel-validation";
+import { controlPanelIcons } from "../../../model/control-icons";
 import type {
   AdvancedCalibrationDraft,
   AdvancedSnapGrid,
@@ -23,18 +27,14 @@ import type {
   PanelRect,
   PanelRects,
 } from "../../../model/types";
-import { useImageImport } from "../../../shared/useImageImport";
 import { getPanelLabel } from "../../../model/i18n";
 import { useQuickPanelStore } from "../../../store/quick-panel-store";
 import { quickPanelSelectors } from "../../../store/selectors";
 import { useSnapSensitivityPreference } from "../../../store/storage";
-import { getSuggestedCalibrationRect } from "../../shared/calibration-preset";
-import { useOwnedImageCache } from "../../../cache/useOwnedImageCache";
 import { useAdvancedPanelCommitGate } from "./useAdvancedPanelCommitGate";
 
 export function useAdvancedCalibrationScreen() {
   const router = useRouter();
-  const ownedImageCache = useOwnedImageCache();
   const { snapSensitivity, setSnapSensitivity } = useSnapSensitivityPreference();
   const {
     advancedCalibration,
@@ -63,66 +63,67 @@ export function useAdvancedCalibrationScreen() {
   );
   const [leavingDraft, setLeavingDraft] = useState<AdvancedCalibrationDraft | null>(null);
   const [leavingPhase, setLeavingPhase] = useState<AdvancedCalibrationPhase | null>(null);
-  const [resumePhase, setResumePhase] = useState<AdvancedCalibrationPhase | null>(null);
 
-  const { importImage: importScreenshot, isImporting } = useImageImport((screenshot) => {
-    const previousScreenshot = selectedAdvancedTarget === "buttons"
-      ? advancedButtonsDraft?.screenshot ?? null
-      : advancedDraft?.screenshot ?? null;
-    const suggestedRect = getSuggestedCalibrationRect(screenshot);
-    ownedImageCache.track(screenshot);
-    setAdvancedScreenshot(screenshot, suggestedRect);
-    ownedImageCache.release(previousScreenshot);
-    setGrid(savedCalibration?.grid ?? getDefaultAdvancedSnapGrid(suggestedRect));
-    setLeavingDraft(null);
-    setLeavingPhase(null);
-    setPhase("outer");
-    setResumePhase(null);
+  const currentDraft = selectedAdvancedTarget === "buttons" ? advancedButtonsDraft : advancedDraft;
+  const setup = useCalibrationSetup({
+    atStart: phase === "outer",
+    screenshot: currentDraft?.screenshot ?? null,
+    setOuter: setAdvancedOuterRect,
+    confirm: confirmAdvancedOuterRect,
+    install: (image, rect) => {
+      setAdvancedScreenshot(image, rect);
+      setGrid(savedCalibration?.grid ?? getDefaultAdvancedSnapGrid(rect));
+      setLeavingDraft(null);
+      setLeavingPhase(null);
+      setPhase("outer");
+    },
   });
-
-  const continueToNextPhase = () => {
-    confirmAdvancedOuterRect();
-    setPhase(resumePhase ?? "panelSelection");
-    setResumePhase(null);
-  };
-
-  const saveCalibration = () => {
-    const draftForSave = selectedAdvancedTarget === "buttons" ? advancedButtonsDraft : advancedDraft;
-    if (selectedAdvancedTarget !== "buttons" && advancedDraft?.screenshot && advancedDraft.outerRect) {
-      setLeavingDraft(advancedDraft);
-      setLeavingPhase(phase);
-    }
-    if (
-      draftForSave?.screenshot &&
-      draftForSave.outerRect &&
-      acceptAdvancedCalibration(grid)
-    ) {
-      router.dismissTo("/customize");
-    }
-  };
 
   const displayedDraft = selectedAdvancedTarget === "buttons" ? advancedButtonsDraft : advancedDraft ?? leavingDraft;
   const displayedPhase = selectedAdvancedTarget === "buttons" || advancedDraft ? phase : leavingPhase ?? phase;
-  const [isLeaveDialogOpen, setIsLeaveDialogOpen] = useState(false);
-  const shouldConfirmLeave = displayedPhase !== "outer";
-  const enabledPanels = selectedAdvancedTarget === "buttons"
+  const enabledControls = advancedPanelPhases.filter((id) => advancedDraft?.enabledPanels.includes(id));
+  const enabledPanels: PanelId[] = selectedAdvancedTarget === "buttons"
     ? advancedButtonsDraft?.buttons.map((button) => button.id) ?? []
-    : advancedDraft?.enabledPanels ?? [];
+    : enabledControls;
   const panelItems: EditablePanelItem[] = selectedAdvancedTarget === "buttons"
     ? getButtonPanelItems(advancedButtonsDraft?.buttons ?? [])
-    : (advancedDraft?.enabledPanels ?? []).map((id) => ({
+    : enabledControls.map((id) => ({
         id,
         label: getPanelLabel(id),
         family: "control",
+        iconName: controlPanelIcons[id],
       }));
   const panels: PanelRects | null = selectedAdvancedTarget === "buttons"
     ? getButtonPanelRects(advancedButtonsDraft?.buttons ?? [])
     : advancedDraft?.panels ?? null;
-  const previousPhase = getPreviousPhase(displayedPhase, enabledPanels);
-  const nextPhase = getNextPhase(displayedPhase, enabledPanels);
+  const order = phaseOrder(selectedAdvancedTarget ?? "controls", enabledPanels) as AdvancedCalibrationPhase[];
+  const index = order.indexOf(displayedPhase);
+  const previousPhase = order[index - 1] ?? null;
+  const nextPhase = order[index + 1];
   const activePanelId: PanelId | null = isPanelPhase(displayedPhase)
     ? displayedPhase
     : null;
+  const visiblePanelIds = getVisiblePanelIds(displayedPhase, enabledPanels);
+  const activePanelIssue = activePanelId && panels && displayedDraft?.outerRect
+    ? getActivePanelIssue(activePanelId, visiblePanelIds, panels, displayedDraft.outerRect, panelItems)
+    : null;
+  const reviewIssue = displayedPhase === "confirm" && panels && displayedDraft?.outerRect
+    ? getReviewLayoutIssue(panelItems, panels, displayedDraft.outerRect)
+    : null;
+
+  const saveCalibration = () => {
+    const draftForSave = currentDraft;
+    if (reviewIssue || !draftForSave?.screenshot || !draftForSave.outerRect) {
+      return;
+    }
+    if (acceptAdvancedCalibration(grid)) {
+      if (selectedAdvancedTarget !== "buttons" && advancedDraft?.screenshot && advancedDraft.outerRect) {
+        setLeavingDraft(advancedDraft);
+        setLeavingPhase(phase);
+      }
+      router.dismissTo("/customize");
+    }
+  };
 
   const commitPanel = (id: PanelId, rect: PanelRect) => {
     if (
@@ -142,69 +143,37 @@ export function useAdvancedCalibrationScreen() {
     isPanelGesturePending,
   } = useAdvancedPanelCommitGate(activePanelId, commitPanel);
 
-  const leaveCalibration = () => {
-    router.back();
-  };
-
-  const closeLeaveDialog = () => {
-    setIsLeaveDialogOpen(false);
-  };
-
-  const requestLeaveCalibration = () => {
-    if (!shouldConfirmLeave) {
-      leaveCalibration();
-      return true;
-    }
-
-    setIsLeaveDialogOpen(true);
-    return true;
-  };
-
-  const handleHardwareBack = useEffectEvent(requestLeaveCalibration);
-
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener(
-      "hardwareBackPress",
-      () => handleHardwareBack(),
-    );
-
-    return () => subscription.remove();
-  }, []);
-
   const goBack = () => {
     if (!previousPhase) {
       return;
     }
     setError(null);
-    if (previousPhase === "outer") {
-      setResumePhase(displayedPhase === "outer" ? null : displayedPhase);
-    }
     setPhase(previousPhase);
   };
 
   const goForward = () => {
-    if (activePanelId && isPanelGesturePending) {
+    if (activePanelId && (isPanelGesturePending || activePanelIssue)) {
       return;
     }
-    if (displayedPhase === "outer") {
-      continueToNextPhase();
-      return;
-    }
+    if (displayedPhase === "outer" && !setup.confirmCrop()) return;
     if (displayedPhase === "panelSelection" && enabledPanels.length === 0) {
-      setAdvancedEnabledPanels([]);
+      if (selectedAdvancedTarget === "buttons") setAdvancedButtons([]);
+      else setAdvancedEnabledPanels([]);
       return;
     }
     if (!nextPhase) {
       return;
     }
+    setError(null);
     setPhase(nextPhase);
   };
 
-  const returnToOuter = () => {
-    if (displayedPhase !== "outer") {
-      setResumePhase(displayedPhase);
+  const focusPanel = (panelId: PanelId) => {
+    if (!enabledPanels.includes(panelId)) {
+      return;
     }
-    setPhase("outer");
+    setError(null);
+    setPhase(panelId);
   };
 
   const updateEnabledPanels = (nextPanels: ControlPanelId[]) => {
@@ -222,22 +191,23 @@ export function useAdvancedCalibrationScreen() {
   };
 
   return {
+    ...setup,
     advancedDraft: displayedDraft,
     activePanelId,
+    activePanelIssue,
     buttons: advancedButtonsDraft?.buttons ?? [],
     controlEnabledPanels: advancedDraft?.enabledPanels ?? [],
     panelItems,
     panels,
+    reviewIssue,
     selectedAdvancedTarget,
     enabledPanels,
     errorKey,
     error,
+    focusPanel,
     grid,
     phase: displayedPhase,
     canGoBack: previousPhase !== null,
-    closeLeaveDialog,
-    importScreenshot,
-    isImporting,
     decrementColumns: () => setGrid((current) => ({ ...current, columns: Math.max(1, current.columns - 1) })),
     decrementRows: () => setGrid((current) => ({ ...current, rows: Math.max(1, current.rows - 1) })),
     goBack,
@@ -249,15 +219,13 @@ export function useAdvancedCalibrationScreen() {
     incrementRows: () => setGrid((current) => ({ ...current, rows: Math.min(8, current.rows + 1) })),
     isConfirmPhase: displayedPhase === "confirm",
     isGridPhase: displayedPhase === "grid",
-    isLeaveDialogOpen,
     isOuterPhase: displayedPhase === "outer",
     isPanelSelectionPhase: displayedPhase === "panelSelection",
-    leaveCalibration,
-    requestLeaveCalibration,
-    returnToOuter,
     saveCalibration,
-    setColumns: (columns: number) => setGrid((current) => ({ ...current, columns })),
-    setRows: (rows: number) => setGrid((current) => ({ ...current, rows })),
+    setColumns: (columns: number) =>
+      setGrid((current) => ({ ...current, columns: clampGridValue(columns) })),
+    setRows: (rows: number) =>
+      setGrid((current) => ({ ...current, rows: clampGridValue(rows) })),
     setAdvancedEnabledPanels: updateEnabledPanels,
     setAdvancedButtons: updateButtons,
     setAdvancedOuterRect,

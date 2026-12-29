@@ -1,5 +1,6 @@
 import { CustomizePreviewSection } from "@/features/quick-panel/customize/components/CustomizePreviewSection";
 import type { ButtonCustomizeControlState } from "@/features/quick-panel/customize/hooks/useButtonCustomizeControls";
+import { defaultButtonIdentifierAppearance } from "@/features/quick-panel/model/button-identifier-color";
 import type { QuickPanelPreset } from "@/features/quick-panel/model/types";
 import { fireEvent, render } from "@testing-library/react-native";
 
@@ -37,12 +38,12 @@ jest.mock(
   },
 );
 jest.mock(
-  "@/features/quick-panel/customize/components/ButtonLabelAppearanceDialog",
+  "@/features/quick-panel/customize/components/ButtonAppearanceSheet",
   () => {
     const React = jest.requireActual("react");
     const { Pressable, View } = jest.requireActual("react-native");
     return {
-      ButtonLabelAppearanceDialog: (props: { onCancel: () => void }) =>
+      ButtonAppearanceSheet: (props: { onCancel: () => void }) =>
         React.createElement(
           View,
           { testID: "button-appearance-dialog" },
@@ -58,7 +59,6 @@ jest.mock(
 const preset: QuickPanelPreset = {
   id: "combined",
   label: "Combined",
-  mode: "advanced",
   width: 300,
   height: 600,
   customizationArea: { x: 0, y: 0, width: 300, height: 600, radius: 0 },
@@ -91,29 +91,33 @@ const preset: QuickPanelPreset = {
 const image = { uri: "file:///image.png", width: 1200, height: 800 };
 const transform = { x: 12, y: -8, scale: 1.1 };
 const buttonControls = {
-  buttonIdentifierBackgroundTheme: "light" as const,
-  buttonIdentifierColor: "#FFFFFF",
-  buttonIdentifierOpacity: 70,
+  buttonIdentifierAppearance: defaultButtonIdentifierAppearance,
+  buttonIdentifierArrangement: "together" as const,
   buttonPanelOpacity: 78,
+  hasCornerButtons: false,
   hasHorizontalButtons: true,
+  hasSingleButtons: false,
   hasVerticalButtons: false,
+  horizontalIdentifierPadding: 35,
   horizontalIdentifierPosition: 50,
   commitButtonPanelOpacity: jest.fn(),
-  commitHorizontalIdentifierPosition: jest.fn(),
-  commitVerticalIdentifierPosition: jest.fn(),
-  identifierPositions: { horizontal: 0.5, vertical: 0.5 },
+  identifierPositions: {
+    arrangement: "together" as const,
+    horizontal: 0.5,
+    horizontalPadding: 0.35,
+    vertical: 0.5,
+  },
   setButtonIdentifierAppearance: jest.fn(),
+  setButtonIdentifierPlacement: jest.fn(),
   setButtonPanelOpacity: jest.fn(),
-  setHorizontalIdentifierPosition: jest.fn(),
   setButtonIdentifierContentMode: jest.fn(),
-  setVerticalIdentifierPosition: jest.fn(),
   buttonIdentifierContentMode: "both",
   verticalIdentifierPosition: 50,
 } satisfies ButtonCustomizeControlState;
 
 describe("CustomizePreviewSection appearance lifecycle", () => {
-  it("mounts the heavy interactive preview only outside appearance editing", () => {
-    const screen = render(
+  it("mounts the heavy interactive preview only outside appearance editing", async () => {
+    const screen = await render(
       <CustomizePreviewSection
         buttonControls={buttonControls}
         image={image}
@@ -133,11 +137,11 @@ describe("CustomizePreviewSection appearance lifecycle", () => {
     });
     expect(screen.queryByTestId("button-appearance-dialog")).toBeNull();
 
-    fireEvent.press(screen.getByTestId("open-button-appearance"));
+    await fireEvent.press(screen.getByTestId("open-button-appearance"));
     expect(screen.queryByTestId("interactive-customize-preview")).toBeNull();
     expect(screen.getByTestId("button-appearance-dialog")).toBeTruthy();
 
-    fireEvent.press(screen.getByTestId("cancel-button-appearance"));
+    await fireEvent.press(screen.getByTestId("cancel-button-appearance"));
     expect(screen.queryByTestId("button-appearance-dialog")).toBeNull();
     expect(screen.getByTestId("interactive-customize-preview").props).toMatchObject({
       image,

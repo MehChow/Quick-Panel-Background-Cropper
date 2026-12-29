@@ -1,5 +1,7 @@
 import type { PanelRect, PickedImage } from "../../model/types";
 
+export const previewStroke = 2.5;
+
 export interface CalibrationAreaLayout {
   height: number;
   scale: number;

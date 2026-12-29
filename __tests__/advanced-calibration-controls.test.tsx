@@ -32,12 +32,9 @@ const baseProps = {
   isConfirmPhase: false,
   isGridPhase: false,
   isNextDisabled: false,
-  isOuterPhase: false,
   isPanelPhase: true,
   onBack: jest.fn(),
   onColumnsChange: jest.fn(),
-  onGridHelpPress: jest.fn(),
-  onImport: jest.fn(),
   onNext: jest.fn(),
   onRowsChange: jest.fn(),
   onSave: jest.fn(),
@@ -47,13 +44,13 @@ const baseProps = {
 };
 
 describe("AdvancedCalibrationControls", () => {
-  it("shows snap strength only during panel editing", () => {
-    const view = render(
+  it("shows snap strength only during panel editing", async () => {
+    const view = await render(
       <AdvancedCalibrationControls {...baseProps} />,
     );
     expect(screen.getByTestId("snap-sensitivity-control-mock")).toBeTruthy();
 
-    view.rerender(
+    await view.rerender(
       <AdvancedCalibrationControls
         {...baseProps}
         isPanelPhase={false}
@@ -62,20 +59,11 @@ describe("AdvancedCalibrationControls", () => {
     );
     expect(screen.queryByTestId("snap-sensitivity-control-mock")).toBeNull();
 
-    view.rerender(
+    await view.rerender(
       <AdvancedCalibrationControls
         {...baseProps}
         isGridPhase={true}
         isPanelPhase={false}
-      />,
-    );
-    expect(screen.queryByTestId("snap-sensitivity-control-mock")).toBeNull();
-
-    view.rerender(
-      <AdvancedCalibrationControls
-        {...baseProps}
-        isPanelPhase={false}
-        isOuterPhase={true}
       />,
     );
     expect(screen.queryByTestId("snap-sensitivity-control-mock")).toBeNull();

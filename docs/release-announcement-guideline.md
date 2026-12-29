@@ -4,13 +4,24 @@ Use this guide when a future app update needs to explain important changes to us
 
 ## What this feature does
 
-The app has a reusable startup announcement dialog. It uses the existing AniUI `AlertDialog` style from the calibration leave-confirmation panel:
+The app has a reusable startup announcement dialog built on `@/components/ui`
+(`AppDialog` with `tone="highlight"`, `sparkles` icon well, runtime version pill
+badge, bounded scrollable bulleted changelog list, and one full-width compact
+primary `ActionButton`) adapting automatically to both Dark and Light themes:
 
-- dark `slate` dialog surface;
-- title and description in an alert-style modal;
-- one primary acknowledgement action.
+- surface, border, and highlight tokens from `@/theme`;
+- title, version badge, and bulleted release notes in an `AppDialog`;
+- one primary acknowledgement action (`Got it` / `知道了` / `Entendido`).
 
-The dialog is mounted globally from `src/app/_layout.tsx`, so it is not tied to the landing screen or any individual route.
+The dialog is mounted globally from `src/app/_layout.tsx` via
+`UpdateDialogCoordinator` (inside `StartupResetGate`), so it runs only after the
+1.x → 2.x reset gate completes and is not tied to the landing screen or any
+individual route. When an announcement is queued at launch,
+`UpdateDialogCoordinator` shows **What's new** once, suppresses **Update
+complete** (`L6`), and consumes any verified completed-update flag so users never
+see two sequential launch gates. **Update complete** appears only as a fallback
+for a verified Play update completion when no announcement is queued.
+The OpenPencil example shows the announcement over the dimmed [Landing preview](../design/ui-revamp-progress.md#panel-grid).
 
 Acknowledgement is stored separately from calibration and preferences. Showing an announcement must never clear MMKV or modify calibration data.
 
@@ -33,13 +44,13 @@ Do not use it for every small bug fix or patch release. If the update requires d
 | Persistent acknowledgement API | `src/features/quick-panel/store/storage.ts`                            |
 | Active release descriptor      | `src/features/quick-panel/release/ReleaseAnnouncementContent.ts`       |
 | Reusable dialog shell          | `src/features/quick-panel/release/ReleaseAnnouncementDialog.tsx`       |
-| Startup host and navigation    | `src/features/quick-panel/release/ReleaseAnnouncementHost.tsx`         |
+| Startup host and navigation    | `src/features/quick-panel/release/ReleaseAnnouncementHost.tsx`, `src/features/quick-panel/home/play-update/UpdateDialogCoordinator.tsx` |
 | Root startup mounting          | `src/app/_layout.tsx`                                                  |
 | English copy                   | `i18next/locales/en.ts`                                                |
 | Traditional Chinese copy       | `i18next/locales/zh.ts`                                                |
 | Spanish copy                   | `i18next/locales/es.ts`                                                |
 | English Google Play notes      | `docs/release-notes/play-en-US.txt`                                    |
-| Storage and behavior tests     | `__tests__/storage.test.ts`, `__tests__/release-announcement.test.tsx` |
+| Storage and behavior tests     | `src/features/quick-panel/store/__tests__/storage.test.ts`, `__tests__/release-announcement.test.tsx` |
 
 ## Preparing a future announcement
 
@@ -125,10 +136,15 @@ If a future release genuinely needs an action beyond dismissal, document that de
 ### 5. Sync the English Google Play release notes
 
 Every time a new release announcement is created, update
-`docs/release-notes/play-en-US.txt` in the same change. Replace the previous
-release notes with the exact English announcement body from `i18next/locales/en.ts`,
-using actual line breaks in place of `\n`. Include the same wording, bullet points,
-and order; omit the dialog title and acknowledgement CTA.
+`docs/release-notes/play-en-US.txt` in the same change. For normal releases,
+mirror the English announcement body from `i18next/locales/en.ts` using actual
+line breaks in place of `\n` and omit the dialog title and acknowledgement CTA.
+For the **2.0.0** breaking upgrade ([ADR-0001](adr/0001-qpbc-2-reset.md)),
+`docs/release-notes/play-en-US.txt` intentionally carries an explicit upfront
+1.x → 2.0 reset warning alongside the 2.0 summary (within Google Play's
+500-character limit including `Build version: <versionCode>`) because Play
+Store notes are read *before* updating, whereas the in-app **What's new**
+dialog appears *after* `StartupResetGate`.
 
 ## Testing checklist
 
@@ -141,12 +157,12 @@ Update or add tests for all applicable cases:
 - announcement acknowledgement does not change calibration, language, help, or last-mode keys;
 - changing the active ID makes the new announcement show once;
 - English, Traditional Chinese, and Spanish translation keys exist.
-- `docs/release-notes/play-en-US.txt` matches the active English announcement body.
+- `docs/release-notes/play-en-US.txt` matches the active English announcement body (or, for `2.0.0`, passes the 500-character Play limit with explicit 1.x reset warning and Gallery preservation copy).
 
 Run:
 
 ```bash
-npx jest __tests__/storage.test.ts __tests__/release-announcement.test.tsx --runInBand
+npx jest src/features/quick-panel/store/__tests__/storage.test.ts __tests__/release-announcement.test.tsx --runInBand
 npm run lint
 npx tsc --noEmit
 ```
@@ -173,10 +189,15 @@ For a release candidate, also test manually with a clean app data state and an u
 ## Current reference
 
 The current announcement ID is
-`v1.7.4-large-image-custom-icons-announcement`. It briefly explains the
-2048-pixel long-edge limit for large image imports and the four new custom
-button icons: Dark mode, Sound, Vibrate, and Mute. It appears once for every
-user who has not acknowledged this ID, including fresh installs and users
-upgrading from v1.7.3. It has no supporting media and uses a localized
-acknowledgement CTA with no navigation. No data migration is required; its
-acknowledgement is independent from `quick-panel.calibrations`.
+`v2.0-guided-revamp-announcement`. It summarizes the 2.0 theme following,
+direct three-target guided setup (`Controls only`, `Buttons only`,
+`Controls + Buttons`), and new Button editing tools without claiming that 1.x
+layouts survive the consent-gated reset. It appears once for every user who has
+not acknowledged this ID (after `StartupResetGate` completes), suppresses
+`Update complete` while consuming any verified completed-update flag, has no
+supporting media, and uses a localized acknowledgement CTA with no navigation.
+Its acknowledgement is stored independently in the 2.x MMKV instance (`quick-panel-v2`).
+`docs/release-notes/play-en-US.txt` carries the matching upfront 2.0.0 Play Store
+note (under 500 characters including `Build version: <versionCode>`) warning
+1.x upgraders that selecting **Continue** erases saved layouts, custom Buttons
+and app settings while keeping photos and exported PNGs in Gallery.

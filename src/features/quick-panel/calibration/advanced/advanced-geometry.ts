@@ -2,6 +2,7 @@ import { getCalibratedPreset } from "../shared/calibration-preset";
 import { getPanelUnion } from "../../model/panel-geometry";
 import { goodLockOrder, visualOrder } from "../../model/preset";
 import { getPanelLabel, translate } from "../../model/i18n";
+import { isRectInside, rectanglesOverlap } from "./panel-validation";
 import type {
   AdvancedCalibration,
   ControlPanelId,
@@ -62,7 +63,6 @@ export function createAdvancedPreset(
     ...base,
     id: "one-ui-8-5-advanced",
     label: translate("preset.advancedLabel"),
-    mode: "advanced",
     width: calibration.screenshotWidth,
     height: calibration.screenshotHeight,
     customizationArea: calibration.outerRect,
@@ -107,29 +107,6 @@ export function arePanelsValid(
   return enabledPanels.length > 0 &&
     enabledPanels.every((id) => isRectInside(panels[id], outerRect)) &&
     !hasOverlappingPanels(panels, enabledPanels);
-}
-
-function rectanglesOverlap(a: PanelRect, b: PanelRect) {
-  const epsilon = 0.75;
-  return (
-    a.x < b.x + b.width - epsilon &&
-    a.x + a.width > b.x + epsilon &&
-    a.y < b.y + b.height - epsilon &&
-    a.y + a.height > b.y + epsilon
-  );
-}
-
-
-function isRectInside(rect: PanelRect, outer: PanelRect) {
-  const epsilon = 0.75;
-  return (
-    rect.width > 0 &&
-    rect.height > 0 &&
-    rect.x >= outer.x - epsilon &&
-    rect.y >= outer.y - epsilon &&
-    rect.x + rect.width <= outer.x + outer.width + epsilon &&
-    rect.y + rect.height <= outer.y + outer.height + epsilon
-  );
 }
 
 function mapPanelRects(preset: QuickPanelPreset): ControlPanelRects {

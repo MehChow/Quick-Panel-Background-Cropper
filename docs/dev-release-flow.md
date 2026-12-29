@@ -4,6 +4,11 @@ Simple Git, Play testing, versioning guide.
 
 ## Branches
 
+For the 2.0.0 upgrade, use the [ticket workflow](../AGENTS.md#qpbc-200-work)
+on `ui/revamp` in place of the usual feature branches from `dev`. Each
+ticket gets its own branch. This does not change the repository default,
+production branch, release approvals or Play upload rules.
+
 - `main`: production source. Production-ready only.
 - `dev`: accepted work for next version. Keep tests green.
 - `feature/<name>`: new work from `dev`. Merge back into `dev`.
@@ -210,7 +215,7 @@ It must run from a clean `release/<version>` or `hotfix/<version>` branch. It:
    Play build.
 5. Runs Jest, lint, and TypeScript.
 6. Updates `app.json` and keeps the intentional build-version label visible on
-   the Landing screen.
+   the Landing screen below the [panel preview](../design/openpencil/single-preview-landing.png).
 7. Runs Expo Android prebuild with `APP_VARIANT=release`.
 8. Reapplies upload-key signing and builds the release AAB.
 9. Verifies the finished AAB uses the expected upload-certificate SHA1.
@@ -258,6 +263,65 @@ that also changes `versionCode`.
 10. Merge the original release branch into `dev` to return release-only fixes.
 11. Delete merged feature, release, and sync branches. Keep only `main` and
     `dev` permanently.
+
+## Testing Google Play in-app updates
+
+### Play Internal verification
+
+[Ticket 22](https://github.com/MehChow/Quick-Panel-Background-Cropper/issues/85)
+completed the deferred Play retest on 29 December 2026. Temporary update
+diagnostics were removed before the first 2.0.0 candidate.
+
+- **30000051 → 30000052** — download, install and restart passed. Exit and
+  Android Back preserved 1.x data. Continue reset the legacy store and showed
+  What's new once, with Update complete suppressed. Neither notice repeated.
+  Moving Snap strength exposed a crash.
+- **30000053** — included the Snap strength fix. Saving PNGs succeeded but
+  the app crashed on the transition to Result.
+- **30000054** — manual Internal QA confirmed both fixes. The subsequent
+  [calibration change](../.scratch/qpbc-2-0-0/calibration-profile.md) landed
+  after this build.
+
+The earlier 30000045 → 30000046 spinner stall remains unexplained.
+Both 30000050 → 30000051 and the 2.0.0 update succeeded. If the stall recurs,
+capture the installed version, timestamps and relevant logs before restarting.
+
+For the exact candidate proposed for Production, record [manual acceptance](production-manual-test-checklist.md),
+including the completion-only fallback, preservation of 2.x layouts and real
+Gallery and QuickStar results. The issue closure does not establish those
+results for a later build. Each Play upload or promotion needs explicit approval.
+
+### Internal test procedure
+
+This test requires two Play builds containing the update feature; an older
+installed release without the feature cannot display its prompt. Use the
+internal testing track only, with the same application ID and Play signing
+identity and a tester account that has acquired the app from Google Play.
+
+1. Install the approved Internal baseline from Google Play and acknowledge
+   any release announcement. Record the version and build code.
+2. Prepare a higher-code candidate with `new` through the normal release
+   flow. Obtain explicit approval for the Internal upload and wait for
+   availability to the tester.
+3. Open the installed baseline and check the update dialog. The offer stays
+   visible without a spinner while Play's confirmation is open. Closing Play's
+   confirmation returns to the dialog; Postpone suppresses that version on
+   later launches. A subsequent higher-code candidate should be offered again.
+4. Accept the update. Confirm that the dialog blocks the app during the
+   download, progress is shown when available, and the app installs and
+   restarts after download. Follow the [first-upgrade decision](adr/0001-qpbc-2-reset.md)
+   when applicable. A queued announcement takes precedence. Check Update
+   complete separately on a verified update without an announcement. Relaunch
+   to check for repeats. If possible, test a failed download and relaunch
+   during download. Inspect the Play dialog's What's new content.
+5. For a later real release, use a new release version and a version code
+   higher than every candidate already uploaded, and follow the regular release
+   process. Preserve the upload confirmation and avoid publishing the test
+   candidates to Production.
+
+Availability can depend on Play rollout and the tester account. Google also
+documents an [Internal App Sharing procedure](https://developer.android.com/guide/playcore/in-app-updates/test)
+for testing in-app updates; that is a separate Play distribution mechanism.
 
 ## Secrets and CI
 

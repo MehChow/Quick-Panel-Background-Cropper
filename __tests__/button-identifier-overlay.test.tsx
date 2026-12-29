@@ -1,4 +1,8 @@
 import { ButtonIdentifierOverlay } from "@/features/quick-panel/customize/components/ButtonIdentifierOverlay";
+import {
+  defaultButtonIdentifierAppearance,
+  type ButtonIdentifierAppearance,
+} from "@/features/quick-panel/model/button-identifier-color";
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
@@ -13,17 +17,18 @@ jest.mock("@react-native-vector-icons/lucide", () => {
 
 const bounds = { x: 0, y: 0, width: 100, height: 50 };
 
-function renderOverlay(
+async function renderOverlay(
   columnSpan: number,
   rowSpan: number,
   positions = { horizontal: 0.5, vertical: 0.5 },
   onPositionReady?: () => void,
   overlayBounds = bounds,
   contentMode: "both" | "icon" | "none" = "both",
+  appearance: ButtonIdentifierAppearance = defaultButtonIdentifierAppearance,
 ) {
-  return render(
+  return await render(
     <ButtonIdentifierOverlay
-      backgroundTheme="dark"
+      appearance={appearance}
       bounds={overlayBounds}
       contentMode={contentMode}
       identifier={{
@@ -34,7 +39,6 @@ function renderOverlay(
       }}
       label="Wi-Fi"
       onPositionReady={onPositionReady}
-      opacity={0.7}
       positions={positions}
       referenceCellSize={50}
     />,
@@ -42,131 +46,82 @@ function renderOverlay(
 }
 
 describe("ButtonIdentifierOverlay", () => {
-  it("renders an icon without text in Icon mode", () => {
-    const screen = renderOverlay(4, 1, undefined, undefined, bounds, "icon");
+  it("renders an icon without text in Icon mode", async () => {
+    const screen = await renderOverlay(4, 1, undefined, undefined, bounds, "icon");
 
     expect(screen.getByTestId("button-identifier-icon-background")).toBeTruthy();
     expect(screen.queryByTestId("button-identifier-label")).toBeNull();
   });
 
-  it("renders no identifier content in None mode", () => {
-    const screen = renderOverlay(4, 1, undefined, undefined, bounds, "none");
+  it("renders no identifier content in None mode", async () => {
+    const screen = await renderOverlay(4, 1, undefined, undefined, bounds, "none");
 
     expect(screen.queryByTestId("button-identifier-icon-background")).toBeNull();
     expect(screen.queryByTestId("button-identifier-label")).toBeNull();
   });
 
-  it("removes corner text in Icon mode", () => {
-    const screen = renderOverlay(3, 3, undefined, undefined, bounds, "icon");
+  it("removes corner text in Icon mode", async () => {
+    const screen = await renderOverlay(3, 3, undefined, undefined, bounds, "icon");
 
     expect(screen.getByTestId("button-identifier-icon-background")).toBeTruthy();
     expect(screen.queryByTestId("button-identifier-label")).toBeNull();
   });
-  it("centers a 1x1 icon and omits the label", () => {
-    const screen = renderOverlay(1, 1);
+
+  it("centers a 1x1 icon with default 2.x appearance and omits the label", async () => {
+    const screen = await renderOverlay(1, 1);
+    const iconContainer = screen.getByTestId("button-identifier-icon-container");
     const iconBackground = screen.getByTestId("button-identifier-icon-background");
+    const iconGlyph = screen.getByTestId("button-identifier-icon-glyph");
     const icon = screen.getByTestId("mock-lucide");
 
     expect(StyleSheet.flatten(
       screen.getByTestId("button-identifier-content").props.style,
     )).toMatchObject({ alignItems: "center", justifyContent: "center" });
-    expect(StyleSheet.flatten(iconBackground.props.style)).toMatchObject({
+    expect(StyleSheet.flatten(iconContainer.props.style)).toMatchObject({
       alignItems: "center",
-      backgroundColor: "#666666",
-      borderRadius: 29.75 / 2,
       height: 29.75,
       justifyContent: "center",
       width: 29.75,
     });
+    expect(StyleSheet.flatten(iconBackground.props.style)).toMatchObject({
+      backgroundColor: "#666666",
+      borderRadius: 29.75 / 2,
+      opacity: 0.7,
+    });
+    expect(StyleSheet.flatten(iconGlyph.props.style)).toMatchObject({ opacity: 0.7 });
     expect(icon.props.size).toBe(17);
+    expect(icon.props.color).toBe("#FFFFFF");
     expect(screen.queryByTestId("button-identifier-label")).toBeNull();
   });
 
-  it("uses the selected light circle without changing the black glyph", () => {
-    const screen = render(
-      <ButtonIdentifierOverlay
-        backgroundTheme="light"
-        bounds={bounds}
-        identifier={{
-          columnSpan: 1,
-          rowSpan: 1,
-          iconName: "wifi",
-          referenceCellSize: 50,
-        }}
-        label="Wi-Fi"
-        opacity={0.7}
-        positions={{ horizontal: 0.5, vertical: 0.5 }}
-        referenceCellSize={50}
-        color="#000000"
-      />,
-    );
-    const background = screen.getByTestId("button-identifier-icon-background");
-    const icon = screen.getByTestId("mock-lucide");
-
-    expect(StyleSheet.flatten(background.props.style)).toMatchObject({
-      backgroundColor: "#FFFFFF",
+  it("renders independent per-part colors and opacities without a retired group fade", async () => {
+    const screen = await renderOverlay(4, 1, undefined, undefined, bounds, "both", {
+      circle: { color: "#D5BDF7", opacity: 0 },
+      icon: { color: "#2E1C45", opacity: 100 },
+      label: { color: "#FFDAA8", opacity: 95 },
     });
-    expect(icon.props.color).toBe("#000000");
-  });
 
-  it("keeps a dark circle when the HEX color changes", () => {
-    const screen = render(
-      <ButtonIdentifierOverlay
-        backgroundTheme="dark"
-        bounds={bounds}
-        color="#000000"
-        identifier={{
-          columnSpan: 1,
-          rowSpan: 1,
-          iconName: "wifi",
-          referenceCellSize: 50,
-        }}
-        label="Wi-Fi"
-        opacity={0.7}
-        positions={{ horizontal: 0.5, vertical: 0.5 }}
-        referenceCellSize={50}
-      />,
-    );
+    await fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
+      nativeEvent: { layout: { height: 20, width: 40, x: 0, y: 0 } },
+    });
 
     expect(StyleSheet.flatten(
+      screen.getByTestId("button-identifier-overlay").props.style,
+    ).opacity).toBe(1);
+    expect(StyleSheet.flatten(
       screen.getByTestId("button-identifier-icon-background").props.style,
-    )).toMatchObject({ backgroundColor: "#666666" });
-    expect(screen.getByTestId("mock-lucide").props.color).toBe("#000000");
+    )).toMatchObject({ backgroundColor: "#D5BDF7", opacity: 0 });
+    expect(StyleSheet.flatten(
+      screen.getByTestId("button-identifier-icon-glyph").props.style,
+    )).toMatchObject({ opacity: 1 });
+    expect(screen.getByTestId("mock-lucide").props.color).toBe("#2E1C45");
+    expect(StyleSheet.flatten(
+      screen.getByTestId("button-identifier-label").props.style,
+    )).toMatchObject({ color: "#FFDAA8", opacity: 0.95 });
   });
 
-  it.each([
-    ["light", "#FFFFFF"],
-    ["dark", "#666666"],
-  ] as const)(
-    "keeps the %s label on its fixed theme when the glyph color changes",
-    (backgroundTheme, expectedLabelColor) => {
-      const screen = render(
-        <ButtonIdentifierOverlay
-          backgroundTheme={backgroundTheme}
-          bounds={bounds}
-          color="#E3FFF6"
-          identifier={{
-            columnSpan: 4,
-            rowSpan: 1,
-            iconName: "wifi",
-            referenceCellSize: 50,
-          }}
-          label="Wi-Fi"
-          opacity={0.7}
-          positions={{ horizontal: 0.5, vertical: 0.5 }}
-          referenceCellSize={50}
-        />,
-      );
-
-      expect(screen.getByTestId("mock-lucide").props.color).toBe("#E3FFF6");
-      expect(StyleSheet.flatten(
-        screen.getByTestId("button-identifier-label").props.style,
-      )).toMatchObject({ color: expectedLabelColor });
-    },
-  );
-
-  it("moves a one-column icon while preserving horizontal centering", () => {
-    const screen = renderOverlay(1, 3, { horizontal: 0.5, vertical: 1 });
+  it("moves a one-column icon while preserving horizontal centering", async () => {
+    const screen = await renderOverlay(1, 3, { horizontal: 0.5, vertical: 1 });
     const contentStyle = StyleSheet.flatten(
       screen.getByTestId("button-identifier-movable-content").props.style,
     );
@@ -181,8 +136,8 @@ describe("ButtonIdentifierOverlay", () => {
     expect(screen.queryByTestId("button-identifier-label")).toBeNull();
   });
 
-  it("left-centers a one-row icon with a fitted localized label", () => {
-    const screen = renderOverlay(4, 1);
+  it("left-centers a one-row icon with a fitted localized label", async () => {
+    const screen = await renderOverlay(4, 1);
     const label = screen.getByTestId("button-identifier-label");
 
     expect(StyleSheet.flatten(
@@ -198,26 +153,25 @@ describe("ButtonIdentifierOverlay", () => {
     });
   });
 
-  it("keeps a horizontal identifier hidden until its content is measured", () => {
-    const screen = renderOverlay(4, 1);
+  it("keeps a horizontal identifier hidden until its content is measured, then reveals at opacity 1", async () => {
+    const screen = await renderOverlay(4, 1);
     expect(StyleSheet.flatten(
       screen.getByTestId("button-identifier-overlay").props.style,
     ).opacity).toBe(0);
 
-    fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
+    await fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
       nativeEvent: { layout: { height: 20, width: 40, x: 0, y: 0 } },
     });
 
     expect(StyleSheet.flatten(
       screen.getByTestId("button-identifier-overlay").props.style,
-    ).opacity).toBe(0.7);
+    ).opacity).toBe(1);
   });
 
-  it("remeasures horizontal content when the mode changes", () => {
-    const screen = renderOverlay(4, 1, { horizontal: 1, vertical: 0.5 });
+  it("remeasures horizontal content when the mode changes", async () => {
+    const screen = await renderOverlay(4, 1, { horizontal: 1, vertical: 0.5 });
     const createOverlay = (contentMode: "both" | "icon") => (
       <ButtonIdentifierOverlay
-        backgroundTheme="dark"
         bounds={bounds}
         contentMode={contentMode}
         identifier={{
@@ -227,42 +181,41 @@ describe("ButtonIdentifierOverlay", () => {
           referenceCellSize: 50,
         }}
         label="Wi-Fi"
-        opacity={0.7}
         positions={{ horizontal: 1, vertical: 0.5 }}
         referenceCellSize={50}
       />
     );
 
-    fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
+    await fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
       nativeEvent: { layout: { height: 20, width: 40, x: 0, y: 0 } },
     });
     expect(StyleSheet.flatten(
       screen.getByTestId("button-identifier-movable-content").props.style,
     )).toMatchObject({ left: 7, transform: [{ translateX: 46 }] });
 
-    screen.rerender(createOverlay("icon"));
+    await screen.rerender(createOverlay("icon"));
     expect(StyleSheet.flatten(
       screen.getByTestId("button-identifier-overlay").props.style,
     ).opacity).toBe(0);
 
-    fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
+    await fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
       nativeEvent: { layout: { height: 20, width: 30, x: 0, y: 0 } },
     });
     expect(StyleSheet.flatten(
       screen.getByTestId("button-identifier-movable-content").props.style,
     )).toMatchObject({ left: 7, transform: [{ translateX: 56 }] });
 
-    screen.rerender(createOverlay("both"));
+    await screen.rerender(createOverlay("both"));
     expect(StyleSheet.flatten(
       screen.getByTestId("button-identifier-overlay").props.style,
     ).opacity).toBe(0);
   });
 
-  it("moves a measured horizontal icon-and-label group together", () => {
-    const screen = renderOverlay(4, 1, { horizontal: 0.5, vertical: 0.5 });
+  it("moves a measured horizontal icon-and-label group together", async () => {
+    const screen = await renderOverlay(4, 1, { horizontal: 0.5, vertical: 0.5 });
     const content = screen.getByTestId("button-identifier-movable-content");
 
-    fireEvent(content, "layout", {
+    await fireEvent(content, "layout", {
       nativeEvent: { layout: { height: 20, width: 40, x: 0, y: 0 } },
     });
 
@@ -282,8 +235,8 @@ describe("ButtonIdentifierOverlay", () => {
     [3, 3, true, false],
   ] as const)(
     "%sx%s resolves label=%s movable=%s",
-    (columnSpan, rowSpan, hasLabel, isMovable) => {
-      const screen = renderOverlay(columnSpan, rowSpan);
+    async (columnSpan, rowSpan, hasLabel, isMovable) => {
+      const screen = await renderOverlay(columnSpan, rowSpan);
       expect(Boolean(screen.queryByTestId("button-identifier-label"))).toBe(hasLabel);
       expect(Boolean(screen.queryByTestId(
         "button-identifier-movable-content",
@@ -291,8 +244,8 @@ describe("ButtonIdentifierOverlay", () => {
     },
   );
 
-  it("anchors a corner icon top-left and its label bottom-right", () => {
-    const screen = renderOverlay(3, 3);
+  it("anchors a corner icon top-left and its label bottom-right", async () => {
+    const screen = await renderOverlay(3, 3);
     const contentStyle = StyleSheet.flatten(
       screen.getByTestId("button-identifier-content").props.style,
     );
@@ -315,19 +268,19 @@ describe("ButtonIdentifierOverlay", () => {
     });
   });
 
-  it("keeps canonical icon and text metrics across panel sizes", () => {
-    const horizontal = renderOverlay(4, 1);
+  it("keeps canonical icon and text metrics across panel sizes", async () => {
+    const horizontal = await renderOverlay(4, 1);
     const horizontalIcon = horizontal.getByTestId("mock-lucide").props.size;
     const horizontalText = StyleSheet.flatten(
       horizontal.getByTestId("button-identifier-label").props.style,
     ).fontSize;
-    horizontal.unmount();
+    await horizontal.unmount();
 
-    const vertical = renderOverlay(1, 3);
+    const vertical = await renderOverlay(1, 3);
     expect(vertical.getByTestId("mock-lucide").props.size).toBe(horizontalIcon);
-    vertical.unmount();
+    await vertical.unmount();
 
-    const corner = renderOverlay(3, 3);
+    const corner = await renderOverlay(3, 3);
     expect(corner.getByTestId("mock-lucide").props.size).toBe(horizontalIcon);
     expect(StyleSheet.flatten(
       corner.getByTestId("button-identifier-label").props.style,
@@ -336,12 +289,236 @@ describe("ButtonIdentifierOverlay", () => {
 
   it("reports horizontal readiness only after measured placement commits", async () => {
     const onPositionReady = jest.fn();
-    const screen = renderOverlay(4, 1, undefined, onPositionReady);
+    const screen = await renderOverlay(4, 1, undefined, onPositionReady);
 
     expect(onPositionReady).not.toHaveBeenCalled();
-    fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
+    await fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
       nativeEvent: { layout: { height: 20, width: 40, x: 0, y: 0 } },
     });
     await waitFor(() => expect(onPositionReady).toHaveBeenCalled());
+  });
+
+  it("renders shadow-free labels and icons with fixed non-scaled typography", async () => {
+    const screen = await renderOverlay(4, 1);
+    const labelStyle = StyleSheet.flatten(
+      screen.getByTestId("button-identifier-label").props.style,
+    );
+    const iconStyle = StyleSheet.flatten(
+      screen.getByTestId("mock-lucide").props.style,
+    );
+
+    expect(labelStyle.textShadowColor).toBeUndefined();
+    expect(labelStyle.textShadowOffset).toBeUndefined();
+    expect(labelStyle.textShadowRadius).toBeUndefined();
+    expect(labelStyle).toMatchObject({
+      fontFamily: "Inter",
+      fontSize: 9,
+      fontWeight: "600",
+    });
+    expect(labelStyle.lineHeight).toBeCloseTo(10.8);
+    expect(screen.getByTestId("button-identifier-label").props).toMatchObject({
+      allowFontScaling: false,
+      maxFontSizeMultiplier: 1,
+    });
+    expect(iconStyle?.textShadowColor).toBeUndefined();
+  });
+
+  it("rejects stale layout measurements after rapid content changes and ignores non-positive widths", async () => {
+    const onPositionReady = jest.fn();
+    const createOverlay = (contentMode: "both" | "icon") => (
+      <ButtonIdentifierOverlay
+        bounds={bounds}
+        contentMode={contentMode}
+        identifier={{
+          columnSpan: 4,
+          rowSpan: 1,
+          iconName: "wifi",
+          referenceCellSize: 50,
+        }}
+        label="Wi-Fi"
+        onPositionReady={onPositionReady}
+        positions={{ horizontal: 1, vertical: 0.5 }}
+        referenceCellSize={50}
+      />
+    );
+    const screen = await render(createOverlay("both"));
+    const staleOnLayout = screen.getByTestId("button-identifier-movable-content").props.onLayout;
+
+    await screen.rerender(createOverlay("icon"));
+    await screen.rerender(createOverlay("both"));
+    await screen.rerender(createOverlay("icon"));
+
+    staleOnLayout({ nativeEvent: { layout: { height: 20, width: 40, x: 0, y: 0 } } });
+    expect(onPositionReady).not.toHaveBeenCalled();
+    expect(StyleSheet.flatten(
+      screen.getByTestId("button-identifier-overlay").props.style,
+    ).opacity).toBe(0);
+
+    await fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
+      nativeEvent: { layout: { height: 20, width: 0, x: 0, y: 0 } },
+    });
+    expect(onPositionReady).not.toHaveBeenCalled();
+    expect(StyleSheet.flatten(
+      screen.getByTestId("button-identifier-overlay").props.style,
+    ).opacity).toBe(0);
+
+    await fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
+      nativeEvent: { layout: { height: 20, width: 30, x: 0, y: 0 } },
+    });
+    await waitFor(() => expect(onPositionReady).toHaveBeenCalledTimes(1));
+    expect(StyleSheet.flatten(
+      screen.getByTestId("button-identifier-overlay").props.style,
+    ).opacity).toBe(1);
+  });
+
+  it("places icon and label symmetrically Apart with safe per-label capping and fires readiness", async () => {
+    const onPositionReady = jest.fn();
+    const wideBounds = { x: 0, y: 0, width: 140, height: 70 };
+    const screen = await render(
+      <ButtonIdentifierOverlay
+        appearance={{
+          circle: { color: "#FFFFFF", opacity: 70 },
+          icon: { color: "#FFFFFF", opacity: 70 },
+          label: { color: "#FFFFFF", opacity: 70 },
+        }}
+        bounds={wideBounds}
+        contentMode="both"
+        identifier={{
+          columnSpan: 2,
+          rowSpan: 1,
+          iconName: "wifi",
+          referenceCellSize: 70,
+        }}
+        label="Screen rotation"
+        onPositionReady={onPositionReady}
+        positions={{
+          arrangement: "apart",
+          horizontal: 0.12,
+          horizontalPadding: 1,
+          vertical: 0.65,
+        }}
+        referenceCellSize={70}
+      />,
+    );
+
+    expect(onPositionReady).not.toHaveBeenCalled();
+    expect(StyleSheet.flatten(
+      screen.getByTestId("button-identifier-overlay").props.style,
+    ).opacity).toBe(0);
+
+    await fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
+      nativeEvent: { layout: { height: 15, width: 60, x: 0, y: 0 } },
+    });
+    await waitFor(() => expect(onPositionReady).toHaveBeenCalledTimes(1));
+
+    const iconStyle = StyleSheet.flatten(
+      screen.getByTestId("button-identifier-apart-icon").props.style,
+    );
+    const labelWrapStyle = StyleSheet.flatten(
+      screen.getByTestId("button-identifier-movable-content").props.style,
+    );
+    expect(iconStyle).toMatchObject({ left: 0, transform: [{ translateX: 16.375 }] });
+    expect(labelWrapStyle).toMatchObject({ right: 0, transform: [{ translateX: -16.375 }] });
+    expect(StyleSheet.flatten(
+      screen.getByTestId("button-identifier-label").props.style,
+    )).toMatchObject({ textAlign: "right" });
+  });
+
+  it("scales down overflowing Apart labels programmatically on Android without dropping words", async () => {
+    const wideBounds = { x: 0, y: 0, width: 140, height: 70 };
+    const screen = await render(
+      <ButtonIdentifierOverlay
+        bounds={wideBounds}
+        contentMode="both"
+        identifier={{
+          columnSpan: 2,
+          rowSpan: 1,
+          iconName: "wifi",
+          referenceCellSize: 70,
+        }}
+        label="Eye Comfort Shield"
+        positions={{
+          arrangement: "apart",
+          horizontal: 0.5,
+          horizontalPadding: 1,
+          vertical: 0.5,
+        }}
+        referenceCellSize={70}
+      />,
+    );
+
+    await fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
+      nativeEvent: { layout: { height: 15, width: 100, x: 0, y: 0 } },
+    });
+
+    const labelStyle = StyleSheet.flatten(
+      screen.getByTestId("button-identifier-label").props.style,
+    );
+    expect(labelStyle.fontSize).toBeLessThan(12.6);
+    expect(labelStyle.fontSize).toBeGreaterThanOrEqual(12.6 * 0.7);
+    const iconTranslate = (
+      StyleSheet.flatten(screen.getByTestId("button-identifier-apart-icon").props.style)
+        .transform as { translateX: number }[]
+    )[0].translateX;
+    expect(iconTranslate).toBeGreaterThanOrEqual(5.6);
+  });
+
+  it("keeps Icon-only horizontal placement free of an invisible label even when arrangement is Apart", async () => {
+    const screen = await renderOverlay(
+      4,
+      1,
+      { arrangement: "apart", horizontal: 1, horizontalPadding: 0.35, vertical: 0.5 } as { horizontal: number; vertical: number },
+      undefined,
+      bounds,
+      "icon",
+    );
+
+    expect(screen.queryByTestId("button-identifier-apart-icon")).toBeNull();
+    expect(screen.queryByTestId("button-identifier-label")).toBeNull();
+    await fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
+      nativeEvent: { layout: { height: 29.75, width: 29.75, x: 0, y: 0 } },
+    });
+    expect(StyleSheet.flatten(
+      screen.getByTestId("button-identifier-movable-content").props.style,
+    )).toMatchObject({ left: 7, transform: [{ translateX: 56.25 }] });
+  });
+
+  it("remeasures and rejects stale measurements when switching between Together and Apart", async () => {
+    const onPositionReady = jest.fn();
+    const createOverlay = (arrangement: "together" | "apart") => (
+      <ButtonIdentifierOverlay
+        bounds={{ x: 0, y: 0, width: 280, height: 70 }}
+        contentMode="both"
+        identifier={{
+          columnSpan: 4,
+          rowSpan: 1,
+          iconName: "wifi",
+          referenceCellSize: 70,
+        }}
+        label="Wi-Fi"
+        onPositionReady={onPositionReady}
+        positions={{
+          arrangement,
+          horizontal: 0.12,
+          horizontalPadding: 0.35,
+          vertical: 0.5,
+        }}
+        referenceCellSize={70}
+      />
+    );
+    const screen = await render(createOverlay("together"));
+    const staleTogetherOnLayout = screen.getByTestId("button-identifier-movable-content").props.onLayout;
+
+    await screen.rerender(createOverlay("apart"));
+    staleTogetherOnLayout({ nativeEvent: { layout: { height: 42, width: 80, x: 0, y: 0 } } });
+    expect(onPositionReady).not.toHaveBeenCalled();
+
+    await fireEvent(screen.getByTestId("button-identifier-movable-content"), "layout", {
+      nativeEvent: { layout: { height: 15, width: 33, x: 0, y: 0 } },
+    });
+    await waitFor(() => expect(onPositionReady).toHaveBeenCalledTimes(1));
+    expect(StyleSheet.flatten(
+      screen.getByTestId("button-identifier-apart-icon").props.style,
+    )).toMatchObject({ transform: [{ translateX: expect.closeTo(13.93, 2) }] });
   });
 });

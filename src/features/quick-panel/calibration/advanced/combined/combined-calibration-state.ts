@@ -1,3 +1,4 @@
+import { validOuterRect } from "@/features/quick-panel/calibration/shared/calibration-rect";
 import {
   arePanelsValid,
   getInitialAdvancedPanels,
@@ -6,6 +7,8 @@ import {
 } from "../advanced-geometry";
 import { advancedPanelPhases } from "../advanced-steps";
 import { getButtonPanelRects } from "../buttons-geometry";
+import { getButtonIconName } from "../../../model/button-labels";
+import { controlPanelIcons } from "../../../model/control-icons";
 import { getButtonLabel, getPanelLabel } from "../../../model/i18n";
 import type {
   AdvancedCombinedCalibration,
@@ -61,7 +64,7 @@ export function createAdvancedCombinedDraft(
 export function initializeCombinedControlPanels(
   draft: AdvancedCombinedDraft,
 ): AdvancedCombinedDraft {
-  if (!draft.outerRect || draft.controlPanels) {
+  if (!validOuterRect(draft.outerRect, draft.screenshot) || draft.controlPanels) {
     return draft;
   }
   return {
@@ -103,7 +106,7 @@ export function getCombinedCalibrationFromDraft(
   const panelRects = draft ? getCombinedPanelRects(draft) : null;
   if (
     !draft?.screenshot ||
-    !draft.outerRect ||
+    !validOuterRect(draft.outerRect, draft.screenshot) ||
     !draft.controlPanels ||
     !panelRects ||
     draft.enabledControls.length === 0 ||
@@ -143,11 +146,13 @@ export function getCombinedPanelItems(
       id,
       label: getPanelLabel(id),
       family: "control" as const,
+      iconName: controlPanelIcons[id],
     }));
   const buttons: EditablePanelItem[] = draft.buttons.map((button) => ({
     id: button.id,
     label: getButtonLabel(button.label),
     family: "button" as const,
+    iconName: getButtonIconName(button.label, button.customIconId),
   }));
   return [...controls, ...buttons];
 }

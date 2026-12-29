@@ -8,18 +8,19 @@ import { useCustomizeActions } from "./useCustomizeActions";
 export function useCustomizeScreen() {
   const [isPreviewAdjusting, setIsPreviewAdjusting] = useState(false);
   const {
-    selectedMode,
     selectedAdvancedTarget,
     activePreset,
     image,
     transform,
     setTransform,
     exports,
+    exportProgress,
+    exportFailure,
     isExporting,
     isProcessingImage,
     errorKey,
     error,
-    goToCalibration,
+    clearExportFailure,
     goToAdvancedCalibration,
   } =
     useQuickPanelStore(useShallow(quickPanelSelectors.customizeScreen));
@@ -29,23 +30,25 @@ export function useCustomizeScreen() {
     : false;
 
   return {
-    selectedMode,
     selectedAdvancedTarget,
     activePreset,
     image,
     transform,
     setTransform,
     exports,
+    exportProgress,
+    exportFailure,
     isExporting,
     isProcessingImage,
     errorKey,
     error,
     isPreviewAdjusting,
     setIsPreviewAdjusting,
+    clearExportFailure,
+    dismissImportError: () => useQuickPanelStore.setState({ errorKey: null }),
     pickImage,
     resetFit,
     canReset,
-    goToCalibration,
     goToAdvancedCalibration,
   };
 }

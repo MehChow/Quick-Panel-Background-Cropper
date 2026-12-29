@@ -1,8 +1,9 @@
-import { GestureDetector } from "react-native-gesture-handler";
 import { useState } from "react";
 import { useWindowDimensions, View } from "react-native";
-import type { ButtonIdentifierPositions } from "../../model/button-identifier-layout";
+import { GestureDetector } from "react-native-gesture-handler";
+import type { ButtonIdentifierAppearance } from "../../model/button-identifier-color";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
+import type { ButtonIdentifierPositions } from "../../model/button-identifier-layout";
 import type {
   ImageTransform,
   PickedImage,
@@ -13,13 +14,10 @@ import { getCustomizePreviewDisplayFrame } from "../preview-geometry";
 import type { AnimatedButtonIdentifierAppearance } from "./button-identifier-animated-appearance";
 import { QuickPanelPreviewStage } from "./QuickPanelPreviewStage";
 import { StaticQuickPanelPreview } from "./StaticQuickPanelPreview";
-import type { ButtonIdentifierBackgroundTheme } from "../button-identifier-color";
 
 export interface QuickPanelPreviewProps {
   animatedButtonIdentifierAppearance?: AnimatedButtonIdentifierAppearance;
-  buttonIdentifierBackgroundTheme: ButtonIdentifierBackgroundTheme;
-  buttonIdentifierColor: string;
-  buttonIdentifierOpacity: number;
+  buttonIdentifierAppearance: ButtonIdentifierAppearance;
   buttonPanelOpacity: number;
   identifierPositions: ButtonIdentifierPositions;
   interactive?: boolean;
@@ -45,9 +43,7 @@ export function QuickPanelPreview({
 
 function InteractiveQuickPanelPreview({
   animatedButtonIdentifierAppearance,
-  buttonIdentifierBackgroundTheme,
-  buttonIdentifierColor,
-  buttonIdentifierOpacity,
+  buttonIdentifierAppearance,
   buttonPanelOpacity,
   identifierPositions,
   image,
@@ -77,9 +73,8 @@ function InteractiveQuickPanelPreview({
     onTransformChange,
   });
   const previewRatio = previewFrame.width / previewFrame.height;
-  const horizontalPadding = 0;
   const widthBasis = containerWidth || windowWidth;
-  const previewWidthBudget = Math.max(0, widthBasis - horizontalPadding);
+  const previewWidthBudget = Math.max(0, widthBasis);
   const previewHeightBudget = maxHeight ?? windowHeight * 0.46;
   const previewWidth = Math.min(
     previewWidthBudget,
@@ -89,9 +84,7 @@ function InteractiveQuickPanelPreview({
   const stage = (
     <QuickPanelPreviewStage
       animatedButtonIdentifierAppearance={animatedButtonIdentifierAppearance}
-      buttonIdentifierBackgroundTheme={buttonIdentifierBackgroundTheme}
-      buttonIdentifierColor={buttonIdentifierColor}
-      buttonIdentifierOpacity={buttonIdentifierOpacity}
+      buttonIdentifierAppearance={buttonIdentifierAppearance}
       buttonPanelOpacity={buttonPanelOpacity}
       handleLayout={handleLayout}
       identifierPositions={identifierPositions}

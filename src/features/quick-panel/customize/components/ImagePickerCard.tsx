@@ -1,48 +1,46 @@
-import { Text } from "@/components/ani-ui/text";
-import { View } from "react-native";
+import { AppText } from "@/components/ui";
+import { useAppTheme } from "@/theme";
+import { Lucide } from "@react-native-vector-icons/lucide";
 import { useTranslation } from "react-i18next";
-import type { CustomizationMode, QuickPanelPreset } from "../../model/types";
-import { BackgroundLayoutPreview } from "./BackgroundLayoutPreview";
+import { ActivityIndicator, Pressable, View } from "react-native";
 
-interface ImagePickerCardProps {
-  mode: CustomizationMode;
-  onRecalibrate: () => void;
-  preset: QuickPanelPreset;
+interface Props {
+  onRecalibrate?: () => void;
+  stage?: "preparingPhoto" | "preparingPreview" | "replacingPhoto";
 }
 
-export function ImagePickerCard({
-  mode,
-  onRecalibrate,
-  preset,
-}: ImagePickerCardProps) {
+export function ImagePickerCard({ stage, onRecalibrate }: Props) {
   const { t } = useTranslation();
-
+  const { colors } = useAppTheme();
   return (
-    <View className="gap-3">
-      <View className="rounded-2xl border border-zinc-800 bg-zinc-900 px-6 py-8">
-        <View className="items-center">
-          <Text className="text-center text-lg font-semibold text-white">
-            {t("customize.pickerTitle")}
-          </Text>
-          <Text className="mt-2 text-center text-sm leading-5 text-zinc-400">
-            {t("customize.pickerSubtitle")}
-          </Text>
-          <Text className="mt-4 text-center font-semibold text-orange-400">
-            {t("customize.layoutPreview")}
-          </Text>
-          <BackgroundLayoutPreview preset={preset} />
-        </View>
+    <View style={{ alignItems: "center", minHeight: 364, paddingTop: 18 }}
+      testID={stage === "preparingPreview" ? "preparing-image-preview" : undefined}>
+      <View testID="photo-tile" style={{
+        width: 180, height: 184, borderRadius: 32, backgroundColor: colors.surfaceElevated,
+        justifyContent: "center", alignItems: "center",
+      }}>
+        <Lucide color={colors.highlight} name="image" size={52} />
       </View>
-      <Text className="text-center text-sm leading-5 text-zinc-400">
-        {t(`customize.${mode}Calibrated`)}{" "}
-        <Text
-          accessibilityRole="link"
-          className="text-sm leading-5 text-orange-200 underline"
-          onPress={onRecalibrate}
-        >
-          {t("customize.recalibrate")}
-        </Text>
-      </Text>
+      {stage ? (
+        <View accessibilityLiveRegion="polite" style={{ alignItems: "center", gap: 16, paddingTop: 24 }}>
+          <ActivityIndicator color={colors.highlight} size="large" />
+          <AppText variant="subhead" align="center">{t(`customize.${stage}`)}</AppText>
+          <AppText tone="secondary" align="center">{t(`customize.${stage}Body`)}</AppText>
+        </View>
+      ) : (
+        <View style={{ gap: 12, paddingTop: 36 }}>
+          <AppText align="center" variant="subhead">{t("customize.pickerTitle")}</AppText>
+          <Pressable accessibilityRole="link" accessibilityLabel={t("customize.recalibrate")}
+            style={{ minHeight: 48, justifyContent: "center" }} onPress={onRecalibrate}>
+            <AppText align="center" tone="muted">
+              {t("customize.advancedCalibrated")}{" "}
+              <AppText tone="highlight" style={{ textDecorationLine: "underline" }}>
+                {t("customize.recalibrate")}
+              </AppText>
+            </AppText>
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 }

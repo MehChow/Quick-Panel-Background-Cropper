@@ -1,44 +1,45 @@
 import { useState } from "react";
+import type {
+  ButtonCustomizeSettings,
+  ButtonIdentifierPlacementSettings,
+} from "../../model/button-customize-settings";
+import {
+  normalizeButtonIdentifierAppearance,
+  type ButtonIdentifierAppearance,
+} from "../../model/button-identifier-color";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
 import {
+  defaultButtonIdentifierArrangement,
   getButtonIdentifierLayoutKind,
+  normalizeButtonIdentifierArrangement,
+  type ButtonIdentifierArrangement,
   type ButtonIdentifierPositions,
 } from "../../model/button-identifier-layout";
 import type { AdvancedTarget, QuickPanelPreset } from "../../model/types";
-import {
-  defaultButtonIdentifierBackgroundTheme,
-  defaultButtonIdentifierColor,
-  normalizeButtonIdentifierBackgroundTheme,
-  normalizeButtonIdentifierColor,
-  type ButtonIdentifierAppearance,
-  type ButtonIdentifierBackgroundTheme,
-} from "../button-identifier-color";
 import {
   loadButtonCustomizeSettings,
   loadCombinedButtonImageIntensity,
   saveButtonCustomizeSettings,
   saveCombinedButtonImageIntensity,
-  type ButtonCustomizeSettings,
 } from "../../store/storage";
 
 export interface ButtonCustomizeControlState {
-  buttonIdentifierBackgroundTheme: ButtonIdentifierBackgroundTheme;
-  buttonIdentifierColor: string;
+  buttonIdentifierAppearance: ButtonIdentifierAppearance;
+  buttonIdentifierArrangement: ButtonIdentifierArrangement;
   buttonIdentifierContentMode: ButtonIdentifierContentMode;
-  buttonIdentifierOpacity: number;
   buttonPanelOpacity: number;
+  hasCornerButtons: boolean;
   hasHorizontalButtons: boolean;
+  hasSingleButtons: boolean;
   hasVerticalButtons: boolean;
+  horizontalIdentifierPadding: number;
   horizontalIdentifierPosition: number;
   identifierPositions: ButtonIdentifierPositions;
   commitButtonPanelOpacity: (value: number) => void;
-  commitHorizontalIdentifierPosition: (value: number) => void;
-  commitVerticalIdentifierPosition: (value: number) => void;
   setButtonIdentifierAppearance: (appearance: ButtonIdentifierAppearance) => void;
+  setButtonIdentifierPlacement: (placement: ButtonIdentifierPlacementSettings) => void;
   setButtonPanelOpacity: (value: number) => void;
-  setHorizontalIdentifierPosition: (value: number) => void;
   setButtonIdentifierContentMode: (value: ButtonIdentifierContentMode) => void;
-  setVerticalIdentifierPosition: (value: number) => void;
   verticalIdentifierPosition: number;
 }
 
@@ -79,23 +80,27 @@ export function useButtonCustomizeControls(
     return identifier ? getButtonIdentifierLayoutKind(identifier) : null;
   });
   return {
-    buttonIdentifierBackgroundTheme: settings.buttonIdentifierBackgroundTheme,
-    buttonIdentifierColor: settings.buttonIdentifierColor,
+    buttonIdentifierAppearance: settings.buttonIdentifierAppearance,
+    buttonIdentifierArrangement: settings.buttonIdentifierArrangement,
     buttonIdentifierContentMode: settings.buttonIdentifierContentMode,
-    buttonIdentifierOpacity: settings.buttonIdentifierOpacity,
     buttonPanelOpacity:
       target === "combined"
         ? combinedButtonPanelOpacity
         : settings.buttonPanelOpacity,
+    hasCornerButtons: orientations.includes("corner"),
     hasHorizontalButtons: orientations.includes("horizontal"),
+    hasSingleButtons: orientations.includes("single"),
     hasVerticalButtons: orientations.includes("vertical"),
+    horizontalIdentifierPadding: settings.horizontalIdentifierPadding,
     horizontalIdentifierPosition: settings.horizontalIdentifierPosition,
     identifierPositions: {
+      arrangement: settings.buttonIdentifierArrangement,
       horizontal: settings.horizontalIdentifierPosition / 100,
+      horizontalPadding: settings.horizontalIdentifierPadding / 100,
       vertical: settings.verticalIdentifierPosition / 100,
     },
     commitButtonPanelOpacity: (value) => {
-      const next = Math.min(100, Math.max(0, value));
+      const next = clampPercentage(value);
       if (target === "combined") {
         setCombinedButtonPanelOpacity(next);
         saveCombinedButtonImageIntensity(next);
@@ -103,39 +108,51 @@ export function useButtonCustomizeControls(
       }
       commitSetting("buttonPanelOpacity", next);
     },
-    commitHorizontalIdentifierPosition: (value) =>
-      commitSetting("horizontalIdentifierPosition", value),
-    commitVerticalIdentifierPosition: (value) =>
-      commitSetting("verticalIdentifierPosition", value),
-    setButtonIdentifierAppearance: ({ backgroundTheme, color, opacity }) => {
+    setButtonIdentifierAppearance: (appearance) => {
       setSettings((current) => {
-        const next = {
+        const next: ButtonCustomizeSettings = {
           ...current,
-          buttonIdentifierBackgroundTheme:
-            normalizeButtonIdentifierBackgroundTheme(backgroundTheme)
-            ?? defaultButtonIdentifierBackgroundTheme,
-          buttonIdentifierColor:
-            normalizeButtonIdentifierColor(color) ?? defaultButtonIdentifierColor,
-          buttonIdentifierOpacity: Math.min(100, Math.max(0, opacity)),
+          buttonIdentifierAppearance:
+            normalizeButtonIdentifierAppearance(appearance),
+        };
+        saveButtonCustomizeSettings(next);
+        return next;
+      });
+    },
+    setButtonIdentifierPlacement: ({
+      buttonIdentifierArrangement,
+      horizontalIdentifierPadding,
+      horizontalIdentifierPosition,
+      verticalIdentifierPosition,
+    }) => {
+      setSettings((current) => {
+        const next: ButtonCustomizeSettings = {
+          ...current,
+          buttonIdentifierArrangement:
+            normalizeButtonIdentifierArrangement(buttonIdentifierArrangement)
+            ?? defaultButtonIdentifierArrangement,
+          horizontalIdentifierPadding: clampPercentage(horizontalIdentifierPadding),
+          horizontalIdentifierPosition: clampPercentage(horizontalIdentifierPosition),
+          verticalIdentifierPosition: clampPercentage(verticalIdentifierPosition),
         };
         saveButtonCustomizeSettings(next);
         return next;
       });
     },
     setButtonPanelOpacity: (value) => {
-      const next = Math.min(100, Math.max(0, value));
+      const next = clampPercentage(value);
       if (target === "combined") {
         setCombinedButtonPanelOpacity(next);
         return;
       }
       setSetting("buttonPanelOpacity", next);
     },
-    setHorizontalIdentifierPosition: (value) =>
-      setSetting("horizontalIdentifierPosition", value),
     setButtonIdentifierContentMode: (value) =>
       commitSetting("buttonIdentifierContentMode", value),
-    setVerticalIdentifierPosition: (value) =>
-      setSetting("verticalIdentifierPosition", value),
     verticalIdentifierPosition: settings.verticalIdentifierPosition,
   };
+}
+
+function clampPercentage(value: number) {
+  return Math.min(100, Math.max(0, Math.round(value)));
 }

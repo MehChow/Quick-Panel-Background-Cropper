@@ -1,33 +1,32 @@
 import { View } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
-import type { ButtonIdentifierPositions } from "../../model/button-identifier-layout";
+import {
+  defaultButtonIdentifierAppearance,
+  type ButtonIdentifierAppearance,
+} from "../../model/button-identifier-color";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
+import type { ButtonIdentifierPositions } from "../../model/button-identifier-layout";
 import type {
-  CustomizationMode,
   ImageTransform,
   PanelDefinition,
   PickedImage,
 } from "../../model/types";
-import { PreviewPanelImage } from "./PreviewPanelImage";
 import {
   getPreviewPanelFrameStyle,
   getPreviewPanelRadius,
 } from "../preview-geometry";
-import type { ButtonIdentifierBackgroundTheme } from "../button-identifier-color";
-import { PanelOverlay } from "./PanelOverlay";
-import { ButtonIdentifierOverlay } from "./ButtonIdentifierOverlay";
 import type { AnimatedButtonIdentifierAppearance } from "./button-identifier-animated-appearance";
+import { ButtonIdentifierOverlay } from "./ButtonIdentifierOverlay";
+import { PanelOverlay } from "./PanelOverlay";
+import { PreviewPanelImage } from "./PreviewPanelImage";
 
 interface PanelSliceProps {
   animatedButtonIdentifierAppearance?: AnimatedButtonIdentifierAppearance;
-  buttonIdentifierBackgroundTheme?: ButtonIdentifierBackgroundTheme;
-  buttonIdentifierColor?: string;
-  buttonIdentifierOpacity: number;
+  buttonIdentifierAppearance?: ButtonIdentifierAppearance;
   buttonPanelOpacity: number;
   identifierPositions: ButtonIdentifierPositions;
   buttonIdentifierContentMode: ButtonIdentifierContentMode;
   showOverlay: boolean;
-  mode: CustomizationMode;
   panel: PanelDefinition;
   image: PickedImage;
   layoutScale: number;
@@ -40,14 +39,11 @@ interface PanelSliceProps {
 
 export function PanelSlice({
   animatedButtonIdentifierAppearance,
-  buttonIdentifierBackgroundTheme = "dark",
-  buttonIdentifierColor = "#FFFFFF",
-  buttonIdentifierOpacity,
+  buttonIdentifierAppearance = defaultButtonIdentifierAppearance,
   buttonPanelOpacity,
   identifierPositions,
   buttonIdentifierContentMode,
   showOverlay,
-  mode,
   panel,
   image,
   layoutScale,
@@ -84,17 +80,15 @@ export function PanelSlice({
         && panel.buttonIdentifier ? (
         <ButtonIdentifierOverlay
           animatedAppearance={animatedButtonIdentifierAppearance}
-          backgroundTheme={buttonIdentifierBackgroundTheme}
+          appearance={buttonIdentifierAppearance}
           bounds={{
             x: 0,
             y: 0,
             width: panel.rect.width * layoutScale,
             height: panel.rect.height * layoutScale,
           }}
-          color={buttonIdentifierColor}
           identifier={panel.buttonIdentifier}
           label={panel.label}
-          opacity={buttonIdentifierOpacity}
           contentMode={buttonIdentifierContentMode}
           positions={identifierPositions}
           referenceCellSize={panel.buttonIdentifier.referenceCellSize * layoutScale}
@@ -103,7 +97,6 @@ export function PanelSlice({
       {showOverlay ? (
         <PanelOverlay
           height={panel.rect.height * layoutScale}
-          mode={mode}
           panelId={panel.id}
           width={panel.rect.width * layoutScale}
         />

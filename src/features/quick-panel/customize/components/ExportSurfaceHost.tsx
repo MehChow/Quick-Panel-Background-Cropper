@@ -1,7 +1,11 @@
 import type { RefObject } from "react";
-import { PixelRatio, View } from "react-native";
-import type { ButtonIdentifierPositions } from "../../model/button-identifier-layout";
+import { PixelRatio, View, type ViewInstance } from "react-native";
+import {
+  defaultButtonIdentifierAppearance,
+  type ButtonIdentifierAppearance,
+} from "../../model/button-identifier-color";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
+import type { ButtonIdentifierPositions } from "../../model/button-identifier-layout";
 import { exportSidePixels } from "../../model/panel-geometry";
 import type {
   ImageTransform,
@@ -10,16 +14,13 @@ import type {
 } from "../../model/types";
 import type { ExportSurfaceToken } from "../hooks/useSequentialExport";
 import { ExportSurface } from "./ExportSurface";
-import type { ButtonIdentifierBackgroundTheme } from "../button-identifier-color";
 
 interface ExportSurfaceHostProps {
   activePanel: PanelDefinition;
   activeToken: ExportSurfaceToken;
-  buttonIdentifierBackgroundTheme?: ButtonIdentifierBackgroundTheme;
-  buttonIdentifierColor?: string;
-  buttonIdentifierOpacity: number;
+  buttonIdentifierAppearance?: ButtonIdentifierAppearance;
   buttonPanelOpacity: number;
-  exportRef: RefObject<View | null>;
+  exportRef: RefObject<ViewInstance | null>;
   identifierPositions: ButtonIdentifierPositions;
   image: PickedImage;
   markIdentifierReady: (token: ExportSurfaceToken) => void;
@@ -31,9 +32,7 @@ interface ExportSurfaceHostProps {
 export function ExportSurfaceHost({
   activePanel,
   activeToken,
-  buttonIdentifierBackgroundTheme = "dark",
-  buttonIdentifierColor = "#FFFFFF",
-  buttonIdentifierOpacity,
+  buttonIdentifierAppearance = defaultButtonIdentifierAppearance,
   buttonPanelOpacity,
   exportRef,
   identifierPositions,
@@ -44,6 +43,8 @@ export function ExportSurfaceHost({
   transform,
 }: ExportSurfaceHostProps) {
   const side = exportSidePixels / PixelRatio.get();
+  const effectiveContentMode =
+    activeToken.contentMode ?? buttonIdentifierContentMode;
 
   return (
     <View
@@ -60,17 +61,15 @@ export function ExportSurfaceHost({
       }}
     >
       <ExportSurface
-        buttonIdentifierBackgroundTheme={buttonIdentifierBackgroundTheme}
-        buttonIdentifierColor={buttonIdentifierColor}
-        buttonIdentifierOpacity={buttonIdentifierOpacity}
+        buttonIdentifierAppearance={buttonIdentifierAppearance}
         buttonPanelOpacity={buttonPanelOpacity}
         image={image}
         identifierPositions={identifierPositions}
-        key={`${activeToken.runId}:${activeToken.panelId}`}
+        key={`${activeToken.runId}:${activeToken.panelId}:${effectiveContentMode}`}
         onIdentifierPositionReady={() => markIdentifierReady(activeToken)}
         onImageLoad={() => markImageReady(activeToken)}
         panel={activePanel}
-        buttonIdentifierContentMode={buttonIdentifierContentMode}
+        buttonIdentifierContentMode={effectiveContentMode}
         side={side}
         transform={transform}
       />

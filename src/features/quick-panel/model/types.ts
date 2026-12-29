@@ -5,7 +5,6 @@ export type ControlPanelId = "buttonBox" | "brightness" | "volume" | "mediaPlaye
 export type ButtonPanelId = `button-${number}`;
 export type PanelId = ControlPanelId | ButtonPanelId;
 export type PanelFamily = "control" | "button";
-export type CustomizationMode = "default" | "advanced";
 export type AdvancedTarget = "controls" | "buttons" | "combined";
 
 export interface PanelRect {
@@ -35,7 +34,6 @@ export interface ButtonIdentifierDefinition {
 export interface QuickPanelPreset {
   id: string;
   label: string;
-  mode: CustomizationMode;
   width: number;
   height: number;
   customizationArea: PanelRect;
@@ -46,10 +44,6 @@ export interface QuickPanelPreset {
 
 export type ControlPanelRects = Record<ControlPanelId, PanelRect>;
 export type PanelRects = Record<string, PanelRect>;
-
-export interface DefaultCalibration {
-  rect: PanelRect;
-}
 
 export interface AdvancedSnapGrid {
   columns: number;
@@ -83,6 +77,7 @@ export interface EditablePanelItem {
   id: PanelId;
   label: string;
   family: PanelFamily;
+  iconName?: LucideIconName;
 }
 
 export interface AdvancedButtonsCalibration {
@@ -147,8 +142,6 @@ export interface GeneratedExport {
 export type QuickPanelStep =
   | "landing"
   | "selectMode"
-  | "advancedTargetSelection"
-  | "calibration"
   | "advancedCalibration"
   | "imageSelection"
   | "adjustBackground"

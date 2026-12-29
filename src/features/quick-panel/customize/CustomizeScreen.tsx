@@ -1,15 +1,15 @@
-import { Text } from "@/components/ani-ui/text";
-import { Button } from "@/components/ani-ui/button";
-import { QuickPanelScreenShell } from "@/features/quick-panel/shared/QuickPanelScreenShell";
-import { SubPageHeader } from "@/features/quick-panel/shared/SubPageHeader";
+import { ActionButton, AppText, QuietToolbar, ScreenShell } from "@/components/ui";
+import { isImageImportError } from "../image-import/useImageImport";
+import { PhotoReplacement } from "./components/PhotoReplacement";
 import { useTranslation } from "react-i18next";
 import { type Href, useRouter } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useWindowDimensions, View } from "react-native";
 import { CustomizeActions } from "./components/CustomizeActions";
 import { CustomizeImagePlacementHelpSheet } from "./components/CustomizeImagePlacementHelpSheet";
 import { CustomizePreviewSection } from "./components/CustomizePreviewSection";
+import { ExportFailureDialog } from "./components/ExportFailureDialog";
+import { ExportProgressOverlay } from "./components/ExportProgressOverlay";
 import { ExportSurfaceHost } from "./components/ExportSurfaceHost";
 import { ImagePickerCard } from "./components/ImagePickerCard";
 import { useButtonCustomizeControls } from "./hooks/useButtonCustomizeControls";
@@ -17,16 +17,18 @@ import { useCustomizePreviewImage } from "./hooks/useCustomizePreviewImage";
 import { useCustomizeScreen } from "./hooks/useCustomizeScreen";
 import { useSequentialExport } from "./hooks/useSequentialExport";
 import { markHelpSeen } from "../store/storage";
+
 export function CustomizeScreen() {
   const { t } = useTranslation();
+  const { width } = useWindowDimensions();
+  const [identifiers, setIdentifiers] = useState(false);
   const router = useRouter();
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const {
-    selectedMode, selectedAdvancedTarget, activePreset, image, transform, setTransform,
-    isExporting, isProcessingImage, errorKey, error,
-    setIsPreviewAdjusting,
-    pickImage, resetFit, canReset,
-    goToCalibration, goToAdvancedCalibration,
+    selectedAdvancedTarget, activePreset, image, transform, setTransform,
+    isExporting, exportProgress, exportFailure, clearExportFailure,
+    isProcessingImage, errorKey, error, dismissImportError, isPreviewAdjusting,
+    setIsPreviewAdjusting, pickImage, resetFit, canReset, goToAdvancedCalibration,
   } = useCustomizeScreen();
   const buttonControls = useButtonCustomizeControls(
     activePreset,
@@ -35,92 +37,101 @@ export function CustomizeScreen() {
   const previewImage = useCustomizePreviewImage(image);
   const sequentialExport = useSequentialExport({
     image,
-    isProcessingImage,
+    isProcessingImage: isProcessingImage || previewImage.isPreparingPreview || isPreviewAdjusting,
     preset: activePreset,
     buttonIdentifierContentMode: buttonControls.buttonIdentifierContentMode,
   });
   const recalibrate = () => {
-    if (selectedMode === "advanced") {
-      goToAdvancedCalibration();
-      router.push("/advanced-calibration" as Href);
-      return;
-    }
-    goToCalibration();
-    router.push("/calibration");
+    goToAdvancedCalibration();
+    router.push("/advanced-calibration" as Href);
   };
   const openHelp = () => {
     markHelpSeen("customize-image-placement");
     setIsHelpOpen(true);
   };
 
+  const target = selectedAdvancedTarget ?? "controls";
+  const editing = image !== null && !previewImage.isPreparingPreview;
+  const busy = isProcessingImage || previewImage.isPreparingPreview;
+  const replacementError = image && isImageImportError(errorKey) ? errorKey : null;
+  const blocked = busy || isExporting;
+  const activeProgress = exportProgress ?? sequentialExport.progress ?? {
+    completed: 0,
+    phase: "capturing" as const,
+    total: Math.max(1, activePreset.goodLockOrder.length),
+  };
+
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <QuickPanelScreenShell
-        footer={
-          image ? (
-            <CustomizeActions
-              isExporting={isExporting}
-              isProcessingImage={isProcessingImage}
-              onExport={sequentialExport.startExport}
-              onPick={pickImage}
-              onReset={resetFit}
-              canReset={canReset}
-            />
-          ) : (
-            <Button
-              className="my-4 w-full bg-white"
-              disabled={isProcessingImage}
-              loading={isProcessingImage}
-              onPress={pickImage}
-              textClassName="font-semibold text-zinc-900"
-            >
-              {isProcessingImage ? t("common.preparingImage") : t("calibration.chooseFromAlbum")}
-            </Button>
-          )
-        }
-        header={
-          <SubPageHeader
-            actionAccessibilityLabel={t("customize.imagePlacementHelpButton")}
-            actionHelpId="customize-image-placement"
-            actionVariant="helper-balanced"
-            onActionPress={openHelp}
-            subtitle={t("customize.subtitle")}
-            title={t("customize.title")}
-          />
-        }
+    <View collapsable={false} style={{ flex: 1 }}>
+      <View
+        collapsable={false}
+        accessibilityElementsHidden={isExporting}
+        importantForAccessibility={isExporting ? "no-hide-descendants" : "auto"}
+        pointerEvents={isExporting ? "none" : "auto"}
+        style={{ flex: 1 }}
+        testID="customize-content-shell"
       >
-        <View
-          className="flex-1 overflow-hidden"
-          testID="customize-middle-area"
-          pointerEvents={isExporting || isProcessingImage ? "none" : "auto"}
-        >
-          {image && previewImage.isPreparingPreview ? (
-            <View testID="preparing-image-preview" className="flex-1 items-center justify-center">
-              <ActivityIndicator color="white" accessibilityLabel={t("common.preparingImage")} />
+        <ScreenShell
+          scrollable={!editing}
+          contentStyle={editing ? { paddingVertical: 0 } : undefined}
+          onBackPress={() => isExporting}
+          header={
+            <View collapsable={false} pointerEvents={blocked ? "none" : "auto"} testID="customize-header-gate">
+              <QuietToolbar testID="customize-header" prominentTitle
+                backAccessibilityLabel={t("advancedCalibration.back")} onBack={busy && !editing ? undefined : () => router.back()}
+                helpAccessibilityLabel={t("customize.imagePlacementHelpButton")}
+                helpLabel={width < 370 ? undefined : t("mode.help")} onHelp={busy && !editing ? undefined : openHelp}
+                title={t("customize.title")} subtitle={t(`mode.${target}`)} />
             </View>
-          ) : image ? (
-            <CustomizePreviewSection
-              buttonControls={buttonControls}
-              image={image}
-              onAdjustingChange={setIsPreviewAdjusting}
-              onTransformChange={setTransform}
-              preset={activePreset}
-              previewUri={previewImage.previewUri}
-              transform={transform}
+          }
+          footer={editing ? (
+            <CustomizeActions
+              identifiers={identifiers} isExporting={isExporting} isProcessingImage={busy || isPreviewAdjusting}
+              onExport={sequentialExport.startExport} onPick={pickImage} onReset={resetFit} canReset={canReset}
             />
-          ) : (
-            <ImagePickerCard mode={selectedMode ?? "default"} onRecalibrate={recalibrate} preset={activePreset} />
+          ) : busy ? <View style={{ height: 56 }} /> : (
+            <ActionButton fullWidth label={t("customize.chooseImage")} onPress={pickImage} />
           )}
-        </View>
-        {error || errorKey ? <Text accessibilityRole="alert" className="mt-2 text-sm text-red-100">{error ?? t(errorKey ?? "errors.unableToProcessImage")}</Text> : null}
-      </QuickPanelScreenShell>
+        >
+          {editing ? (
+            <View collapsable={false} style={{ flex: 1 }} testID="customize-middle-area" pointerEvents={blocked ? "none" : "auto"}>
+              <CustomizePreviewSection
+                identifiers={identifiers} onTabChange={setIdentifiers}
+                buttonControls={buttonControls} image={image}
+                onAdjustingChange={setIsPreviewAdjusting} onTransformChange={setTransform}
+                preset={activePreset} previewUri={previewImage.previewUri} transform={transform}
+              />
+            </View>
+          ) : (
+            <ImagePickerCard onRecalibrate={recalibrate}
+              stage={image ? "preparingPreview" : isProcessingImage ? "preparingPhoto" : undefined} />
+          )}
+          {!replacementError && !exportFailure && (error || errorKey) ? (
+            <AppText align="center" tone="error" accessibilityRole="alert">
+              {error ?? t(errorKey ?? "errors.unableToProcessImage")}
+            </AppText>
+          ) : null}
+        </ScreenShell>
+      </View>
+      {editing && isExporting ? (
+        <ExportProgressOverlay
+          buttonControls={buttonControls} image={image} preset={activePreset}
+          previewUri={previewImage.previewUri} progress={activeProgress} target={target} transform={transform}
+        />
+      ) : null}
+      {editing && !isExporting ? (
+        <>
+          <PhotoReplacement busy={isProcessingImage} errorKey={replacementError}
+            onKeep={dismissImportError} onRetry={pickImage} />
+          <ExportFailureDialog busy={isExporting} failure={exportFailure}
+            onClose={clearExportFailure} onRetry={sequentialExport.startExport} />
+        </>
+      ) : null}
       {image && sequentialExport.activePanel && sequentialExport.activeToken ? (
         <ExportSurfaceHost
           activePanel={sequentialExport.activePanel}
           activeToken={sequentialExport.activeToken}
-          buttonIdentifierBackgroundTheme={buttonControls.buttonIdentifierBackgroundTheme}
-          buttonIdentifierColor={buttonControls.buttonIdentifierColor}
-          buttonIdentifierOpacity={buttonControls.buttonIdentifierOpacity / 100}
+          buttonIdentifierAppearance={buttonControls.buttonIdentifierAppearance}
           buttonPanelOpacity={buttonControls.buttonPanelOpacity / 100}
           exportRef={sequentialExport.exportRef}
           identifierPositions={buttonControls.identifierPositions}
@@ -131,7 +142,8 @@ export function CustomizeScreen() {
           buttonIdentifierContentMode={buttonControls.buttonIdentifierContentMode}
         />
       ) : null}
-      {isHelpOpen ? <CustomizeImagePlacementHelpSheet onClose={() => setIsHelpOpen(false)} /> : null}
-    </SafeAreaView>
+      {isHelpOpen && !isExporting ? <CustomizeImagePlacementHelpSheet image={image} preset={activePreset}
+        previewUri={previewImage.previewUri} transform={transform} onClose={() => setIsHelpOpen(false)} /> : null}
+    </View>
   );
 }

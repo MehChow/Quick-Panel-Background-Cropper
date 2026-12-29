@@ -1,10 +1,157 @@
 // https://docs.expo.dev/guides/using-eslint/
-const { defineConfig } = require('eslint/config');
+const { defineConfig } = require("eslint/config");
 const expoConfig = require("eslint-config-expo/flat");
+
+const quickPanel = "./src/features/quick-panel";
+const persistence = `${quickPanel}/store/persistence`;
+const lifecycle = `${quickPanel}/customize/hooks/useSequentialExportLifecycle.ts`;
+const sharedUi = "./src/components/ui";
+
+const zones = [
+  {
+    target: `${quickPanel}/model`,
+    from: quickPanel,
+    except: ["./model"],
+    message: "The model must stay independent of feature UI, controllers and state.",
+  },
+  {
+    target: `${quickPanel}/model`,
+    from: ["./src/components", "./src/app"],
+    message: "The model must stay independent of UI and app entry points.",
+  },
+  {
+    target: sharedUi,
+    from: [quickPanel, "./src/app"],
+    message: "Shared 2.0 UI primitives must stay independent of workflows and app routes.",
+  },
+  {
+    target: "./src/theme",
+    from: [quickPanel, sharedUi, "./src/app"],
+    message: "Theme foundations must stay independent of features, UI libraries and app routes.",
+  },
+  {
+    target: lifecycle,
+    from: [`${quickPanel}/store`, `${quickPanel}/customize/hooks/useSequentialExport.ts`],
+    message: "Export lifecycle dependencies must be supplied through its interface.",
+  },
+];
+
+const persistenceZone = {
+  target: ".",
+  from: persistence,
+  message: "Use the storage facade instead of persistence internals.",
+};
+
+const restrictedPaths = (restrictedZones) => [
+  "error",
+  { basePath: __dirname, zones: restrictedZones },
+];
+
+const persistenceFiles = [
+  `${persistence.slice(2)}/**`,
+  `${quickPanel.slice(2)}/store/storage.ts`,
+];
+
+const retiredImports = {
+  group: ["**/ani-ui", "**/ani-ui/**", "@gorhom/bottom-sheet", "@gorhom/bottom-sheet/**"],
+  message: "Use shared QPBC controls.",
+};
+
+const restrictedImportPaths = [
+  {
+    name: "react",
+    importNames: ["memo", "useMemo", "useCallback"],
+    message:
+      "React Compiler handles memoization. Do not add useMemo, useCallback, or React.memo.",
+  },
+  {
+    name: "react-native",
+    importNames: ["Image"],
+    message: "Use Image from expo-image for raster images.",
+  },
+];
+
+const restrictedImports = (extraPatterns = []) => [
+  "error",
+  {
+    paths: restrictedImportPaths,
+    patterns: [retiredImports, ...extraPatterns],
+  },
+];
+
+const restrictedMemoSyntax = [
+  "error",
+  {
+    selector:
+      "MemberExpression[object.name='React'][property.name=/^(memo|useMemo|useCallback)$/]",
+    message:
+      "React Compiler handles memoization. Do not add useMemo, useCallback, or React.memo.",
+  },
+];
 
 module.exports = defineConfig([
   expoConfig,
   {
     ignores: ["dist/*"],
-  }
+  },
+  {
+    settings: {
+      "import/resolver": {
+        typescript: { project: require("node:path").join(__dirname, "tsconfig.json") },
+      },
+    },
+    rules: {
+      "import/no-restricted-paths": restrictedPaths(zones),
+      "no-restricted-imports": restrictedImports(),
+      "no-restricted-modules": ["error", { patterns: retiredImports.group }],
+      "no-restricted-syntax": restrictedMemoSyntax,
+    },
+  },
+  {
+    files: ["**/*.{ts,tsx}"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "error",
+    },
+  },
+  {
+    files: ["jest.setup.ts"],
+    rules: {
+      "no-restricted-syntax": "off",
+    },
+  },
+  {
+    files: ["**/*.{js,jsx,mjs,cjs,ts,tsx}"],
+    ignores: persistenceFiles,
+    rules: { "import/no-restricted-paths": restrictedPaths([...zones, persistenceZone]) },
+  },
+  {
+    files: ["src/components/ui/**/*.{js,jsx,ts,tsx}"],
+    rules: {
+      "no-restricted-imports": restrictedImports([
+        {
+          group: [
+            "expo-router",
+            "expo-router/**",
+            "zustand",
+            "zustand/**",
+            "react-native-mmkv",
+            "react-native-mmkv/**",
+          ],
+          message:
+            "Shared 2.0 UI primitives must not depend on routing, state stores, or storage.",
+        },
+      ]),
+    },
+  },
+  {
+    files: [lifecycle.slice(2)],
+    rules: {
+      "no-restricted-imports": restrictedImports([
+        {
+          group: ["expo-router", "expo-router/**", "zustand", "zustand/**"],
+          message: "Keep navigation and state integration in the export wrapper.",
+        },
+      ]),
+    },
+  },
 ]);

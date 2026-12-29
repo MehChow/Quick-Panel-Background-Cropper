@@ -1,5 +1,4 @@
-import { Button } from "@/components/ani-ui/button";
-import { Skeleton } from "@/components/ani-ui/skeleton";
+import { ActionButton, PairedActionFooter } from "@/components/ui";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
@@ -10,66 +9,27 @@ interface CustomizeActionsProps {
   onExport: () => void;
   onPick: () => void;
   onReset: () => void;
+  identifiers?: boolean;
 }
 
 export function CustomizeActions({
-  canReset,
-  isExporting,
-  isProcessingImage,
-  onExport,
-  onPick,
-  onReset,
+  canReset, isExporting, isProcessingImage, onExport, onPick, onReset, identifiers,
 }: CustomizeActionsProps) {
   const { t } = useTranslation();
-  const isBusy = isExporting || isProcessingImage;
-
+  const disabled = isExporting || isProcessingImage;
   return (
-    <View className="mt-5 gap-3">
-      <View>
-        <Button
-          className="w-full bg-white px-0"
-          disabled={isBusy}
-          onPress={onPick}
-          textClassName="w-full font-semibold text-black"
-        >
-          {isProcessingImage
-            ? t("common.preparingImage")
-            : t("customize.chooseAnotherImage")}
-        </Button>
-      </View>
-      <View className="flex-row gap-3 pb-4">
-        <View className="basis-0 flex-1">
-          <Button
-            className="w-full bg-black px-0"
-            disabled={isBusy || !canReset}
-            onPress={onReset}
-            textClassName="font-semibold text-white w-full"
-          >
-            {t("customize.resetPosition")}
-          </Button>
-        </View>
-        <View className="basis-0 flex-1 overflow-hidden rounded-md">
-          <Button
-            className="w-full bg-green-200/90 px-0"
-            loading={isExporting}
-            disabled={isProcessingImage}
-            onPress={onExport}
-            textClassName="font-semibold text-green-900 w-full"
-          >
-            {isExporting
-              ? ""
-              : isProcessingImage
-                ? t("common.preparingImage")
-                : t("customize.exportPngs")}
-          </Button>
-          {isExporting ? (
-            <Skeleton
-              className="absolute inset-0 bg-white/30"
-              pointerEvents="none"
-            />
-          ) : null}
-        </View>
-      </View>
+    <View style={{ gap: 10 }}>
+      {!identifiers && (
+        <PairedActionFooter gap={10}
+          secondaryAction={{ label: t("customize.chooseAnotherImage"), onPress: onPick, disabled }}
+          primaryAction={{
+            label: t("customize.resetPosition"), variant: "secondary",
+            onPress: onReset, disabled: disabled || !canReset,
+          }}
+        />
+      )}
+      <ActionButton fullWidth busy={isExporting} disabled={disabled}
+        label={t("customize.exportPngs")} onPress={onExport} />
     </View>
   );
 }

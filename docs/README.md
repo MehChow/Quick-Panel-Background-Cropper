@@ -3,9 +3,20 @@
 Use these maintained references for current behavior. Release metadata lives in
 `app.json`; framework and package versions live in `package.json`.
 
+The [23 implementation tickets](../.scratch/qpbc-2-0-0/README.md#ticket-sequence) for 2.0.0 are complete.
+Start with [layout and motion refinement](../design/ui-revamp-progress.md#phase-6--layout-and-motion)
+and [select checks by scope](testing.md#choose-checks-for-the-change).
+The [specification](../.scratch/qpbc-2-0-0/spec.md) and
+[one-time reset decision](adr/0001-qpbc-2-reset.md) still apply.
+
 - [Product behavior](product-behavior.md): supported paths and user-visible contracts.
+- [Domain glossary](../GLOSSARY.md): canonical product terms.
+- [Task map](task-map.md): common changes, implementation owners and regression tests.
 - [Architecture](architecture.md): geometry, rendering, gestures, persistence and compatibility.
-- [Styling](styling.md): the existing UI baseline, to be superseded during the UI revamp.
+- [Styling](styling.md): shared QPBC controls, theme tokens and responsive bounds.
+- [UI revamp workflow](ui-revamp-workflow.md) and [screen index](../design/ui-revamp-progress.md) cover 89 matching screens per theme, both design systems and the shared Customize 3 flows.
+- [Screenshot references](screenshot-reference.md) covers the QPBC Dev capture library, device journeys and offline visual comparisons.
+- [Screen inventory](screen-inventory.md) maps legacy capture groups to the 2.0 design.
 - [Testing](testing.md): automated checks and test boundaries.
 - [Manual acceptance](production-manual-test-checklist.md): current device regression checklist.
 - [Cache ownership](cache-optimization.md): cleanup lifetimes and measurement.

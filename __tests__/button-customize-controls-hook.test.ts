@@ -1,4 +1,5 @@
-import { act, renderHook } from "@testing-library/react-native";
+import { useButtonCustomizeControls } from "@/features/quick-panel/customize/hooks/useButtonCustomizeControls";
+import { defaultButtonIdentifierAppearance } from "@/features/quick-panel/model/button-identifier-color";
 import { s25PlusOneUi85Preset } from "@/features/quick-panel/model/preset";
 import {
   loadButtonCustomizeSettings,
@@ -6,156 +7,199 @@ import {
   saveButtonCustomizeSettings,
   saveCombinedButtonImageIntensity,
 } from "@/features/quick-panel/store/storage";
-import { useButtonCustomizeControls } from "@/features/quick-panel/customize/hooks/useButtonCustomizeControls";
+import { act, renderHook } from "@testing-library/react-native";
 
 describe("useButtonCustomizeControls", () => {
-  it("restores saved slider and identifier settings and persists changes", () => {
+  it("restores saved slider and per-part appearance settings and persists changes", async () => {
     saveButtonCustomizeSettings({
-      buttonIdentifierBackgroundTheme: "light",
-      buttonIdentifierColor: "#1A2B3C",
-      buttonIdentifierOpacity: 61,
+      buttonIdentifierAppearance: {
+        circle: { color: "#FFFFFF", opacity: 61 },
+        icon: { color: "#1A2B3C", opacity: 80 },
+        label: { color: "#FFDAA8", opacity: 95 },
+      },
+      buttonIdentifierArrangement: "apart",
       buttonPanelOpacity: 84,
+      horizontalIdentifierPadding: 42,
       horizontalIdentifierPosition: 23,
       buttonIdentifierContentMode: "icon",
       verticalIdentifierPosition: 77,
     });
 
-    const hook = renderHook(() =>
+    const hook = await renderHook(() =>
       useButtonCustomizeControls(s25PlusOneUi85Preset, "buttons"),
     );
 
     expect(hook.result.current).toMatchObject({
-      buttonIdentifierBackgroundTheme: "light",
-      buttonIdentifierColor: "#1A2B3C",
-      buttonIdentifierOpacity: 61,
+      buttonIdentifierAppearance: {
+        circle: { color: "#FFFFFF", opacity: 61 },
+        icon: { color: "#1A2B3C", opacity: 80 },
+        label: { color: "#FFDAA8", opacity: 95 },
+      },
+      buttonIdentifierArrangement: "apart",
       buttonPanelOpacity: 84,
+      horizontalIdentifierPadding: 42,
       horizontalIdentifierPosition: 23,
       buttonIdentifierContentMode: "icon",
+      identifierPositions: {
+        arrangement: "apart",
+        horizontal: 0.23,
+        horizontalPadding: 0.42,
+        vertical: 0.77,
+      },
       verticalIdentifierPosition: 77,
     });
 
-    act(() => {
+    await act(() => {
       hook.result.current.setButtonIdentifierAppearance({
-        backgroundTheme: "dark",
-        color: "#336699",
-        opacity: 142,
+        circle: { color: "#666666", opacity: 0 },
+        icon: { color: "#336699", opacity: 142 },
+        label: { color: "#FFDAA8", opacity: 95 },
       });
     });
 
     expect(loadButtonCustomizeSettings()).toMatchObject({
-      buttonIdentifierBackgroundTheme: "dark",
-      buttonIdentifierColor: "#336699",
-      buttonIdentifierOpacity: 100,
+      buttonIdentifierAppearance: {
+        circle: { color: "#666666", opacity: 0 },
+        icon: { color: "#336699", opacity: 70 },
+        label: { color: "#FFDAA8", opacity: 95 },
+      },
+      buttonIdentifierArrangement: "apart",
       buttonPanelOpacity: 84,
+      horizontalIdentifierPadding: 42,
       buttonIdentifierContentMode: "icon",
     });
   });
 
-  it("keeps combined image intensity isolated while sharing identifier settings", () => {
+  it("keeps combined image intensity isolated while sharing per-part appearance and placement", async () => {
     saveButtonCustomizeSettings({
-      buttonIdentifierBackgroundTheme: "dark",
-      buttonIdentifierColor: "#FFFFFF",
-      buttonIdentifierOpacity: 70,
+      buttonIdentifierAppearance: defaultButtonIdentifierAppearance,
+      buttonIdentifierArrangement: "together",
       buttonPanelOpacity: 84,
+      horizontalIdentifierPadding: 35,
       horizontalIdentifierPosition: 50,
       buttonIdentifierContentMode: "both",
       verticalIdentifierPosition: 50,
     });
     saveCombinedButtonImageIntensity(63);
 
-    const buttons = renderHook(() =>
+    const buttons = await renderHook(() =>
       useButtonCustomizeControls(s25PlusOneUi85Preset, "buttons"),
     );
-    const combined = renderHook(() =>
+    const combined = await renderHook(() =>
       useButtonCustomizeControls(s25PlusOneUi85Preset, "combined"),
     );
 
     expect(buttons.result.current.buttonPanelOpacity).toBe(84);
     expect(combined.result.current.buttonPanelOpacity).toBe(63);
 
-    act(() => {
+    await act(() => {
       combined.result.current.setButtonPanelOpacity(42);
       combined.result.current.commitButtonPanelOpacity(42);
       combined.result.current.setButtonIdentifierContentMode("icon");
-      combined.result.current.setHorizontalIdentifierPosition(23);
-      combined.result.current.commitHorizontalIdentifierPosition(23);
-      combined.result.current.setVerticalIdentifierPosition(77);
-      combined.result.current.commitVerticalIdentifierPosition(77);
+      combined.result.current.setButtonIdentifierPlacement({
+        buttonIdentifierArrangement: "apart",
+        horizontalIdentifierPadding: 64,
+        horizontalIdentifierPosition: 23,
+        verticalIdentifierPosition: 77,
+      });
       combined.result.current.setButtonIdentifierAppearance({
-        backgroundTheme: "light",
-        color: "#1A2B3C",
-        opacity: 61,
+        circle: { color: "#D5BDF7", opacity: 82 },
+        icon: { color: "#1A2B3C", opacity: 100 },
+        label: { color: "#FFDAA8", opacity: 95 },
       });
     });
 
     expect(loadCombinedButtonImageIntensity()).toBe(42);
     expect(loadButtonCustomizeSettings()).toMatchObject({
       buttonPanelOpacity: 84,
-      buttonIdentifierBackgroundTheme: "light",
-      buttonIdentifierColor: "#1A2B3C",
-      buttonIdentifierOpacity: 61,
+      buttonIdentifierArrangement: "apart",
+      buttonIdentifierAppearance: {
+        circle: { color: "#D5BDF7", opacity: 82 },
+        icon: { color: "#1A2B3C", opacity: 100 },
+        label: { color: "#FFDAA8", opacity: 95 },
+      },
+      horizontalIdentifierPadding: 64,
       horizontalIdentifierPosition: 23,
       buttonIdentifierContentMode: "icon",
       verticalIdentifierPosition: 77,
     });
 
-    const reloadedButtons = renderHook(() =>
+    const reloadedButtons = await renderHook(() =>
       useButtonCustomizeControls(s25PlusOneUi85Preset, "buttons"),
     );
     expect(reloadedButtons.result.current).toMatchObject({
       buttonPanelOpacity: 84,
-      buttonIdentifierBackgroundTheme: "light",
-      buttonIdentifierColor: "#1A2B3C",
-      buttonIdentifierOpacity: 61,
+      buttonIdentifierArrangement: "apart",
+      buttonIdentifierAppearance: {
+        circle: { color: "#D5BDF7", opacity: 82 },
+        icon: { color: "#1A2B3C", opacity: 100 },
+        label: { color: "#FFDAA8", opacity: 95 },
+      },
+      horizontalIdentifierPadding: 64,
       horizontalIdentifierPosition: 23,
       buttonIdentifierContentMode: "icon",
       verticalIdentifierPosition: 77,
     });
   });
 
-  it("defaults invalid combined image intensity to 78", () => {
+  it("defaults invalid combined image intensity to 78", async () => {
     saveCombinedButtonImageIntensity(Number.NaN);
 
-    const combined = renderHook(() =>
+    const combined = await renderHook(() =>
       useButtonCustomizeControls(s25PlusOneUi85Preset, "combined"),
     );
 
     expect(combined.result.current.buttonPanelOpacity).toBe(78);
   });
 
-  it("keeps shared Button slider changes live and persists on completion", () => {
+  it("commits transactional placement updates atomically with clamping", async () => {
     saveButtonCustomizeSettings({
-      buttonIdentifierBackgroundTheme: "dark",
-      buttonIdentifierColor: "#FFFFFF",
-      buttonIdentifierOpacity: 70,
+      buttonIdentifierAppearance: defaultButtonIdentifierAppearance,
+      buttonIdentifierArrangement: "together",
       buttonPanelOpacity: 78,
+      horizontalIdentifierPadding: 35,
       horizontalIdentifierPosition: 50,
       buttonIdentifierContentMode: "both",
       verticalIdentifierPosition: 50,
     });
-    const hook = renderHook(() =>
+    const hook = await renderHook(() =>
       useButtonCustomizeControls(s25PlusOneUi85Preset, "buttons"),
     );
 
-    act(() => hook.result.current.setHorizontalIdentifierPosition(23));
-    expect(hook.result.current.horizontalIdentifierPosition).toBe(23);
-    expect(loadButtonCustomizeSettings().horizontalIdentifierPosition).toBe(50);
+    await act(() =>
+      hook.result.current.setButtonIdentifierPlacement({
+        buttonIdentifierArrangement: "apart",
+        horizontalIdentifierPadding: 112,
+        horizontalIdentifierPosition: -5,
+        verticalIdentifierPosition: 25,
+      }),
+    );
 
-    act(() => hook.result.current.commitHorizontalIdentifierPosition(23));
-    expect(loadButtonCustomizeSettings().horizontalIdentifierPosition).toBe(23);
+    expect(hook.result.current.identifierPositions).toEqual({
+      arrangement: "apart",
+      horizontal: 0,
+      horizontalPadding: 1,
+      vertical: 0.25,
+    });
+    expect(loadButtonCustomizeSettings()).toMatchObject({
+      buttonIdentifierArrangement: "apart",
+      horizontalIdentifierPadding: 100,
+      horizontalIdentifierPosition: 0,
+      verticalIdentifierPosition: 25,
+    });
   });
 
-  it("persists combined intensity only when its slider completes", () => {
+  it("persists combined intensity only when its slider completes", async () => {
     saveCombinedButtonImageIntensity(63);
-    const hook = renderHook(() =>
+    const hook = await renderHook(() =>
       useButtonCustomizeControls(s25PlusOneUi85Preset, "combined"),
     );
 
-    act(() => hook.result.current.setButtonPanelOpacity(42));
+    await act(() => hook.result.current.setButtonPanelOpacity(42));
     expect(hook.result.current.buttonPanelOpacity).toBe(42);
     expect(loadCombinedButtonImageIntensity()).toBe(63);
 
-    act(() => hook.result.current.commitButtonPanelOpacity(42));
+    await act(() => hook.result.current.commitButtonPanelOpacity(42));
     expect(loadCombinedButtonImageIntensity()).toBe(42);
   });
 });

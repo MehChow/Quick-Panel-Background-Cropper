@@ -1,4 +1,3 @@
-import { translate } from "./i18n";
 import type { PanelDefinition, PanelRect, QuickPanelPreset } from "./types";
 
 export const exportSidePixels = 1024;
@@ -96,7 +95,6 @@ export function scalePresetToUnion(
   return {
     ...basePreset,
     id: `${basePreset.id}-calibrated`,
-    label: translate("preset.calibratedLabel", { label: basePreset.label }),
     customizationArea: targetUnion,
     width: targetUnion.x * 2 + targetUnion.width,
     height: targetUnion.y + targetUnion.height,
