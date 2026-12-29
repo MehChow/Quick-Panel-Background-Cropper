@@ -1,6 +1,6 @@
 # Quick Panel Background Cropper 2.0.0
 
-2.0.0 specification · [Kickoff and tickets](README.md) · [Visual comparison](comparison.md) · [Frame register](coverage.md)
+2.0.0 specification · [Ticket index](README.md) · [Visual comparison](comparison.md) · [Frame register](coverage.md)
 
 ## Problem Statement
 
@@ -63,7 +63,7 @@ The warning precedes any launch notice. Show What's new once for the active anno
 
 ### Design system and platform
 
-Target stable Expo SDK 58 on a rebuilt Android client. Remove AniUI completely by the end of the migration. Keep Uniwind for layout if it passes the SDK upgrade. Use Expo UI as the first choice for standard controls behind typed QPBC interfaces. The [kickoff guide](README.md) defines the checks before a component is adopted. Keep the existing gesture and image rendering pipeline, with shared domain rules for preview and capture. No competing component kit.
+Use the [verified Expo SDK 58 runtime](baseline/sdk-58-verification.md) and Uniwind. Use Expo UI first for standard controls behind typed QPBC interfaces. Follow the [shared library conventions](../../docs/styling.md#shared-20-ui-library-srccomponentsui-and-component-gallery). Keep the existing gesture and image rendering pipeline, with shared domain rules for preview and capture. No competing component kit.
 
 Read the system scheme at launch, on resume and during use. Use a deterministic light fallback when the OS reports no preference. No in-app override or stored theme. Keep device locale resolution and English fallback. Change the shell, native controls, splash, navigation, overlays and system bars together. Retain route, keyboard state where supported, drafts, selection, transform and export progress. The same source and settings must produce the same artwork across schemes.
 
@@ -112,4 +112,4 @@ Editing the frozen artwork, carrying forward 1.x values, a theme or language swi
 
 ## Further Notes
 
-A calibration profiling ticket follows correctness work. It is outside release scope unless a reproducible regression appears. Expo UI parity, Inter weights and CJK fallback, safe Apart padding and device performance remain implementation checks. The current test run is a 1.7.5 baseline only.
+[Calibration profiling](calibration-profile.md) followed functional parity. Use the [current refinement workflow](../../docs/ui-revamp-workflow.md#refining-the-app) for layout and motion changes. Keep the original [1.7.5 baseline](baseline/1.7.5-baseline.md) separate from [2.0 device results](../../docs/screenshot-reference.md#ticket-22).

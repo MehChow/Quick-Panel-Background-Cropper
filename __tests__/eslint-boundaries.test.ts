@@ -110,7 +110,96 @@ fixtures.push({ file: sharedUiAction, dependency: "../../app/_layout", forbidden
   name: "rejects default import from app routes in shared UI",
   source: "import RootLayout from '../../app/_layout'; export const layout = RootLayout;" });
 
+interface StyleRuleCase {
+  name: string;
+  file: string;
+  source: string;
+  ruleId: string;
+  forbidden: boolean;
+}
+
+const styleRuleCases: StyleRuleCase[] = [
+  {
+    name: "rejects useMemo import from react",
+    file: sharedUiAction,
+    source: "import { useMemo } from 'react'; export const fn = useMemo;",
+    ruleId: "no-restricted-imports",
+    forbidden: true,
+  },
+  {
+    name: "rejects useCallback import from react",
+    file: sharedUiAction,
+    source: "import { useCallback } from 'react'; export const fn = useCallback;",
+    ruleId: "no-restricted-imports",
+    forbidden: true,
+  },
+  {
+    name: "rejects memo import from react",
+    file: sharedUiAction,
+    source: "import { memo } from 'react'; export const fn = memo;",
+    ruleId: "no-restricted-imports",
+    forbidden: true,
+  },
+  {
+    name: "rejects React.memo member usage",
+    file: newFeatureScreen,
+    source: "import React from 'react'; export const C = React.memo(function Demo() { return null; });",
+    ruleId: "no-restricted-syntax",
+    forbidden: true,
+  },
+  {
+    name: "rejects React.useMemo member usage",
+    file: newFeatureScreen,
+    source: "import React from 'react'; export const useV = () => React.useMemo(() => 1, []);",
+    ruleId: "no-restricted-syntax",
+    forbidden: true,
+  },
+  {
+    name: "rejects React.useCallback member usage",
+    file: newFeatureScreen,
+    source: "import React from 'react'; export const useF = () => React.useCallback(() => 1, []);",
+    ruleId: "no-restricted-syntax",
+    forbidden: true,
+  },
+  {
+    name: "allows useState import from react",
+    file: sharedUiAction,
+    source: "import { useState } from 'react'; export const fn = useState;",
+    ruleId: "no-restricted-imports",
+    forbidden: false,
+  },
+  {
+    name: "rejects Image import from react-native",
+    file: newFeatureScreen,
+    source: "import { Image } from 'react-native'; export const Img = Image;",
+    ruleId: "no-restricted-imports",
+    forbidden: true,
+  },
+  {
+    name: "allows Image import from expo-image",
+    file: newFeatureScreen,
+    source: "import { Image } from 'expo-image'; export const Img = Image;",
+    ruleId: "no-restricted-imports",
+    forbidden: false,
+  },
+  {
+    name: "rejects explicit any in TypeScript files",
+    file: model,
+    source: "export const value: any = 1;",
+    ruleId: "@typescript-eslint/no-explicit-any",
+    forbidden: true,
+  },
+  {
+    name: "allows unknown in TypeScript files",
+    file: model,
+    source: "export const value: unknown = 1;",
+    ruleId: "@typescript-eslint/no-explicit-any",
+    forbidden: false,
+  },
+];
+
 let results: LintMessage[][];
+let styleResults: LintMessage[][];
 beforeAll(() => {
   // Load the actual flat config in Node, outside Jest's module loader/VM.
   const runner = `
@@ -119,18 +208,29 @@ beforeAll(() => {
     const path = require('node:path');
     (async () => {
       const eslint = new ESLint();
-      const fixtures = JSON.parse(fs.readFileSync(0, 'utf8'));
-      const results = [];
-      for (const fixture of fixtures) {
-        const [result] = await eslint.lintText(fixture.source, { filePath: path.resolve(fixture.file) });
-        results.push(result.messages);
-      }
-      process.stdout.write(JSON.stringify(results));
+      const { boundaryFixtures, styleFixtures } = JSON.parse(fs.readFileSync(0, 'utf8'));
+      const runBatch = async (items) => {
+        const out = [];
+        for (const fixture of items) {
+          const [result] = await eslint.lintText(fixture.source, { filePath: path.resolve(fixture.file) });
+          out.push(result.messages);
+        }
+        return out;
+      };
+      const payload = {
+        boundaryResults: await runBatch(boundaryFixtures),
+        styleResults: await runBatch(styleFixtures),
+      };
+      process.stdout.write(JSON.stringify(payload));
     })().catch(error => { console.error(error); process.exitCode = 1; });
   `;
-  results = JSON.parse(execFileSync(process.execPath, ["-e", runner], {
-    cwd: path.resolve(__dirname, ".."), input: JSON.stringify(fixtures), encoding: "utf8",
-  }));
+  const parsed = JSON.parse(execFileSync(process.execPath, ["-e", runner], {
+    cwd: path.resolve(__dirname, ".."),
+    input: JSON.stringify({ boundaryFixtures: fixtures, styleFixtures: styleRuleCases }),
+    encoding: "utf8",
+  })) as { boundaryResults: LintMessage[][]; styleResults: LintMessage[][] };
+  results = parsed.boundaryResults;
+  styleResults = parsed.styleResults;
 }, 30000);
 
 test.each(fixtures.map((fixture, index) => ({ ...fixture, index })))("$name", ({ dependency, forbidden, index }) => {
@@ -148,3 +248,20 @@ test.each(fixtures.map((fixture, index) => ({ ...fixture, index })))("$name", ({
     expect(boundaryMessages).toHaveLength(0);
   }
 });
+
+test.each(styleRuleCases.map((testCase, index) => ({ ...testCase, index })))(
+  "$name",
+  ({ ruleId, forbidden, index }) => {
+    const messages = styleResults[index];
+    const unexpected = messages.filter(
+      ({ ruleId: id, severity }) => severity === 2 && id !== ruleId,
+    );
+    expect(unexpected).toEqual([]);
+    const matches = messages.filter(({ ruleId: id }) => id === ruleId);
+    if (forbidden) {
+      expect(matches.length).toBeGreaterThanOrEqual(1);
+    } else {
+      expect(matches).toHaveLength(0);
+    }
+  },
+);

@@ -14,27 +14,25 @@ for the exact APK/AAB and package tested. Do not treat blank items as passes.
 
 ## Upgrade and startup
 
-For the planned **2.0.0** candidate, replace the first two 1.x preservation
-checks with [the consent and reset cases](../.scratch/qpbc-2-0-0/spec.md#first-launch-and-updates).
-Exercise three targets and omit Default in the path checks. Verify six steps
-for either single-family target and seven for Controls + Buttons. Unconfirmed
-erasure, a repeated reset or loss of any new layout blocks release.
-
-- [ ] Upgrade an existing installation without clearing data. Keep all valid
-  calibrations, last successful choices, help state, intensity and appearance.
-- [ ] Check legacy identifier visibility and saved custom icons where fixtures
-  are available. No new recalibration requirement is introduced by a UI change.
+- [ ] On the [first 1.x to 2.x upgrade](../.scratch/qpbc-2-0-0/spec.md#first-launch-and-updates),
+  Exit and Android Back preserve data. Only Continue clears legacy settings.
+  Interrupt and resume the reset. Keep Gallery files intact. Clean installs
+  skip the warning.
+- [ ] On a subsequent 2.x update, preserve saved layouts, custom Buttons,
+  last successful choices, help state, intensity and appearance. No reset
+  prompt or forced recalibration.
 - [ ] Active announcement appears once and acknowledgement survives relaunch.
-- [ ] After the UI revamp, run the [deferred Play update and real-announcement
-  retest](dev-release-flow.md#current-acceptance-and-deferred-retest) and record
-  its result before production.
+- [ ] Record the [Play update](dev-release-flow.md#internal-test-procedure)
+  builds and result. Verify a queued announcement suppresses Update complete.
+  Test the completion-only fallback separately and check for repeats.
 - [ ] Clean install opens normally and resolves English, Traditional Chinese
   and Spanish device locales; unsupported locales fall back to English.
 
 ## Three targets
 
 Run Controls only, Buttons only and Controls + Buttons through Result and
-QuickStar. Repeat entry with a saved layout for each target.
+QuickStar. Check six consecutive steps for either single family and seven
+for Controls + Buttons. Repeat entry with a saved layout for each target.
 
 - [ ] Start on Controls only, loop both ways by swipe and chevron, check
   dots, side cards and status, and dismiss Help back to each target.
@@ -216,6 +214,10 @@ QuickStar. Repeat entry with a saved layout for each target.
 - [ ] All changed screens and help sheets fit short phones and Fold widths.
 - [ ] All three locales avoid clipping; keyboard entry leaves actions reachable.
 - [ ] Check disabled controls, Android Back, touch handling and safe areas.
+- [ ] [Interrupt changed transitions](ui-revamp-workflow.md#refining-the-app)
+  with Back and repeated taps. Verify the final state and reduced motion.
+  Drag Snap strength through all stops and check that export reaches Result
+  after the final Gallery write.
 - [ ] Compare preview/export with QuickStar using a high-contrast alignment
   fixture and enough Buttons to expose panel-count-related performance issues.
 

@@ -1,86 +1,10 @@
 # Task map
 
-Start with the implementation owner for a change, then check its contracts and
-representative tests. Feature paths below are relative to
-`src/features/quick-panel`; test links resolve from this document.
-
-Use the [screen index](../design/ui-revamp-progress.md) for Dark theme and
-Light theme. Each has 89 screens and its own Foundation and Components pages.
-See [calibration navigation](../design/ui-revamp-progress.md#calibration-navigation)
-for the Back header in all seven illustrated steps. Single-family targets
-use six steps. See the [2.0 frame register](../.scratch/qpbc-2-0-0/coverage.md)
-for the implementing ticket and both OpenPencil nodes for each scenario.
-Both variants in each component library use the [Target property](../design/ui-revamp-progress.md#calibration-target)
-of `Navigation / Calibration header`. Match the selected card in T1–T3.
-See [shared layout](styling.md#shared-layout) for the screenshot, centered text,
-S2 button spinner and S3 retry prompt.
-S4 opens [Get the best crop](../design/ui-revamp-progress.md#outer-area-tutorial)
-on S5 in both themes. The examples live in the bottom sheet content slot.
-**Peek** in S6 opens the [S7 outer area preview](../design/ui-revamp-progress.md#outer-area-preview)
-cropped to the [bounds confirmed in S4](styling.md#shared-layout).
-Use S6 as the reference for vertical centering and the full S7 backdrop.
-
-[Q1–Q5](../design/ui-revamp-progress.md#button-selection) use the
-`Control / Search input`, `Chip / Selected button` and `Control / Button catalog row`
-examples in each component library. Q2 searches for Shazam. Q5 selects Music for
-the custom chip in Q1b alongside four built-in Buttons.
-[Q6 and Q7](../design/ui-revamp-progress.md#snapping-grid) use
-the circular − and + controls from `Control / Compact stepper` in Section 07
-of each Components page and the standard `Action / Footer pair` from Section 06.
-The grid fills the S7 crop. The header and Help sheet both show the range from 1 to 8.
-Q7’s content slot shows two copies of the same crop with numbered guides.
-Columns uses `Limit=None` at 4 and Rows uses `Limit=Maximum` at 8.
-
-For [Step 6](../design/ui-revamp-progress.md#panel-alignment), compare R1, R1b
-and R2 for confirmed boxes over the Q6 crop. R2 ends on Mobile Data, panel 9 of 9. Check outer edges against
-[createSnapAxis](../src/features/quick-panel/calibration/advanced/advanced-snap-axis.ts)
-and confirmed labels against
-[AdvancedPanelBox](../src/features/quick-panel/calibration/advanced/components/AdvancedPanelBox.tsx).
-The [panel gesture tests](../__tests__/advanced-panel-box-gesture.test.tsx) cover
-static geometry, inactive detectors and token continuity on reactivation.
-Use the [device profile](../.scratch/qpbc-2-0-0/calibration-profile.md) for timing comparisons.
-Compare the slider with
-[AdvancedSnapSensitivityControl](../src/features/quick-panel/calibration/advanced/components/AdvancedSnapSensitivityControl.tsx).
-R3 covers overlap. R4 and R8 use the
-second panel behind their overlays.
-Compare [R5](../design/ui-revamp-progress.md#layout-review) with R2 for
-the same crop and the change from active to confirmed Mobile Data.
-[Dark R7](../design/openpencil/review-help-dark.png) shows the grid dot spacing examples for
-[PanelReviewHelpSheet](../src/features/quick-panel/shared/PanelReviewHelpSheet.tsx).
-
-In [Customize 3](../design/ui-revamp-progress.md#customize-3) on either gallery,
-A covers image editing, B–C cover the Position sheet and grid rules, D–E cover
-the Appearance sheet, F covers recovery and G covers saved settings.
-Find the three image actions in A1–A6 and behind overlays in A8, F3–F4 and F6–F7.
-Each theme’s Action set owns the [secondary button colors](styling.md#shared-layout).
-See A3 (Both), A5 (Icon) and A6 (None) for the Identifiers tab icon and A7, C5 and C4 for its
-matching Show on Buttons choices. Find the selector, Position row and
-Arrangement components on the matching Components page. Section 10
-uses a Position instance. The Appearance row and preset cards share the
-[configuration colors](styling.md#shared-layout). On each Components page,
-`Appearance · Presets and HEX` contains the Light and Dark card states,
-the shared picker field and a part selector example.
-Find the shared wheel, Restore defaults and Defaults restored (Undo) actions in
-`Appearance · Color and defaults` on each Components page. Compare D1 (Quick, with
-editable HEX and checkerboard opacity track) and D3–D6 (Parts, with part color
-swatches and D6’s 0% hidden-part cue) for the wheel and slider layout,
-and G2–G4 for saved hue and brightness. Find E5b (96 px square preview), D7c
-(Defaults restored with inline Undo) and D7b (matched opacity) on the draft row
-below D5–D7. The `Appearance / Opacity by part` component in
-`Appearance · Opacity` on each Components page uses `Muted` for D7’s labels
-and `Appearance / Mixed opacity` for the percentages, and uses checkerboard
-tracks on the pending and matched sliders. Find the swatch in
-[Foundation · Dark, section 05](../design/openpencil/foundation-dark.png). Compare
-the paired footer actions in B2, C1, D1 and E1 against the [equal width rule](styling.md#shared-layout).
-Compare A3–A5, A7 and C1 with the [icon and label sizing rules](../src/features/quick-panel/model/button-identifier-layout.ts).
-For shadow-free panel labels, check the text layers in Customize 3
-and the Button export example in each component library.
-Find the [panel components](../design/ui-revamp-progress.md#panel-grid)
-in Section 10 of each Components page. Inspect the frozen `Quick Panel card` and Mini on the matching
-Components page. Each master supplies 12 T1–T4 carousel cards.
-Both masters use the sea photo from Customize A1. Inspect `Control / Photo cover`
-and `Button / Photo cover` in `Quick Panel targets` for Dark or
-`Quick Panel targets · Light` for Light.
+Start with the implementation owner below, then check its contracts and
+representative tests. Feature paths are relative to `src/features/quick-panel`.
+For UI layout, tokens, and visual states, inspect
+[qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig) via
+OpenPencil MCP ([lookup and sync guide](ui-revamp-workflow.md)).
 
 | Common task | Implementation owner | Contracts and representative tests |
 | --- | --- | --- |
@@ -107,7 +31,7 @@ and `Button / Photo cover` in `Quick Panel targets` for Dark or
 | Change copy or release notices | Repo `i18next/languages.ts`, `i18next/locales`; `release` | [Language contract](product-behavior.md), [announcements](release-announcement-guideline.md); [locales](../__tests__/locales.test.ts), [language resolution](../__tests__/language-resolution.test.ts), [announcement](../__tests__/release-announcement.test.tsx) |
 | Change theme foundations, system appearance or native Host styling | Repo `src/theme/*`, `global.css`, `app.json`, `shared/AppGradientBackground.tsx`, dev probe `src/dev/expo-ui-probe/*` | [Styling and design authority](styling.md), [UI revamp progress](../design/ui-revamp-progress.md), [Expo UI probe findings](../.scratch/qpbc-2-0-0/expo-ui-probe-findings.md); [theme tokens](../__tests__/theme-tokens.test.ts), [theme shell](../__tests__/theme-shell.test.tsx), [Expo UI probe](../__tests__/expo-ui-probe.test.tsx), [ESLint boundaries](../__tests__/eslint-boundaries.test.ts) |
 | Change screen styling or UI primitives | Shared 2.0 UI library `src/components/ui/*`, dev gallery `src/dev/component-gallery/*`, feature screens and `ScreenShell` | [Styling and design authority](styling.md), [UI revamp workflow](ui-revamp-workflow.md), [UI revamp progress](../design/ui-revamp-progress.md), [manual acceptance](production-manual-test-checklist.md); [shared 2.0 UI tests](../__tests__/ui-components.test.tsx), [ESLint boundaries](../__tests__/eslint-boundaries.test.ts) plus relevant screen tests |
-| Change boundaries or verification tooling | Repo `eslint.config.js`, `package.json`, `.github/workflows/verify.yml`, `screenshots/*` | [Architecture boundaries](architecture.md), [testing](testing.md), [screenshot reference](screenshot-reference.md); [resolved-import cases](../__tests__/eslint-boundaries.test.ts), `npm run screenshots:test`, `npm run verify` |
+| Change boundaries or verification tooling | Repo `eslint.config.js`, `scripts/check-markdown-links.cjs`, `scripts/doctor-device.cjs`, `package.json`, `.github/workflows/verify.yml`, `screenshots/*` | [Architecture boundaries](architecture.md), [testing](testing.md), [screenshot reference](screenshot-reference.md); [resolved-import cases](../__tests__/eslint-boundaries.test.ts), [link check](../__tests__/check-markdown-links.test.ts), `npm run screenshots:test`, `npm run verify` |
 
 Use [testing](testing.md) for full verification and native acceptance boundaries;
 these examples are entry points, not the complete regression suite.

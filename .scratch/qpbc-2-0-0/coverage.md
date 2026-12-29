@@ -1,6 +1,6 @@
 # OpenPencil frame register
 
-[Kickoff](README.md) · [Specification](spec.md) · [Comparison](comparison.md) · [Legacy mapping](../../docs/screen-inventory.md)
+[Ticket index](README.md) · [Specification](spec.md) · [Comparison](comparison.md) · [Legacy mapping](../../docs/screen-inventory.md)
 
 Use these node IDs with the matching page and document in OpenPencil MCP at `aa150e0`. Dark page `912032460:1098` and Light page `1194966642:317` each have 89 corresponding frames. Each row has one primary implementation ticket. Normal and Error follow the gallery sections, including the placement of the leave dialog in Normal Flow. This is an inventory, not a record of device passes.
 
@@ -192,4 +192,4 @@ T1–T4 map to [target captures](../../docs/screenshot-reference.md) including t
 - [06 Protect the one-time 1.x data reset](issues/06-reset.md) covers the additional first-upgrade decision. Exercise fresh install, Continue, Exit, Back, repeated launch, inaccessible storage, restored data and interrupted cleanup.
 - [09 Guide screenshot import and the outer crop](issues/09-setup.md) applies the seven-step example to both six-step journeys. Check each target with no layout, a saved layout and abandoned recalibration.
 - [14 Choose, replace and position one background](issues/14-photo.md) also covers initial pickup failure, photo picker restart, no selection, proxy fallback and stale completion. [19 Report progress and recover from export failures](issues/19-export.md) adds permission denial and failure after a partial write.
-- [22 Verify the 2.0.0 release candidate](issues/22-release.md) records captures and outcomes per build, device, locale, scheme and state. Expand the existing English/Traditional Chinese automation to Spanish and include system theme changes with open drafts. Keep the legacy capture IDs distinct from the new captions.
+- [Ticket 22](../../docs/screenshot-reference.md#ticket-22) records the full English suite in each theme and targeted coverage in all three languages. Check live theme changes with open drafts. Keep legacy capture IDs distinct from gallery captions.

@@ -2,24 +2,20 @@
 
 [Visual comparison](comparison.md) · [Specification](spec.md) · [Frame register](coverage.md) · [1.7.5 baseline](baseline/1.7.5-baseline.md) · [Legacy mapping](../../docs/screen-inventory.md) · [Reset decision](../../docs/adr/0001-qpbc-2-reset.md)
 
-## Recommended kickoff
+**All 23 tickets are complete on `ui/revamp`.** The [ticket index](#ticket-sequence) records the original scope and dependencies. Continue with [layout and motion refinement](../../design/ui-revamp-progress.md#phase-6--layout-and-motion). Use the [testing guide](../../docs/testing.md#choose-checks-for-the-change) and [device testing retrospective](testing-retro.md) to select checks.
 
-**First milestone** — get a rebuilt SDK 58 Android client running the current app, then demonstrate the new theme, actions and one real Help sheet on a Samsung phone. Start with [01](issues/01-baseline.md). Keep the app usable at every merge.
+## Implementation record
 
-1. **Start from ui/revamp.** Use this integration branch throughout 2.0.0 development. Create each ticket branch from its current integrated tip after the blocking issues have been completed. Target ui/revamp for integration. Preserve the [frozen file and checksum](comparison.md#evidence-and-limits). The ordinary dev and main branch flow remains separate.
-2. **Upgrade the runtime alone.** Capture comparable 1.7.5 journeys and outputs first. Move 57 → 58, align dependencies, rebuild and repeat on Android. Keep the old UI and data for this comparison. Failures can then be attributed to the upgrade.
-3. **Build one theme system and a small component gallery.** Validate native controls, content sizing and Back on a device before adopting them. Start with Landing, an action pair and Help. Add calibration and editor variants alongside their first real use. Avoid building a code component for every Figma instance.
-4. **Prove one complete journey.** Once startup is safe, ship the first internal walkthrough from Landing through Controls only, calibration, one image, PNGs, Result and saved re-entry. Use existing controllers while fitting the new UI. Develop the Buttons and combined branches alongside it. Integrate both selections before closing the shared alignment ticket.
-5. **Finish the editor and recovery states.** Reuse the current renderer while replacing its AniUI label dependency. Test immediate export after confirming a draft. Remove legacy code only once all callers and tests have moved. Repeat Play update and QuickStar acceptance on the release candidate.
+The [SDK 58 upgrade](baseline/sdk-58-verification.md) followed the 1.7.5 baseline. The shared library, three target flows and editor replaced the legacy UI. See [device verification](../../docs/screenshot-reference.md#ticket-21), [Play Internal results](../../docs/dev-release-flow.md#play-internal-verification) and [calibration profiling](calibration-profile.md) for the final tickets. Production requires separate approval.
 
-### What the baseline tells us
+### Original planning baseline
 
-- `app.json` reports **1.7.5 (30000051)**. Leave versioning to the release flow. The package manifest's 1.0.0 is not the app version.
+- At planning time, `app.json` reported **1.7.5 (30000051)**. Read the current version from [app.json](../../app.json).
 - At the inspected revision, `npm run verify` passed 85 suites and 593 tests, type checking, lint and whitespace checks. The separate screenshot suite initially lacked its Markdown inventory. With the [new comparison table](../../docs/screen-inventory.md), 6 of 6 host tests pass. No device or SDK 58 build was performed for this plan.
 - The repository already requests automatic appearance and includes `expo-system-ui` and `@expo/ui`. The global gradient still uses hard-coded colors. I found 50 source files outside AniUI referencing its components, seven outside it referencing Gorhom and no direct Expo UI use in application source. Include capture labels, animated labels, Jest mocks and lint boundaries in the migration.
 - The [OpenPencil comparison](comparison.md) covers 12 representative visual changes and all 89 paired states are [indexed](coverage.md). The [spec](spec.md) records the agreed wording, six/seven step counts, and pre-reset warning. The frozen galleries remain unchanged.
 
-## How to build the design system
+## Original design system plan
 
 | Build in this order | Public responsibility | First proof |
 | --- | --- | --- |
@@ -50,7 +46,7 @@
 
 ## Ticket sequence
 
-Use one branch per GitHub issue. Start with **01** on `ticket/01-baseline`. Record implementation and verification before closing the issue as completed. Leave it open and report the specific manual step if verification is blocked. After **06**, launch and target work can proceed together. After **08**, use saved fixtures for photo work in parallel with setup. **23** is a separate performance investigation.
+GitHub issues #64–#86 are closed as completed. The table preserves the original implementation order. Use the [ticket workflow](../../AGENTS.md#qpbc-200-work) for new issues.
 
 | Area | Deliverable | GitHub | Ticket branch | Blocked by |
 | --- | --- | --- | --- | --- |
@@ -82,6 +78,6 @@ Use one branch per GitHub issue. Start with **01** on `ticket/01-baseline`. Reco
 
 - Compare the affected [frame pairs](coverage.md) and [legacy scenarios](../../docs/screen-inventory.md) through read-only OpenPencil MCP. No edits, saves, relinking or live experiments in the frozen document.
 - Include English, Traditional Chinese and Spanish in each UI change. Check short, normal and wide layouts, regular text size, Android Back, keyboard and both navigation modes. Test loss of focus or cancellation as well as success.
-- Use [focused tests](../../docs/task-map.md) and [full verification](../../docs/testing.md) for shared changes. Run the host screenshot checks with a maintained inventory. Extend screenshot journeys to Spanish and both schemes before relying on their coverage. Follow the [device runbook](../../docs/screenshot-reference.md) for isolated captures. Record the exact build, device and omissions.
+- Follow the [test selection guide](../../docs/testing.md#choose-checks-for-the-change) and [device runbook](../../docs/screenshot-reference.md). Record the build, device, coverage and omissions.
 - Preserve independent targets, validated gestures, shared placement, sequential readiness, URI ownership and transactional editing. Keep 2.x data intact. Update all affected Markdown and verify links in the same implementation change.
 - Use the GitHub issues for progress. Share only sanitized results. Production signing and Play uploads still follow the [release workflow](../../docs/dev-release-flow.md).

@@ -266,43 +266,30 @@ that also changes `versionCode`.
 
 ## Testing Google Play in-app updates
 
-### Current acceptance and deferred retest
+### Play Internal verification
 
-On 2026-11-01 (Hong Kong), the user accepted the update flow as successful for
-now and deferred further stall investigation until after the UI revamp. Resume
-testing then with the real release announcement update, before production.
+[Ticket 22](https://github.com/MehChow/Quick-Panel-Background-Cropper/issues/85)
+completed the deferred Play retest on 29 December 2026. Temporary update
+diagnostics were removed before the first 2.0.0 candidate.
 
-The Samsung SM-S9360 completed Internal update 30000050 -> 30000051 with passive
-native/JS logging and diagnostic polling removed. Play acceptance, download
-progress, downloaded status, completion request, installation and the one-time
-success dialog were observed. The earlier 30000045 -> 30000046 indefinite
-spinner remains unexplained; this acceptance records a successful test, not an
-established root cause or verified fix. Local evidence, when available, is in
-`.expo/diagnostics/play-update-50-51/` (Git-ignored).
+- **30000051 → 30000052** — download, install and restart passed. Exit and
+  Android Back preserved 1.x data. Continue reset the legacy store and showed
+  What's new once, with Update complete suppressed. Neither notice repeated.
+  Moving Snap strength exposed a crash.
+- **30000053** — included the Snap strength fix. Saving PNGs succeeded but
+  the app crashed on the transition to Result.
+- **30000054** — manual Internal QA confirmed both fixes. The subsequent
+  [calibration change](../.scratch/qpbc-2-0-0/calibration-profile.md) landed
+  after this build.
 
-At the deferred retest:
+The earlier 30000045 → 30000046 spinner stall remains unexplained.
+Both 30000050 → 30000051 and the 2.0.0 update succeeded. If the stall recurs,
+capture the installed version, timestamps and relevant logs before restarting.
 
-For the 2.0.0 retest, replace step 2 below with the
-[first-upgrade decision](adr/0001-qpbc-2-reset.md). Check download, install
-and restart, Exit without changes, then Continue and one What's new
-announcement. Verify that Update complete is suppressed and neither notice
-repeats. Check the completion-only fallback separately. Preserve new layouts
-on a subsequent 2.x update.
-
-1. Use the procedure below with an installed baseline and a higher Internal
-   candidate containing the revamped UI and actual localized release announcement.
-2. Verify download/install/restart, then the update-success dialog followed by
-   the release announcement; acknowledge both and relaunch to verify neither
-   repeats. Confirm existing user data survives.
-3. Record exact source/destination builds, device, timestamps and result. If the
-   spinner stalls, capture the screen, installed version and native/JS update
-   logs before restarting; resume diagnosis from that failing evidence.
-4. Remove temporary `[DEBUG-a4f2]` instrumentation before production and test
-   the final artifact. *(Removed from `PlayUpdateModule.kt` in Ticket 22; signed
-   local candidate `30000052 (2.0.0)` built and verified locally without
-   `[DEBUG-a4f2]`, pending explicit approval for Play Internal upload and the
-   live Play update retest.)* Record the outcome here and retire this pending
-   retest once the checks pass or a reproduced failure is tracked explicitly.
+For the exact candidate proposed for Production, record [manual acceptance](production-manual-test-checklist.md),
+including the completion-only fallback, preservation of 2.x layouts and real
+Gallery and QuickStar results. The issue closure does not establish those
+results for a later build. Each Play upload or promotion needs explicit approval.
 
 ### Internal test procedure
 
@@ -311,22 +298,22 @@ installed release without the feature cannot display its prompt. Use the
 internal testing track only, with the same application ID and Play signing
 identity and a tester account that has acquired the app from Google Play.
 
-1. On a clean `release/1.7.5` branch, use the normal release command and
-   choose `new` to upload a baseline to Internal testing. Install that build
-   from Google Play on the test device and acknowledge any release announcement.
-2. Prepare a second candidate with `new`, using a higher version code. Upload
-   it to the same track and wait until it is available to the tester. Keep both
-   user-visible versions at 1.7.5 for this experiment. Do not promote either
-   candidate to Production.
+1. Install the approved Internal baseline from Google Play and acknowledge
+   any release announcement. Record the version and build code.
+2. Prepare a higher-code candidate with `new` through the normal release
+   flow. Obtain explicit approval for the Internal upload and wait for
+   availability to the tester.
 3. Open the installed baseline and check the update dialog. The offer stays
    visible without a spinner while Play's confirmation is open. Closing Play's
    confirmation returns to the dialog; Postpone suppresses that version on
    later launches. A subsequent higher-code candidate should be offered again.
 4. Accept the update. Confirm that the dialog blocks the app during the
    download, progress is shown when available, and the app installs and
-   restarts after download. Confirm the update-success dialog appears once,
-   before any pending release announcement. If possible, test a failed download
-   and relaunch during download. Inspect the Play dialog's What's new content.
+   restarts after download. Follow the [first-upgrade decision](adr/0001-qpbc-2-reset.md)
+   when applicable. A queued announcement takes precedence. Check Update
+   complete separately on a verified update without an announcement. Relaunch
+   to check for repeats. If possible, test a failed download and relaunch
+   during download. Inspect the Play dialog's What's new content.
 5. For a later real release, use a new release version and a version code
    higher than every candidate already uploaded, and follow the regular release
    process. Preserve the upload confirmation and avoid publishing the test

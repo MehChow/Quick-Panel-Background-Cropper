@@ -284,6 +284,13 @@
       "source": "Leonxlnx/taste-skill",
       "sourceType": "github"
     },
+    "retro": {
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "computedHash": "b8a9784599cae6ee8fcb214ae02ed857a1b36503ea1bc82bbe9fd8c149a87aaf",
+      "skillPath": "skills/engineering/retro/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
     "setup-matt-pocock-skills": {
       "computedHash": "77594679663ef582b544188e02fd4347a8e2aaab1401fb1d2b2b411d0ea729c2",
       "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",

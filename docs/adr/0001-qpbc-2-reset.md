@@ -9,4 +9,4 @@ For the first upgrade from 1.x to 2.x, discard the old QPBC layouts and settings
 - Start fresh installs without a warning. Keep new data isolated from the old reset target and make interruption safe. No later launch, retry, backup restore or 2.x upgrade may erase a 2.x layout.
 - Keep the [release announcement](../release-announcement-guideline.md) separate. After the decision, show What's new once when queued. An update-complete dialog is only a fallback for a verified completed update without an announcement.
 
-This decision applies to the planned 2.0.0 transition. The [released storage contract](../architecture.md#persistence-contract) still applies to 1.x maintenance.
+See the [2.x persistence contract](../architecture.md#persistence-contract) and [Play Internal verification](../dev-release-flow.md#play-internal-verification) for implementation and upgrade evidence.

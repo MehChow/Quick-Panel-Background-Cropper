@@ -57,6 +57,38 @@ const retiredImports = {
   message: "Use shared QPBC controls.",
 };
 
+const restrictedImportPaths = [
+  {
+    name: "react",
+    importNames: ["memo", "useMemo", "useCallback"],
+    message:
+      "React Compiler handles memoization. Do not add useMemo, useCallback, or React.memo.",
+  },
+  {
+    name: "react-native",
+    importNames: ["Image"],
+    message: "Use Image from expo-image for raster images.",
+  },
+];
+
+const restrictedImports = (extraPatterns = []) => [
+  "error",
+  {
+    paths: restrictedImportPaths,
+    patterns: [retiredImports, ...extraPatterns],
+  },
+];
+
+const restrictedMemoSyntax = [
+  "error",
+  {
+    selector:
+      "MemberExpression[object.name='React'][property.name=/^(memo|useMemo|useCallback)$/]",
+    message:
+      "React Compiler handles memoization. Do not add useMemo, useCallback, or React.memo.",
+  },
+];
+
 module.exports = defineConfig([
   expoConfig,
   {
@@ -70,8 +102,21 @@ module.exports = defineConfig([
     },
     rules: {
       "import/no-restricted-paths": restrictedPaths(zones),
-      "no-restricted-imports": ["error", { patterns: [retiredImports] }],
+      "no-restricted-imports": restrictedImports(),
       "no-restricted-modules": ["error", { patterns: retiredImports.group }],
+      "no-restricted-syntax": restrictedMemoSyntax,
+    },
+  },
+  {
+    files: ["**/*.{ts,tsx}"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "error",
+    },
+  },
+  {
+    files: ["jest.setup.ts"],
+    rules: {
+      "no-restricted-syntax": "off",
     },
   },
   {
@@ -82,42 +127,31 @@ module.exports = defineConfig([
   {
     files: ["src/components/ui/**/*.{js,jsx,ts,tsx}"],
     rules: {
-      "no-restricted-imports": [
-        "error",
+      "no-restricted-imports": restrictedImports([
         {
-          patterns: [
-            retiredImports,
-            {
-              group: [
-                "expo-router",
-                "expo-router/**",
-                "zustand",
-                "zustand/**",
-                "react-native-mmkv",
-                "react-native-mmkv/**",
-              ],
-              message: "Shared 2.0 UI primitives must not depend on routing, state stores, or storage.",
-            },
+          group: [
+            "expo-router",
+            "expo-router/**",
+            "zustand",
+            "zustand/**",
+            "react-native-mmkv",
+            "react-native-mmkv/**",
           ],
+          message:
+            "Shared 2.0 UI primitives must not depend on routing, state stores, or storage.",
         },
-      ],
+      ]),
     },
   },
   {
     files: [lifecycle.slice(2)],
     rules: {
-      "no-restricted-imports": [
-        "error",
+      "no-restricted-imports": restrictedImports([
         {
-          patterns: [
-            retiredImports,
-            {
-              group: ["expo-router", "expo-router/**", "zustand", "zustand/**"],
-              message: "Keep navigation and state integration in the export wrapper.",
-            },
-          ],
+          group: ["expo-router", "expo-router/**", "zustand", "zustand/**"],
+          message: "Keep navigation and state integration in the export wrapper.",
         },
-      ],
+      ]),
     },
   },
 ]);

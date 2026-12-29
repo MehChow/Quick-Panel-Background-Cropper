@@ -7,9 +7,10 @@ Controls and Buttons. Release metadata lives in `app.json`.
 
 ## QPBC 2.0.0 work
 
-- Use [the plan and issue index](.scratch/qpbc-2-0-0/README.md) and
-  [2.0.0 specification](.scratch/qpbc-2-0-0/spec.md). These decisions
-  take precedence over older 1.x workflow and design notes for this upgrade.
+- Start with [layout and motion refinement](design/ui-revamp-progress.md#phase-6--layout-and-motion)
+  and [choose checks for the change](docs/testing.md#choose-checks-for-the-change).
+  The [original 23 tickets](.scratch/qpbc-2-0-0/README.md#ticket-sequence) are complete.
+  The [2.0.0 specification](.scratch/qpbc-2-0-0/spec.md) takes precedence over 1.x notes.
 - Use `ui/revamp` as the integration branch. For each ticket, check its
   GitHub blockers and create a separate `ticket/NN-slug` branch from the
   current integrated `ui/revamp`. Target `ui/revamp` for integration.
@@ -46,18 +47,13 @@ Controls and Buttons. Release metadata lives in `app.json`.
 
 ## Stack and code style
 
-- Establish the SDK 57 baseline before moving to stable Expo SDK 58 in
-  ticket 02. Keep TypeScript, Zustand and Uniwind (Tailwind v4).
-- Use interfaces for props/state; avoid any.
-- Keep code concise, typed and organized by feature. Extract business logic
-  into hooks and keep component files under 150 lines when making changes.
+- Keep Expo SDK 58, TypeScript, Zustand and Uniwind (Tailwind v4).
+- Use interfaces for props/state. Keep code concise, typed and organized by
+  feature, extracting business logic into hooks.
 - Use camelCase variables/functions, PascalCase components and lowercase
   hyphenated directories.
-- React Compiler handles memoization. Do not add useMemo, useCallback or
-  React.memo.
-- Use expo-image for raster images. For 2.0, build shared components with
-  Expo UI first. Keep specialized gesture and artwork rendering where needed.
-  Use src/components/ui for shared controls. Keep AniUI and Gorhom out of the app, harness and tests.
+- For 2.0, build shared components with Expo UI first in `src/components/ui`,
+  keeping specialized gesture and artwork rendering where needed.
 - Use consistent padding and responsive layouts aligned with each theme’s Foundation and Components pages
   and the responsive bounds in docs/styling.md.
 
@@ -72,14 +68,19 @@ plans, handoffs and `docs/backlog` proposals are outside approved scope.
 - Check [product behavior](docs/product-behavior.md) for user flows and
   [architecture](docs/architecture.md) for geometry, image composition and persistence.
 - For UI revamp design, implementation or review, follow the [OpenPencil MCP workflow](docs/ui-revamp-workflow.md)
-  and [locked UX decisions](design/ui-revamp-progress.md). The entire
-  OpenPencil file is frozen at `aa150e0`. Inspect both themes, their libraries
-  and the legacy gallery read-only.
+  and [locked UX decisions](design/ui-revamp-progress.md).
+  `design/openpencil/qpbc-ui-revamp.fig` is the living 2.0 UI source of truth
+  (keep `Legacy UI · Screenshots & flows` read-only). Inspect both themes and
+  their libraries via OpenPencil MCP before changing UI. When a UI change alters
+  visual layout, tokens, components, or mockup copy, get explicit user
+  confirmation first, then update both `Dark theme` and `Light theme` (and their
+  `Foundation` / `Components` pages when applicable) in `qpbc-ui-revamp.fig` so
+  app code and design stay aligned.
 - Whenever a screen, overlay, flow, or component is added, renamed, removed, or
   changed in `qpbc-ui-revamp.fig` or app code, update every Markdown file that
   references it in the same task (such as `design/ui-revamp-progress.md`,
   `docs/product-behavior.md`, `docs/task-map.md`, `docs/ui-revamp-workflow.md`,
-  `docs/styling.md`, `PRODUCT.md`, and `GLOSSARY.md`) and verify all links resolve.
+  `docs/styling.md`, `PRODUCT.md`, and `GLOSSARY.md`).
 - For Expo API, dependency, native configuration or version-sensitive changes, consult
   [SDK 57](https://docs.expo.dev/versions/v57.0.0/) for the baseline and
   [SDK 58](https://docs.expo.dev/versions/v58.0.0/) for the upgrade via a documentation tool or HTTP client.
