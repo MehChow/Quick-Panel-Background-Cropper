@@ -1,8 +1,9 @@
 import React from "react";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { GestureHandlerRootView, State } from "react-native-gesture-handler";
+import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
 import { ThemeProvider } from "@/theme";
 import { AdvancedSnapSensitivityControl } from "@/features/quick-panel/calibration/advanced/components/AdvancedSnapSensitivityControl";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -103,5 +104,35 @@ describe("AdvancedSnapSensitivityControl", () => {
     expect(onValueChange).toHaveBeenNthCalledWith(2, "strong");
     expect(onValueChange).toHaveBeenNthCalledWith(3, "strong");
     expect(onValueChange).toHaveBeenNthCalledWith(4, "low");
+  });
+
+  it("maps pan begin and drag updates across stops and ignores touches before layout", async () => {
+    const onValueChange = jest.fn();
+    await renderControl("balanced", onValueChange);
+
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId("advanced-snap-sensitivity-pan"), [
+        { state: State.BEGAN, x: 0 },
+        { state: State.ACTIVE, x: 200 },
+        { state: State.END, x: 200 },
+      ]);
+    });
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    await fireEvent(screen.getByTestId("advanced-snap-sensitivity-slider"), "layout", {
+      nativeEvent: { layout: { width: 200 } },
+    });
+
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId("advanced-snap-sensitivity-pan"), [
+        { state: State.BEGAN, x: 0 },
+        { state: State.ACTIVE, x: 10 },
+        { state: State.ACTIVE, x: 200 },
+        { state: State.ACTIVE, x: 100 },
+        { state: State.END, x: 100 },
+      ]);
+    });
+
+    expect(onValueChange.mock.calls).toEqual([["low"], ["strong"], ["balanced"]]);
   });
 });

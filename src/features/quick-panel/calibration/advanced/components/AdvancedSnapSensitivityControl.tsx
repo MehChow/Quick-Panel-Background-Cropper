@@ -45,7 +45,9 @@ export function AdvancedSnapSensitivityControl({ onValueChange, value }: Props) 
     scheduleOnRN(onValueChange, getSnapSensitivityFromSliderValue(stepped));
   };
 
-  const gesture = Gesture.Pan().minDistance(0)
+  const gesture = Gesture.Pan()
+    .withTestId("advanced-snap-sensitivity-pan")
+    .minDistance(0)
     .onBegin((event) => emitAtX(event.x))
     .onUpdate((event) => emitAtX(event.x));
   const pct = (selectedValue / 2) * 100;
