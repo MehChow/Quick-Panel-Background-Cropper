@@ -55,7 +55,7 @@ never counts as a saved layout. Old `/calibration` links open the target carouse
 **Target**: The panel families chosen for calibration and export. The three
 targets are Controls only, Buttons only and Controls + Buttons. In 1.x the
 same choice is called **Advanced target**. In 2.0, choose it directly in the
-[carousel](design/ui-revamp-progress.md#panel-grid).
+[carousel](design/ui-revamp-progress.md#panel-grid) by swiping or using the arrows.
 
 **Saved layout**: A confirmed calibration for one target. **Needs setup**
 means the target has no saved layout. Continue opens Choose background

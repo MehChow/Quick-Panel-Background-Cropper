@@ -25,6 +25,10 @@ local stdio bridge through Node to use the locked version. Keep app-side inspect
 
 ## Refining the app
 
+For T1–T3, compare the resting cards with both galleries. Inspect a real
+swipe and arrow press for [carousel motion](../design/ui-revamp-progress.md#mode-selection-motion).
+The `target-loop` capture shows the settled state only.
+
 For `Surface / Dialog`, check all four tones in each Components library.
 Compare L2 for the trailing version badge and X2 for a title that wraps
 beside the icon. See [dialog header sizing](styling.md).

@@ -71,7 +71,8 @@ the original value on cancellation and commits once on release.
 Compare the high-contrast grid and retry paths in the [device runbook](screenshot-reference.md).
 
 Run [target tests](../__tests__/select-mode-screen-layout.test.tsx) for the
-T1–T4 masks, swipe and chevron wrap, Help dismissal, saved and fresh routes,
+T1–T4 masks, swipe and chevron wrap, interrupted slides, reduced motion,
+Continue during a slide, Help dismissal, saved and fresh routes,
 legacy links and successful-export preselection. Repeat with the [device
 runner](screenshot-reference.md) across all locales and navigation modes.
 

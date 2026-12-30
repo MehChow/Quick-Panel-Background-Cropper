@@ -13,6 +13,11 @@ colors, typography, radii, spacing, and component states. Check
 [ui-revamp-progress.md](../design/ui-revamp-progress.md) for locked UX
 decisions and Phase 6 status.
 
+The T1–T3 carousel keeps its glow, shadow and footer fixed while the cards
+move. At design width, each card grows from 104 × 208 dp on the side to
+140 × 248 dp in the center. Scale the artwork uniformly to keep its crop
+and rounded panels aligned throughout the slide.
+
 ## 2.0 Foundation tokens and system appearance (`src/theme`)
 
 - `src/theme/tokens.ts` and `global.css` map both 2.0 palettes (`QPBC Revamp`

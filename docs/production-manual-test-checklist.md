@@ -39,6 +39,9 @@ for Controls + Buttons. Repeat entry with a saved layout for each target.
 
 - [ ] Start on Controls only, loop both ways by swipe and chevron, check
   dots, side cards and status, and dismiss Help back to each target.
+- [ ] Drag slowly, release short, flick and reverse mid-slide. Verify the
+  incoming card grows smoothly and its title, status and dot change together
+  at rest. Check immediate selection with reduced motion.
 - [ ] Continue opens setup for a fresh target and Choose background for a
   saved one. Verify only successful export changes preselection after relaunch.
 - [ ] Open the retired `/calibration` link. Verify `/select-mode` shows exactly three targets.

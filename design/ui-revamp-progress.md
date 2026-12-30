@@ -60,6 +60,21 @@ and `.agents/skills/verify-qpbc/SKILL.md` for each reported issue:
 
 Record affected frames, reproduction steps, fix, checks, and remaining gaps with each finding. Keep [release acceptance](../docs/production-manual-test-checklist.md) tied to the exact candidate.
 
+### Mode selection motion
+
+Swiping T1–T3 used to move the row at most 64 dp, replace the center card
+and slide the row back. The three cards now follow the drag, scaling and
+brightening toward the center. A short drag returns to the same choice.
+Arrows use the same easing. The title, status and dot update together on
+settle. Both themes retain their OpenPencil resting frames and T4 mini cards.
+
+Compared QPBC Dev recordings before and after in Dark. Checked short drags,
+looping, rapid arrows, reversals and Android Back. Validated and inspected
+`target-controls-saved`, `target-loop` and `mode-help` in all three languages.
+Host tests cover interruption, Continue during a slide, reduced motion,
+both themes and 320/390/600 dp widths. Light, reduced motion, other widths
+and the alternate navigation mode still need device checks.
+
 ### Shared dialog headers
 
 L2 and X2 previously placed the title below a 44 dp icon box. All four

@@ -4,6 +4,7 @@ import type { AdvancedTarget } from "../model/types";
 export const pages: AdvancedTarget[] = ["buttons", "controls", "combined"];
 export const helpOrder: AdvancedTarget[] = ["controls", "buttons", "combined"];
 
-export function adjacentTarget(target: AdvancedTarget, direction: number) {
-  return pages[(pages.indexOf(target) + direction + pages.length) % pages.length];
+export function targetAt(index: number) {
+  "worklet";
+  return pages[((index % pages.length) + pages.length) % pages.length];
 }

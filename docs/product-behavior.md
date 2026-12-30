@@ -54,9 +54,14 @@ CTA, and production-only build metadata) and mounts `UpdateDialogCoordinator`:
 successful target opens first. Browsing, dismissing Help, cancelling setup
 or abandoning an export leaves that preference unchanged. Swipe or use the
 chevrons to move between Buttons only, Controls only and Controls + Buttons.
+The cards follow a horizontal drag. The incoming card grows and brightens
+as it approaches the center. Short, slow drags and cancelled swipes glide
+back. Chevrons use the same slide. The title, layout status and selected dot
+change together when the card settles. Reduced motion skips the slide.
 Help shows the three choices and returns to the same card.
 
-**Continue** reads only that target’s calibration. **Saved layout** goes to
+**Continue** uses the incoming target if a slide is finishing and reads only
+that target’s calibration. **Saved layout** goes to
 Choose background (P1) with recalibration available. **Needs setup** goes
 to Import screenshot (S1). Old `/calibration` links redirect to `/select-mode`, even when a historical
 rectangle exists. Only a saved calibration for the chosen target enables reuse.

@@ -33,8 +33,10 @@
 - `src/features/quick-panel/model`: panel definitions, geometry, shared calibration
   geometry and preset builders (`calibration-geometry.ts`, `calibration-presets.ts`),
   icons, identifier metrics, color normalization and customization setting types/defaults.
-- `select-mode` owns the T1–T3 carousel and T4 Help. Browsing stays local to
-  `useTargetSelection`. Continue calls `selectAdvancedTarget` once and uses
+- `select-mode` owns the T1–T3 carousel and T4 Help. `useTargetCarousel`
+  tracks the moving position and destination on the UI thread. Only a
+  completed slide updates the displayed target. In `useTargetSelection`,
+  Continue calls `selectAdvancedTarget` once with the destination and uses
   the resulting step to route to setup or Customize. Only a nonempty successful
   export writes the active target to versioned storage.
 - `calibration/advanced` owns setup across all three targets (`AdvancedCalibrationScreen`,
@@ -193,7 +195,9 @@ The [mockup grid](../design/ui-revamp-progress.md#panel-grid) describes
 illustrations, including the scaled corners in Mode selection. Each theme’s
 carousel shares one card design and one fixed photo crop across targets.
 `QuickPanelCard` uses the 304 × 550 example coordinate space and clips the
-same sunset at each active rectangle. Mini diagrams use solid fills. Real
+same sunset at each active rectangle. The carousel scales each mask and its
+photo together from a 21 dp side cell to a 26 dp center cell at design width.
+Mini diagrams use solid fills. Real
 preview and export geometry comes from calibrated rectangles, including
 any differences in aspect ratio or spacing.
 
