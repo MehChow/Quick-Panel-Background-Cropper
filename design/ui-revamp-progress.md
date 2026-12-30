@@ -60,6 +60,17 @@ and `.agents/skills/verify-qpbc/SKILL.md` for each reported issue:
 
 Record affected frames, reproduction steps, fix, checks, and remaining gaps with each finding. Keep [release acceptance](../docs/production-manual-test-checklist.md) tied to the exact candidate.
 
+### Shared dialog headers
+
+L2 and X2 previously placed the title below a 44 dp icon box. All four
+`Surface / Dialog` tones now center a 20 dp icon beside the title without
+a separate background or border.
+Checked 10 instances per theme in OpenPencil, including the L2 badge and
+wrapped X2 title. QPBC Dev Dark captures covered announcement, progress,
+success, storage recovery and Good Lock fallback in all three languages,
+plus the English update offer and error. Light and alternate viewport
+sizes remain unverified on device.
+
 ### First launch after 1.x
 
 [ADR-0002](../docs/adr/0002-qpbc-2-upgrade-notice.md) supersedes the original

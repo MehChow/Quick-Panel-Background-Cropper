@@ -5,12 +5,12 @@ Use this guide when a future app update needs to explain important changes to us
 ## What this feature does
 
 The app has a reusable startup announcement dialog built on `@/components/ui`
-(`AppDialog` with `tone="highlight"`, `sparkles` icon well, runtime version pill
+(`AppDialog` with `tone="highlight"`, an unframed `sparkles` icon, runtime version pill
 badge, bounded scrollable bulleted changelog list, and one full-width compact
 primary `ActionButton`) adapting automatically to both Dark and Light themes:
 
 - surface, border, and highlight tokens from `@/theme`;
-- title, version badge, and bulleted release notes in an `AppDialog`;
+- a title between the sparkles icon and version badge, with bulleted notes below;
 - one primary acknowledgement action (`Got it` / `知道了` / `Entendido`).
 
 The dialog is mounted globally from `src/app/_layout.tsx` via

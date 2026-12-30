@@ -31,6 +31,8 @@ _Avoid_: Label when referring to the entire overlay.
 
 ## Calibration
 
+**What’s new** is the release announcement dialog. Its header shows the title between the sparkles icon and the installed version badge.
+
 **1.x upgrade note**: A short explanation in [What’s new](docs/adr/0002-qpbc-2-upgrade-notice.md) that 1.x layouts, custom Buttons and settings do not carry over. Everyone sees it with the 2.0 highlights. Later announcements include it only for users who upgraded from 1.x and have yet to acknowledge it.
 
 **Calibration**: A saved description of where the chosen panels lie in an

@@ -1,4 +1,4 @@
-import { type QpbcTheme, useAppTheme } from "@/theme";
+import { useAppTheme } from "@/theme";
 import { Lucide, type LucideIconName } from "@react-native-vector-icons/lucide";
 import type { ReactNode } from "react";
 import { ScrollView, useWindowDimensions, View } from "react-native";
@@ -19,16 +19,12 @@ export interface DialogCardContentProps {
   tone?: DialogTone;
 }
 
-function resolveToneStyle(theme: QpbcTheme, tone: DialogTone) {
-  const { colors } = theme;
-  const map = {
-    error: { borderColor: "transparent", borderWidth: 0, defaultIcon: "circle-alert" as LucideIconName, iconBg: colors.errorSurface, iconColor: colors.error },
-    highlight: { borderColor: "transparent", borderWidth: 0, defaultIcon: "sparkles" as LucideIconName, iconBg: colors.surfaceActive, iconColor: colors.highlight },
-    neutral: { borderColor: colors.border, borderWidth: 1, defaultIcon: "info" as LucideIconName, iconBg: colors.surfaceElevated, iconColor: colors.secondary },
-    success: { borderColor: "transparent", borderWidth: 0, defaultIcon: "circle-check" as LucideIconName, iconBg: colors.successSurface, iconColor: colors.success },
-  };
-  return map[tone];
-}
+const defaultIcons: Record<DialogTone, LucideIconName> = {
+  error: "circle-alert",
+  highlight: "sparkles",
+  neutral: "info",
+  success: "circle-check",
+};
 
 export function DialogCardContent({
   actions,
@@ -44,9 +40,8 @@ export function DialogCardContent({
   const theme = useAppTheme();
   const { height, width } = useWindowDimensions();
   const { colors, radii, spacing } = theme;
-  const toneStyle = resolveToneStyle(theme, tone);
+  const iconColor = tone === "neutral" ? colors.secondary : colors[tone];
   const dialogWidth = resolveDialogWidth(width, theme);
-  const showHeaderRow = showIcon || Boolean(badge);
 
   return (
     <View
@@ -61,26 +56,14 @@ export function DialogCardContent({
       }}
       testID={testID}
     >
-      {showHeaderRow ? (
-        <View style={{ alignItems: "center", flexDirection: "row", justifyContent: "space-between" }}>
+      <View style={{ gap: spacing.sm }}>
+        <View style={{ alignItems: "center", flexDirection: "row", gap: spacing.sm }}>
           {showIcon ? (
-            <View
-              style={{
-                alignItems: "center",
-                backgroundColor: toneStyle.iconBg,
-                borderColor: toneStyle.borderColor,
-                borderRadius: 12,
-                borderWidth: toneStyle.borderWidth,
-                height: 44,
-                justifyContent: "center",
-                width: 44,
-              }}
-            >
-              <Lucide color={toneStyle.iconColor} name={icon ?? toneStyle.defaultIcon} size={20} />
-            </View>
-          ) : (
-            <View />
-          )}
+            <Lucide color={iconColor} name={icon ?? defaultIcons[tone]} size={20} />
+          ) : null}
+          <AppText style={{ flex: 1 }} tone="ink" variant="title">
+            {title}
+          </AppText>
           {badge ? (
             <View
               style={{
@@ -100,12 +83,6 @@ export function DialogCardContent({
             </View>
           ) : null}
         </View>
-      ) : null}
-
-      <View style={{ gap: spacing.sm }}>
-        <AppText tone="ink" variant="title">
-          {title}
-        </AppText>
         {body ? (
           <AppText tone="secondary" variant="body">
             {body}

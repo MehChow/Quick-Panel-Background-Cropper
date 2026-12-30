@@ -8,6 +8,7 @@ OpenPencil MCP ([lookup and sync guide](ui-revamp-workflow.md)).
 
 | Common task | Implementation owner | Contracts and representative tests |
 | --- | --- | --- |
+| Change dialog headers, icon sizing or version badge alignment | [DialogCardContent](../src/components/ui/DialogCardContent.tsx) in both `AppDialog` hosts | [Shared controls](styling.md), [dialog layout and dismissal tests](../__tests__/ui-components.test.tsx) |
 | Change panel geometry, presets or ordering | `model/panel-geometry.ts`, `model/calibration-geometry.ts`, `model/calibration-presets.ts`, `model/preset.ts`, `model/panel-ids.ts` | [Geometry and composition](architecture.md); [panel transform](../__tests__/panel-image-transform.test.ts), [Combined preset](../__tests__/combined-preset.test.ts), [export names](../__tests__/combined-export-names.test.ts) |
 | Change identifier layout, color or setting defaults | `model/button-identifier-*`, `model/button-customize-settings.ts` | [Identifiers](product-behavior.md); [color](../src/features/quick-panel/model/__tests__/button-identifier-color.test.ts), [layout](../__tests__/button-identifier-layout.test.ts), [overlay](../__tests__/button-identifier-overlay.test.tsx) |
 | Change saved data or compatibility parsing | Domain storage modules `store/{calibration,preferences,launch}-storage.ts`; codecs/keys in `store/persistence` | [Persistence](architecture.md); [storage](../src/features/quick-panel/store/__tests__/storage.test.ts) |

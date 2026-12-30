@@ -25,6 +25,10 @@ local stdio bridge through Node to use the locked version. Keep app-side inspect
 
 ## Refining the app
 
+For `Surface / Dialog`, check all four tones in each Components library.
+Compare L2 for the trailing version badge and X2 for a title that wraps
+beside the icon. See [dialog header sizing](styling.md).
+
 1. Reproduce the issue on the affected path. Inspect the matching screen in both `Dark theme` and `Light theme` plus `Components` via OpenPencil MCP, and locate the code owner and focused tests in [task-map.md](task-map.md).
 2. For layout, compare the same content and input state before and after across Dark/Light, `en`/`zh-TW`/`es`, narrow (`320 dp`) and wide widths, keeping pinned actions reachable when text wraps or the keyboard opens (see [styling.md](styling.md#shared-layout)).
 3. For motion/transitions, verify what starts it, what moves, and what stays fixed. Exercise the real action, reverse it or press Back mid-transition, repeat rapidly, and test reduced motion. State changes, drafts, and capture readiness must stay valid if interrupted.

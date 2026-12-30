@@ -31,7 +31,7 @@ preview artwork using the bundled sunset photo, anchored **Start customizing**
 CTA, and production-only build metadata) and mounts `UpdateDialogCoordinator`:
 
 - If a release announcement (`L2`, **What's new**) is queued, it is shown once
-  with the installed version badge, suppresses **Update complete** (`L6`), and
+  with the title between the icon and installed version badge. It suppresses **Update complete** (`L6`) and
   consumes any verified completed-update flag so users never pass through two
   sequential launch gates.
 - The 2.0 announcement includes a short note about 1.x for everyone. Later

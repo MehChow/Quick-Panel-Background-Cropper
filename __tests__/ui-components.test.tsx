@@ -248,6 +248,23 @@ describe("Shared 2.0 UI library", () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
+  it("aligns the bare icon, wrapping title and optional badge in one dialog row", async () => {
+    await render(
+      <ThemeProvider>
+        <AppDialog visible title="What's new" badge="v2.0.0" body="Release notes" />
+      </ThemeProvider>,
+    );
+
+    const title = screen.getByText("What's new");
+    const header = title.parent!;
+    expect(header).toHaveStyle({ flexDirection: "row", alignItems: "center" });
+    expect(header.children[0]).toHaveStyle({ fontSize: 20 });
+    expect(header.children[1]).toBe(title);
+    expect(title).toHaveStyle({ flex: 1, fontSize: darkTheme.typography.title.fontSize });
+    expect(header.children[2]).toBe(screen.getByText("v2.0.0").parent);
+    expect(screen.getByText("Release notes").parent).toBe(header.parent);
+  });
+
   it("enforces dismissible and non-dismissible dialog and bottom sheet contracts", async () => {
     const onDismiss = jest.fn();
     const onBlocked = jest.fn();

@@ -51,6 +51,10 @@ Shared primitives have zero workflow, store, storage, or router dependencies
   (Compose `BasicAlertDialog`, supports dismissible / non-dismissible /
   Back-only exit), `AppBottomSheet` (Compose `ModalBottomSheet`, bounded scroll
   or `scrollable={false}` for inner viewports).
+- **Dialog headers** center the icon, flexible title and optional trailing
+  badge vertically in one row with `8 dp` gaps. The `20 dp` icon sits
+  directly on the dialog surface without a background or border. Long titles
+  wrap beside the icon. Body copy spans the full width below the row.
 - **What’s new (L2)** uses a highlight dialog with a version badge, a
   scrollable list of changes and one full-width **Got it** button. The
   1.x note uses secondary body text below the bullets. Reserve the error

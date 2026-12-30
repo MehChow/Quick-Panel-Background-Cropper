@@ -28,7 +28,8 @@
   `AppDialog`, `AppBottomSheet`, `useKeyboardVisible`) wrapping
   verified Android Compose controls and React Native fallbacks behind typed QPBC
   interfaces, paired with the development-only `/component-gallery`
-  (`src/dev/component-gallery`).
+  (`src/dev/component-gallery`). Both `AppDialog` hosts use `DialogCardContent`
+  for the shared icon, title and badge row, body, scrollable content and actions.
 - `src/features/quick-panel/model`: panel definitions, geometry, shared calibration
   geometry and preset builders (`calibration-geometry.ts`, `calibration-presets.ts`),
   icons, identifier metrics, color normalization and customization setting types/defaults.
