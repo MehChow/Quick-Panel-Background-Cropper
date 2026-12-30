@@ -35,6 +35,7 @@ export type {
   PairedActionFooterProps,
 } from "./PairedActionFooter";
 export { PercentageSlider } from "./PercentageSlider";
+export { ProgressFill } from "./ProgressFill";
 export { QuietToolbar } from "./QuietToolbar";
 export type { QuietToolbarProps } from "./QuietToolbar";
 export { ScreenShell } from "./ScreenShell";

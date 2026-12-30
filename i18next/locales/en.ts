@@ -347,7 +347,6 @@ const en = {
     export: {
       progressTitle: "Exporting PNGs",
       creatingImages: "Creating images",
-      savingToGallery: "Saving to Gallery",
       progressCount: "{{completed}} of {{total}}",
       keepAppOpen: "Keep the app open until export finishes.",
       captureFailedTitle: "Export interrupted",

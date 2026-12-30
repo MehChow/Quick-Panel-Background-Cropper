@@ -923,9 +923,9 @@ test("export progress (F5) and failure recovery (F6-F7, permission denial) scene
     const completed = Math.ceil(total / 2);
     for (const locale of locales) {
       const t = translate(locale);
-      for (const [suffix, phase, phaseKey] of [
-        ["exporting", "capturing", "export.creatingImages"],
-        ["exporting-saving", "saving", "export.savingToGallery"],
+      for (const [suffix, phase, displayed] of [
+        ["exporting", "capturing", completed],
+        ["exporting-saving", "saving", total],
       ]) {
         const scene = find(suffix);
         const state = {
@@ -946,18 +946,19 @@ test("export progress (F5) and failure recovery (F6-F7, permission denial) scene
         };
         assertRender(scene, state, locale, "dark");
         const count = t("export.progressCount")
-          .replace("{{completed}}", String(completed))
+          .replace("{{completed}}", String(displayed))
           .replace("{{total}}", String(total));
         const tree = [
           t("export.progressTitle"),
           t("mode." + flow),
-          t(phaseKey),
+          t("export.creatingImages"),
           count,
           t("export.keepAppOpen"),
           "quick-panel-preview-stage",
         ].join(" ");
         checkScene(scene, state, tree, t);
-        assert.throws(() => checkScene(scene, state, tree.replace(t(phaseKey), ""), t));
+        assert.throws(() => checkScene(scene, state, tree.replace(t("export.creatingImages"), ""), t));
+        assert.throws(() => checkScene(scene, state, tree.replace(count, ""), t));
       }
 
       for (const [suffix, kind, titleKey, bodyKey] of [

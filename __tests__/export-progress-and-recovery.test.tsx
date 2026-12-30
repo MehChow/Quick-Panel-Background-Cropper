@@ -1,10 +1,12 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import { BackHandler, Dimensions } from "react-native";
+import { AccessibilityInfo, Appearance, BackHandler, Dimensions } from "react-native";
+import { withTiming } from "react-native-reanimated";
 import { CustomizeScreen } from "@/features/quick-panel/customize/CustomizeScreen";
 import { ExportStageError } from "@/features/quick-panel/model/export-status";
 import type { QuickPanelPreset } from "@/features/quick-panel/model/types";
 import { createInitialQuickPanelStateData } from "@/features/quick-panel/store/quick-panel-defaults";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
+import { getTheme } from "@/theme";
 import i18n from "../i18next/i18next";
 
 const mockCapturePanelExport = jest.fn();
@@ -13,6 +15,11 @@ const mockPrefetch = jest.fn();
 const mockReplace = jest.fn();
 const mockSaveCapturedExports = jest.fn();
 const capturedSurfaceProps: Array<Record<string, unknown>> = [];
+
+jest.mock("react-native-reanimated", () => {
+  const mock = jest.requireActual("react-native-reanimated/mock");
+  return { ...mock, withTiming: jest.fn(mock.withTiming) };
+});
 
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 40, bottom: 24, left: 0, right: 0 }),
@@ -133,6 +140,7 @@ describe("export progress and recovery integration", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
     capturedSurfaceProps.length = 0;
     seedStore();
     mockPrefetch.mockResolvedValue(true);
@@ -161,6 +169,7 @@ describe("export progress and recovery integration", () => {
   });
 
   afterEach(async () => {
+    jest.restoreAllMocks();
     globalThis.requestAnimationFrame = originalRequestAnimationFrame;
     await act(async () => {
       await i18n.changeLanguage("en");
@@ -299,12 +308,13 @@ describe("export progress and recovery integration", () => {
   });
 
   it.each([
-    ["en", 320],
-    ["zh", 390],
-    ["es", 600],
-  ] as const)("renders localized F5 progress cleanly in %s at %ddp width", async (locale, width) => {
+    ["en", 320, "light"], ["en", 320, "dark"],
+    ["zh", 390, "light"], ["zh", 390, "dark"],
+    ["es", 600, "light"], ["es", 600, "dark"],
+  ] as const)("keeps F5 full while saving in %s at %ddp in %s", async (locale, width, scheme) => {
     await i18n.changeLanguage(locale);
-    const dimSpy = jest.spyOn(Dimensions, "get").mockReturnValue({
+    jest.spyOn(Appearance, "getColorScheme").mockReturnValue(scheme);
+    jest.spyOn(Dimensions, "get").mockReturnValue({
       fontScale: 1,
       height: 844,
       scale: 2,
@@ -318,13 +328,29 @@ describe("export progress and recovery integration", () => {
     await render(<CustomizeScreen />);
     expect(screen.getByTestId("export-progress-overlay")).toBeTruthy();
     expect(screen.getByText(i18n.t("export.progressTitle"))).toBeTruthy();
-    expect(screen.getByText(i18n.t("export.savingToGallery"))).toBeTruthy();
-    expect(screen.getByText(i18n.t("export.progressCount", { completed: 1, total: 2 }))).toBeTruthy();
+    expect(screen.getByText(i18n.t("export.creatingImages"))).toBeTruthy();
+    expect(screen.getByText(i18n.t("export.progressCount", { completed: 2, total: 2 }))).toBeTruthy();
     expect(screen.getByText(i18n.t("export.keepAppOpen"))).toBeTruthy();
-    dimSpy.mockRestore();
+    expect(screen.getByTestId("export-progress-fill")).toHaveStyle({
+      width: "100%", backgroundColor: getTheme(scheme).colors.highlight,
+    });
   });
 
-  it("keeps dynamic pointerEvents/accessibility wrappers non-collapsable across export completion", async () => {
+  it("releases Result without a timing callback when motion is reduced", async () => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
+    await render(<CustomizeScreen />);
+    await fireEvent.press(screen.getByText("Export PNGs"));
+    await screen.findByTestId("mock-export-surface-buttonBox");
+    jest.mocked(withTiming).mockClear();
+    await act(() => screen.getByTestId("export-image-ready-buttonBox").props.onSignal());
+    await screen.findByTestId("mock-export-surface-button-1");
+    await act(() => screen.getByTestId("export-image-ready-button-1").props.onSignal());
+    await act(() => screen.getByTestId("export-identifier-ready-button-1").props.onSignal());
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/result"));
+    expect(withTiming).not.toHaveBeenCalled();
+  });
+
+  it("keeps F5 locked until the final animation finishes even when saving is immediate", async () => {
     await render(<CustomizeScreen />);
 
     const assertNonCollapsable = (expectedPointerEvents: "auto" | "none") => {
@@ -349,8 +375,16 @@ describe("export progress and recovery integration", () => {
     await act(() => screen.getByTestId("export-image-ready-buttonBox").props.onSignal());
     await screen.findByTestId("mock-export-surface-button-1");
     await act(() => screen.getByTestId("export-image-ready-button-1").props.onSignal());
+    const timing = jest.mocked(withTiming).mockClear().mockImplementationOnce(() => 0.8);
     await act(() => screen.getByTestId("export-identifier-ready-button-1").props.onSignal());
 
+    expect(timing).toHaveBeenCalledWith(1, expect.objectContaining({ duration: 250 }), expect.any(Function));
+    expect(mockSaveCapturedExports).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("2 of 2")).toBeTruthy();
+    assertNonCollapsable("none");
+    await act(async () => timing.mock.calls[0][2]!(false));
+    expect(mockReplace).not.toHaveBeenCalled();
+    await act(async () => timing.mock.calls[0][2]!(true));
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/result"));
     assertNonCollapsable("auto");
     expect(screen.queryByTestId("export-progress-overlay")).toBeNull();

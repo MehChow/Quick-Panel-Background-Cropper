@@ -1,4 +1,5 @@
 import { ExportSurfaceHost } from "@/features/quick-panel/customize/components/ExportSurfaceHost";
+import { ProgressFill } from "@/components/ui/ProgressFill";
 import {
   useSequentialExport,
   type SequentialExportState,
@@ -192,6 +193,7 @@ function SequentialExportHarness({
 
   return (
     <View>
+      <ProgressFill reducedMotion fraction={controller.onProgressFilled ? 1 : 0} onFilled={controller.onProgressFilled} />
       <Pressable onPress={controller.startExport}>
         <Text>start</Text>
       </Pressable>

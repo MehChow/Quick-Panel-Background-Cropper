@@ -138,7 +138,7 @@ for (const flow of flows) {
   customize("replacement-failed", "error", "customize.replacementFailed", {error: "unableToProcessImage"});
   customize("replacing", "loading", "customize.replacingPhoto", {loading: "import"});
   customize("exporting", "loading", "export.creatingImages", {loading: "export", exportPhase: "capturing"});
-  customize("exporting-saving", "loading", "export.savingToGallery", {loading: "export", exportPhase: "saving"});
+  customize("exporting-saving", "loading", "export.creatingImages", {loading: "export", exportPhase: "saving"});
   customize("export-capture-failed", "error", "export.captureFailedTitle", {error: "exportSurfaceMissing", exportFailureKind: "capture"});
   customize("export-gallery-failed", "error", "export.galleryFailedTitle", {error: "unableToExport", exportFailureKind: "galleryPartialWrite"});
   if (flow === "controls") {

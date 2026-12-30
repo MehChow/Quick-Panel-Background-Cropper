@@ -75,6 +75,13 @@ for P1, F1–F4 and A1–A4/A8. Verify that the percentage control restores
 the original value on cancellation and commits once on release.
 Compare the high-contrast grid and retry paths in the [device runbook](screenshot-reference.md).
 
+Run [header tests](../__tests__/calibration-header.test.tsx) for progress
+reversals and [F5 tests](../__tests__/export-progress-and-recovery.test.tsx)
+for the final fill. Check both completion orders in the
+[export lifecycle tests](../src/features/quick-panel/customize/hooks/__tests__/useSequentialExportLifecycle.test.tsx).
+Compare `combined-exporting` with `combined-exporting-saving` on device.
+Both show **Creating images** and the second shows a full bar.
+
 Run [target tests](../__tests__/select-mode-screen-layout.test.tsx) for the
 T1–T4 masks, looping by card tap, swipe and chevron, interrupted slides, reduced motion,
 Continue during a slide, Help dismissal, saved and fresh routes,

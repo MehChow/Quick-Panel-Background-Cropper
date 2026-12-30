@@ -332,7 +332,6 @@ const zh = {
     export: {
       progressTitle: "正在匯出 PNG",
       creatingImages: "正在建立圖片",
-      savingToGallery: "正在儲存至相簿",
       progressCount: "{{completed}} / {{total}}",
       keepAppOpen: "請保持應用程式開啟，直到匯出完成。",
       captureFailedTitle: "匯出已中斷",

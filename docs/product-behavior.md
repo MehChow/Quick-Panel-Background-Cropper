@@ -87,6 +87,8 @@ independently.
 
 The [shared calibration header](../design/ui-revamp-progress.md#calibration-target)
 shows the selected target above the step count throughout calibration.
+The bar starts at the current step and moves in either direction when the
+number changes. Moving between panels within Alignment leaves it in place.
 The target stays the same while selecting Controls or Buttons, aligning
 individual panels, reviewing the layout and recalibrating.
 The [Back arrow](../design/ui-revamp-progress.md#calibration-navigation)
@@ -328,9 +330,10 @@ one contiguous family-aware filename sequence.
 
 Capture is sequential, mounting one off-screen surface at a time while F5
 (`ExportProgressOverlay`) locks controls, blocks Android Back, shows the static
-calibrated preview, and reports real completed/total progress across two
-distinct phases: **Creating images** and **Saving to Gallery**. All panels are
-captured before any Gallery writes start. Failures are classified structurally
+calibrated preview, and counts images as they are created. After the last
+capture, **Creating images** stays at the full count while Gallery saves
+the PNGs. Result opens once the fill reaches 100% and every write succeeds.
+Both bars update immediately with reduced motion. Failures are classified structurally
 without matching error text and shown in `ExportFailureDialog` over the dimmed
 editor with equal-width **Close** and **Try again** actions while keeping all
 edits intact, cleaning only run-owned temporary captures, and leaving Result

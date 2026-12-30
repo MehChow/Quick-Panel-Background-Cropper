@@ -55,7 +55,8 @@ export function CustomizeScreen() {
   const busy = isProcessingImage || previewImage.isPreparingPreview;
   const replacementError = image && isImageImportError(errorKey) ? errorKey : null;
   const blocked = busy || isExporting;
-  const activeProgress = exportProgress ?? sequentialExport.progress ?? {
+  // Keep the final count and its animation callback in the same render.
+  const activeProgress = sequentialExport.progress ?? exportProgress ?? {
     completed: 0,
     phase: "capturing" as const,
     total: Math.max(1, activePreset.goodLockOrder.length),
@@ -116,6 +117,7 @@ export function CustomizeScreen() {
       {editing && isExporting ? (
         <ExportProgressOverlay
           buttonControls={buttonControls} image={image} preset={activePreset}
+          onProgressFilled={sequentialExport.onProgressFilled}
           previewUri={previewImage.previewUri} progress={activeProgress} target={target} transform={transform}
         />
       ) : null}

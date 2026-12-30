@@ -316,8 +316,12 @@ tokens to reject stale callbacks. Capture every panel before media saving so any
 capture failure produces zero Gallery writes. On failure or unmount interruption,
 clean only run-owned captures, keep all user edits and last-success target intact,
 and do not navigate to a partial Result. `ExportProgressOverlay` (F5) renders the
-non-interactive static preview, phase label, tabular completed/total counter, and
-proportional progress bar while locking controls and blocking Android Back;
+non-interactive preview and **Creating images** counter while locking controls
+and blocking Android Back. Saving progress stays internal. F5 keeps the full
+capture count while the final `ProgressFill` animation and Gallery writes run
+concurrently. The lifecycle waits for both before reporting success. Each run
+has its own fill callback, so an interrupted run cannot complete a retry.
+Failure handling does not wait for animation.
 `ExportFailureDialog` (F6–F7 and permission/pre-write variants) renders the matching
 shared `AppDialog` (`tone="error"`) with equal-width `Close` and `Try again` actions.
 Media writes themselves are sequential and are not a rollback transaction.

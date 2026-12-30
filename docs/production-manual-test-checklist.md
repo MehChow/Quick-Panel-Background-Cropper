@@ -70,6 +70,8 @@ for Controls + Buttons. Repeat entry with a saved layout for each target.
 - [ ] In [both themes](../design/ui-revamp-progress.md#calibration-target),
   follow each target from mode selection through review and recalibration.
   Verify the name above the counter, including during panel alignment.
+  Check forward and backward motion, rapid reversals and reduced motion.
+  The bar stays put on entry and between panels within Alignment.
 - [ ] In both revamp themes, check that only selected panels show the sunset
   on center and side cards. Open Help and compare its backdrop with T1.
 - [ ] Check the top-left Back arrow from import through layout review.
@@ -204,9 +206,9 @@ for Controls + Buttons. Repeat entry with a saved layout for each target.
 - [ ] First export and immediate export after identifier changes wait for image
   and label readiness. No black tiles, clipped labels or stale appearance.
 - [ ] During export, F5 shows **Exporting PNGs**, the active target, a static
-  calibrated preview, real completed/total progress across **Creating images**
-  and **Saving to Gallery**, and locks controls and Android Back against
-  duplicate runs.
+  calibrated preview and one **Creating images** counter. Check that the bar
+  fills once, stays full during Gallery writes and reaches 100% before Result.
+  Verify controls and Android Back stay locked until all files have saved.
 - [ ] Capture failure shows F6 (**Export interrupted** / no images saved),
   prevents any Gallery writes or partial Result, cleans temporary captures,
   keeps edits intact, and retries cleanly from a fresh run.

@@ -354,7 +354,6 @@ const es: Translations = {
     export: {
       progressTitle: "Exportando PNG",
       creatingImages: "Creando imágenes",
-      savingToGallery: "Guardando en la Galería",
       progressCount: "{{completed}} de {{total}}",
       keepAppOpen:
         "Mantén la aplicación abierta hasta que termine la exportación.",

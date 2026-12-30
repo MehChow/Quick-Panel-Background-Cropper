@@ -307,17 +307,14 @@ function checkScene(scene, state, tree, t) {
     assert.ok(state.isExporting);
     visible(tree, t("export.progressTitle"));
     visible(tree, t("mode." + scene.flow));
-    visible(
-      tree,
-      t(scene.exportPhase === "saving" ? "export.savingToGallery" : "export.creatingImages"),
-    );
+    visible(tree, t("export.creatingImages"));
     const keepOpen = t("export.keepAppOpen");
     visible(tree, keepOpen.length > 34 ? keepOpen.slice(0, 34).trim() : keepOpen);
     if (state.exportProgress) {
       visible(
         tree,
         t("export.progressCount")
-          .replace("{{completed}}", String(state.exportProgress.completed))
+          .replace("{{completed}}", String(scene.exportPhase === "saving" ? state.exportProgress.total : state.exportProgress.completed))
           .replace("{{total}}", String(state.exportProgress.total)),
       );
     }

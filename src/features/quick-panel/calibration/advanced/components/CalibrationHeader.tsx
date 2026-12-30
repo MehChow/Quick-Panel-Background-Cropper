@@ -1,8 +1,9 @@
-import { AppText, QuietToolbar } from "@/components/ui";
+import { AppText, ProgressFill, QuietToolbar } from "@/components/ui";
 import { useAppTheme } from "@/theme";
 import { useTranslation } from "react-i18next";
 import { useWindowDimensions, View } from "react-native";
 import type { AdvancedTarget } from "../../../model/types";
+import { useReducedMotionEnabled } from "../../../shared/useReducedMotionEnabled";
 import { calibrationSteps, type CalibrationStep } from "../advanced-steps";
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
 export function CalibrationHeader({ target, step, panel, onBack, onHelp }: Props) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
+  const reducedMotion = useReducedMotionEnabled();
   const { width } = useWindowDimensions();
   const steps = calibrationSteps(target);
   const current = steps.indexOf(step) + 1;
@@ -52,7 +54,7 @@ export function CalibrationHeader({ target, step, panel, onBack, onHelp }: Props
         accessibilityValue={{ min: 0, now: current, max: total }}
         style={{ height: 4, borderRadius: 2, backgroundColor: colors.border, overflow: "hidden" }}
       >
-        <View style={{ height: 4, width: `${100 * current / total}%`, backgroundColor: colors.highlight }} />
+        <ProgressFill fraction={current / total} reducedMotion={reducedMotion} />
       </View>
       <View style={{ gap: 4, paddingTop: 8 }}>
         <AppText variant="title">{t(`setup.${step}Title`, { panel })}</AppText>

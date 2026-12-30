@@ -3,19 +3,53 @@ import { OuterCropHelpSheet } from "@/features/quick-panel/calibration/advanced/
 import { ScreenshotGuide } from "@/features/quick-panel/calibration/advanced/components/ScreenshotGuide";
 import { ThemeProvider } from "@/theme";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { Appearance, Dimensions } from "react-native";
+import { AccessibilityInfo, Appearance, Dimensions } from "react-native";
+import { withTiming } from "react-native-reanimated";
 import i18n from "../i18next/i18next";
 
 jest.mock("@/data/images", () => ({ images: { tutorialCorrect: "guide" } }));
+jest.mock("react-native-reanimated", () => {
+  const mock = jest.requireActual("react-native-reanimated/mock");
+  return { ...mock, withTiming: jest.fn(mock.withTiming) };
+});
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 34, bottom: 24, left: 0, right: 0 }),
 }));
 
 const original = Dimensions.get("window");
 
+beforeEach(() => {
+  jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+});
+
 afterEach(() => {
+  jest.clearAllMocks();
   jest.restoreAllMocks();
   Dimensions.set({ window: original });
+});
+
+it("starts at the current step, follows reversals and stays still between panels", async () => {
+  const header = (step: "grid" | "alignment", panel?: string) => (
+    <CalibrationHeader step={step} panel={panel} target="combined" onBack={jest.fn()} />
+  );
+  const view = await render(header("grid"));
+  expect(withTiming).not.toHaveBeenCalled();
+  const timing = jest.mocked(withTiming).mockImplementationOnce(() => 0.8);
+  await view.rerender(header("alignment", "Wi-Fi"));
+  await view.rerender(header("alignment", "Bluetooth"));
+  await view.rerender(header("grid"));
+  expect(timing.mock.calls.map(([value, config]) => [value, config?.duration])).toEqual([
+    [6 / 7, 250], [5 / 7, 250],
+  ]);
+  expect(screen.getByRole("progressbar").props.accessibilityValue.now).toBe(5);
+});
+
+it("updates a six-step counter immediately with reduced motion", async () => {
+  jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
+  const view = await render(<CalibrationHeader step="controls" target="controls" onBack={jest.fn()} />);
+  await view.rerender(<CalibrationHeader step="grid" target="controls" onBack={jest.fn()} />);
+  expect(screen.getByRole("progressbar").props.accessibilityValue).toMatchObject({ now: 4, max: 6 });
+  expect(withTiming).not.toHaveBeenCalled();
 });
 
 for (const scheme of ["light", "dark"] as const) {

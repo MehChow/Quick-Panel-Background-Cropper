@@ -201,7 +201,7 @@ describe("CustomizeScreen", () => {
     );
   });
 
-  it("renders F5 progress overlay across capturing and Gallery-saving phases", async () => {
+  it("keeps the F5 creation count full during Gallery writes", async () => {
     mockUseCustomizeScreen.mockReturnValue({
       ...mockScreenState,
       exportProgress: { phase: "capturing", completed: 3, total: 6 },
@@ -230,11 +230,11 @@ describe("CustomizeScreen", () => {
       selectedAdvancedTarget: "combined",
     });
     await view.rerender(<CustomizeScreen />);
-    expect(screen.getByText("export.savingToGallery")).toBeTruthy();
+    expect(screen.getByText("export.creatingImages")).toBeTruthy();
     expect(screen.getByTestId("export-progress-track").props.accessibilityValue).toEqual({
       max: 6,
       min: 0,
-      now: 4,
+      now: 6,
     });
   });
 

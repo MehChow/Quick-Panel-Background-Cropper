@@ -30,6 +30,10 @@ tap, swipe and arrow press for [carousel motion](../design/ui-revamp-progress.md
 Tap the outgoing card to check reversal and try a short drag on a side card.
 The `target-loop` capture shows the settled state only.
 
+For [progress motion](../design/ui-revamp-progress.md#progress-bars), reverse
+a calibration step mid-transition and switch panels within Alignment. Compare
+F5 during capture and saving. The count and fill should never reset on success.
+
 For `Surface / Bottom sheet`, compare T4 **Got it** with swipe dismissal.
 Check Q5 **Add** and both Position actions with a draft. The sheet and its
 footer leave together while the underlying screen stays fixed.

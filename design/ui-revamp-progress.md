@@ -60,6 +60,25 @@ and `.agents/skills/verify-qpbc/SKILL.md` for each reported issue:
 
 Record affected frames, reproduction steps, fix, checks, and remaining gaps with each finding. Keep [release acceptance](../docs/production-manual-test-checklist.md) tied to the exact candidate.
 
+### Progress bars
+
+Calibration previously jumped between steps. F5 restarted its counter during
+Gallery writes. Both bars now ease out over 250 ms from the current fill.
+Next and footer Back move the calibration bar only when the step changes.
+F5 counts created images once and holds the full count while saving. Result
+waits for both the final fill and successful writes. Reduced motion updates
+immediately. The resting frames in both OpenPencil themes are unchanged.
+
+On QPBC Dev in Dark, recorded Grid → Alignment → Grid and a nine-image
+export. The fill moved in both directions during calibration and reached
+100% once before Result. Inspected and validated nine Grid and F5 captures
+across all targets and languages. Fresh and saved journeys passed for Controls
+in Spanish, Buttons in Traditional Chinese and Controls + Buttons in English.
+Host tests cover both themes, 320/390/600 dp
+widths, rapid reversals, reduced motion, both completion orders, retries and
+unmount. Light, reduced motion, alternate widths and the other navigation
+mode remain unverified on device. Gallery writes were simulated.
+
 ### Bottom sheet dismissal
 
 Pressing **Got it** in T4 used to remove the sheet immediately. Android now

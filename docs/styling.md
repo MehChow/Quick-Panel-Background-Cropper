@@ -57,6 +57,9 @@ Shared primitives have zero workflow, store, storage, or router dependencies
   (Compose `BasicAlertDialog`, supports dismissible / non-dismissible /
   Back-only exit), `AppBottomSheet` (Compose `ModalBottomSheet`, bounded scroll
   or `scrollable={false}` for inner viewports).
+- **ProgressFill** animates the highlighted width over 250 ms with quadratic
+  ease-out in both directions. Calibration uses a 4 dp track and F5 uses an
+  8 dp track with a rounded fill. Reduced motion skips the transition.
 - **Sheet actions** use `primaryAction` and an optional `secondaryAction`
   for a full-width button or a large pair. The footer moves down with the
   sheet as the backdrop fades. Compose controls the timing.

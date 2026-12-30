@@ -142,12 +142,14 @@ describe("sequential export lifecycle", () => {
     expect(hook.onStarted).toHaveBeenCalledTimes(1);
     expect(mockSaveCapturedExports).toHaveBeenCalledTimes(1);
 
+    await act(() => hook.result.current.onProgressFilled!());
+    expect(hook.onFinished).not.toHaveBeenCalled();
     await act(async () => save.resolve());
     expect(hook.onFinished).toHaveBeenCalledWith([firstCapture, secondCapture]);
     expect(hook.result.current.progress).toBeNull();
   });
 
-  it("reports real completed/total counts across capturing and saving phases", async () => {
+  it("tracks both phases internally and waits for the final fill after fast saves", async () => {
     mockCapturePanelExport
       .mockResolvedValueOnce(firstCapture)
       .mockResolvedValueOnce(secondCapture);
@@ -158,7 +160,12 @@ describe("sequential export lifecycle", () => {
     await act(() => hook.result.current.markImageReady(hook.result.current.activeToken!));
     await waitFor(() => expect(hook.result.current.activePanel?.id).toBe("mediaPlayer"));
     await act(() => hook.result.current.markImageReady(hook.result.current.activeToken!));
-    await waitFor(() => expect(hook.onFinished).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(hook.result.current.progress).toEqual({ phase: "saving", completed: 2, total: 2 }));
+    expect(hook.onFinished).not.toHaveBeenCalled();
+    await act(() => hook.result.current.startExport());
+    expect(hook.onStarted).toHaveBeenCalledTimes(1);
+    await act(async () => hook.result.current.onProgressFilled!());
+    expect(hook.onFinished).toHaveBeenCalledTimes(1);
 
     expect(hook.onStarted).toHaveBeenCalledWith({ phase: "capturing", completed: 0, total: 2 });
     expect(hook.onProgress.mock.calls.map(([value]) => value)).toEqual([
@@ -194,6 +201,7 @@ describe("sequential export lifecycle", () => {
   });
 
   it("distinguishes permissionDenied from galleryPartialWrite after the first write and supports a fresh retry", async () => {
+    const permission = deferred<void>();
     mockCapturePanelExport
       .mockResolvedValueOnce(firstCapture)
       .mockResolvedValueOnce(secondCapture)
@@ -202,9 +210,7 @@ describe("sequential export lifecycle", () => {
       .mockResolvedValueOnce(firstCapture)
       .mockResolvedValueOnce(secondCapture);
     mockSaveCapturedExports
-      .mockRejectedValueOnce(
-        new ExportStageError("permissionDenied", "denied", { savedCount: 0, totalCount: 2 }),
-      )
+      .mockReturnValueOnce(permission.promise)
       .mockImplementationOnce(async (_files, options?: { onSaved?: (count: number) => void }) => {
         options?.onSaved?.(1);
         throw new ExportStageError("galleryPartialWrite", "disk error", {
@@ -224,6 +230,11 @@ describe("sequential export lifecycle", () => {
     await act(() => hook.result.current.markImageReady(run1Token));
     await waitFor(() => expect(hook.result.current.activePanel?.id).toBe("mediaPlayer"));
     await act(() => hook.result.current.markImageReady(hook.result.current.activeToken!));
+    await waitFor(() => expect(hook.result.current.onProgressFilled).toBeDefined());
+    const lateFill = hook.result.current.onProgressFilled!;
+    await act(async () => permission.reject(
+      new ExportStageError("permissionDenied", "denied", { savedCount: 0, totalCount: 2 }),
+    ));
     await waitFor(() => expect(hook.onFailed).toHaveBeenCalledTimes(1));
     expect(hook.onFailed).toHaveBeenNthCalledWith(
       1,
@@ -256,8 +267,27 @@ describe("sequential export lifecycle", () => {
     await act(() => hook.result.current.markImageReady(hook.result.current.activeToken!));
     await waitFor(() => expect(hook.result.current.activePanel?.id).toBe("mediaPlayer"));
     await act(() => hook.result.current.markImageReady(hook.result.current.activeToken!));
-    await waitFor(() => expect(hook.onFinished).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(hook.result.current.onProgressFilled).toBeDefined());
+    await act(async () => lateFill());
+    expect(hook.onFinished).not.toHaveBeenCalled();
+    await act(async () => hook.result.current.onProgressFilled!());
+    expect(hook.onFinished).toHaveBeenCalledTimes(1);
     expect(hook.onFinished).toHaveBeenCalledWith([firstCapture, secondCapture]);
+  });
+
+  it("ignores a late final fill after unmount and cleans the run", async () => {
+    mockCapturePanelExport.mockResolvedValueOnce(firstCapture).mockResolvedValueOnce(secondCapture);
+    const hook = await setup();
+    await act(async () => hook.result.current.startExport());
+    await act(async () => hook.result.current.markImageReady(hook.result.current.activeToken!));
+    await act(async () => hook.result.current.markImageReady(hook.result.current.activeToken!));
+    const finishFill = hook.result.current.onProgressFilled!;
+
+    await hook.unmount();
+    await act(async () => finishFill());
+    expect(hook.onCancelled).toHaveBeenCalledTimes(1);
+    expect(mockCleanupCapturedExports).toHaveBeenCalledWith([firstCapture, secondCapture]);
+    expect(hook.onFinished).not.toHaveBeenCalled();
   });
 
   it("cleans completed and late captures when an in-flight capture finishes after unmount", async () => {

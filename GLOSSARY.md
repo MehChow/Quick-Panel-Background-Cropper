@@ -65,6 +65,7 @@ for a saved layout or Import screenshot for a new one.
 The [shared calibration header](design/ui-revamp-progress.md#calibration-target)
 repeats the selected target name beside the Back arrow. In 2.0, each
 single-family target has six steps and Controls + Buttons has seven.
+The bar tracks the step number, including when navigating back.
 
 **Combined**: The Controls + Buttons target.
 _Avoid_: Combined mode.
@@ -160,6 +161,6 @@ appearance editor.
 with QuickStar. In [Customize 3](design/ui-revamp-progress.md#customize-3),
 **Export PNGs** is the primary action below the secondary actions
 **Change photo** and **Reset fit** in the image editor. Export reports real
-completed/total progress across **Creating images** and **Saving to Gallery**
-(F5), and distinguishes capture failure (F6), Gallery permission denial,
+completed/total counts for **Creating images** (F5), holding the full count
+while Gallery saves the files. It distinguishes capture failure (F6), Gallery permission denial,
 pre-write Gallery failure, and possible partial Gallery saves (F7).

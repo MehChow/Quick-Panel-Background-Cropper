@@ -60,7 +60,7 @@ The [screenshot runbook](screenshot-reference.md) also uses scenario groups with
 | disabled | Pending panel gesture, duplicate submit, invalid advance and busy actions |
 | keyboard | Q2 search and E1–E2 HEX, including dismissal order |
 
-Exercise automatic cleanup, interruption and clean install separately. Use `home-announcement` for L2 and `home-storage-error` for O16. F5–F7 add explicit progress and distinguish capture failure from potentially partial Gallery writes. D7b and D7c exercise two different Undo operations.
+Exercise automatic cleanup, interruption and clean install separately. Use `home-announcement` for L2 and `home-storage-error` for O16. F5 shows one creation count that stays full during saving. F6–F7 distinguish capture failure from potentially partial Gallery writes. D7b and D7c exercise two different Undo operations.
 
 The five inspector routes in `src/app` redirect home when `__DEV__` is false.
 [Production Metro](../metro.config.js) excludes their wrappers and `src/dev`.
