@@ -159,6 +159,10 @@ export function getFailImageProcessingState(
   return { error: message, errorKey, isProcessingImage: false };
 }
 
+export function getCancelImageProcessingState(): QuickPanelStatePatch {
+  return { isProcessingImage: false };
+}
+
 export function getTransformState(
   transform: ImageTransform,
   image: PickedImage | null,

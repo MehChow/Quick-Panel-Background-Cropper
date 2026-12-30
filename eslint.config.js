@@ -144,6 +144,13 @@ const restrictedMemoSyntax = [
   },
 ];
 
+const restrictedStoreSetStateSyntax = {
+  selector:
+    "MemberExpression[object.name='useQuickPanelStore'][property.name='setState']",
+  message:
+    "Mutate Quick Panel store state through store actions instead of calling useQuickPanelStore.setState directly.",
+};
+
 module.exports = defineConfig([
   expoConfig,
   {
@@ -167,6 +174,17 @@ module.exports = defineConfig([
     files: ["**/*.{ts,tsx}"],
     rules: {
       "@typescript-eslint/no-explicit-any": "error",
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/**/__tests__/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        restrictedMemoSyntax[1],
+        restrictedStoreSetStateSyntax,
+      ],
     },
   },
   {

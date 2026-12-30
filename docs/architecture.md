@@ -95,9 +95,11 @@ callers are exempt. Consumers use the domain storage modules (`store/startup-sto
 `store/calibration-storage.ts`, `store/preferences-storage.ts`,
 `store/launch-storage.ts`) rather than persistence internals, and storage
 modules stay independent of release metadata and feature workflows. The export lifecycle
-receives state/navigation integration through callbacks in its wrapper, and
+receives state/navigation integration through callbacks in its wrapper,
 `customize/appearance-draft.ts` stays free of React, Reanimated, picker and i18n
-runtime imports. These boundaries are checked by `__tests__/eslint-boundaries.test.ts`. See
+runtime imports, and production modules under `src/` must mutate Zustand state
+through `useQuickPanelStore` actions rather than direct `.setState` calls.
+These boundaries are checked by `__tests__/eslint-boundaries.test.ts`. See
 [styling](styling.md#shared-20-ui-library-srccomponentsui-and-component-gallery)
 for how features request new shared 2.0 component variants.
 

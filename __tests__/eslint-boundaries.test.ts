@@ -249,6 +249,22 @@ const styleRuleCases: StyleRuleCase[] = [
     forbidden: true,
   },
   {
+    name: "rejects direct useQuickPanelStore.setState in production source files",
+    file: `${feature}/image-import/useImageImport.ts`,
+    source:
+      "import { useQuickPanelStore } from '../store/quick-panel-store'; export const reset = () => useQuickPanelStore.setState({ isProcessingImage: false });",
+    ruleId: "no-restricted-syntax",
+    forbidden: true,
+  },
+  {
+    name: "allows useQuickPanelStore.setState in Jest test files",
+    file: "__tests__/quick-panel-transitions.test.ts",
+    source:
+      "import { useQuickPanelStore } from '@/features/quick-panel/store/quick-panel-store'; export const reset = () => useQuickPanelStore.setState({ isProcessingImage: false });",
+    ruleId: "no-restricted-syntax",
+    forbidden: false,
+  },
+  {
     name: "allows unknown in TypeScript files",
     file: model,
     source: "export const value: unknown = 1;",

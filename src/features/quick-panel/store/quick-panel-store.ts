@@ -33,6 +33,7 @@ import {
   getAcceptCalibrationResult,
   getCalibrationStartState,
   getCancelExportState,
+  getCancelImageProcessingState,
   getClearExportFailureState,
   getClearImportErrorState,
   getExportProgressState,
@@ -67,6 +68,7 @@ export interface QuickPanelState extends QuickPanelStateData {
   startImageProcessing: () => void;
   finishImageProcessing: (image: PickedImage) => void;
   failImageProcessing: (message: string | null, errorKey: string | null) => void;
+  cancelImageProcessing: () => void;
   setImage: (image: PickedImage) => void;
   setTransform: (transform: ImageTransform) => void;
   resetFit: () => void;
@@ -206,6 +208,7 @@ export const useQuickPanelStore = create<QuickPanelState>((set, get) => ({
     set(getFinishImageProcessingState(image, get().activePreset)),
   failImageProcessing: (message, errorKey) =>
     set(getFailImageProcessingState(message, errorKey)),
+  cancelImageProcessing: () => set(getCancelImageProcessingState()),
   setImage: (image) => set(getImageState(image, get().activePreset)),
   setTransform: (transform) =>
     set(getTransformState(transform, get().image, get().activePreset)),

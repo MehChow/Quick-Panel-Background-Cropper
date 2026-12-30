@@ -83,21 +83,25 @@ const baseProps: ButtonPositionSheetProps = {
     icon: { color: "#7E5BA8", opacity: 70 },
     label: { color: "#FFFFFF", opacity: 70 },
   },
-  buttonIdentifierArrangement: "together",
   buttonIdentifierContentMode: "both",
   buttonPanelOpacity: 0.78,
-  hasHorizontalButtons: true,
-  hasVerticalButtons: false,
-  horizontalIdentifierPadding: 35,
-  horizontalIdentifierPosition: 50,
   image: { height: 1200, uri: "file:///working.jpg", width: 1600 },
+  layout: {
+    hasHorizontalButtons: true,
+    hasVerticalButtons: false,
+  },
   onCancel: jest.fn(),
   onConfirm: jest.fn(),
   open: true,
+  placement: {
+    buttonIdentifierArrangement: "together",
+    horizontalIdentifierPadding: 35,
+    horizontalIdentifierPosition: 50,
+    verticalIdentifierPosition: 50,
+  },
   preset: mixedPreset,
   previewUri: "file:///preview.jpg",
   transform: { scale: 1.25, x: -40, y: 18 },
-  verticalIdentifierPosition: 50,
 };
 
 async function slideTo(
@@ -182,13 +186,14 @@ describe("ButtonPositionSheet", () => {
     const screen = await render(
       <ButtonPositionSheet
         {...baseProps}
-        buttonIdentifierArrangement="apart"
-        hasHorizontalButtons
-        hasVerticalButtons
-        horizontalIdentifierPadding={84}
-        horizontalIdentifierPosition={30}
+        layout={{ hasHorizontalButtons: true, hasVerticalButtons: true }}
         onConfirm={onConfirm}
-        verticalIdentifierPosition={25}
+        placement={{
+          buttonIdentifierArrangement: "apart",
+          horizontalIdentifierPadding: 84,
+          horizontalIdentifierPosition: 30,
+          verticalIdentifierPosition: 25,
+        }}
       />,
     );
 
@@ -216,12 +221,14 @@ describe("ButtonPositionSheet", () => {
     const iconScreen = await render(
       <ButtonPositionSheet
         {...baseProps}
-        buttonIdentifierArrangement="apart"
         buttonIdentifierContentMode="icon"
-        hasHorizontalButtons
-        hasVerticalButtons
-        horizontalIdentifierPosition={28}
-        verticalIdentifierPosition={65}
+        layout={{ hasHorizontalButtons: true, hasVerticalButtons: true }}
+        placement={{
+          ...baseProps.placement,
+          buttonIdentifierArrangement: "apart",
+          horizontalIdentifierPosition: 28,
+          verticalIdentifierPosition: 65,
+        }}
       />,
     );
     expect(iconScreen.getByText("customize.positionScopeBothAxesIcon")).toBeTruthy();
@@ -237,9 +244,8 @@ describe("ButtonPositionSheet", () => {
     const tallScreen = await render(
       <ButtonPositionSheet
         {...baseProps}
-        hasHorizontalButtons={false}
-        hasVerticalButtons
-        verticalIdentifierPosition={30}
+        layout={{ hasHorizontalButtons: false, hasVerticalButtons: true }}
+        placement={{ ...baseProps.placement, verticalIdentifierPosition: 30 }}
       />,
     );
     expect(tallScreen.getByText("customize.positionScopeTallOnly")).toBeTruthy();
@@ -282,7 +288,10 @@ describe("ButtonPositionSheet", () => {
     const spy = jest.spyOn(Appearance, "getColorScheme").mockReturnValue(scheme);
     try {
       const screen = await render(
-        <ButtonPositionSheet {...baseProps} buttonIdentifierArrangement="apart" />,
+        <ButtonPositionSheet
+          {...baseProps}
+          placement={{ ...baseProps.placement, buttonIdentifierArrangement: "apart" }}
+        />,
       );
       expect(
         StyleSheet.flatten(screen.getByTestId("position-arrangement-apart").props.style),

@@ -1,4 +1,9 @@
 import { ButtonCustomizeControls } from "@/features/quick-panel/customize/components/ButtonCustomizeControls";
+import type {
+  ButtonCustomizeControlState,
+  ButtonLayoutCapabilities,
+} from "@/features/quick-panel/customize/hooks/useButtonCustomizeControls";
+import type { ButtonIdentifierPlacementSettings } from "@/features/quick-panel/model/button-customize-settings";
 import { darkTheme, lightTheme } from "@/theme";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { Appearance, StyleSheet } from "react-native";
@@ -15,24 +20,62 @@ jest.mock("@react-native-vector-icons/lucide", () => {
   return { Lucide: (props: Record<string, unknown>) => React.createElement(Text, props) };
 });
 
-const baseProps = {
-  buttonIdentifierAppearance: {
-    circle: { color: "#D5BDF7", opacity: 82 },
-    icon: { color: "#7E5BA8", opacity: 100 },
-    label: { color: "#FFDAA8", opacity: 95 },
-  },
-  buttonIdentifierArrangement: "together" as const,
-  buttonPanelOpacity: 78,
+const onButtonPanelOpacityChange = jest.fn();
+const onButtonPanelOpacityCommit = jest.fn();
+const onButtonIdentifierContentModeChange = jest.fn();
+const onOpenButtonIdentifierAppearance = jest.fn();
+const onOpenButtonIdentifierPosition = jest.fn();
+
+const defaultLayout: ButtonLayoutCapabilities = {
   hasCornerButtons: false,
   hasHorizontalButtons: true,
   hasSingleButtons: false,
   hasVerticalButtons: false,
-  onButtonPanelOpacityChange: jest.fn(),
-  onButtonPanelOpacityCommit: jest.fn(),
-  onButtonIdentifierContentModeChange: jest.fn(),
-  onOpenButtonIdentifierAppearance: jest.fn(),
-  onOpenButtonIdentifierPosition: jest.fn(),
-  buttonIdentifierContentMode: "both" as const,
+};
+
+const defaultPlacement: ButtonIdentifierPlacementSettings = {
+  buttonIdentifierArrangement: "together",
+  horizontalIdentifierPadding: 35,
+  horizontalIdentifierPosition: 50,
+  verticalIdentifierPosition: 50,
+};
+
+function createButtonControls(
+  overrides: Partial<Omit<ButtonCustomizeControlState, "layout" | "placement">> & {
+    layout?: Partial<ButtonLayoutCapabilities>;
+    placement?: Partial<ButtonIdentifierPlacementSettings>;
+  } = {},
+): ButtonCustomizeControlState {
+  const placement = { ...defaultPlacement, ...overrides.placement };
+  return {
+    buttonIdentifierAppearance: {
+      circle: { color: "#D5BDF7", opacity: 82 },
+      icon: { color: "#7E5BA8", opacity: 100 },
+      label: { color: "#FFDAA8", opacity: 95 },
+    },
+    buttonIdentifierContentMode: "both",
+    buttonPanelOpacity: 78,
+    identifierPositions: {
+      arrangement: placement.buttonIdentifierArrangement,
+      horizontal: placement.horizontalIdentifierPosition / 100,
+      horizontalPadding: placement.horizontalIdentifierPadding / 100,
+      vertical: placement.verticalIdentifierPosition / 100,
+    },
+    commitButtonPanelOpacity: onButtonPanelOpacityCommit,
+    setButtonIdentifierAppearance: jest.fn(),
+    setButtonIdentifierContentMode: onButtonIdentifierContentModeChange,
+    setButtonIdentifierPlacement: jest.fn(),
+    setButtonPanelOpacity: onButtonPanelOpacityChange,
+    ...overrides,
+    layout: { ...defaultLayout, ...overrides.layout },
+    placement,
+  };
+}
+
+const baseProps = {
+  buttonControls: createButtonControls(),
+  onOpenButtonIdentifierAppearance,
+  onOpenButtonIdentifierPosition,
 };
 
 describe("ButtonCustomizeControls", () => {
@@ -64,7 +107,7 @@ describe("ButtonCustomizeControls", () => {
       await screen.rerender(
         <ButtonCustomizeControls
           {...baseProps}
-          buttonIdentifierContentMode={mode}
+          buttonControls={createButtonControls({ buttonIdentifierContentMode: mode })}
           identifiers
           onTabChange={onTabChange}
         />,
@@ -87,10 +130,15 @@ describe("ButtonCustomizeControls", () => {
 
   it("does not echo a controlled intensity update back to the owner", async () => {
     const screen = await render(<ButtonCustomizeControls {...baseProps} />);
-    await screen.rerender(<ButtonCustomizeControls {...baseProps} buttonPanelOpacity={32} />);
+    await screen.rerender(
+      <ButtonCustomizeControls
+        {...baseProps}
+        buttonControls={createButtonControls({ buttonPanelOpacity: 32 })}
+      />,
+    );
     expect(screen.getByText("32%")).toBeTruthy();
-    expect(baseProps.onButtonPanelOpacityChange).not.toHaveBeenCalled();
-    expect(baseProps.onButtonPanelOpacityCommit).not.toHaveBeenCalled();
+    expect(onButtonPanelOpacityChange).not.toHaveBeenCalled();
+    expect(onButtonPanelOpacityCommit).not.toHaveBeenCalled();
   });
 
   it("routes live intensity separately from completion and rolls back cancellation", async () => {
@@ -99,17 +147,17 @@ describe("ButtonCustomizeControls", () => {
     await act(() => slider.props.onLayout({ nativeEvent: { layout: { width: 124 } } }));
     const touch = (locationX: number) => ({ nativeEvent: { locationX } });
     await fireEvent(slider, "responderGrant", touch(0));
-    expect(baseProps.onButtonPanelOpacityChange).toHaveBeenLastCalledWith(0);
+    expect(onButtonPanelOpacityChange).toHaveBeenLastCalledWith(0);
     await fireEvent(slider, "responderMove", touch(44));
-    expect(baseProps.onButtonPanelOpacityChange).toHaveBeenLastCalledWith(32);
+    expect(onButtonPanelOpacityChange).toHaveBeenLastCalledWith(32);
     await fireEvent(slider, "responderTerminate");
-    expect(baseProps.onButtonPanelOpacityChange).toHaveBeenLastCalledWith(78);
-    expect(baseProps.onButtonPanelOpacityCommit).not.toHaveBeenCalled();
+    expect(onButtonPanelOpacityChange).toHaveBeenLastCalledWith(78);
+    expect(onButtonPanelOpacityCommit).not.toHaveBeenCalled();
     await fireEvent(slider, "responderGrant", touch(76));
     await fireEvent(slider, "responderRelease", touch(124));
     await fireEvent(slider, "responderRelease", touch(76));
-    expect(baseProps.onButtonPanelOpacityCommit).toHaveBeenCalledTimes(1);
-    expect(baseProps.onButtonPanelOpacityCommit).toHaveBeenCalledWith(100);
+    expect(onButtonPanelOpacityCommit).toHaveBeenCalledTimes(1);
+    expect(onButtonPanelOpacityCommit).toHaveBeenCalledWith(100);
   });
 
   it.each([
@@ -119,7 +167,11 @@ describe("ButtonCustomizeControls", () => {
     const schemeSpy = jest.spyOn(Appearance, "getColorScheme").mockReturnValue(scheme);
     try {
       const screen = await render(
-        <ButtonCustomizeControls {...baseProps} identifiers buttonIdentifierContentMode="icon" />,
+        <ButtonCustomizeControls
+          {...baseProps}
+          buttonControls={createButtonControls({ buttonIdentifierContentMode: "icon" })}
+          identifiers
+        />,
       );
 
       const iconOptionStyle = StyleSheet.flatten(
@@ -153,16 +205,17 @@ describe("ButtonCustomizeControls", () => {
     ).toMatchObject({ backgroundColor: "#7E5BA8" });
 
     await fireEvent.press(screen.getByTestId("button-identifier-position-trigger"));
-    expect(baseProps.onOpenButtonIdentifierPosition).toHaveBeenCalledTimes(1);
+    expect(onOpenButtonIdentifierPosition).toHaveBeenCalledTimes(1);
     await fireEvent.press(screen.getByTestId("button-identifier-color-trigger"));
-    expect(baseProps.onOpenButtonIdentifierAppearance).toHaveBeenCalledTimes(1);
+    expect(onOpenButtonIdentifierAppearance).toHaveBeenCalledTimes(1);
 
     await screen.rerender(
       <ButtonCustomizeControls
         {...baseProps}
-        buttonIdentifierArrangement="apart"
-        hasHorizontalButtons
-        hasVerticalButtons
+        buttonControls={createButtonControls({
+          layout: { hasHorizontalButtons: true, hasVerticalButtons: true },
+          placement: { buttonIdentifierArrangement: "apart" },
+        })}
         identifiers
       />,
     );
@@ -171,16 +224,21 @@ describe("ButtonCustomizeControls", () => {
     await screen.rerender(
       <ButtonCustomizeControls
         {...baseProps}
-        buttonIdentifierArrangement="together"
-        hasHorizontalButtons
-        hasVerticalButtons
+        buttonControls={createButtonControls({
+          layout: { hasHorizontalButtons: true, hasVerticalButtons: true },
+          placement: { buttonIdentifierArrangement: "together" },
+        })}
         identifiers
       />,
     );
     expect(screen.getByText("customize.positionSummaryTogether")).toBeTruthy();
 
     await screen.rerender(
-      <ButtonCustomizeControls {...baseProps} identifiers buttonIdentifierContentMode="icon" />,
+      <ButtonCustomizeControls
+        {...baseProps}
+        buttonControls={createButtonControls({ buttonIdentifierContentMode: "icon" })}
+        identifiers
+      />,
     );
     expect(screen.getByText("customize.positionSummaryHorizontal")).toBeTruthy();
     expect(screen.getByTestId("appearance-swatch-circle")).toBeTruthy();
@@ -190,10 +248,11 @@ describe("ButtonCustomizeControls", () => {
     await screen.rerender(
       <ButtonCustomizeControls
         {...baseProps}
+        buttonControls={createButtonControls({
+          buttonIdentifierContentMode: "icon",
+          layout: { hasHorizontalButtons: true, hasVerticalButtons: true },
+        })}
         identifiers
-        hasHorizontalButtons
-        hasVerticalButtons
-        buttonIdentifierContentMode="icon"
       />,
     );
     expect(screen.getByText("customize.positionSummaryBothAxes")).toBeTruthy();
@@ -201,10 +260,11 @@ describe("ButtonCustomizeControls", () => {
     await screen.rerender(
       <ButtonCustomizeControls
         {...baseProps}
+        buttonControls={createButtonControls({
+          buttonIdentifierContentMode: "icon",
+          layout: { hasHorizontalButtons: false, hasVerticalButtons: true },
+        })}
         identifiers
-        hasHorizontalButtons={false}
-        hasVerticalButtons
-        buttonIdentifierContentMode="icon"
       />,
     );
     expect(screen.getByText("customize.positionSummaryVertical")).toBeTruthy();
@@ -214,12 +274,16 @@ describe("ButtonCustomizeControls", () => {
     const screen = await render(
       <ButtonCustomizeControls
         {...baseProps}
+        buttonControls={createButtonControls({
+          buttonIdentifierContentMode: "icon",
+          layout: {
+            hasCornerButtons: false,
+            hasHorizontalButtons: false,
+            hasSingleButtons: true,
+            hasVerticalButtons: false,
+          },
+        })}
         identifiers
-        buttonIdentifierContentMode="icon"
-        hasHorizontalButtons={false}
-        hasVerticalButtons={false}
-        hasSingleButtons
-        hasCornerButtons={false}
       />,
     );
 
@@ -232,12 +296,16 @@ describe("ButtonCustomizeControls", () => {
     await screen.rerender(
       <ButtonCustomizeControls
         {...baseProps}
+        buttonControls={createButtonControls({
+          buttonIdentifierContentMode: "both",
+          layout: {
+            hasCornerButtons: true,
+            hasHorizontalButtons: false,
+            hasSingleButtons: false,
+            hasVerticalButtons: false,
+          },
+        })}
         identifiers
-        buttonIdentifierContentMode="both"
-        hasHorizontalButtons={false}
-        hasVerticalButtons={false}
-        hasSingleButtons={false}
-        hasCornerButtons
       />,
     );
     expect(screen.queryByTestId("button-identifier-position-trigger")).toBeNull();
@@ -250,10 +318,11 @@ describe("ButtonCustomizeControls", () => {
     await screen.rerender(
       <ButtonCustomizeControls
         {...baseProps}
+        buttonControls={createButtonControls({
+          buttonIdentifierContentMode: "none",
+          layout: { hasHorizontalButtons: true, hasVerticalButtons: true },
+        })}
         identifiers
-        buttonIdentifierContentMode="none"
-        hasHorizontalButtons
-        hasVerticalButtons
       />,
     );
     expect(screen.queryByTestId("button-identifier-position-trigger")).toBeNull();

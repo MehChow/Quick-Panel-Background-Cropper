@@ -5,35 +5,29 @@ import { useWindowDimensions, View } from "react-native";
 import type { ButtonIdentifierPlacementSettings } from "../../model/button-customize-settings";
 import type { ButtonIdentifierAppearance } from "../../model/button-identifier-color";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
-import type {
-  ButtonIdentifierArrangement,
-  ButtonIdentifierPositions,
-} from "../../model/button-identifier-layout";
+import type { ButtonIdentifierPositions } from "../../model/button-identifier-layout";
 import type {
   ImageTransform,
   PickedImage,
   QuickPanelPreset,
 } from "../../model/types";
+import type { ButtonLayoutCapabilities } from "../hooks/useButtonCustomizeControls";
 import { ButtonPositionControls } from "./ButtonPositionControls";
 import { ButtonPositionPreview } from "./ButtonPositionPreview";
 
 export interface ButtonPositionSheetProps {
   buttonIdentifierAppearance: ButtonIdentifierAppearance;
-  buttonIdentifierArrangement: ButtonIdentifierArrangement;
   buttonIdentifierContentMode: ButtonIdentifierContentMode;
   buttonPanelOpacity: number;
-  hasHorizontalButtons: boolean;
-  hasVerticalButtons: boolean;
-  horizontalIdentifierPadding: number;
-  horizontalIdentifierPosition: number;
   image: PickedImage;
+  layout: Pick<ButtonLayoutCapabilities, "hasHorizontalButtons" | "hasVerticalButtons">;
   onCancel: () => void;
   onConfirm: (placement: ButtonIdentifierPlacementSettings) => void;
   open: boolean;
+  placement: ButtonIdentifierPlacementSettings;
   preset: QuickPanelPreset;
   previewUri: string;
   transform: ImageTransform;
-  verticalIdentifierPosition: number;
 }
 
 function getPositionScopeKey(
@@ -58,25 +52,23 @@ export function ButtonPositionSheet(props: ButtonPositionSheetProps) {
   const { t } = useTranslation();
   const { height } = useWindowDimensions();
   const [draft, setDraft] = useState<ButtonIdentifierPlacementSettings>(() => ({
-    buttonIdentifierArrangement: props.buttonIdentifierArrangement,
-    horizontalIdentifierPadding: props.horizontalIdentifierPadding,
-    horizontalIdentifierPosition: props.horizontalIdentifierPosition,
-    verticalIdentifierPosition: props.verticalIdentifierPosition,
+    ...props.placement,
   }));
+  const { hasHorizontalButtons, hasVerticalButtons } = props.layout;
 
   if (
     !props.open
     || props.buttonIdentifierContentMode === "none"
-    || (!props.hasHorizontalButtons && !props.hasVerticalButtons)
+    || (!hasHorizontalButtons && !hasVerticalButtons)
   ) {
     return null;
   }
 
   const showsArrangement =
-    props.hasHorizontalButtons && props.buttonIdentifierContentMode === "both";
+    hasHorizontalButtons && props.buttonIdentifierContentMode === "both";
   const scopeKey = getPositionScopeKey(
-    props.hasHorizontalButtons,
-    props.hasVerticalButtons,
+    hasHorizontalButtons,
+    hasVerticalButtons,
     props.buttonIdentifierContentMode,
   );
   const draftPositions: ButtonIdentifierPositions = {
@@ -115,7 +107,7 @@ export function ButtonPositionSheet(props: ButtonPositionSheetProps) {
           buttonIdentifierAppearance={props.buttonIdentifierAppearance}
           buttonIdentifierContentMode={props.buttonIdentifierContentMode}
           buttonPanelOpacity={props.buttonPanelOpacity}
-          hasTwoControlGroups={showsArrangement && props.hasVerticalButtons}
+          hasTwoControlGroups={showsArrangement && hasVerticalButtons}
           identifierPositions={draftPositions}
           image={props.image}
           preset={props.preset}
@@ -124,8 +116,8 @@ export function ButtonPositionSheet(props: ButtonPositionSheetProps) {
         />
         <ButtonPositionControls
           draft={draft}
-          hasHorizontalButtons={props.hasHorizontalButtons}
-          hasVerticalButtons={props.hasVerticalButtons}
+          hasHorizontalButtons={hasHorizontalButtons}
+          hasVerticalButtons={hasVerticalButtons}
           onChange={setDraft}
           showsArrangement={showsArrangement}
         />

@@ -2,6 +2,7 @@ import {
   getAcceptCalibrationResult,
   getCalibrationStartState,
   getCancelExportState,
+  getCancelImageProcessingState,
   getClearExportFailureState,
   getClearImportErrorState,
   getExportProgressState,
@@ -101,6 +102,21 @@ describe("quick-panel transitions", () => {
 
     expect(getClearImportErrorState()).toEqual({
       errorKey: null,
+    });
+
+    expect(getCancelImageProcessingState()).toEqual({
+      isProcessingImage: false,
+    });
+  });
+
+  it("clears only isProcessingImage when cancelling image processing via cancelImageProcessing", () => {
+    const store = useQuickPanelStore.getState();
+    store.startImageProcessing();
+    store.setError("Existing error");
+    store.cancelImageProcessing();
+    expect(useQuickPanelStore.getState()).toMatchObject({
+      error: "Existing error",
+      isProcessingImage: false,
     });
   });
 

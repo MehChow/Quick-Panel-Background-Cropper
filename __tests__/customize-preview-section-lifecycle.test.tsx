@@ -92,14 +92,7 @@ const image = { uri: "file:///image.png", width: 1200, height: 800 };
 const transform = { x: 12, y: -8, scale: 1.1 };
 const buttonControls = {
   buttonIdentifierAppearance: defaultButtonIdentifierAppearance,
-  buttonIdentifierArrangement: "together" as const,
   buttonPanelOpacity: 78,
-  hasCornerButtons: false,
-  hasHorizontalButtons: true,
-  hasSingleButtons: false,
-  hasVerticalButtons: false,
-  horizontalIdentifierPadding: 35,
-  horizontalIdentifierPosition: 50,
   commitButtonPanelOpacity: jest.fn(),
   identifierPositions: {
     arrangement: "together" as const,
@@ -107,12 +100,23 @@ const buttonControls = {
     horizontalPadding: 0.35,
     vertical: 0.5,
   },
+  layout: {
+    hasCornerButtons: false,
+    hasHorizontalButtons: true,
+    hasSingleButtons: false,
+    hasVerticalButtons: false,
+  },
+  placement: {
+    buttonIdentifierArrangement: "together" as const,
+    horizontalIdentifierPadding: 35,
+    horizontalIdentifierPosition: 50,
+    verticalIdentifierPosition: 50,
+  },
   setButtonIdentifierAppearance: jest.fn(),
   setButtonIdentifierPlacement: jest.fn(),
   setButtonPanelOpacity: jest.fn(),
   setButtonIdentifierContentMode: jest.fn(),
   buttonIdentifierContentMode: "both",
-  verticalIdentifierPosition: 50,
 } satisfies ButtonCustomizeControlState;
 
 describe("CustomizePreviewSection appearance lifecycle", () => {

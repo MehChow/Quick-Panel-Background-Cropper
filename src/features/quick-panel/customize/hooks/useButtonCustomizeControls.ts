@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type {
   ButtonCustomizeSettings,
   ButtonIdentifierPlacementSettings,
@@ -12,7 +12,6 @@ import {
   defaultButtonIdentifierArrangement,
   getButtonIdentifierLayoutKind,
   normalizeButtonIdentifierArrangement,
-  type ButtonIdentifierArrangement,
   type ButtonIdentifierPositions,
 } from "../../model/button-identifier-layout";
 import type { AdvancedTarget, QuickPanelPreset } from "../../model/types";
@@ -23,24 +22,78 @@ import {
   saveCombinedButtonImageIntensity,
 } from "../../store/preferences-storage";
 
-export interface ButtonCustomizeControlState {
-  buttonIdentifierAppearance: ButtonIdentifierAppearance;
-  buttonIdentifierArrangement: ButtonIdentifierArrangement;
-  buttonIdentifierContentMode: ButtonIdentifierContentMode;
-  buttonPanelOpacity: number;
+export interface ButtonLayoutCapabilities {
   hasCornerButtons: boolean;
   hasHorizontalButtons: boolean;
   hasSingleButtons: boolean;
   hasVerticalButtons: boolean;
-  horizontalIdentifierPadding: number;
-  horizontalIdentifierPosition: number;
+}
+
+export interface ButtonCustomizeControlState {
+  buttonIdentifierAppearance: ButtonIdentifierAppearance;
+  buttonIdentifierContentMode: ButtonIdentifierContentMode;
+  buttonPanelOpacity: number;
   identifierPositions: ButtonIdentifierPositions;
+  layout: ButtonLayoutCapabilities;
+  placement: ButtonIdentifierPlacementSettings;
   commitButtonPanelOpacity: (value: number) => void;
   setButtonIdentifierAppearance: (appearance: ButtonIdentifierAppearance) => void;
   setButtonIdentifierPlacement: (placement: ButtonIdentifierPlacementSettings) => void;
   setButtonPanelOpacity: (value: number) => void;
   setButtonIdentifierContentMode: (value: ButtonIdentifierContentMode) => void;
-  verticalIdentifierPosition: number;
+}
+
+function deriveButtonLayoutCapabilities(
+  preset: QuickPanelPreset,
+): ButtonLayoutCapabilities {
+  const orientations = preset.visualOrder.map((id) => {
+    const identifier = preset.panels[id]?.buttonIdentifier;
+    return identifier ? getButtonIdentifierLayoutKind(identifier) : null;
+  });
+  return {
+    hasCornerButtons: orientations.includes("corner"),
+    hasHorizontalButtons: orientations.includes("horizontal"),
+    hasSingleButtons: orientations.includes("single"),
+    hasVerticalButtons: orientations.includes("vertical"),
+  };
+}
+
+function updateButtonCustomizeSetting<K extends keyof ButtonCustomizeSettings>(
+  current: ButtonCustomizeSettings,
+  key: K,
+  value: ButtonCustomizeSettings[K],
+): ButtonCustomizeSettings {
+  return Object.is(current[key], value) ? current : { ...current, [key]: value };
+}
+
+function updateButtonCustomizeAppearance(
+  current: ButtonCustomizeSettings,
+  appearance: ButtonIdentifierAppearance,
+): ButtonCustomizeSettings {
+  return {
+    ...current,
+    buttonIdentifierAppearance: normalizeButtonIdentifierAppearance(appearance),
+  };
+}
+
+function updateButtonCustomizePlacement(
+  current: ButtonCustomizeSettings,
+  {
+    buttonIdentifierArrangement,
+    horizontalIdentifierPadding,
+    horizontalIdentifierPosition,
+    verticalIdentifierPosition,
+  }: ButtonIdentifierPlacementSettings,
+): ButtonCustomizeSettings {
+  return {
+    ...current,
+    buttonIdentifierArrangement:
+      normalizeButtonIdentifierArrangement(buttonIdentifierArrangement)
+      ?? defaultButtonIdentifierArrangement,
+    horizontalIdentifierPadding: clampPercentage(horizontalIdentifierPadding),
+    horizontalIdentifierPosition: clampPercentage(horizontalIdentifierPosition),
+    verticalIdentifierPosition: clampPercentage(verticalIdentifierPosition),
+  };
 }
 
 export function useButtonCustomizeControls(
@@ -50,55 +103,48 @@ export function useButtonCustomizeControls(
   const [settings, setSettings] = useState<ButtonCustomizeSettings>(
     loadButtonCustomizeSettings,
   );
+  const latestSettingsRef = useRef<ButtonCustomizeSettings>(settings);
   const [combinedButtonPanelOpacity, setCombinedButtonPanelOpacity] = useState(
     loadCombinedButtonImageIntensity,
   );
-  const setSetting = <K extends keyof ButtonCustomizeSettings>(
-    key: K,
-    value: ButtonCustomizeSettings[K],
+
+  const applySettings = (
+    updater: (current: ButtonCustomizeSettings) => ButtonCustomizeSettings,
+    persist: boolean,
   ) => {
-    setSettings((current) => {
-      return Object.is(current[key], value)
-        ? current
-        : { ...current, [key]: value };
-    });
-  };
-  const commitSetting = <K extends keyof ButtonCustomizeSettings>(
-    key: K,
-    value: ButtonCustomizeSettings[K],
-  ) => {
-    setSettings((current) => {
-      const next = Object.is(current[key], value)
-        ? current
-        : { ...current, [key]: value };
+    const current = latestSettingsRef.current;
+    const next = updater(current);
+    if (next !== current) {
+      latestSettingsRef.current = next;
+      setSettings(next);
+    }
+    if (persist) {
       saveButtonCustomizeSettings(next);
-      return next;
-    });
+    }
   };
-  const orientations = preset.visualOrder.map((id) => {
-    const identifier = preset.panels[id]?.buttonIdentifier;
-    return identifier ? getButtonIdentifierLayoutKind(identifier) : null;
-  });
+
+  const placement: ButtonIdentifierPlacementSettings = {
+    buttonIdentifierArrangement: settings.buttonIdentifierArrangement,
+    horizontalIdentifierPadding: settings.horizontalIdentifierPadding,
+    horizontalIdentifierPosition: settings.horizontalIdentifierPosition,
+    verticalIdentifierPosition: settings.verticalIdentifierPosition,
+  };
+
   return {
     buttonIdentifierAppearance: settings.buttonIdentifierAppearance,
-    buttonIdentifierArrangement: settings.buttonIdentifierArrangement,
     buttonIdentifierContentMode: settings.buttonIdentifierContentMode,
     buttonPanelOpacity:
       target === "combined"
         ? combinedButtonPanelOpacity
         : settings.buttonPanelOpacity,
-    hasCornerButtons: orientations.includes("corner"),
-    hasHorizontalButtons: orientations.includes("horizontal"),
-    hasSingleButtons: orientations.includes("single"),
-    hasVerticalButtons: orientations.includes("vertical"),
-    horizontalIdentifierPadding: settings.horizontalIdentifierPadding,
-    horizontalIdentifierPosition: settings.horizontalIdentifierPosition,
     identifierPositions: {
       arrangement: settings.buttonIdentifierArrangement,
       horizontal: settings.horizontalIdentifierPosition / 100,
       horizontalPadding: settings.horizontalIdentifierPadding / 100,
       vertical: settings.verticalIdentifierPosition / 100,
     },
+    layout: deriveButtonLayoutCapabilities(preset),
+    placement,
     commitButtonPanelOpacity: (value) => {
       const next = clampPercentage(value);
       if (target === "combined") {
@@ -106,38 +152,23 @@ export function useButtonCustomizeControls(
         saveCombinedButtonImageIntensity(next);
         return;
       }
-      commitSetting("buttonPanelOpacity", next);
+      applySettings(
+        (current) =>
+          updateButtonCustomizeSetting(current, "buttonPanelOpacity", next),
+        true,
+      );
     },
     setButtonIdentifierAppearance: (appearance) => {
-      setSettings((current) => {
-        const next: ButtonCustomizeSettings = {
-          ...current,
-          buttonIdentifierAppearance:
-            normalizeButtonIdentifierAppearance(appearance),
-        };
-        saveButtonCustomizeSettings(next);
-        return next;
-      });
+      applySettings(
+        (current) => updateButtonCustomizeAppearance(current, appearance),
+        true,
+      );
     },
-    setButtonIdentifierPlacement: ({
-      buttonIdentifierArrangement,
-      horizontalIdentifierPadding,
-      horizontalIdentifierPosition,
-      verticalIdentifierPosition,
-    }) => {
-      setSettings((current) => {
-        const next: ButtonCustomizeSettings = {
-          ...current,
-          buttonIdentifierArrangement:
-            normalizeButtonIdentifierArrangement(buttonIdentifierArrangement)
-            ?? defaultButtonIdentifierArrangement,
-          horizontalIdentifierPadding: clampPercentage(horizontalIdentifierPadding),
-          horizontalIdentifierPosition: clampPercentage(horizontalIdentifierPosition),
-          verticalIdentifierPosition: clampPercentage(verticalIdentifierPosition),
-        };
-        saveButtonCustomizeSettings(next);
-        return next;
-      });
+    setButtonIdentifierPlacement: (nextPlacement) => {
+      applySettings(
+        (current) => updateButtonCustomizePlacement(current, nextPlacement),
+        true,
+      );
     },
     setButtonPanelOpacity: (value) => {
       const next = clampPercentage(value);
@@ -145,11 +176,23 @@ export function useButtonCustomizeControls(
         setCombinedButtonPanelOpacity(next);
         return;
       }
-      setSetting("buttonPanelOpacity", next);
+      applySettings(
+        (current) =>
+          updateButtonCustomizeSetting(current, "buttonPanelOpacity", next),
+        false,
+      );
     },
-    setButtonIdentifierContentMode: (value) =>
-      commitSetting("buttonIdentifierContentMode", value),
-    verticalIdentifierPosition: settings.verticalIdentifierPosition,
+    setButtonIdentifierContentMode: (value) => {
+      applySettings(
+        (current) =>
+          updateButtonCustomizeSetting(
+            current,
+            "buttonIdentifierContentMode",
+            value,
+          ),
+        true,
+      );
+    },
   };
 }
 
