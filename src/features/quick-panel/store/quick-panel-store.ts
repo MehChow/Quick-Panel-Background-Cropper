@@ -34,6 +34,7 @@ import {
   getCalibrationStartState,
   getCancelExportState,
   getClearExportFailureState,
+  getClearImportErrorState,
   getExportProgressState,
   getFailExportState,
   getFailImageProcessingState,
@@ -75,6 +76,7 @@ export interface QuickPanelState extends QuickPanelStateData {
   failExport: (message: string, failure?: ExportFailure | null) => void;
   cancelExport: () => void;
   clearExportFailure: () => void;
+  clearImportError: () => void;
 }
 
 const initialState = createEmptyQuickPanelStateData();
@@ -231,4 +233,5 @@ export const useQuickPanelStore = create<QuickPanelState>((set, get) => ({
     set(getFailExportState(message, failure)),
   cancelExport: () => set(getCancelExportState()),
   clearExportFailure: () => set(getClearExportFailureState()),
+  clearImportError: () => set(getClearImportErrorState()),
 }));

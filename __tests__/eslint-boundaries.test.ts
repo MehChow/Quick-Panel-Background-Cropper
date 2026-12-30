@@ -17,6 +17,7 @@ interface LintMessage {
 
 const feature = "src/features/quick-panel";
 const model = `${feature}/model/types.ts`;
+const appearanceDraft = `${feature}/customize/appearance-draft.ts`;
 const lifecycle = `${feature}/customize/hooks/useSequentialExportLifecycle.ts`;
 const sharedUiAction = "src/components/ui/ActionButton.tsx";
 const themeTokens = "src/theme/tokens.ts";
@@ -82,7 +83,17 @@ const cases: BoundaryCase[] = [
   { file: lifecycle, dependency: "zustand", forbidden: true },
   { file: lifecycle, dependency: "zustand/vanilla", forbidden: true },
   { file: `${feature}/store/quick-panel-defaults.ts`, dependency: "./persistence/calibration-codecs", forbidden: true },
-  { file: `${feature}/customize/hooks/useCustomizeActions.ts`, dependency: "@/features/quick-panel/store/persistence/storage-instance", forbidden: true },
+  { file: `${feature}/customize/hooks/useCustomizeScreen.ts`, dependency: "@/features/quick-panel/store/persistence/storage-instance", forbidden: true },
+  { file: appearanceDraft, dependency: "react", forbidden: true },
+  { file: appearanceDraft, dependency: "react-native", forbidden: true },
+  { file: appearanceDraft, dependency: "react-native-reanimated", forbidden: true },
+  { file: appearanceDraft, dependency: "reanimated-color-picker", forbidden: true },
+  { file: appearanceDraft, dependency: "react-i18next", forbidden: true },
+  { file: appearanceDraft, dependency: "i18next", forbidden: true },
+  { file: appearanceDraft, dependency: "../model/i18n", forbidden: true },
+  { file: appearanceDraft, dependency: "../../../../i18next/i18next", forbidden: true },
+  { file: appearanceDraft, dependency: "../model/button-identifier-color", forbidden: false },
+  { file: appearanceDraft, dependency: "../model/button-identifier-content", forbidden: false },
   { file: "__tests__/export-files.test.ts", dependency: "../src/features/quick-panel/store/persistence/customize-settings-codec", forbidden: true },
   { file: model, dependency: "./button-identifier-color", forbidden: false },
   { file: `${feature}/model/i18n.ts`, dependency: "../../../../i18next/i18next", forbidden: false },
@@ -99,7 +110,7 @@ const cases: BoundaryCase[] = [
   { file: `${feature}/calibration/advanced/hooks/useAdvancedCalibrationScreen.ts`, dependency: "../../../store/calibration-draft", forbidden: false },
   { file: `${feature}/calibration/advanced/hooks/useAdvancedCalibrationScreen.ts`, dependency: "../../../store/quick-panel-store", forbidden: false },
   { file: `${feature}/store/quick-panel-store.ts`, dependency: "./calibration-storage", forbidden: false },
-  { file: `${feature}/customize/hooks/useCustomizeActions.ts`, dependency: "@/features/quick-panel/store/preferences-storage", forbidden: false },
+  { file: `${feature}/customize/hooks/useCustomizeScreen.ts`, dependency: "@/features/quick-panel/store/preferences-storage", forbidden: false },
   { file: `${feature}/startup/useStartupResetGate.ts`, dependency: "@/features/quick-panel/store/startup-storage", forbidden: false },
   { file: `${feature}/home/play-update/usePlayUpdate.ts`, dependency: "../../store/launch-storage", forbidden: false },
   { file: `${feature}/home/play-update/usePlayUpdate.ts`, dependency: "../../release/ReleaseAnnouncementContent", forbidden: false },

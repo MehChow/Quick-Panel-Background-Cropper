@@ -94,8 +94,9 @@ callers are exempt. Consumers use the domain storage modules (`store/startup-sto
 `store/calibration-storage.ts`, `store/preferences-storage.ts`,
 `store/launch-storage.ts`) rather than persistence internals, and storage
 modules stay independent of release metadata and feature workflows. The export lifecycle
-receives state/navigation integration through callbacks in its wrapper. These
-boundaries are checked by `__tests__/eslint-boundaries.test.ts`. See
+receives state/navigation integration through callbacks in its wrapper, and
+`customize/appearance-draft.ts` stays free of React, Reanimated, picker and i18n
+runtime imports. These boundaries are checked by `__tests__/eslint-boundaries.test.ts`. See
 [styling](styling.md#shared-20-ui-library-srccomponentsui-and-component-gallery)
 for how features request new shared 2.0 component variants.
 
@@ -224,11 +225,12 @@ Both render `QuickPanelPreviewStage`. Only the interactive path initializes gest
 Preview and export share panel rectangles, working-source dimensions,
 `{ x, y, scale }`, panel intensity, identifier content/appearance and normalized
 positions. A preview proxy changes the URI only, not logical dimensions.
-The photo workflow reuses `useImageImport` for both P1 and F3. A pending
-operation holds the edit in place. Only a current, successful selection
-installs the next source and fit. Import error keys select F4 when a source
-exists. Dismissal clears just that key. A8 draws a static example using
-`getExportSquareRect`, the current transform and the existing proxy URI.
+The photo workflow reuses `useImageImport` directly inside `useCustomizeScreen`
+for both P1 and F3. A pending operation holds the edit in place. Only a current,
+successful selection installs the next source and fit. Import error keys select
+F4 when a source exists. Dismissal clears just that key via `clearImportError`.
+A8 draws a static example using `getExportSquareRect`, the current transform and
+the existing proxy URI.
 
 Wait for proxy preparation before showing large-image previews; preparation
 failure can fall back to the working image. Never create per-panel transforms
@@ -337,9 +339,17 @@ hides only the circle while keeping the icon glyph visible at its own opacity.
 `ButtonAppearancePresetCards`, `ButtonAppearancePartSelector`,
 `ButtonAppearanceColorControls`, `ButtonAppearanceHexEditor`,
 `ButtonAppearanceSwatch`, `CheckerboardOpacitySlider`,
-`ButtonAppearanceOverallPreviewOverlay`, and `useButtonAppearanceDraft`
+`ButtonAppearanceOverallPreviewOverlay`, pure `customize/appearance-draft.ts`,
+and the thin `useButtonAppearanceDraft` adapter
 implement D1–D7c, E1, E2, E4–E7 (including fixed `96 dp` multi-row preview in
-E5b), and G1–G6 with zero AniUI dependencies. One native `Modal` owns the draft
+E5b), and G1–G6 with zero AniUI dependencies. `appearance-draft.ts` owns all
+transactional draft transitions (Quick vs. Parts tabs, Icon-mode hidden label
+preservation, zero-brightness HSV retention, HEX normalization/validation,
+Match opacity pending/undo snapshots, and Restore defaults undo snapshots)
+without React, Reanimated, picker, or i18n runtime imports, while
+`useButtonAppearanceDraft` synchronizes that state with Reanimated
+`SharedValue`s, `pickerRef`, localized HEX error text, and capture transformer
+state seeding. One native `Modal` owns the draft
 and keeps the picker mounted (`display: "none"`, non-interactive, hidden from
 accessibility) while Full preview (`E6`) or HEX entry (`E1`–`E2`) is open so
 HSV, zero-brightness hue, active tab, and selected part survive round trips and

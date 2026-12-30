@@ -2,7 +2,7 @@ import { AppText } from "@/components/ui";
 import { useAppTheme } from "@/theme";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
-import type { AppearanceEditTab } from "../hooks/useButtonAppearanceDraft";
+import type { AppearanceEditTab } from "../appearance-draft";
 
 interface ButtonAppearanceModeTabsProps {
   activeTab: AppearanceEditTab;

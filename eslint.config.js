@@ -11,6 +11,7 @@ const domainStoragePaths = [
   `${quickPanel}/store/launch-storage.ts`,
 ];
 const lifecycle = `${quickPanel}/customize/hooks/useSequentialExportLifecycle.ts`;
+const appearanceDraft = `${quickPanel}/customize/appearance-draft.ts`;
 const sharedUi = "./src/components/ui";
 
 const zones = [
@@ -54,6 +55,11 @@ const zones = [
     target: lifecycle,
     from: [`${quickPanel}/store`, `${quickPanel}/customize/hooks/useSequentialExport.ts`],
     message: "Export lifecycle dependencies must be supplied through its interface.",
+  },
+  {
+    target: appearanceDraft,
+    from: [`${quickPanel}/model/i18n.ts`, "./i18next"],
+    message: "Appearance draft transitions must stay free of i18n runtime imports.",
   },
   {
     target: `${quickPanel}/store`,
@@ -200,6 +206,31 @@ module.exports = defineConfig([
         {
           group: ["expo-router", "expo-router/**", "zustand", "zustand/**"],
           message: "Keep navigation and state integration in the export wrapper.",
+        },
+      ]),
+    },
+  },
+  {
+    files: [appearanceDraft.slice(2)],
+    rules: {
+      "no-restricted-imports": restrictedImports([
+        {
+          group: [
+            "react",
+            "react/**",
+            "react-native",
+            "react-native/**",
+            "react-native-reanimated",
+            "react-native-reanimated/**",
+            "reanimated-color-picker",
+            "reanimated-color-picker/**",
+            "react-i18next",
+            "react-i18next/**",
+            "i18next",
+            "i18next/**",
+          ],
+          message:
+            "Keep appearance draft transitions pure (no React, Reanimated, picker, or i18n runtime imports).",
         },
       ]),
     },

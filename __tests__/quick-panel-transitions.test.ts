@@ -3,6 +3,7 @@ import {
   getCalibrationStartState,
   getCancelExportState,
   getClearExportFailureState,
+  getClearImportErrorState,
   getExportProgressState,
   getFailExportState,
   getFinishExportState,
@@ -96,6 +97,21 @@ describe("quick-panel transitions", () => {
     expect(getClearExportFailureState()).toEqual({
       error: null,
       exportFailure: null,
+    });
+
+    expect(getClearImportErrorState()).toEqual({
+      errorKey: null,
+    });
+  });
+
+  it("clears only errorKey when dismissing an import error via clearImportError", () => {
+    const store = useQuickPanelStore.getState();
+    store.setError("Existing error");
+    store.failImageProcessing("Existing error", "errors.unableToProcessImage");
+    store.clearImportError();
+    expect(useQuickPanelStore.getState()).toMatchObject({
+      error: "Existing error",
+      errorKey: null,
     });
   });
 

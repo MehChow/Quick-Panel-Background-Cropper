@@ -128,8 +128,11 @@ their existing guides.
   Confirm production routes are present and the retired link still reaches selection.
 - `__tests__/eslint-boundaries.test.ts` exercises permitted and forbidden
   imports with real ESLint resolution, including the Customize, Calibration,
-  Result, and one-way `calibration -> store -> model` boundaries. It also checks
-  a TS/TSX cycle and a one-way consumer.
+  Result, one-way `calibration -> store -> model`, and pure
+  `customize/appearance-draft.ts` boundaries. It also checks a TS/TSX cycle and
+  a one-way consumer.
+- `__tests__/appearance-draft.test.ts` exercises pure appearance-draft state
+  transitions and undo invariants in Node without mounting a UI renderer.
 - [Preview sizing tests](../__tests__/quick-panel-preview-read-only.test.tsx)
   exercise interactive and static modes at 320, 390 and 600 dp. Pair them with
   [Result and Good Lock tests](../__tests__/result-screen-layout.test.tsx) and

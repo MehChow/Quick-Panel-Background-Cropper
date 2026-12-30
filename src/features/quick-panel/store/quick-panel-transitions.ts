@@ -231,3 +231,7 @@ export function getCancelExportState(): QuickPanelStatePatch {
 export function getClearExportFailureState(): QuickPanelStatePatch {
   return { exportFailure: null, error: null };
 }
+
+export function getClearImportErrorState(): QuickPanelStatePatch {
+  return { errorKey: null };
+}
