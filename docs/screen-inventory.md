@@ -7,7 +7,7 @@ The legacy gallery contains 243 captures including repeated paths. The 89 frames
 | Legacy ID | Released screen or overlay | 2.0 reference and behavior to check |
 | --- | --- | --- |
 | S01 | Home | L1 · Start customizing with real build metadata |
-| S02 | Mode selection | T1–T3 · Fresh cards and the settled state after a looping swipe (target-loop). Check motion interactively. |
+| S02 | Mode selection | T1–T3 · Fresh cards and the settled state after a looping swipe (target-loop). Check side card taps and reversals interactively. |
 | S03 | Advanced target selection | T1–T3 · Saved variants of the same carousel, with direct Continue to P1 |
 | S04 | Developer update preview | L3–L6 · Keep test controls outside the public flow |
 | D01 | Default screenshot import | Historical only. Shared picker errors still apply to S1–S3 |

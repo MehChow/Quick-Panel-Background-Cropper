@@ -56,11 +56,14 @@ CTA, and production-only build metadata) and mounts `UpdateDialogCoordinator`:
 **Start customizing** opens one looping carousel. The middle card starts on
 **Controls only** until the first successful 2.x export. After that the last
 successful target opens first. Browsing, dismissing Help, cancelling setup
-or abandoning an export leaves that preference unchanged. Swipe or use the
+or abandoning an export leaves that preference unchanged. Tap a side card, swipe or use the
 chevrons to move between Buttons only, Controls only and Controls + Buttons.
 The cards follow a horizontal drag. The incoming card grows and brightens
 as it approaches the center. Short, slow drags and cancelled swipes glide
-back. Chevrons use the same slide. The title, layout status and selected dot
+back. Card taps and chevrons use the same slide. A tap selects the card
+under the finger when the touch starts, even during a slide. Tapping the
+outgoing card reverses the slide. Tapping the current destination does
+nothing. Only **Continue** advances. The title, layout status and selected dot
 change together when the card settles. Reduced motion skips the slide.
 Help shows the three choices and returns to the same card.
 

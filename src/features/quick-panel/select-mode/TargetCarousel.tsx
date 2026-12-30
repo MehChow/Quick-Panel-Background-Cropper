@@ -1,27 +1,26 @@
 import { useAppTheme } from "@/theme";
 import { View } from "react-native";
-import { GestureDetector, type LegacyPanGesture } from "react-native-gesture-handler";
+import { Gesture, GestureDetector, type LegacyPanGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useDerivedValue, type SharedValue } from "react-native-reanimated";
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from "react-native-svg";
 import type { AdvancedTarget } from "../model/types";
 import { QuickPanelCard } from "./QuickPanelCard";
 import { pages } from "./targets";
-import { cardPlacement } from "./useTargetCarousel";
+import { cardPlacement, swipeThreshold } from "./useTargetCarousel";
 
 interface TargetCarouselProps {
   target: AdvancedTarget;
   position: SharedValue<number>;
   scale: number;
   pan: LegacyPanGesture;
+  selectCard: (index: number) => void;
 }
 
-interface CarouselCardProps {
-  target: AdvancedTarget;
+interface CarouselCardProps extends Pick<TargetCarouselProps, "target" | "position" | "selectCard"> {
   selected: boolean;
-  position: SharedValue<number>;
 }
 
-function CarouselCard({ target, selected, position }: CarouselCardProps) {
+function CarouselCard({ target, selected, position, selectCard }: CarouselCardProps) {
   const index = pages.indexOf(target);
   const placement = useDerivedValue(() => cardPlacement(index - position.get()));
   const motion = useAnimatedStyle(() => ({
@@ -29,14 +28,25 @@ function CarouselCard({ target, selected, position }: CarouselCardProps) {
     transform: [{ translateX: placement.get().x }],
   }));
 
+  const tap = Gesture.Tap()
+    .withTestId(`target-tap-${target}`)
+    .maxDistance(swipeThreshold)
+    // A moving card can slide out from under a stationary finger.
+    .shouldCancelWhenOutside(false)
+    .onEnd((_, success) => {
+      if (success) selectCard(index);
+    });
+
   return (
-    <Animated.View style={[{ position: "absolute" }, motion]}>
-      <QuickPanelCard target={target} size={selected ? "center" : "side"} placement={placement} />
-    </Animated.View>
+    <GestureDetector gesture={tap}>
+      <Animated.View style={[{ position: "absolute" }, motion]}>
+        <QuickPanelCard target={target} size={selected ? "center" : "side"} placement={placement} />
+      </Animated.View>
+    </GestureDetector>
   );
 }
 
-export function TargetCarousel({ target, position, scale, pan }: TargetCarouselProps) {
+export function TargetCarousel({ target, position, scale, pan, selectCard }: TargetCarouselProps) {
   const { illustration, isDark } = useAppTheme();
   // Android SVG gradients require separate color and opacity stops.
   return (
@@ -66,7 +76,10 @@ export function TargetCarousel({ target, position, scale, pan }: TargetCarouselP
           </Svg>
           <View style={{ height: 256, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
             {pages.map((page) => (
-              <CarouselCard key={page} target={page} selected={page === target} position={position} />
+              <CarouselCard
+                key={page} target={page} selected={page === target}
+                position={position} selectCard={selectCard}
+              />
             ))}
           </View>
         </View>

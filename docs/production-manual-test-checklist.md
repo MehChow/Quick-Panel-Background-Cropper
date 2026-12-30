@@ -37,8 +37,12 @@ Run Controls only, Buttons only and Controls + Buttons through Result and
 QuickStar. Check six consecutive steps for either single family and seven
 for Controls + Buttons. Repeat entry with a saved layout for each target.
 
-- [ ] Start on Controls only, loop both ways by swipe and chevron, check
+- [ ] Start on Controls only, loop both ways by side card tap, swipe and chevron, check
   dots, side cards and status, and dismiss Help back to each target.
+- [ ] Tap the outgoing card to reverse a slide. Tap the incoming card again
+  and check that the slide finishes without restarting. Tapping the centered
+  card should leave the screen unchanged. A short drag on a side card
+  should return to the current selection.
 - [ ] Drag slowly, release short, flick and reverse mid-slide. Verify the
   incoming card grows smoothly and its title, status and dot change together
   at rest. Check immediate selection with reduced motion.

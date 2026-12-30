@@ -38,7 +38,9 @@
   geometry and preset builders (`calibration-geometry.ts`, `calibration-presets.ts`),
   icons, identifier metrics, color normalization and customization setting types/defaults.
 - `select-mode` owns the T1–T3 carousel and T4 Help. `useTargetCarousel`
-  tracks the moving position and destination on the UI thread. Only a
+  tracks the moving position and destination on the UI thread. Each moving
+  card handles its own taps. The hook uses the card's position in the loop
+  to animate to it through the same path as swipes and arrows. Only a
   completed slide updates the displayed target. In `useTargetSelection`,
   Continue calls `selectAdvancedTarget` once with the destination and uses
   the resulting step to route to setup or Customize. Only a nonempty successful

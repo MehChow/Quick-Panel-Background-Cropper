@@ -10,11 +10,17 @@ import { pages, targetAt } from "./targets";
 // Center to side: half of each card plus the 11 dp gap.
 const stride = 140 / 2 + 11 + 104 / 2;
 const exitDistance = (390 + 104) / 2;
+export const swipeThreshold = 12;
+
+function wrappedOffset(offset: number) {
+  "worklet";
+  return offset - pages.length * Math.round(offset / pages.length);
+}
 
 export function cardPlacement(offset: number) {
   "worklet";
   // Wrap the far card only once it has cleared the 390 dp viewport.
-  const slot = offset - pages.length * Math.round(offset / pages.length);
+  const slot = wrappedOffset(offset);
   const distance = Math.abs(slot);
   const exitProgress = Math.max(0, distance - 1) * 2;
   return {
@@ -69,9 +75,17 @@ export function useTargetCarousel(initial: AdvancedTarget) {
     });
   }
 
+  function selectCard(index: number) {
+    "worklet";
+    if (targetAt(destination.get()) === pages[index]) return;
+    // Follow the visible copy of the tapped card, even mid-slide across the loop.
+    const current = position.get();
+    settle(Math.round(current + wrappedOffset(index - current)));
+  }
+
   const pan = Gesture.Pan()
     .withTestId("target-swipe")
-    .activeOffsetX([-12, 12])
+    .activeOffsetX([-swipeThreshold, swipeThreshold])
     .failOffsetY([-16, 16])
     .onStart(() => {
       cancelAnimation(position);
@@ -92,5 +106,5 @@ export function useTargetCarousel(initial: AdvancedTarget) {
       settle(destination.get() + (forward ? 1 : -1));
     });
 
-  return { target, move, position, scale, pan, destination };
+  return { target, move, position, scale, pan, destination, selectCard };
 }

@@ -14,7 +14,8 @@ colors, typography, radii, spacing, and component states. Check
 decisions and Phase 6 status.
 
 The T1–T3 carousel keeps its glow, shadow and footer fixed while the cards
-move. At design width, each card grows from 104 × 208 dp on the side to
+move. Tap areas follow the moving cards and leave the gaps inactive.
+At design width, each card grows from 104 × 208 dp on the side to
 140 × 248 dp in the center. Scale the artwork uniformly to keep its crop
 and rounded panels aligned throughout the slide.
 

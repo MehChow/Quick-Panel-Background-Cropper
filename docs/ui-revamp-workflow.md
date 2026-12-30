@@ -25,8 +25,9 @@ local stdio bridge through Node to use the locked version. Keep app-side inspect
 
 ## Refining the app
 
-For T1–T3, compare the resting cards with both galleries. Inspect a real
-swipe and arrow press for [carousel motion](../design/ui-revamp-progress.md#mode-selection-motion).
+For T1–T3, compare the resting cards with both galleries. Compare a side card
+tap, swipe and arrow press for [carousel motion](../design/ui-revamp-progress.md#mode-selection-motion).
+Tap the outgoing card to check reversal and try a short drag on a side card.
 The `target-loop` capture shows the settled state only.
 
 For `Surface / Bottom sheet`, compare T4 **Got it** with swipe dismissal.

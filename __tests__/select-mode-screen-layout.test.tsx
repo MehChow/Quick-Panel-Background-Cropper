@@ -41,6 +41,11 @@ jest.mock("react-native-reanimated", () => {
 
 const windowSize = Dimensions.get("window");
 const show = () => render(<GestureHandlerRootView><ThemeProvider><SelectModeScreen /></ThemeProvider></GestureHandlerRootView>);
+async function tapCard(target: "controls" | "buttons" | "combined", state: State = State.END) {
+  await act(async () => {
+    fireGestureHandler(getByGestureTestId(`target-tap-${target}`), [{ state: State.BEGAN }, { state }]);
+  });
+}
 async function press(name: string) {
   await act(async () => {
     await fireEvent.press(screen.getByRole("button", { name }));
@@ -100,6 +105,10 @@ it.each([
   await press(copy.gotIt);
   expect(screen.queryByText(copy.note)).toBeNull();
   expect(screen.getByText(copy.buttons)).toBeTruthy();
+  await tapCard("combined");
+  expect(screen.getByText(copy.combined)).toBeTruthy();
+  await tapCard("buttons");
+  expect(screen.getByText(copy.buttons)).toBeTruthy();
   expect(mockPush).not.toHaveBeenCalled();
   await press(copy.next);
   expect(screen.getByText(copy.controls)).toBeTruthy();
@@ -142,6 +151,40 @@ it("waits for a completed slide to update the title, status and dot together", a
   expect(screen.getByTestId("dot-buttons").props.accessibilityState.selected).toBe(true);
 });
 
+it("ignores taps on the center card and cancelled touches", async () => {
+  await show();
+  await tapCard("controls");
+  await tapCard("combined", State.CANCELLED);
+  expect(withTiming).not.toHaveBeenCalled();
+  expect(screen.getByText("Controls only")).toBeTruthy();
+  expect(mockPush).not.toHaveBeenCalled();
+});
+
+it("reverses a moving card without restarting a slide to the same target", async () => {
+  await show();
+  const timing = jest.mocked(withTiming).mockImplementationOnce(() => 0.6);
+  await tapCard("buttons");
+  await tapCard("buttons");
+  expect(timing).toHaveBeenCalledTimes(1);
+  expect(screen.getByText("Controls only")).toBeTruthy();
+  await tapCard("controls");
+  expect(timing.mock.calls.map(([to]) => to)).toEqual([0, 1]);
+  await act(async () => timing.mock.calls[0][2]!(false));
+  expect(screen.getByText("Controls only")).toBeTruthy();
+  expect(mockPush).not.toHaveBeenCalled();
+});
+
+it("taps the visible neighbor across the loop and continues to it during the slide", async () => {
+  await show();
+  await tapCard("buttons");
+  const timing = jest.mocked(withTiming).mockImplementationOnce(() => -0.3);
+  await tapCard("combined");
+  expect(timing.mock.calls.map(([to]) => to)).toEqual([0, -1]);
+  expect(screen.getByText("Buttons only")).toBeTruthy();
+  await press("Continue");
+  expect(store.getState().selectedAdvancedTarget).toBe("combined");
+});
+
 it("uses the incoming target if Continue is pressed while sliding", async () => {
   await show();
   jest.mocked(withTiming).mockImplementationOnce((value) => value);
@@ -155,6 +198,8 @@ it("skips the settle animation under reduced motion", async () => {
   await show();
   await press("Next target");
   expect(screen.getByText("Controls + Buttons")).toBeTruthy();
+  await tapCard("controls");
+  expect(screen.getByText("Controls only")).toBeTruthy();
   expect(withTiming).not.toHaveBeenCalled();
 });
 

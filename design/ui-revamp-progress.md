@@ -82,7 +82,7 @@ need device checks.
 Swiping T1–T3 used to move the row at most 64 dp, replace the center card
 and slide the row back. The three cards now follow the drag, scaling and
 brightening toward the center. A short drag returns to the same choice.
-Arrows use the same easing. The title, status and dot update together on
+Arrows and side card taps use the same easing. The title, status and dot update together on
 settle. Both themes retain their OpenPencil resting frames and T4 mini cards.
 
 Compared QPBC Dev recordings before and after in Dark. Checked short drags,
@@ -91,6 +91,20 @@ looping, rapid arrows, reversals and Android Back. Validated and inspected
 Host tests cover interruption, Continue during a slide, reduced motion,
 both themes and 320/390/600 dp widths. Light, reduced motion, other widths
 and the alternate navigation mode still need device checks.
+
+### Tap to select a mode
+
+In T1–T3, tap either side card to bring it to the center. Each tap follows
+the card under the finger at touch-down. Tapping the outgoing card reverses
+the slide. Tapping the current destination leaves it alone. Only Continue
+advances. Swiping can start on any card. T4 and both galleries are unchanged.
+
+Checked side taps, looping and center taps on QPBC Dev in Dark in all three
+languages. In English, reviewed a recording of rapid taps and reversals,
+tested a swipe and a short drag from a side card, and checked Android Back
+mid-slide from the landing flow. Host tests cover both themes, 320/390/600 dp,
+reduced motion and Continue mid-slide. Light, reduced motion, other widths
+and the alternate navigation mode remain unverified on the phone.
 
 ### Shared dialog headers
 
