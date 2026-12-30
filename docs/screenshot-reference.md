@@ -95,7 +95,10 @@ per locale and theme (`18` Shared, `58` Controls only, `102` Buttons only, `111`
 Controls + Buttons). The [Metro transformer](../screenshots/transformer.cjs)
 requires `NODE_ENV=development`, `APP_VARIANT=dev` and `QPBC_CAPTURE=1`.
 It mounts real Expo Router screens in Android QPBC Dev while isolating the
-picker, storage, export destination and external links. Missing `useState`
+picker, storage, export destination and external links. The inventory checks
+Result’s panel, tile, dialog, hook and link service. The transformer substitutes
+`result/services/good-lock-link.ts` and `shared/export-files.ts` so fixture runs
+keep Good Lock, Galaxy Store and Gallery writes isolated. Missing `useState`
 seeds, appearance width overrides, preview holds or MMKV replacements stop
 the capture build. Check the named module against the transformer and rerun
 `npm run screenshots:test` before capturing again.

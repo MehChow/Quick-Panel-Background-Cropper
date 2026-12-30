@@ -77,7 +77,9 @@ Shared primitives have zero workflow, store, storage, or router dependencies
   centered column). Keep bottom actions outside scroll content when workflow
   depends on a stable footer. On Fold/tablet widths, prefer a centered column
   unless wide layout adds task value. On short screens, shrink previews with
-  measured height before shrinking text or hiding actions.
+  measured height before shrinking text or hiding actions. Interactive and static
+  Customize previews use [the same sizing hook](../src/features/quick-panel/customize/components/useQuickPanelPreviewLayout.ts)
+  to fit the container and height limit. The default limit is 46% of window height.
 - **Functional calibration colors (not decorative):** Outer crop = green;
   active Controls = purple; active Buttons = blue; completed panels = orange;
   overlap/out-of-bounds = error red paired with a `2 px` dashed outline and

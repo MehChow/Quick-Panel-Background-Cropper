@@ -314,6 +314,25 @@ function transformSource(filename, src, options = {}) {
   return require("@babel/generator").default(ast).code;
 }
 
+test("only Android capture redirects Result links and shared export files to fixture services", () => {
+  const { resultModules, destinations } = audit();
+  assert.equal(destinations["controls-good-lock-unavailable"].owner, "src/features/quick-panel/result/ResultScreen");
+  for (const [filename, stub, native] of [
+    [resultModules.links, "external", "expo-linking"],
+    ["src/features/quick-panel/shared/export-files.ts", "exports", "expo-media-library"],
+  ]) {
+    const src = fs.readFileSync(filename, "utf8");
+    const capture = transformSource(filename, src);
+    assert.ok(capture.includes("screenshots/runtime/" + stub));
+    assert.ok(!capture.includes(native));
+    for (const options of [{ dev: false }, { platform: "ios" }]) {
+      const regular = transformSource(filename, src, options);
+      assert.ok(regular.includes(native));
+      assert.doesNotMatch(regular, /screenshots\/runtime/);
+    }
+  }
+});
+
 test("capture seeds every configured hook in the real modules and rejects partial matches", () => {
   const root = "src/features/quick-panel/";
   const files = fs.readdirSync(root, { recursive: true });
@@ -332,7 +351,8 @@ test("capture seeds every configured hook in the real modules and rejects partia
     useAdvancedPanelCommitGate: ["isPanelGesturePending"],
   };
   for (const [name, keys] of Object.entries(targets)) {
-    const filename = root + files.find(file => path.parse(file).name === name && /\.tsx?$/.test(file));
+    const filename = name === "useGoodLockLink" ? audit().resultModules.handoff :
+      root + files.find(file => path.parse(file).name === name && /\.tsx?$/.test(file));
     const src = fs.readFileSync(filename, "utf8");
     const code = transformSource(filename, src);
     const seeds = [...code.matchAll(/globalThis\.__qpbcInitial\("(\w+)",/g)].map(match => match[1]);

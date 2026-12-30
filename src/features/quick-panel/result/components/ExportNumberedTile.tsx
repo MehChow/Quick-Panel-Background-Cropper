@@ -3,7 +3,7 @@ import { useAppTheme } from "@/theme";
 import { Image } from "expo-image";
 import { View } from "react-native";
 import type { GeneratedExport } from "../../model/types";
-import { formatExportOrder } from "../../result/result-panel-layout";
+import { formatExportOrder } from "../result-panel-layout";
 
 interface ExportNumberedTileProps {
   index: number;

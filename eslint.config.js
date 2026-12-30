@@ -9,6 +9,16 @@ const sharedUi = "./src/components/ui";
 
 const zones = [
   {
+    target: `${quickPanel}/customize`,
+    from: [`${quickPanel}/result`, `${quickPanel}/calibration`],
+    message: "Customize must stay independent of Result and Calibration.",
+  },
+  {
+    target: `${quickPanel}/result`,
+    from: `${quickPanel}/customize`,
+    message: "Result must stay independent of Customize.",
+  },
+  {
     target: ["./src/features", sharedUi, "./src/theme"],
     from: "./src/dev",
     message: "Production modules must stay independent of development inspectors.",
@@ -106,6 +116,7 @@ module.exports = defineConfig([
       },
     },
     rules: {
+      "import/no-cycle": ["error", { ignoreExternal: true }],
       "import/no-restricted-paths": restrictedPaths(zones),
       "no-restricted-imports": restrictedImports(),
       "no-restricted-modules": ["error", { patterns: retiredImports.group }],

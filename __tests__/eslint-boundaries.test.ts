@@ -21,11 +21,26 @@ const lifecycle = `${feature}/customize/hooks/useSequentialExportLifecycle.ts`;
 const sharedUiAction = "src/components/ui/ActionButton.tsx";
 const themeTokens = "src/theme/tokens.ts";
 const customizeScreen = `${feature}/customize/CustomizeScreen.tsx`;
-const newFeatureScreen = `${feature}/shared/NewRevampScreen.tsx`;
+const resultScreen = `${feature}/result/ResultScreen.tsx`;
+const buttonSelection = `${feature}/calibration/advanced/components/ButtonPanelSelection.tsx`;
+const featureHeader = `${feature}/shared/AppHeader.tsx`;
 const preview = "@/dev/play-update-preview/PlayUpdatePreviewScreen";
 const reference = "@/dev/theme-reference/ThemeReferenceScreen";
 
 const cases: BoundaryCase[] = [
+  { file: customizeScreen, dependency: "../result/components/ExportSuccessPanel", forbidden: true },
+  { file: lifecycle, dependency: "@/features/quick-panel/result/useGoodLockLink", forbidden: true },
+  { file: customizeScreen, dependency: "../result/services/good-lock-link", forbidden: true },
+  { file: customizeScreen, dependency: "../calibration/advanced/components/ButtonPanelSelection", forbidden: true },
+  { file: lifecycle, dependency: "@/features/quick-panel/calibration/advanced/hooks/useCalibrationSetup", forbidden: true },
+  { file: resultScreen, dependency: "../customize/components/QuickPanelPreview", forbidden: true },
+  { file: resultScreen, dependency: "@/features/quick-panel/customize/hooks/useSequentialExport", forbidden: true },
+  { file: resultScreen, dependency: "./components/ExportSuccessPanel", forbidden: false },
+  { file: resultScreen, dependency: "./useGoodLockLink", forbidden: false },
+  { file: resultScreen, dependency: "../shared/export-files", forbidden: false },
+  { file: customizeScreen, dependency: "./components/QuickPanelPreview", forbidden: false },
+  { file: customizeScreen, dependency: "@/components/ui", forbidden: false },
+  { file: buttonSelection, dependency: "@/components/ui", forbidden: false },
   { file: customizeScreen, dependency: preview, forbidden: true },
   { file: lifecycle, dependency: "@/dev/reset-probe/reset-probe-fixtures", forbidden: true },
   { file: sharedUiAction, dependency: "../../dev/component-gallery/ComponentGalleryScreen", forbidden: true },
@@ -35,7 +50,7 @@ const cases: BoundaryCase[] = [
   { file: "src/app/update-dialog-preview.tsx", dependency: preview, forbidden: false },
   { file: "src/dev/theme-reference/ThemeReferenceScreen.tsx", dependency: "@/theme", forbidden: false },
   { file: "src/dev/play-update-preview/PlayUpdatePreviewScreen.tsx", dependency: "@/features/quick-panel/home/play-update/PlayUpdateDialog", forbidden: false },
-  ...[sharedUiAction, lifecycle, newFeatureScreen, "src/app/_layout.tsx", "screenshots/runtime/Layout.tsx", "__tests__/locales.test.ts"]
+  ...[sharedUiAction, lifecycle, featureHeader, "src/app/_layout.tsx", "screenshots/runtime/Layout.tsx", "__tests__/locales.test.ts"]
     .flatMap((file) => ["@/components/ani-ui", "@/components/ani-ui/text", "../ani-ui/button", "@gorhom/bottom-sheet", "@gorhom/bottom-sheet/lib"]
       .map((dependency) => ({ file, dependency, forbidden: true }))),
   { file: themeTokens, dependency: "../features/quick-panel/store/quick-panel-store", forbidden: true },
@@ -51,7 +66,7 @@ const cases: BoundaryCase[] = [
   { file: sharedUiAction, dependency: "@/theme", forbidden: false },
   { file: sharedUiAction, dependency: "./AppText", forbidden: false },
   { file: customizeScreen, dependency: "@/features/quick-panel/store/persistence/storage-instance", forbidden: true },
-  { file: newFeatureScreen, dependency: "@/components/ui", forbidden: false },
+  { file: featureHeader, dependency: "@/components/ui", forbidden: false },
   { file: model, dependency: "../store/quick-panel-store", forbidden: true },
   { file: model, dependency: "@/features/quick-panel/store/storage", forbidden: true },
   { file: model, dependency: "../customize/components/ExportSurface", forbidden: true },
@@ -67,12 +82,12 @@ const cases: BoundaryCase[] = [
   { file: lifecycle, dependency: "zustand/vanilla", forbidden: true },
   { file: `${feature}/store/quick-panel-defaults.ts`, dependency: "./persistence/calibration-codecs", forbidden: true },
   { file: `${feature}/customize/hooks/useCustomizeActions.ts`, dependency: "@/features/quick-panel/store/persistence/storage-instance", forbidden: true },
-  { file: "__tests__/storage.test.ts", dependency: "../src/features/quick-panel/store/persistence/customize-settings-codec", forbidden: true },
+  { file: "__tests__/export-files.test.ts", dependency: "../src/features/quick-panel/store/persistence/customize-settings-codec", forbidden: true },
   { file: model, dependency: "./button-identifier-color", forbidden: false },
   { file: `${feature}/model/i18n.ts`, dependency: "../../../../i18next/i18next", forbidden: false },
   { file: model, dependency: "@/features/quick-panel/model/button-customize-settings", forbidden: false },
   { file: lifecycle, dependency: "../../model/types", forbidden: false },
-  { file: lifecycle, dependency: "../services/export-files", forbidden: false },
+  { file: lifecycle, dependency: "../../shared/export-files", forbidden: false },
   { file: `${feature}/customize/hooks/useSequentialExport.ts`, dependency: "expo-router", forbidden: false },
   { file: `${feature}/store/quick-panel-defaults.ts`, dependency: "../calibration/shared/calibration-preset", forbidden: false },
   { file: `${feature}/store/quick-panel-store.ts`, dependency: "./storage", forbidden: false },
@@ -159,21 +174,21 @@ const styleRuleCases: StyleRuleCase[] = [
   },
   {
     name: "rejects React.memo member usage",
-    file: newFeatureScreen,
+    file: featureHeader,
     source: "import React from 'react'; export const C = React.memo(function Demo() { return null; });",
     ruleId: "no-restricted-syntax",
     forbidden: true,
   },
   {
     name: "rejects React.useMemo member usage",
-    file: newFeatureScreen,
+    file: featureHeader,
     source: "import React from 'react'; export const useV = () => React.useMemo(() => 1, []);",
     ruleId: "no-restricted-syntax",
     forbidden: true,
   },
   {
     name: "rejects React.useCallback member usage",
-    file: newFeatureScreen,
+    file: featureHeader,
     source: "import React from 'react'; export const useF = () => React.useCallback(() => 1, []);",
     ruleId: "no-restricted-syntax",
     forbidden: true,
@@ -187,14 +202,14 @@ const styleRuleCases: StyleRuleCase[] = [
   },
   {
     name: "rejects Image import from react-native",
-    file: newFeatureScreen,
+    file: featureHeader,
     source: "import { Image } from 'react-native'; export const Img = Image;",
     ruleId: "no-restricted-imports",
     forbidden: true,
   },
   {
     name: "allows Image import from expo-image",
-    file: newFeatureScreen,
+    file: featureHeader,
     source: "import { Image } from 'expo-image'; export const Img = Image;",
     ruleId: "no-restricted-imports",
     forbidden: false,
@@ -217,6 +232,7 @@ const styleRuleCases: StyleRuleCase[] = [
 
 let results: LintMessage[][];
 let styleResults: LintMessage[][];
+let cycleResults: LintMessage[][];
 beforeAll(() => {
   // Load the actual flat config in Node, outside Jest's module loader/VM.
   const runner = `
@@ -238,6 +254,23 @@ beforeAll(() => {
         boundaryResults: await runBatch(boundaryFixtures),
         styleResults: await runBatch(styleFixtures),
       };
+      // Cycle detection reads both ends from disk when building the import graph.
+      const dir = fs.mkdtempSync(path.resolve('__tests__/eslint-cycle-'));
+      try {
+        const a = path.join(dir, 'a.tsx');
+        const b = path.join(dir, 'b.ts');
+        const leaf = path.join(dir, 'leaf.ts');
+        fs.writeFileSync(a, 'import { b } from "./b"; export function a() { return b(); }');
+        fs.writeFileSync(b, 'import { a } from "./a"; export function b() { return a(); }');
+        fs.writeFileSync(leaf, 'import { a } from "./a"; export const useA = a;');
+        payload.cycleResults = [];
+        for (const file of [a, b, leaf]) {
+          const [result] = await eslint.lintFiles([file]);
+          payload.cycleResults.push(result.messages);
+        }
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
       process.stdout.write(JSON.stringify(payload));
     })().catch(error => { console.error(error); process.exitCode = 1; });
   `;
@@ -245,10 +278,16 @@ beforeAll(() => {
     cwd: path.resolve(__dirname, ".."),
     input: JSON.stringify({ boundaryFixtures: fixtures, styleFixtures: styleRuleCases }),
     encoding: "utf8",
-  })) as { boundaryResults: LintMessage[][]; styleResults: LintMessage[][] };
+  })) as { boundaryResults: LintMessage[][]; styleResults: LintMessage[][]; cycleResults: LintMessage[][] };
   results = parsed.boundaryResults;
   styleResults = parsed.styleResults;
+  cycleResults = parsed.cycleResults;
 }, 30000);
+
+test("rejects both directions of a TS/TSX cycle but allows a one-way consumer", () => {
+  const cycle = expect.objectContaining({ ruleId: "import/no-cycle", severity: 2 });
+  expect(cycleResults).toEqual([[cycle], [cycle], []]);
+});
 
 test.each(fixtures.map((fixture, index) => ({ ...fixture, index })))("$name", ({ dependency, forbidden, index }) => {
   const messages = results[index];

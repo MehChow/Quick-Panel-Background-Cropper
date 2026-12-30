@@ -22,6 +22,13 @@ const owners = {
   "/update-dialog-preview": devOwners["/update-dialog-preview"],
 };
 const combined = feature + "/calibration/advanced/combined/CombinedCalibrationScreen";
+const resultModules = {
+  panel: feature + "/result/components/ExportSuccessPanel.tsx",
+  tile: feature + "/result/components/ExportNumberedTile.tsx",
+  dialog: feature + "/result/components/GoodLockUnavailableDialog.tsx",
+  handoff: feature + "/result/useGoodLockLink.ts",
+  links: feature + "/result/services/good-lock-link.ts",
+};
 const surfaces = {
   ReleaseAnnouncementDialog: "O01",
   ModeHelpSheet: "O02",
@@ -110,6 +117,7 @@ function audit() {
   ];
   const allOwners = { ...owners, ...devOwners };
   const unmapped = [
+    ...Object.values(resultModules).filter((file) => !files.includes(file)),
     ...[...Object.keys(allOwners), "/calibration"].filter((route) => !routes.includes(route)),
     ...Object.values(allOwners).filter((owner) => !screens.includes(owner)),
     ...embedded.filter((name) => !overlays.includes(name)),
@@ -138,6 +146,7 @@ function audit() {
   }
   return {
     owners,
+    resultModules,
     developmentRoutes: Object.keys(devOwners),
     devOwners,
     screens,

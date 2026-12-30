@@ -127,7 +127,12 @@ their existing guides.
   `screenshots/runtime` and the capture transformer. All must be absent.
   Confirm production routes are present and the retired link still reaches selection.
 - `__tests__/eslint-boundaries.test.ts` exercises permitted and forbidden
-  imports with real ESLint resolution. Keep it aligned with `eslint.config.js`.
+  imports with real ESLint resolution, including the Customize, Calibration and
+  Result boundaries. It also checks a TS/TSX cycle and a one-way consumer.
+- [Preview sizing tests](../__tests__/quick-panel-preview-read-only.test.tsx)
+  exercise interactive and static modes at 320, 390 and 600 dp. Pair them with
+  [Result and Good Lock tests](../__tests__/result-screen-layout.test.tsx) and
+  `npm run screenshots:test` when changing handoff ownership.
 - Keep shared setup limited to genuinely shared mocks; mock heavy leaves locally
   when testing a screen/controller contract.
 - Preserve compatibility, geometry, image ownership, stale callback, export

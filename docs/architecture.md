@@ -45,9 +45,12 @@
   owns lazy MMKV setup, versioned 2.x boundary (`startup-reset-boundary.ts`), keys and
   compatibility codecs.
 - `image-import`: picker access, working-image preparation and import lifecycle.
-- `shared`: screen structure and contextual help.
+- `shared`: screen structure, contextual help and `export-files.ts`. Customize
+  captures and saves files. Both Customize and Result use the same URI cleanup.
 - `customize`: shared composition, appearance editing and sequential export.
-- `result`: redesigned 2.0 Result screen (`ResultScreen`, `result-panel-layout.ts`) paired with `customize/components/{ExportSuccessPanel,ExportNumberedTile,GoodLockUnavailableDialog}.tsx` and `customize/useGoodLockLink.ts` built on `@/components/ui` with zero AniUI dependencies.
+- `result`: `ResultScreen`, `result-panel-layout.ts`, `ExportSuccessPanel`,
+  `ExportNumberedTile` and `GoodLockUnavailableDialog`. The local `useGoodLockLink`
+  hook coordinates the dialog and calls `services/good-lock-link.ts`.
 - `cache`: URI ownership, cleanup and cold-start recovery.
 - `home`: redesigned 2.0 Landing screen (`LandingScreen`, `LandingExampleCard`,
   `LandingQuickPanelArtwork`) and Play in-app update + single-launch-notice
@@ -65,7 +68,10 @@ Keep domain logic separable from screen styling during the UI revamp.
 Use the [task map](task-map.md) to locate owners/tests and the
 [glossary](../GLOSSARY.md) for product terminology.
 
-ESLint resolves relative paths and aliases. Features, shared UI primitives and
+ESLint resolves relative paths and aliases. `import/no-cycle` rejects runtime
+cycles. Customize cannot import Result or Calibration, and Result cannot
+import Customize. Button selection and Appearance both use `useKeyboardVisible`
+from `@/components/ui`. Features, shared UI primitives and
 theme modules cannot import or re-export `src/dev` modules.
 The model stays independent of feature controllers/state and app/UI modules;
 `src/theme` stays independent of Quick Panel features, UI libraries and app routes;
@@ -190,6 +196,10 @@ import path. Keep the 2048-edge bounded decode, orientation handling, native
 reference release, transparency handling and thin-strip decode guard. Import
 controllers reject duplicate/stale completion and retain old data on cancel or
 failure. Never restore the retired 6144-edge/20MP rejection.
+
+Interactive and static previews share `QuickPanelPreviewProps` and
+`useQuickPanelPreviewLayout` in `customize/components/useQuickPanelPreviewLayout.ts`.
+Both render `QuickPanelPreviewStage`. Only the interactive path initializes gestures.
 
 Preview and export share panel rectangles, working-source dimensions,
 `{ x, y, scale }`, panel intensity, identifier content/appearance and normalized

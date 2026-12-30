@@ -8,7 +8,7 @@ import type { GeneratedExport } from "../../model/types";
 import {
   getResultPanelLayout,
   RESULT_SHADOW_GUTTER,
-} from "../../result/result-panel-layout";
+} from "../result-panel-layout";
 import { useReducedMotionEnabled } from "../../shared/useReducedMotionEnabled";
 import { ExportNumberedTile } from "./ExportNumberedTile";
 

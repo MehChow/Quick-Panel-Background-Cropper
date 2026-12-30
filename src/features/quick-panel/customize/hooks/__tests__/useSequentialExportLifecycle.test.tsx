@@ -12,7 +12,7 @@ const mockSaveCapturedExports = jest.fn();
 jest.mock("expo-image", () => ({
   Image: { prefetch: (...args: unknown[]) => mockPrefetch(...args) },
 }));
-jest.mock("../../services/export-files", () => ({
+jest.mock("../../../shared/export-files", () => ({
   capturePanelExport: (...args: unknown[]) => mockCapturePanelExport(...args),
   cleanupCapturedExports: (...args: unknown[]) => mockCleanupCapturedExports(...args),
   saveCapturedExports: (...args: unknown[]) => mockSaveCapturedExports(...args),

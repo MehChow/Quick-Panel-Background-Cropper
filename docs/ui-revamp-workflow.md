@@ -37,5 +37,6 @@ Run `npm ci` with development dependencies to install the locked
 ## Verification
 
 - Always inspect both `Dark theme` and `Light theme` in OpenPencil MCP before changing shared or screen UI; keep photos, crops, and identifier settings theme-independent.
+- For preview and handoff comparisons, capture `combined-positioned`, `combined-horizontal`, `combined-result` and `controls-good-lock-unavailable` with the [fixture runner](screenshot-reference.md#select-states-and-languages). The last two exercise Result with external actions isolated.
 - OpenPencil mockups are English at 390 × 844; implementation must still verify responsive widths and synchronized English, Traditional Chinese, and Spanish copy.
 - When screens, overlays, flows, or components change in app code or `qpbc-ui-revamp.fig`, update any affected maintained docs (`docs/`, `design/ui-revamp-progress.md`, `PRODUCT.md`, `GLOSSARY.md`) and run `npm run verify`.

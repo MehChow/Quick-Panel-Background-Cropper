@@ -1,6 +1,6 @@
-import { ExportSuccessPanel } from "@/features/quick-panel/customize/components/ExportSuccessPanel";
-import { GoodLockUnavailableDialog } from "@/features/quick-panel/customize/components/GoodLockUnavailableDialog";
-import { useGoodLockLink } from "@/features/quick-panel/customize/useGoodLockLink";
+import { ExportSuccessPanel } from "@/features/quick-panel/result/components/ExportSuccessPanel";
+import { GoodLockUnavailableDialog } from "@/features/quick-panel/result/components/GoodLockUnavailableDialog";
+import { useGoodLockLink } from "@/features/quick-panel/result/useGoodLockLink";
 import { createAdvancedPreset } from "@/features/quick-panel/calibration/advanced/advanced-geometry";
 import { createCombinedPreset } from "@/features/quick-panel/calibration/advanced/combined/combined-preset";
 import { ResultScreen } from "@/features/quick-panel/result/ResultScreen";
@@ -64,12 +64,12 @@ jest.mock("@/lib/crashlytics", () => ({
   recordCrashlyticsError: (...args: unknown[]) => mockRecordCrashlyticsError(...args),
 }));
 
-jest.mock("@/features/quick-panel/customize/services/good-lock-link", () => ({
+jest.mock("@/features/quick-panel/result/services/good-lock-link", () => ({
   openGoodLock: (...args: unknown[]) => mockOpenGoodLock(...args),
   openGoodLockInSamsungStore: (...args: unknown[]) => mockOpenGoodLockInSamsungStore(...args),
 }));
 
-jest.mock("@/features/quick-panel/customize/services/export-files", () => ({
+jest.mock("@/features/quick-panel/shared/export-files", () => ({
   cleanupCapturedExports: (...args: unknown[]) => mockCleanupCapturedExports(...args),
 }));
 

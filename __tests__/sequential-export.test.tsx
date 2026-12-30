@@ -25,7 +25,7 @@ jest.mock("expo-image", () => ({
   Image: { prefetch: (...args: unknown[]) => mockPrefetch(...args) },
 }));
 
-jest.mock("@/features/quick-panel/customize/services/export-files", () => ({
+jest.mock("@/features/quick-panel/shared/export-files", () => ({
   capturePanelExport: (...args: unknown[]) => mockCapturePanelExport(...args),
   cleanupCapturedExports: (...args: unknown[]) =>
     mockCleanupCapturedExports(...args),

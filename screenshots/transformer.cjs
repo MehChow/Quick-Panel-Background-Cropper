@@ -6,8 +6,8 @@ const substitutes = {
   "node_modules/expo-router/entry.js": "entry",
   "src/app/_layout.tsx": "Layout",
   "src/features/quick-panel/image-import/pick-image-from-library.ts": "picker",
-  "src/features/quick-panel/customize/services/good-lock-link.ts": "external",
-  "src/features/quick-panel/customize/services/export-files.ts": "exports",
+  "src/features/quick-panel/result/services/good-lock-link.ts": "external",
+  "src/features/quick-panel/shared/export-files.ts": "exports",
 };
 
 const fields = {
