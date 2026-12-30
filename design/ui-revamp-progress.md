@@ -57,6 +57,17 @@ and `.agents/skills/verify-qpbc/SKILL.md` for each reported issue:
 
 Record affected frames, reproduction steps, fix, checks, and remaining gaps with each finding. Keep [release acceptance](../docs/production-manual-test-checklist.md) tied to the exact candidate.
 
+### First launch after 1.x
+
+[ADR-0002](../docs/adr/0002-qpbc-2-upgrade-notice.md) supersedes the original
+reset choice. A clean 2.0 install and a direct upgrade now share one L2 dialog
+with three highlights, the 1.x note and **Got it**. O16 is storage recovery
+only. Both L2 frames were updated and checked in Dark and Light. Host tests
+cover storage interruption, relaunch, replacement highlights and localized
+dismissal. QPBC Dev captures of `home-announcement` and `home-storage-error`
+passed in Dark for all three languages. Light device captures and a real Play
+upgrade remain separate checks.
+
 ## OpenPencil section index
 
 Use these anchors to jump directly to the authoritative frames in `qpbc-ui-revamp.fig` (both `Dark theme` and `Light theme`):

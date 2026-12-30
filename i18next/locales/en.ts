@@ -18,9 +18,7 @@ const en = {
       },
     },
     resetUpgrade: {
-      title: "Set up your layouts again?",
-      body: "Continuing will permanently remove all saved layouts, custom Buttons and app settings. You'll need to recalibrate. Your photos and exported PNGs will stay in Gallery. Exit to keep your data for now.",
-      continueAction: "Continue",
+      note: "If you’re upgrading from 1.x, your saved layouts, custom Buttons and settings don’t carry over. Thanks for understanding.",
       exitAction: "Exit",
       errorTitle: "Couldn't access app storage",
       unreadableBody:

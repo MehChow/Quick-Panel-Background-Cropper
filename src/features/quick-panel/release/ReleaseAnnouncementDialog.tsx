@@ -5,6 +5,7 @@ import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import {
+  guidedRevampAnnouncementId,
   parseReleaseAnnouncementItems,
   type ReleaseAnnouncementDescriptor,
 } from "./ReleaseAnnouncementContent";
@@ -13,12 +14,14 @@ interface ReleaseAnnouncementDialogProps {
   descriptor: ReleaseAnnouncementDescriptor;
   onDismiss: () => void;
   open: boolean;
+  pendingUpgradeNote?: boolean;
 }
 
 export function ReleaseAnnouncementDialog({
   descriptor,
   onDismiss,
   open,
+  pendingUpgradeNote = false,
 }: ReleaseAnnouncementDialogProps) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
@@ -28,7 +31,10 @@ export function ReleaseAnnouncementDialog({
   const items = parseReleaseAnnouncementItems(rawBody);
   const useBulletList = items.length > 1 || /^\s*[•\-*]/.test(rawBody);
 
-  const hasContent = useBulletList || Boolean(descriptor.mediaSources?.length);
+  const showUpgradeNote =
+    descriptor.id === guidedRevampAnnouncementId || pendingUpgradeNote;
+  const hasContent =
+    useBulletList || showUpgradeNote || Boolean(descriptor.mediaSources?.length);
 
   return (
     <AppDialog
@@ -74,6 +80,12 @@ export function ReleaseAnnouncementDialog({
                 </View>
               ))}
             </View>
+          ) : null}
+
+          {showUpgradeNote ? (
+            <AppText testID="release-upgrade-note" tone="secondary" variant="body">
+              {t("resetUpgrade.note")}
+            </AppText>
           ) : null}
 
           {descriptor.mediaSources?.length ? (

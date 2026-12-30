@@ -4,15 +4,15 @@
 
 ## Problem Statement
 
-A QuickStar user has to decide between Default and Advanced before choosing which panels to customize. The legacy interface obscures which layout is saved, places image and identifier controls together and gives little information while exporting. Recalibration is expensive. An upgrade that silently empties the user's layouts would remove the work needed to reuse them.
+A QuickStar user has to decide between Default and Advanced before choosing which panels to customize. The legacy interface obscures which layout is saved, places image and identifier controls together and gives little information while exporting. The new setup cannot use a 1.x layout. Returning users need to know why they have to set it up again.
 
 ## Solution
 
-Follow the phone's theme, explain the one-time reset before it happens and let the user choose one of three targets directly. Guide setup with a cropped screenshot and a progress counter. A saved layout goes straight to choosing a background. Keep one continuous image while the user adjusts Button identifiers, then show the numbered PNGs in QuickStar order.
+Follow the phone's theme, combine the 1.x upgrade note with the 2.0 highlights and let the user choose one of three targets directly. Guide setup with a cropped screenshot and a progress counter. A saved layout goes straight to choosing a background. Keep one continuous image while the user adjusts Button identifiers, then show the numbered PNGs in QuickStar order.
 
 ## User Stories
 
-1. As a returning user, I want to know what will be erased and be able to exit first, so that I control when I lose local work.
+1. As a returning user, I want to see what changed and which settings I need to set up again in one place.
 2. As a phone user, I want the interface to follow my device's appearance and language, so that I can read it without changing app settings.
 3. As a new user, I want to compare three targets and see setup status, so that I can choose which panels receive the image.
 4. As a repeat user, I want independent saved layouts and a recalibration link, so that I can reuse or replace one layout safely.
@@ -35,31 +35,34 @@ The [OpenPencil document](../../design/openpencil/qpbc-ui-revamp.fig) is frozen 
 
 ### First launch and updates
 
-Use the [accepted reset decision](../../docs/adr/0001-qpbc-2-reset.md). Keep all 1.x values out of 2.x. A new versioned QPBC store is the recommended boundary. A small startup check runs before the Zustand singleton, Router entry effects, cache maintenance, help, announcement or update hosts can read or write the legacy store. A component rendered after eager store initialization is too late.
+The [automatic upgrade decision](../../docs/adr/0002-qpbc-2-upgrade-notice.md) replaces the original Continue / Exit choice. Prepare storage before Zustand hydration, route effects, cache maintenance, help, announcements or Play update checks.
 
 | Starting condition | Observable outcome |
 | --- | --- |
-| Valid 2.x store already initialized | Open it intact. Never re-run a first-upgrade clear against it. |
-| Clean install, no prior QPBC records | Initialize empty 2.x state without showing the warning. |
-| Legacy data present, including unrecognized keys or preferences only | Show the localized warning. Block normal navigation, background writes and competing dialogs. Exit, Back or process death before Continue leaves legacy data intact. |
-| Continue | Disable duplicate taps, record consent in a restart-safe place outside the old store, clear only the old instance, verify completion and initialize fresh settings before allowing edits. |
-| Interrupted or failed access | Resume authorized cleanup idempotently. A read error is not evidence of a fresh install. Keep editing blocked on failure, offer retry or exit. Never erase new data. |
+| Valid 2.x store | Open it intact, even if a backup restored old records alongside it. Never repeat cleanup. |
+| No QPBC records | Initialize fresh 2.x settings. Include the 1.x note while the 2.0 announcement is active. Omit it from later announcements. |
+| Only 1.x data, including preference-only, retired or unknown keys | Record the pending upgrade note outside the old store. Automatically clear and verify only `quick-panel`. Start fresh in `quick-panel-v2`. Keep other stores, photos and Gallery exports intact. |
+| Interrupted cleanup | Resume safely using progress recorded outside the old store. Never import 1.x values or clear 2.x data. |
+| Direct upgrade from 1.x after the 2.0 announcement has been replaced | Show the current highlights and the 1.x note together in L2. Skip the old highlights and L6. |
+| Unreadable storage or cleanup failure | Block editing and offer **Try again** and **Exit**. Never interpret a read error as a clean install. |
+| App closed before acknowledgement | On relaunch show the current announcement, retaining the pending 1.x upgrade note even if the highlights changed. Never repeat cleanup. |
+| **Got it** | Acknowledge the active announcement and any included upgrade note together. Dismiss without navigation or data cleanup. Later announcements omit the acknowledged note. |
 
-No saved configuration survives the boundary. The user must recalibrate. Keep on-device photos and previously exported PNGs. A reset is irreversible once confirmed. Test first launch after a skipped 2.0.0 update, a restored legacy store and later 2.x upgrades. Keep 1.x compatibility code isolated until the old callers are removed. A new MMKV namespace alone would leave old records on disk.
+**One shared announcement (L2).** Show the note once below the active highlights in the normal dialog style. Everyone sees it with the 2.0 announcement. For later announcements, only a pending 1.x upgrade adds the note. Keep its acknowledgement independent of the release ID so changing the highlights cannot lose or revive the note. Remove the separate O16 consent prompt, its alert icon and destructive action. Reserve storage recovery for failures.
 
-**Draft warning copy for review**
+| Language | Title | Closing note | Action |
+| --- | --- | --- | --- |
+| English | What's new | If you’re upgrading from 1.x, your saved layouts, custom Buttons and settings don’t carry over. Thanks for understanding. | Got it |
+| Traditional Chinese | 更新內容 | 如果你是從 1.x 版升級，原本儲存的版面、自訂按鈕和設定都不會沿用。感謝你的理解。 | 知道了 |
+| Spanish | Novedades | Si vienes de la versión 1.x, tus diseños guardados, botones personalizados y ajustes no se transfieren. Gracias por tu comprensión. | Entendido |
 
-| Locale | Title and message | Actions |
-| --- | --- | --- |
-| en | **Set up your layouts again?** Continuing will permanently remove all saved layouts, custom Buttons and app settings. You'll need to recalibrate. Your photos and exported PNGs will stay in Gallery. Exit to keep your data for now. | Continue / Exit |
-| zh-TW | **要重新設定版面嗎？** 繼續後，所有已儲存的版面、自訂按鈕和應用程式設定都會永久刪除，你需要重新校正。相簿中的相片和已匯出的 PNG 圖片會保留。若想暫時保留資料，請選擇離開。 | 繼續 / 離開 |
-| es | **¿Volver a configurar los diseños?** Si continúas, se borrarán para siempre los diseños guardados, los botones personalizados y los ajustes de la aplicación. Tendrás que volver a calibrar. Tus fotos y los PNG exportados seguirán en la Galería. Sal para conservar tus datos por ahora. | Continuar / Salir |
+**Play note (en-US)**
 
-**Play note draft (en-US)**
+> Upgrading from 1.x? The first time you open 2.0, the app automatically removes your old layouts, custom Buttons and settings. You'll need to recalibrate. Your photos and exported PNGs stay in Gallery. Version 2.0 follows your device theme and adds guided setup and new Button editing tools.
 
-> Upgrading from 1.x? When you select Continue in 2.0, your saved layouts, custom Buttons and app settings will be erased. You'll need to recalibrate. Your photos and exported PNGs will remain in Gallery. Version 2.0 follows your device theme and adds guided setup and new Button editing tools.
+When **What's new** is queued, suppress **Update complete** and consume any verified completed-update flag. Show L6 only for a verified completed update without an announcement. Preserve subsequent update offers, progress, automatic restart, failure, retry and postponement. Active downloads remain non-dismissible.
 
-The warning precedes any launch notice. Show What's new once for the active announcement, suppress Update complete when it is queued and consume the pending update correctly. L6 needs positive evidence of a completed update. The first 2.0 launch has its own announcement, so it never relies on preserving old Play flags. Subsequent update offers, known or unknown progress, automatic restart, failure, retry and postponement still work. No dismiss action during an active download. A released 1.x binary cannot acquire revised in-app copy retroactively.
+**Storage scope.** Retire the consent handler and keep the isolated one-time cleanup. No 1.x calibration parser is needed. The historical Default rectangle and export-mode marker also occur in the 2.x store. Simplify those separately, preserving all three saved targets, sibling data and appearance settings. Check [target preselection](../../__tests__/select-mode-screen-layout.test.tsx) with a stale Buttons target and a Default marker. Controls only must open first. After a successful Controls + Buttons export, that target must survive cancellation, export failure and relaunch.
 
 ### Design system and platform
 
@@ -98,7 +101,7 @@ Test what the user can do, what survives reopening, and what pixels/files come o
 
 | Boundary | Examples of existing evidence | Required new evidence |
 | --- | --- | --- |
-| Launch, persistence, routing | Storage, transitions, Play update, release announcement | No writes before consent, process interruption, exactly one reset, 2.x preservation, one launch notice, direct targets and safe Back |
+| Launch, persistence, routing | Storage, transitions, Play update, release announcement | Automatic cleanup, interrupted cleanup and unacknowledged relaunch, 2.x preservation, one launch notice, direct targets and safe Back |
 | Calibration | Combined controller, gesture, snap axis, commit gate and atomic store | Six/seven steps, crop round trip, skip disabled, simultaneous release/Next, stale token and named repair |
 | Image and editor | Import lifecycle, cache ownership, identifier layout, appearance dialog and picker | Replacements, span matrix, zero brightness, mixed opacity and Undo, cancellation, theme change mid-draft, saved 2.x state |
 | Export | Surface readiness, sequential lifecycle, wrapper, export files and transform | First and repeated captures, late events, denied access, failure after one write, exact order and decoded pixel comparison across themes |

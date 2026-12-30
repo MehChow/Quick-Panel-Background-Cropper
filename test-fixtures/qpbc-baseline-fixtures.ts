@@ -293,7 +293,7 @@ export const legacy1xCustomizeSettings = {
   verticalIdentifierPosition: 65,
 } as const;
 
-// Isolated 1.x MMKV snapshots retained for Ticket 06 consent-gated reset and upgrade tests.
+// Isolated 1.x MMKV snapshots retained for automatic cleanup and upgrade tests.
 export const legacyFull1xMmkvSnapshot: Readonly<Record<string, boolean | string>> = {
   "quick-panel.calibrations": JSON.stringify(reusedThreeTargetCalibrations),
   "quick-panel.button-customize-settings": JSON.stringify(legacy1xCustomizeSettings),

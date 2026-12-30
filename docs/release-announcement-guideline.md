@@ -54,6 +54,20 @@ Do not use it for every small bug fix or patch release. If the update requires d
 
 ## Preparing a future announcement
 
+### Direct upgrades from 1.x
+
+Follow the [upgrade decision](adr/0002-qpbc-2-upgrade-notice.md). Keep the [localized 1.x note](../.scratch/qpbc-2-0-0/spec.md#first-launch-and-updates)
+separate from the release highlights. Include it once for everyone seeing the
+2.0 announcement. When replacing that announcement, include it only for
+users with a pending 1.x upgrade note.
+
+Test a direct upgrade from 1.x to the new release and a relaunch after the
+highlights change before acknowledgement. Both should show one **What’s new**
+dialog with the current highlights and the note. After **Got it**, change the
+announcement ID again and verify that only the new highlights appear.
+
+### Release-specific decisions
+
 Before editing code, prepare these decisions:
 
 1. Define the audience: fresh installs, users updating from a specific release, or every user who has not seen this announcement.
@@ -72,7 +86,7 @@ In `src/features/quick-panel/release/ReleaseAnnouncementContent.ts`, replace the
 export const activeReleaseAnnouncementId = "v4-permission-gate";
 ```
 
-Do not delete the acknowledgement key. The new ID will naturally differ from the previous one, so existing users see the new announcement once. Fresh installs have no acknowledgement and also see it.
+Leave `guidedRevampAnnouncementId` fixed so only the original 2.0 announcement shows the 1.x note to clean installs. Keep `resetUpgrade.note` in all three locales. Do not delete the acknowledgement key. The new ID will naturally differ from the previous one, so existing users see the new announcement once. Fresh installs have no acknowledgement and also see it.
 
 If a future announcement must be shown to the same users again for a materially different reason, use a new reason-specific ID rather than silently reusing an old ID.
 
@@ -139,9 +153,9 @@ Every time a new release announcement is created, update
 `docs/release-notes/play-en-US.txt` in the same change. For normal releases,
 mirror the English announcement body from `i18next/locales/en.ts` using actual
 line breaks in place of `\n` and omit the dialog title and acknowledgement CTA.
-For the **2.0.0** breaking upgrade ([ADR-0001](adr/0001-qpbc-2-reset.md)),
+For the **2.0.0** breaking upgrade ([ADR-0002](adr/0002-qpbc-2-upgrade-notice.md)),
 `docs/release-notes/play-en-US.txt` intentionally carries an explicit upfront
-1.x → 2.0 reset warning alongside the 2.0 summary (within Google Play's
+1.x → 2.0 automatic reset notice alongside the 2.0 summary (within Google Play's
 500-character limit including `Build version: <versionCode>`) because Play
 Store notes are read *before* updating, whereas the in-app **What's new**
 dialog appears *after* `StartupResetGate`.
@@ -157,7 +171,7 @@ Update or add tests for all applicable cases:
 - announcement acknowledgement does not change calibration, language, help, or last-mode keys;
 - changing the active ID makes the new announcement show once;
 - English, Traditional Chinese, and Spanish translation keys exist.
-- `docs/release-notes/play-en-US.txt` matches the active English announcement body (or, for `2.0.0`, passes the 500-character Play limit with explicit 1.x reset warning and Gallery preservation copy).
+- `docs/release-notes/play-en-US.txt` matches the active English announcement body (or, for `2.0.0`, passes the 500-character Play limit with explicit automatic 1.x cleanup and Gallery preservation copy).
 
 Run:
 
@@ -191,13 +205,12 @@ For a release candidate, also test manually with a clean app data state and an u
 The current announcement ID is
 `v2.0-guided-revamp-announcement`. It summarizes the 2.0 theme following,
 direct three-target guided setup (`Controls only`, `Buttons only`,
-`Controls + Buttons`), and new Button editing tools without claiming that 1.x
-layouts survive the consent-gated reset. It appears once for every user who has
+`Controls + Buttons`), and new Button editing tools. A localized paragraph below the highlights explains that 1.x layouts, custom Buttons and settings do not carry over. It appears once for every user who has
 not acknowledged this ID (after `StartupResetGate` completes), suppresses
 `Update complete` while consuming any verified completed-update flag, has no
 supporting media, and uses a localized acknowledgement CTA with no navigation.
 Its acknowledgement is stored independently in the 2.x MMKV instance (`quick-panel-v2`).
 `docs/release-notes/play-en-US.txt` carries the matching upfront 2.0.0 Play Store
-note (under 500 characters including `Build version: <versionCode>`) warning
-1.x upgraders that selecting **Continue** erases saved layouts, custom Buttons
-and app settings while keeping photos and exported PNGs in Gallery.
+note (under 500 characters including `Build version: <versionCode>`). It explains that
+the first launch automatically removes 1.x layouts, custom Buttons and settings
+while keeping photos and exported PNGs in Gallery.

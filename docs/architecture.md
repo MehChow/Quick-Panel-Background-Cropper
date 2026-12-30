@@ -40,7 +40,7 @@
   `useAdvancedCalibrationScreen`, `CalibrationFlow`, `advanced-steps.ts`). The
   retired `/calibration` route redirects to selection. Direct entries into setup
   and Customize require an active target, and Customize requires its layout.
-- `startup`: consent-gated 1.x → 2.x startup gate (`StartupResetGate`, `StartupResetDialog`,
+- `startup`: automatic 1.x → 2.x cleanup and storage recovery (`StartupResetGate`, `StartupResetDialog`,
   `useStartupResetGate`) running before Zustand hydration, cache maintenance, launch
   announcements, Play update checks, or route side effects.
 - `store`: Zustand transitions, unified target-parameterized calibration draft
@@ -376,7 +376,7 @@ Neither history crosses the sheet boundary.
 
 ## Persistence contract
 
-Only the [first 1.x upgrade](adr/0001-qpbc-2-reset.md) can reset old data.
+Only the [first 1.x upgrade](adr/0002-qpbc-2-upgrade-notice.md) can reset old data.
 Use settings created by 2.x to test returning users.
 
 QPBC 2.x stores active app data in a dedicated versioned MMKV instance (`quick-panel-v2`)
@@ -387,15 +387,18 @@ hydration are strictly lazy so no legacy `"quick-panel"` reads or writes occur b
 
 - Valid initialized `quick-panel-v2` (`state: "ready"`) opens intact and never clears 2.x data,
   even if legacy `"quick-panel"` records are later restored alongside it.
-- Clean empty installs initialize `quick-panel-v2` (`legacyResetOrigin: "clean-install"`)
-  without showing the reset warning and start at Controls only.
-- Existing legacy `"quick-panel"` keys (including preference-only, retired, or unrecognized keys)
-  block routes, hydration, cache maintenance, and launch dialogs behind `StartupResetDialog`.
-  Exit, Android Back, or process death leaves every legacy value untouched.
-- Continue disables duplicate taps, records `state: "reset-authorized"` in `quick-panel-v2`,
-  permanently clears and deletes only legacy `"quick-panel"`, verifies zero remaining keys,
-  and finalizes `state: "ready"`. Interrupted or failed clears resume idempotently with
-  Retry / Exit recovery, and read/parse errors never infer a fresh install.
+- Clean installs initialize `quick-panel-v2` with the clean-install origin and start at Controls only.
+- Any old `quick-panel` record, including preferences or unknown keys, triggers
+  automatic cleanup. First write and verify the existing `reset-authorized`
+  progress marker with origin `legacy-reset`. Clear and verify only the old
+  store, then mark 2.x ready. Resume interrupted cleanup on startup.
+- Failed cleanup or unreadable storage blocks editing. `StartupResetDialog`
+  offers **Try again** and **Exit** only on failure.
+- Everyone sees the 1.x note with the 2.0 highlights. For later releases,
+  `hasPendingUpgradeNote()` checks for the legacy-reset origin and absence of
+  any 2.x announcement acknowledgement. The first acknowledgement covers
+  both the current highlights and the note in one write. Replacing the
+  announcement ID neither drops a pending note nor repeats a dismissed one.
 
 The startup gate owns the 1.x instance. Keep these keys and codecs stable in `quick-panel-v2`.
 

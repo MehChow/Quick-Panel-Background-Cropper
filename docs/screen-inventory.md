@@ -31,7 +31,7 @@ The legacy gallery contains 243 captures including repeated paths. The 89 frames
 | C06 | Vertical position | C1–C3, C6, G7 · Preserve the other axis |
 | R01 | Export success | X1 · Ordered tiles, final row, Back home |
 | R02 | Good Lock launch | X1 · Prevent duplicate opens and preserve Result on return |
-| O01 | Release announcement | L2 · Show once after the separate first-upgrade decision |
+| O01 | Release announcement | L2 · Current highlights, applicable 1.x note and one Got it action |
 | O02 | Mode help | T4 · mode-help uses the saved Controls backdrop. Return to the invoking target |
 | O03 | Outer area help | S5 · Compare a correct crop and clipped edges |
 | O04 | Grid help | Q7 · Count across and down |
@@ -46,7 +46,7 @@ The legacy gallery contains 243 captures including repeated paths. The 89 frames
 | O13 | Overall preview | E6 · Return to the same sample, tab and draft |
 | O14 | Good Lock unavailable | X2 · Close, Galaxy Store or manual Gallery instructions |
 | O15 | Play update dialogs | L3–L6 · Offer, progress, failure and completion fallback |
-| O16 | 1.x to 2.x reset warning | Consent-gated Continue / Exit warning and storage recovery dialog (`StartupResetDialog`, [ADR-0001](adr/0001-qpbc-2-reset.md), no frozen frame) |
+| O16 | Storage recovery | Try again / Exit for unreadable storage or failed cleanup (`StartupResetDialog`, [ADR-0002](adr/0002-qpbc-2-upgrade-notice.md), no frozen frame) |
 
 ## Additional states
 
@@ -60,7 +60,7 @@ The [screenshot runbook](screenshot-reference.md) also uses scenario groups with
 | disabled | Pending panel gesture, duplicate submit, invalid advance and busy actions |
 | keyboard | Q2 search and E1–E2 HEX, including dismissal order |
 
-The [upgrade warning](adr/0001-qpbc-2-reset.md) (`O16`, `StartupResetDialog`) has no frozen frame. Exercise both choices, interruption and clean install separately. F5–F7 add explicit progress and distinguish capture failure from potentially partial Gallery writes. D7b and D7c exercise two different Undo operations.
+Exercise automatic cleanup, interruption and clean install separately. Use `home-announcement` for L2 and `home-storage-error` for O16. F5–F7 add explicit progress and distinguish capture failure from potentially partial Gallery writes. D7b and D7c exercise two different Undo operations.
 
 The five inspector routes in `src/app` redirect home when `__DEV__` is false.
 [Production Metro](../metro.config.js) excludes their wrappers and `src/dev`.

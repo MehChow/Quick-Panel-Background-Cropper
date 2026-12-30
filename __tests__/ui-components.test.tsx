@@ -315,7 +315,7 @@ describe("Shared 2.0 UI library", () => {
           onBackPress={onBackOnly}
           onBlockedDismissAttempt={onOutsideBlocked}
           testID="back-only-dialog"
-          title="Set up your layouts again?"
+          title="Couldn't access app storage"
           tone="error"
           visible
         />

@@ -1,5 +1,4 @@
 import {
-  confirmLegacyResetAndInitializeV2,
   inspectAndPrepareStartupStorage,
   type StartupStorageResolution,
 } from "@/features/quick-panel/store/startup-storage";
@@ -9,7 +8,6 @@ import { useEffect, useRef, useState } from "react";
 import { BackHandler } from "react-native";
 
 export interface StartupResetGateController {
-  handleContinue: () => void;
   handleExit: () => void;
   handleRetry: () => void;
   isWorking: boolean;
@@ -55,23 +53,6 @@ export function useStartupResetGate(): StartupResetGateController {
     return () => subscription.remove();
   }, [isBlocked]);
 
-  const handleContinue = () => {
-    if (actionInFlightRef.current || resolution.status === "ready") {
-      return;
-    }
-    actionInFlightRef.current = true;
-    setIsWorking(true);
-    const next = confirmLegacyResetAndInitializeV2();
-    if (next.status === "ready") {
-      useQuickPanelStore.getState().hydrateFromStorage();
-      setResolution(next);
-      return;
-    }
-    actionInFlightRef.current = false;
-    setIsWorking(false);
-    setResolution(next);
-  };
-
   const handleRetry = () => {
     if (actionInFlightRef.current || resolution.status === "ready") {
       return;
@@ -90,7 +71,6 @@ export function useStartupResetGate(): StartupResetGateController {
   };
 
   return {
-    handleContinue,
     handleExit,
     handleRetry,
     isWorking,

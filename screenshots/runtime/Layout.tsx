@@ -17,7 +17,7 @@ function Overlay() {
   const {overlay} = request().scene;
   if (!overlay) return null;
   if (overlay === "announcement") return <ReleaseAnnouncementDialog descriptor={activeReleaseAnnouncement} open onDismiss={ignore}/>;
-  if (overlay === "resetWarning") return <StartupResetDialog mode="legacy-consent-required" onContinue={ignore} onExit={ignore} onRetry={ignore} visible/>;
+  if (overlay === "storageError") return <StartupResetDialog mode="cleanup-failed" onExit={ignore} onRetry={ignore} visible/>;
   if (overlay === "success") return <PlayUpdateSuccessDialog open onAcknowledge={ignore}/>;
   return <PlayUpdateDialog open onPostpone={ignore} onUpdate={ignore}
     actionsDisabled={overlay === "disabled"}

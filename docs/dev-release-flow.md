@@ -309,7 +309,7 @@ identity and a tester account that has acquired the app from Google Play.
    later launches. A subsequent higher-code candidate should be offered again.
 4. Accept the update. Confirm that the dialog blocks the app during the
    download, progress is shown when available, and the app installs and
-   restarts after download. Follow the [first-upgrade decision](adr/0001-qpbc-2-reset.md)
+   restarts after download. Follow the [first-upgrade decision](adr/0002-qpbc-2-upgrade-notice.md)
    when applicable. A queued announcement takes precedence. Check Update
    complete separately on a verified update without an announcement. Relaunch
    to check for repeats. If possible, test a failed download and relaunch

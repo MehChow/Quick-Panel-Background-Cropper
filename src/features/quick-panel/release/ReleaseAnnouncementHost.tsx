@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   acknowledgeReleaseAnnouncement,
+  hasPendingUpgradeNote,
   loadAcknowledgedReleaseAnnouncement,
 } from "../store/launch-storage";
 import { activeReleaseAnnouncement } from "./ReleaseAnnouncementContent";
@@ -19,6 +20,8 @@ export function ReleaseAnnouncementHost({
     () => loadAcknowledgedReleaseAnnouncement() !== activeReleaseAnnouncement.id,
   );
 
+  const [pendingUpgradeNote] = useState(hasPendingUpgradeNote);
+
   const acknowledge = () => {
     acknowledgeReleaseAnnouncement(activeReleaseAnnouncement.id);
     setIsOpen(false);
@@ -30,6 +33,7 @@ export function ReleaseAnnouncementHost({
       descriptor={activeReleaseAnnouncement}
       onDismiss={acknowledge}
       open={isOpen && !blocked}
+      pendingUpgradeNote={pendingUpgradeNote}
     />
   );
 }

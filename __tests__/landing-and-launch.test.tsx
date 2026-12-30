@@ -309,12 +309,13 @@ describe("Landing (L1) and Launch Dialogs (L2-L6)", () => {
     ["en", "dark", 390], ["en", "light", 320],
     ["zh", "dark", 320], ["zh", "light", 430],
     ["es", "dark", 430], ["es", "light", 390],
+    ["es", "light", 320], ["en", "dark", 600],
   ] as const)(
     "renders /update-dialog-preview across L2-L6 in %s, %s at %i dp",
     async (locale, scheme, width) => {
       devGlobal.__DEV__ = true;
       jest.spyOn(Appearance, "getColorScheme").mockReturnValue(scheme);
-      Dimensions.set({ window: { ...Dimensions.get("window"), width } });
+      Dimensions.set({ window: { ...originalWindow, width, height: width === 320 ? 568 : 844 } });
       await i18n.changeLanguage(locale);
       await render(
         <ThemeProvider>
@@ -325,7 +326,12 @@ describe("Landing (L1) and Launch Dialogs (L2-L6)", () => {
       expect(screen.getByTestId("update-dialog-preview-screen")).toBeTruthy();
 
       await fireEvent.press(screen.getByTestId("update-preview-state-announcement"));
-      expect(screen.getByTestId("release-announcement-dialog")).toBeTruthy();
+      expect(screen.getByTestId("release-announcement-dialog")).toHaveStyle({
+        width: Math.min(width - 48, 342),
+      });
+      expect(screen.getByTestId("release-upgrade-note")).toHaveTextContent(
+        i18n.t("resetUpgrade.note"),
+      );
       await fireEvent.press(screen.getByTestId("release-announcement-action"));
       expect(screen.queryByTestId("release-announcement-dialog")).toBeNull();
 

@@ -6,8 +6,9 @@ Use these maintained references for current behavior. Release metadata lives in
 The [23 implementation tickets](../.scratch/qpbc-2-0-0/README.md#ticket-sequence) for 2.0.0 are complete.
 Start with [layout and motion refinement](../design/ui-revamp-progress.md#phase-6--layout-and-motion)
 and [select checks by scope](testing.md#choose-checks-for-the-change).
-The [specification](../.scratch/qpbc-2-0-0/spec.md) and
-[one-time reset decision](adr/0001-qpbc-2-reset.md) still apply.
+The [first-launch specification](../.scratch/qpbc-2-0-0/spec.md#first-launch-and-updates)
+and [ADR-0002](adr/0002-qpbc-2-upgrade-notice.md) describe the accepted
+automatic upgrade and shared announcement.
 
 - [Product behavior](product-behavior.md): supported paths and user-visible contracts.
 - [Domain glossary](../GLOSSARY.md): canonical product terms.

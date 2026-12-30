@@ -13,19 +13,17 @@ switcher. User-facing changes must stay synchronized across all three locales.
 ## Workflow
 
 The [2.0.0 specification](../.scratch/qpbc-2-0-0/spec.md)
-retires Default and adds a [one-time upgrade choice](adr/0001-qpbc-2-reset.md).
+retires Default and adds a [one-time automatic upgrade](adr/0002-qpbc-2-upgrade-notice.md).
 The 2.0 interface follows device appearance independently of identifier colors.
 
 On cold start or direct route entry, `StartupResetGate` checks the versioned 2.x storage
 boundary before any store hydration, cache maintenance, launch announcement, Play update check,
-or route side effect runs. Clean installs skip the warning and start at **Controls only**.
-Returning 1.x devices with any legacy `quick-panel` record (including preference-only, retired,
-or unrecognized keys) see the localized Continue / Exit warning (`StartupResetDialog`, `O16`):
-Exit, Android Back, or process death leaves legacy data untouched and re-offers the choice on
-next launch; only Continue permanently clears legacy `quick-panel` (preserving other stores,
-photos, and Gallery exports) and opens fresh 2.x state independently of launch announcements.
-Unreadable storage or interrupted cleanup keeps editing blocked with Retry / Exit recovery and
-never erases an initialized 2.x store.
+or route side effect runs. Clean installs start at **Controls only**.
+On the first upgrade with any 1.x records, including old preferences alone,
+QPBC automatically clears only its old store. Saved layouts, custom Buttons
+and settings start fresh. Photos, Gallery exports, other stores and initialized
+2.x data stay intact. Interrupted cleanup resumes automatically. A storage
+failure blocks editing and offers **Try again** and **Exit** (O16).
 
 Once `StartupResetGate` reaches ready state, the app opens on the redesigned 2.0
 Landing screen (`L1`, vertically centered hero copy, continuous four-panel
@@ -36,6 +34,11 @@ CTA, and production-only build metadata) and mounts `UpdateDialogCoordinator`:
   with the installed version badge, suppresses **Update complete** (`L6`), and
   consumes any verified completed-update flag so users never pass through two
   sequential launch gates.
+- The 2.0 announcement includes a short note about 1.x for everyone. Later
+  releases include it with the current highlights only for direct 1.x
+  upgrades awaiting acknowledgement. **Got it**, Android Back or tapping
+  outside acknowledges the dialog. Closing the app without dismissal keeps
+  it pending without repeating cleanup.
 - **Update complete** (`L6`) is shown only for a verified Play update completion
   when no announcement is queued, and dismissing it via CTA, outside tap, or
   Android Back consumes the flag.

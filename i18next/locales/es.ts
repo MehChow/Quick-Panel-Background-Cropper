@@ -20,9 +20,7 @@ const es: Translations = {
       },
     },
     resetUpgrade: {
-      title: "¿Volver a configurar los diseños?",
-      body: "Si continúas, se borrarán para siempre los diseños guardados, los botones personalizados y los ajustes de la aplicación. Tendrás que volver a calibrar. Tus fotos y los PNG exportados seguirán en la Galería. Sal para conservar tus datos por ahora.",
-      continueAction: "Continuar",
+      note: "Si vienes de la versión 1.x, tus diseños guardados, botones personalizados y ajustes no se transfieren. Gracias por tu comprensión.",
       exitAction: "Salir",
       errorTitle: "No se pudo acceder al almacenamiento",
       unreadableBody:

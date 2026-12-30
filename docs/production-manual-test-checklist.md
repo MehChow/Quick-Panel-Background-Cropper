@@ -15,9 +15,12 @@ for the exact APK/AAB and package tested. Do not treat blank items as passes.
 ## Upgrade and startup
 
 - [ ] On the [first 1.x to 2.x upgrade](../.scratch/qpbc-2-0-0/spec.md#first-launch-and-updates),
-  Exit and Android Back preserve data. Only Continue clears legacy settings.
-  Interrupt and resume the reset. Keep Gallery files intact. Clean installs
-  skip the warning.
+  verify automatic cleanup before the single **What’s new** dialog. Interrupt
+  cleanup and relaunch. Check that Gallery files survive. Close before
+  dismissal and confirm only the notice repeats. Acknowledge and relaunch.
+- [ ] Check the same notice on a clean 2.0 install. With later highlights,
+  only an unacknowledged direct 1.x upgrade includes the note. Check storage
+  recovery separately with **Try again** and **Exit**.
 - [ ] On a subsequent 2.x update, preserve saved layouts, custom Buttons,
   last successful choices, help state, intensity and appearance. No reset
   prompt or forced recalibration.

@@ -1,4 +1,11 @@
+---
+status: superseded by ADR-0002
+---
+
 # Start QPBC 2 with empty local settings after explicit consent
+
+Superseded by [automatic cleanup and a shared launch announcement](0002-qpbc-2-upgrade-notice.md).
+The original decision below describes the earlier implementation.
 
 For the first upgrade from 1.x to 2.x, discard the old QPBC layouts and settings instead of translating four saved paths and a shared identifier opacity into the new three-target model. This is a one-time exception to the data-preservation rule. It costs returning users their calibrations, custom Buttons and preferences.
 

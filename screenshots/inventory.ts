@@ -16,7 +16,7 @@ export interface Scenario {
   expect: string;
   phase?: Phase;
   interaction?: "match" | "adjust-match" | "restore" | "preview" | "keyboard" | "other" | "export" | "export-scroll" | "carousel" | "recalibrate";
-  overlay?: "announcement" | "offer" | "disabled" | "updating" | "progress" | "error" | "success" | "resetWarning";
+  overlay?: "announcement" | "offer" | "disabled" | "updating" | "progress" | "error" | "success" | "storageError";
   saved?: boolean;
   target?: AdvancedTarget;
   seeds?: Record<string, string | boolean | number>;
@@ -50,7 +50,7 @@ for (const [overlay, expect] of [
   ["disabled", "playUpdate.notNow"], ["updating", "playUpdate.downloading"],
   ["progress", "playUpdate.downloadProgressLabel"], ["error", "playUpdate.retry"], ["success", "playUpdate.successTitle"],
 ] as const) shared("home-" + overlay, overlay === "announcement" ? "O01" : "O15", expect, {overlay});
-shared("home-reset-warning", "O16", "resetUpgrade.title", {overlay: "resetWarning"});
+shared("home-storage-error", "O16", "resetUpgrade.errorTitle", {overlay: "storageError"});
 shared("update-preview", "S04", "playUpdate.previewPage", {route: "/update-dialog-preview"});
 for (const target of flows) {
   for (const saved of [false, true]) {

@@ -34,8 +34,8 @@ Controls and Buttons. Release metadata lives in `app.json`.
   Control and one Button). Retire legacy Default in 2.0. Use six consecutive
   steps for a single family and seven for Controls + Buttons.
 - Preserve data on ordinary updates. Only the first 1.x to 2.x upgrade may
-  [reset legacy QPBC MMKV after Continue](docs/adr/0001-qpbc-2-reset.md).
-  Exit or Back preserves the old data. Never erase 2.x data or Gallery files.
+  [automatically clear legacy QPBC MMKV](docs/adr/0002-qpbc-2-upgrade-notice.md).
+  Explain this in the current What’s new. Never erase 2.x data or Gallery files.
 - Keep English, Traditional Chinese and Spanish copy synchronized.
 - All Advanced grids are required; retain bounds, overlap validation, snapping,
   haptics and atomic gesture commits before phase advance.

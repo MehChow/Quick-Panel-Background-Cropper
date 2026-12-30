@@ -24,7 +24,6 @@ import {
 import {
   LEGACY_STORAGE_ID,
   STORAGE_V2_ID,
-  confirmLegacyResetAndInitializeV2,
   inspectAndPrepareStartupStorage,
   readStorageBoundaryRecord,
   resetStorageRuntimeForTests,
@@ -103,24 +102,20 @@ describe("startup 1.x to 2.x reset boundary", () => {
     ["play-update-only 1.x key", { "quick-panel.pending-play-update": "30000051" }],
     ["cache-timestamp-only 1.x key", { "quick-panel.last-image-disk-cache-clear-at": "1766640000000" }],
   ])(
-    "detects %s and requires consent without mutating legacy or 2.x storage",
+    "automatically cleans up %s without importing 1.x values",
     (_label, snapshot) => {
       const legacyMap = seedInstance(LEGACY_STORAGE_ID, snapshot);
-      const beforeSnapshot = Object.fromEntries(legacyMap.entries());
-
-      const result = inspectAndPrepareStartupStorage(1766700000000);
-
-      expect(result).toEqual({
-        status: "legacy-consent-required",
-        legacyKeyCount: Object.keys(snapshot).length,
+      expect(inspectAndPrepareStartupStorage(1766700000000)).toEqual({
+        status: "ready",
+        origin: "legacy-reset",
       });
-      expect(Object.fromEntries(legacyMap.entries())).toEqual(beforeSnapshot);
-      expect(getMmkvGlobals().__mmkvExistingIds?.has(STORAGE_V2_ID)).toBe(false);
-      expect(getMmkvGlobals().__mmkvInstances?.get(STORAGE_V2_ID)?.size ?? 0).toBe(0);
+      expect(legacyMap.size).toBe(0);
+      expect(loadAcknowledgedReleaseAnnouncement()).toBeNull();
+      expect(loadCalibrations()).toEqual(freshUncalibratedTargets);
     },
   );
 
-  it("clears only the legacy quick-panel MMKV instance on Continue while preserving other stores", () => {
+  it("clears only the legacy quick-panel MMKV instance at startup while preserving other stores", () => {
     const legacyMap = seedInstance(LEGACY_STORAGE_ID, {
       ...legacyFull1xMmkvSnapshot,
       ...legacyRetiredKeysOnly1xMmkvSnapshot,
@@ -131,14 +126,7 @@ describe("startup 1.x to 2.x reset boundary", () => {
       flag: true,
     });
 
-    expect(inspectAndPrepareStartupStorage()).toEqual({
-      status: "legacy-consent-required",
-      legacyKeyCount: legacyMap.size,
-    });
-
-    const confirmed = confirmLegacyResetAndInitializeV2(1766700001000);
-
-    expect(confirmed).toEqual({ status: "ready", origin: "legacy-reset" });
+    expect(inspectAndPrepareStartupStorage(1766700001000)).toEqual({ status: "ready", origin: "legacy-reset" });
     expect(legacyMap.size).toBe(0);
     expect(getMmkvGlobals().__mmkvExistingIds?.has(LEGACY_STORAGE_ID)).toBe(false);
     expect(Object.fromEntries(otherStore.entries())).toEqual({
@@ -161,14 +149,39 @@ describe("startup 1.x to 2.x reset boundary", () => {
     expect(loadLastImageDiskCacheClearAt()).toBeNull();
   });
 
-  it("records durable consent before clearing so interrupted or failed cleanup resumes idempotently", () => {
+  it.each([1, 2])("recovers when boundary write %i fails during upgrade", (failure) => {
+    const legacy = seedInstance(LEGACY_STORAGE_ID, legacyPreferencesOnly1xMmkvSnapshot);
+    const faults = getMmkvGlobals().__mmkvFaults!;
+    let writes = 0;
+    faults.setError = {
+      [STORAGE_V2_ID]: () => ++writes === failure ? new Error("disk full") : null,
+    };
+
+    expect(inspectAndPrepareStartupStorage().status).toBe("cleanup-failed");
+    if (failure === 1) {
+      expect(Object.fromEntries(legacy)).toEqual(legacyPreferencesOnly1xMmkvSnapshot);
+    } else {
+      expect(legacy.size).toBe(0);
+      expect(readStorageBoundaryRecord()?.state).toBe("reset-authorized");
+    }
+
+    delete faults.setError;
+    resetStorageRuntimeForTests();
+    expect(inspectAndPrepareStartupStorage()).toEqual({
+      status: "ready",
+      origin: "legacy-reset",
+    });
+    expect(legacy.size).toBe(0);
+  });
+
+  it("records durable progress before clearing so interrupted or failed cleanup resumes idempotently", () => {
     const legacyMap = seedInstance(LEGACY_STORAGE_ID, legacyFull1xMmkvSnapshot);
     const faults = getMmkvGlobals().__mmkvFaults!;
     faults.clearAllError = {
       [LEGACY_STORAGE_ID]: new Error("disk full during legacy clear"),
     };
 
-    const failed = confirmLegacyResetAndInitializeV2(1766700002000);
+    const failed = inspectAndPrepareStartupStorage(1766700002000);
 
     expect(failed.status).toBe("cleanup-failed");
     expect(readStorageBoundaryRecord()).toEqual({
@@ -204,7 +217,7 @@ describe("startup 1.x to 2.x reset boundary", () => {
     const faults = getMmkvGlobals().__mmkvFaults!;
     faults.skipClearForIds = new Set([LEGACY_STORAGE_ID]);
 
-    const firstAttempt = confirmLegacyResetAndInitializeV2(1766700005000);
+    const firstAttempt = inspectAndPrepareStartupStorage(1766700005000);
     expect(firstAttempt.status).toBe("cleanup-failed");
     expect(legacyMap.size).toBeGreaterThan(0);
 
@@ -244,7 +257,6 @@ describe("startup 1.x to 2.x reset boundary", () => {
       "quick-panel.snap-sensitivity": "strong",
     });
     expect(inspectAndPrepareStartupStorage().status).toBe("unreadable");
-    expect(confirmLegacyResetAndInitializeV2().status).toBe("unreadable");
 
     // 4. Legacy read throws
     getMmkvGlobals().__mmkvInstances?.get(STORAGE_V2_ID)?.clear();
@@ -280,8 +292,8 @@ describe("startup 1.x to 2.x reset boundary", () => {
     const relaunch = inspectAndPrepareStartupStorage(1766700020000);
     expect(relaunch).toEqual({ status: "ready", origin: "clean-install" });
 
-    // Confirming again is a safe no-op and never erases 2.x data
-    expect(confirmLegacyResetAndInitializeV2(1766700030000)).toEqual({
+    // Starting again is a safe no-op and never erases 2.x data
+    expect(inspectAndPrepareStartupStorage(1766700030000)).toEqual({
       status: "ready",
       origin: "clean-install",
     });
@@ -294,11 +306,11 @@ describe("startup 1.x to 2.x reset boundary", () => {
     expect(restoredLegacy.size).toBe(2);
   });
 
-  it("re-prompts safely when a device backup restores only legacy 1.x records without a 2.x store", () => {
+  it("cleans up safely when a device backup restores only legacy 1.x records without a 2.x store", () => {
     seedInstance(LEGACY_STORAGE_ID, legacyFull1xMmkvSnapshot);
     expect(inspectAndPrepareStartupStorage()).toEqual({
-      status: "legacy-consent-required",
-      legacyKeyCount: Object.keys(legacyFull1xMmkvSnapshot).length,
+      status: "ready",
+      origin: "legacy-reset",
     });
   });
 
@@ -327,8 +339,7 @@ describe("startup 1.x to 2.x reset boundary", () => {
 
     try {
       seedInstance(LEGACY_STORAGE_ID, { "quick-panel.snap-sensitivity": "strong" });
-      expect(inspectAndPrepareStartupStorage().status).toBe("legacy-consent-required");
-      expect(confirmLegacyResetAndInitializeV2(1766700040000)).toEqual({
+      expect(inspectAndPrepareStartupStorage(1766700040000)).toEqual({
         status: "ready",
         origin: "legacy-reset",
       });

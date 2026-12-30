@@ -17,9 +17,7 @@ const zh = {
       },
     },
     resetUpgrade: {
-      title: "要重新設定版面嗎？",
-      body: "繼續後，所有已儲存的版面、自訂按鈕和應用程式設定都會永久刪除，你需要重新校正。相簿中的相片和已匯出的 PNG 圖片會保留。若想暫時保留資料，請選擇離開。",
-      continueAction: "繼續",
+      note: "如果你是從 1.x 版升級，原本儲存的版面、自訂按鈕和設定都不會沿用。感謝你的理解。",
       exitAction: "離開",
       errorTitle: "無法存取應用程式儲存空間",
       unreadableBody:

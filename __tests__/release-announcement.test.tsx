@@ -1,9 +1,14 @@
 import { ReleaseAnnouncementHost } from "@/features/quick-panel/release/ReleaseAnnouncementHost";
-import { activeReleaseAnnouncementId } from "@/features/quick-panel/release/ReleaseAnnouncementContent";
+import { activeReleaseAnnouncement, activeReleaseAnnouncementId } from "@/features/quick-panel/release/ReleaseAnnouncementContent";
 import {
   acknowledgeReleaseAnnouncement,
   loadAcknowledgedReleaseAnnouncement,
 } from "@/features/quick-panel/store/launch-storage";
+import {
+  applyDevStorageFixture,
+  inspectAndPrepareStartupStorage,
+  resetStorageRuntimeForTests,
+} from "@/features/quick-panel/store/startup-storage";
 import { darkTheme, lightTheme, ThemeProvider } from "@/theme";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { ComponentProps } from "react";
@@ -53,6 +58,44 @@ beforeEach(() => {
 });
 
 describe("release announcement", () => {
+  it.each([true, false])(
+    "only carries an unacknowledged 1.x note to later highlights (direct upgrade: %s)",
+    async (upgrade) => {
+      applyDevStorageFixture(upgrade ? { legacyEntries: { old: "1" } } : {});
+      expect(inspectAndPrepareStartupStorage().status).toBe("ready");
+      const launch = () => render(
+        <ThemeProvider>
+          <ReleaseAnnouncementHost />
+        </ThemeProvider>,
+      );
+      const id = jest.replaceProperty(activeReleaseAnnouncement, "id", "later-highlights");
+      const body = jest.replaceProperty(activeReleaseAnnouncement, "bodyKey", "later.body");
+      try {
+        const first = await launch();
+        expect(screen.getByText("later.body")).toBeTruthy();
+        expect(screen.queryByText("First update note")).toBeNull();
+        expect(screen.queryAllByText("resetUpgrade.note")).toHaveLength(upgrade ? 1 : 0);
+        await first.unmount();
+
+        resetStorageRuntimeForTests();
+        id.replaceValue("replacement-highlights");
+        const next = await launch();
+        expect(screen.queryAllByText("resetUpgrade.note")).toHaveLength(upgrade ? 1 : 0);
+        await fireEvent.press(screen.getByTestId("release-announcement-action"));
+        expect(loadAcknowledgedReleaseAnnouncement()).toBe("replacement-highlights");
+        await next.unmount();
+
+        id.replaceValue("another-release");
+        await launch();
+        expect(screen.getByText("later.body")).toBeTruthy();
+        expect(screen.queryByText("resetUpgrade.note")).toBeNull();
+      } finally {
+        id.restore();
+        body.restore();
+      }
+    },
+  );
+
   it("shows the new announcement after acknowledging the previous release", async () => {
     acknowledgeReleaseAnnouncement(
       "v1.7.4-large-image-custom-icons-announcement",

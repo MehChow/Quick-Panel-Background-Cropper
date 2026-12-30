@@ -33,7 +33,7 @@ Unlike generic photo croppers or manual image editors that force users to measur
   - **Controls only** (default preselection): any selected subset of `Button box`, `Media player`, `Brightness`, and `Volume`.
   - **Buttons only:** one or more manually chosen built-in (32 labels) or custom Buttons (with preset or 28 generic icons).
   - **Controls + Buttons** (unified naming): requires at least one Control and one Button sharing one calibrated outer area, grid, coordinate system, and image transform.
-  - Each target persists calibration independently. The [one-time upgrade to 2.x](docs/adr/0001-qpbc-2-reset.md) clears old QPBC layouts and settings only after Continue. Exit preserves them. Later updates preserve 2.x data.
+  - Each target persists calibration independently. The [first upgrade from 1.x](docs/adr/0002-qpbc-2-upgrade-notice.md) automatically clears old QPBC layouts, custom Buttons and settings. The current **What’s new** explains the change. Later updates preserve 2.x data and all Gallery files stay intact.
   - Number six consecutive calibration steps for either single-family target and seven for Controls + Buttons. The numbered design examples below use Controls + Buttons.
   - The [shared calibration header](design/ui-revamp-progress.md#calibration-target) keeps the chosen target above the step count from screenshot import through review.
     The [Back arrow](design/ui-revamp-progress.md#calibration-navigation) stays visible from import through layout review.

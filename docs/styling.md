@@ -51,6 +51,10 @@ Shared primitives have zero workflow, store, storage, or router dependencies
   (Compose `BasicAlertDialog`, supports dismissible / non-dismissible /
   Back-only exit), `AppBottomSheet` (Compose `ModalBottomSheet`, bounded scroll
   or `scrollable={false}` for inner viewports).
+- **What’s new (L2)** uses a highlight dialog with a version badge, a
+  scrollable list of changes and one full-width **Got it** button. The
+  1.x note uses secondary body text below the bullets. Reserve the error
+  treatment and paired actions for storage recovery (O16).
 - **Controls:** `AppText`, `ActionButton` (Compose on Android for standard
   actions; RN fallback for custom slots/states/native-overlay hosting),
   `PairedActionFooter` (50/50 split; Compose for single-line pairs, RN flex

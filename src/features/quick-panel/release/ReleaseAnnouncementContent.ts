@@ -1,7 +1,7 @@
 import type { ImageSource } from "expo-image";
 
-export const activeReleaseAnnouncementId =
-  "v2.0-guided-revamp-announcement";
+export const guidedRevampAnnouncementId = "v2.0-guided-revamp-announcement";
+export const activeReleaseAnnouncementId = guidedRevampAnnouncementId;
 
 export interface ReleaseAnnouncementDescriptor {
   actionKey: string;
