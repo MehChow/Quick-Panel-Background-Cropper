@@ -57,21 +57,21 @@ export function ButtonAppearanceSheet(props: ButtonAppearanceSheetProps) {
   const handleRequestClose = () => {
     if (isOverallPreviewOpen) {
       setIsOverallPreviewOpen(false);
-      return;
+      return true;
     }
     if (isKeyboardVisible) {
       Keyboard.dismiss();
-      return;
+      return true;
     }
     if (draft.isHexEditing) {
       draft.closeHexEditor();
-      return;
+      return true;
     }
     if (draft.match === "pending") {
       draft.cancelMatching();
-      return;
+      return true;
     }
-    props.onCancel();
+    return false;
   };
 
   const overallPreview = isOverallPreviewOpen ? (

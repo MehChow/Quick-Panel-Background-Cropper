@@ -68,6 +68,7 @@ function CustomButtonIconPickerSheet({
   return (
     <AppBottomSheet
       body={t("advancedCalibration.customIconDialogBody", { label })}
+      dragDismissZone="header"
       primaryAction={{
         disabled: !selectedIconId,
         label: t("advancedCalibration.addCustomButtonLabel", { label }),

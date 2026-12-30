@@ -30,10 +30,22 @@
   interfaces, paired with the development-only `/component-gallery`
   (`src/dev/component-gallery`). Both `AppDialog` hosts use `DialogCardContent`
   for the shared icon, title and badge row, body, scrollable content and actions.
-  On Android, each `AppBottomSheet` presentation owns its Compose ref and
-  accepts one closing action. It waits for `hide()` before invoking the
-  selected callback. Removing the sheet invalidates any pending callback.
-  Compose reports gesture, backdrop and Back dismissals after its own animation.
+  On Android, Help `AppBottomSheet` presentations (`dragDismissZone="sheet"`,
+  the default) own their Compose ref and accept one closing action, waiting for
+  `hide()` before invoking the selected callback and letting Compose report
+  gesture, backdrop and Back dismissals. Interactive sheets
+  (`dragDismissZone="header"`, used by Q5 icon picker and Position) render
+  through `HeaderDraggableBottomSheet` in a React Native `Modal` +
+  `GestureHandlerRootView` so only the top drag handle and title/subtitle header
+  drag to dismiss (with firm distance/velocity thresholds, clamped upward drag,
+  measured-height entrance timing, animated slide-out before action callbacks,
+  and reduced-motion snapping). Android Compose `ActionButton` and
+  `PairedActionFooter` hosts reserve their expected `minHeight` synchronously so
+  async Compose `matchContents` measurement does not collapse footer rows on
+  first layout. `BottomSheetContent` also provides `BottomSheetScrollLockContext` so
+  `PercentageSlider` claims touches immediately on touch-down, locks parent
+  scrolling while scrubbing, and keeps + commits the last dragged value on
+  interruption. Removing any sheet invalidates pending callbacks.
 - `src/features/quick-panel/model`: panel definitions, geometry, shared calibration
   geometry and preset builders (`calibration-geometry.ts`, `calibration-presets.ts`),
   icons, identifier metrics, color normalization and customization setting types/defaults.

@@ -106,6 +106,7 @@ export function ButtonAppearancePreviewStage(
             appearance={props.appearance}
             buttonIdentifierContentMode={props.buttonIdentifierContentMode}
             buttonPanelOpacity={props.buttonPanelOpacity}
+            hasCycleArrows={props.total > 1}
             identifierPositions={props.identifierPositions}
             image={props.image}
             panel={props.panel}

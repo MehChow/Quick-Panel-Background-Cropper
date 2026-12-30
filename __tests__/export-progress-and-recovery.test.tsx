@@ -1,6 +1,11 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render as rtlRender, screen, waitFor } from "@testing-library/react-native";
+import type { ReactElement } from "react";
 import { AccessibilityInfo, Appearance, BackHandler, Dimensions } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { withTiming } from "react-native-reanimated";
+
+const render = (ui: ReactElement) =>
+  rtlRender(<GestureHandlerRootView>{ui}</GestureHandlerRootView>);
 import { CustomizeScreen } from "@/features/quick-panel/customize/CustomizeScreen";
 import { ExportStageError } from "@/features/quick-panel/model/export-status";
 import type { QuickPanelPreset } from "@/features/quick-panel/model/types";

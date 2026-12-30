@@ -60,6 +60,93 @@ and `.agents/skills/verify-qpbc/SKILL.md` for each reported issue:
 
 Record affected frames, reproduction steps, fix, checks, and remaining gaps with each finding. Keep [release acceptance](../docs/production-manual-test-checklist.md) tied to the exact candidate.
 
+### Interactive bottom sheet header drag and slider ownership
+
+Jetpack Compose `ModalBottomSheet` previously applied `sheetGesturesEnabled`
+across the full sheet surface on Q5 (`CustomButtonIconDialog`) and Position
+(`ButtonPositionSheet`). Pulling down at the top of the Q5 icon list dragged
+the sheet closed, and slight vertical thumb drift while scrubbing horizontal
+`PercentageSlider` controls in Position let the sheet or parent scroll view
+steal the touch and revert the value back to `original.current`.
+
+`AppBottomSheet` now supports `dragDismissZone="header"` via
+`HeaderDraggableBottomSheet` (a Reanimated + `GestureHandlerRootView` React
+Native `Modal` sheet) for Q5 and Position while the six read-only Help sheets
+stay on Compose `ModalBottomSheet` and Appearance remains unchanged. Only the
+top drag handle and title/subtitle header start a drag-to-close gesture; tabs,
+the Q5 icon grid, Position preview/controls, and footer buttons never drag the
+sheet. Dismissal requires dragging past 35% of the sheet height (minimum
+`120 dp`) or a downward flick above `1000 dp/s` with at least `40 dp` travel,
+clamps upward drags at `0`, fades the scrim with drag progress, slides closed
+before firing footer/scrim/Back callbacks, and snaps under reduced motion.
+`PercentageSlider` now uses an immediate-claim RNGH `Pan` gesture
+(`minDistance(0)`, `shouldCancelWhenOutside(false)`), acquires
+`BottomSheetScrollLockContext` to lock parent sheet scrolling while scrubbing,
+and keeps + commits the last dragged value on genuine interruption. Resting
+frames in both OpenPencil themes are unchanged.
+
+Host tests (`npm run verify`) cover drag thresholds, upward clamping, header
+drag vs. short/cancelled drags, action/scrim/reopen dismissal guards, reduced
+motion, scroll-lock acquisition/release, interrupted slider commits, Dark/Light
+themes, and `320`/`390`/`600 dp` viewports across Q5, Position, and Customize.
+Also refined `ButtonAppearanceSheetFrame` (`Modal animationType="none"` +
+Reanimated slide-up starting on the frame after modal layout, matching
+slide-out on Cancel/Confirm/backdrop/Back, and `NativeOverlayContext.Provider`),
+replaced `OpacityTrack`'s ~86-rect SVG path loop with a 2-rect SVG `<Pattern>`,
+and gave `FocusedButtonAppearancePreview` an immediate initial width estimate so
+the focused preview mounts on render 1 without popping in late.
+
+### Customize preview GPU memory, sheet entrance timing, and tab-switch layout stability
+
+Two remaining Customize smoothness regressions were diagnosed empirically on the
+Galaxy S25+ via `dumpsys gfxinfo framestats` and 24 FPS screen recordings:
+
+1. **Position and Appearance bottom sheets stalling before popping open:**
+   `PreviewPanelImage` previously laid out each `<Image>` at full working-image
+   dimensions in `dp` (e.g. `1152 × 2048 dp` → `3240 × 5760 px` at `450 dpi`),
+   causing Skia Vulkan to allocate a `71.72 MB` offscreen `TextureRenderTarget`
+   per panel slice (`14` entries = `1004.06 MB` total across Customize +
+   Position). Mounting 5 slices in `ButtonPositionPreview` stalled RenderThread
+   `IssueDrawCommands` for `108 ms + 97 ms` (p99 `200 ms`), while
+   `HeaderDraggableBottomSheet` and `ButtonAppearanceSheetFrame` started their
+   `240 ms` slide-up from a smaller fallback offset before first layout so the
+   sheet peeked frozen at the bottom and teleported once the stall cleared.
+   Unmounting `QuickPanelPreview` behind `ButtonAppearanceSheet` also caused an
+   `85 ms` main-window frame and a visible black flash at the top of the screen.
+   `PreviewPanelImage` now caps its native layout box to `360 dp` long edge via
+   `getPreviewImageLayoutBox` and divides the CSS `scale` by the same factor so
+   preview coordinates stay mathematically identical to working-image coordinates
+   while cutting `TextureRenderTarget` memory ~31.9× (`1004.06 MB` → `31.50 MB`).
+   Both `HeaderDraggableBottomSheet` and `ButtonAppearanceSheetFrame` now keep
+   the sheet hidden offscreen until `onLayout` reports its exact measured height,
+   then commit `translateY = measured` and start the `240 ms` slide-up cleanly on
+   the next animation frame (snapping immediately under reduced motion).
+   `CustomizePreviewSection` keeps `QuickPanelPreview` mounted behind
+   `ButtonAppearanceSheet` to avoid the blank flash and teardown/remount churn.
+   On Galaxy S25+, Position open p99 dropped from `200 ms` to `36–44 ms` (p50
+   `8 ms` → `5 ms`, GPU p50 `4 ms` → `1 ms`) and Appearance open p99 dropped from
+   `109 ms` to `40 ms` (p50 `8 ms` → `6 ms`, GPU p50 `3 ms` → `2 ms`), with both
+   sheets gliding smoothly at 120 Hz.
+2. **Identifiers → Image tab switch briefly enlarging and flickering the preview:**
+   On Android when `PairedActionFooter` uses Jetpack Compose (`NativeSurfaceHost`
+   with `matchContents={{ vertical: true }}`, such as Traditional Chinese
+   `更換相片` / `重設構圖`), the host previously had no `minHeight`. Switching
+   from Identifiers to Image shrank `ButtonCustomizeControls`'s `toolHeight` by
+   `58 dp` synchronously while `PairedActionFooter` reported `0 dp` until async
+   Compose measurement finished ~116 ms later, spiking `previewSlotHeight` by
+   `+48 dp` (`359.8 dp` → `407.8 dp` → `359.8 dp`) and enlarging `QuickPanelPreview`
+   before snapping back. `PairedActionFooter.android.tsx` and
+   `ActionButton.android.tsx` now reserve `minHeight` (`48 dp` compact / `56 dp`
+   large) synchronously on `NativeSurfaceHost`, keeping `previewSlotHeight`
+   pixel-locked across tab switches.
+
+On QPBC Dev in Dark (Galaxy S25+), validated and inspected `buttons-icon-preset`,
+`buttons-position-both-apart`, and `buttons-appearance-dark` (`0` differences),
+and passed fresh (`86` taps) and saved (`18` taps) English Buttons journeys
+exercising Q5 custom icon selection, Position draft/Back/Confirm, and Appearance
+Full preview/Parts/Cancel/Confirm. Light theme, alternate widths, reduced motion,
+and the other navigation mode remain unverified on device.
+
 ### Button selection spacing, chip tray, empty state, and keyboard
 
 Selected chips previously stacked 8 dp `rowGap` onto a 48 dp touch wrapper

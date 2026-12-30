@@ -71,8 +71,9 @@ Run [saved-layout journeys at three widths](../__tests__/photo-workflow.test.tsx
 [replacement lifecycle](../src/features/quick-panel/image-import/__tests__/image-import-lifecycle.test.tsx),
 [proxy readiness](../__tests__/customize-preview-image.test.ts) and
 [shared export settings](../__tests__/customize-screen-export-surfaces.test.tsx)
-for P1, F1–F4 and A1–A4/A8. Verify that the percentage control restores
-the original value on cancellation and commits once on release.
+for P1, F1–F4 and A1–A4/A8. Verify that the percentage slider claims
+touches immediately, locks parent scrolling while scrubbing, keeps and
+commits the last dragged value on interruption, and commits once on release.
 Compare the high-contrast grid and retry paths in the [device runbook](screenshot-reference.md).
 
 Run [header tests](../__tests__/calibration-header.test.tsx) for progress

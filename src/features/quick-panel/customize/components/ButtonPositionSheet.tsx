@@ -81,6 +81,7 @@ export function ButtonPositionSheet(props: ButtonPositionSheetProps) {
   return (
     <AppBottomSheet
       body={t(scopeKey)}
+      dragDismissZone="header"
       primaryAction={{
         label: t("common.confirm"),
         onPress: () => props.onConfirm(draft),
@@ -93,6 +94,7 @@ export function ButtonPositionSheet(props: ButtonPositionSheetProps) {
       }}
       maxContentHeight={Math.max(240, Math.round(height * 0.68))}
       onDismiss={props.onCancel}
+      scrollTestID="button-position-sheet-scroll"
       testID="button-position-sheet"
       title={t("customize.positionRowTitle")}
       visible={props.open}

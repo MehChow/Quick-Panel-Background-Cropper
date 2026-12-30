@@ -120,7 +120,7 @@ const buttonControls = {
 } satisfies ButtonCustomizeControlState;
 
 describe("CustomizePreviewSection appearance lifecycle", () => {
-  it("mounts the heavy interactive preview only outside appearance editing", async () => {
+  it("keeps the interactive preview mounted behind appearance editing so opening does not flash blank", async () => {
     const screen = await render(
       <CustomizePreviewSection
         buttonControls={buttonControls}
@@ -142,7 +142,12 @@ describe("CustomizePreviewSection appearance lifecycle", () => {
     expect(screen.queryByTestId("button-appearance-dialog")).toBeNull();
 
     await fireEvent.press(screen.getByTestId("open-button-appearance"));
-    expect(screen.queryByTestId("interactive-customize-preview")).toBeNull();
+    expect(screen.getByTestId("interactive-customize-preview").props).toMatchObject({
+      image,
+      preset,
+      previewUri: "file:///preview.png",
+      transform,
+    });
     expect(screen.getByTestId("button-appearance-dialog")).toBeTruthy();
 
     await fireEvent.press(screen.getByTestId("cancel-button-appearance"));

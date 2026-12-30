@@ -5,7 +5,10 @@ export type {
   ActionButtonVariant,
 } from "./ActionButton";
 export { AppBottomSheet } from "./AppBottomSheet";
-export type { AppBottomSheetProps } from "./AppBottomSheet";
+export type {
+  AppBottomSheetProps,
+  BottomSheetDragDismissZone,
+} from "./AppBottomSheet";
 export { AppDialog } from "./AppDialog";
 export type { AppDialogProps, DialogTone } from "./AppDialog";
 export { AppText } from "./AppText";
@@ -20,6 +23,7 @@ export type {
 } from "./IconAction";
 export { InlineNotice } from "./InlineNotice";
 export type { InlineNoticeProps } from "./InlineNotice";
+export { NativeOverlayContext } from "./NativeOverlayContext";
 export {
   COMPACT_ACTION_VIEWPORT_BREAKPOINT,
   DIALOG_MAX_WIDTH,

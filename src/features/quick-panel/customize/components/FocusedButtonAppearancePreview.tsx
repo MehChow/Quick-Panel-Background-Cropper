@@ -1,6 +1,7 @@
+import { useAppTheme } from "@/theme";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import type { ButtonIdentifierAppearance } from "../../model/button-identifier-color";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
 import type { ButtonIdentifierPositions } from "../../model/button-identifier-layout";
@@ -17,6 +18,7 @@ interface FocusedButtonAppearancePreviewProps {
   animatedAppearance?: AnimatedButtonIdentifierAppearance;
   appearance: ButtonIdentifierAppearance;
   buttonPanelOpacity: number;
+  hasCycleArrows?: boolean;
   identifierPositions: ButtonIdentifierPositions;
   image: PickedImage;
   panel: InspectableButtonPanel;
@@ -32,7 +34,14 @@ export function FocusedButtonAppearancePreview(
   props: FocusedButtonAppearancePreviewProps,
 ) {
   const { t } = useTranslation();
-  const [containerWidth, setContainerWidth] = useState(0);
+  const { spacing } = useAppTheme();
+  const { width: windowWidth } = useWindowDimensions();
+  const [measuredWidth, setMeasuredWidth] = useState<number | null>(null);
+  const estimatedWidth = Math.max(
+    1,
+    Math.min(520, windowWidth) - spacing.page * 2 - (props.hasCycleArrows ? 96 : 0),
+  );
+  const containerWidth = measuredWidth ?? estimatedWidth;
   const displayScale = containerWidth > 0
     ? Math.min(
       containerWidth / props.panel.rect.width,
@@ -54,7 +63,16 @@ export function FocusedButtonAppearancePreview(
       accessibilityLabel={t("customize.buttonAppearancePreview", {
         label: props.panel.label,
       })}
-      onLayout={(event) => setContainerWidth(event.nativeEvent.layout.width)}
+      onLayout={(event) => {
+        const nextWidth = event.nativeEvent.layout.width;
+        if (nextWidth > 0) {
+          setMeasuredWidth((current) =>
+            current !== null && Math.abs(current - nextWidth) < 0.5
+              ? current
+              : nextWidth,
+          );
+        }
+      }}
       style={{
         alignItems: "center",
         flex: 1,

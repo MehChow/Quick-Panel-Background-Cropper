@@ -3,6 +3,11 @@ import type { QuickPanelPreset } from "@/features/quick-panel/model/types";
 import { darkTheme, lightTheme } from "@/theme";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { Appearance, StyleSheet } from "react-native";
+import { State } from "react-native-gesture-handler";
+import {
+  fireGestureHandler,
+  getByGestureTestId,
+} from "react-native-gesture-handler/jest-utils";
 
 let capturedPreviewProps: Record<string, unknown> | null = null;
 
@@ -111,9 +116,14 @@ async function slideTo(
 ) {
   const slider = screen.getByTestId(testID);
   await act(() => slider.props.onLayout({ nativeEvent: { layout: { width: 124 } } }));
-  const event = { nativeEvent: { locationX: percent + 12 } };
-  await fireEvent(slider, "responderGrant", event);
-  await fireEvent(slider, "responderRelease", event);
+  const x = percent + 12;
+  await act(async () => {
+    fireGestureHandler(getByGestureTestId(`${testID}-gesture`), [
+      { state: State.BEGAN, x },
+      { state: State.ACTIVE, x },
+      { state: State.END, x },
+    ]);
+  });
 }
 
 describe("ButtonPositionSheet", () => {
@@ -274,10 +284,63 @@ describe("ButtonPositionSheet", () => {
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onConfirm).not.toHaveBeenCalled();
 
+    // Scrim tap on a fresh presentation also discards draft edits.
+    await screen.unmount();
+    const scrimScreen = await render(
+      <ButtonPositionSheet {...baseProps} onCancel={onCancel} onConfirm={onConfirm} />,
+    );
     await fireEvent.press(
-      screen.getByTestId("button-position-sheet-scrim", { includeHiddenElements: true }),
+      scrimScreen.getByTestId("button-position-sheet-scrim", { includeHiddenElements: true }),
     );
     expect(onCancel).toHaveBeenCalledTimes(2);
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
+  it("keeps the last dragged slider value on interruption and supports header-only drag dismissal", async () => {
+    const onCancel = jest.fn();
+    const onConfirm = jest.fn();
+    const screen = await render(
+      <ButtonPositionSheet {...baseProps} onCancel={onCancel} onConfirm={onConfirm} />,
+    );
+
+    const slider = screen.getByTestId("horizontal-identifier-position-slider");
+    expect(screen.getByTestId("button-position-sheet-scroll").props.scrollEnabled).toBe(true);
+
+    await act(() => slider.props.onLayout({ nativeEvent: { layout: { width: 124 } } }));
+    await act(async () => {
+      fireGestureHandler(
+        getByGestureTestId("horizontal-identifier-position-slider-gesture"),
+        [
+          { state: State.BEGAN, x: 52 },
+          { state: State.ACTIVE, x: 86 },
+          { state: State.CANCELLED, x: 0 },
+        ],
+      );
+    });
+    expect(screen.getByTestId("button-position-sheet-scroll").props.scrollEnabled).toBe(true);
+    // Interrupted drag keeps 74% instead of reverting to 50%.
+    expect(screen.getByText("74%")).toBeTruthy();
+
+    // Header drag past threshold dismisses without confirming.
+    const sheet = screen.getByTestId("button-position-sheet");
+    await act(() => sheet.props.onLayout({ nativeEvent: { layout: { height: 500 } } }));
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId("button-position-sheet-drag-header-pan"), [
+        { state: State.BEGAN, translationY: 0, velocityY: 0 },
+        { state: State.ACTIVE, translationY: 100, velocityY: 0 },
+        { state: State.END, translationY: 100, velocityY: 0 },
+      ]);
+    });
+    expect(onCancel).not.toHaveBeenCalled();
+
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId("button-position-sheet-drag-header-pan"), [
+        { state: State.BEGAN, translationY: 0, velocityY: 0 },
+        { state: State.ACTIVE, translationY: 200, velocityY: 0 },
+        { state: State.END, translationY: 200, velocityY: 0 },
+      ]);
+    });
+    expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onConfirm).not.toHaveBeenCalled();
   });
 

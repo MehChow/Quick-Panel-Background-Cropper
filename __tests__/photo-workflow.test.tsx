@@ -5,6 +5,11 @@ import { useQuickPanelStore as store } from "@/features/quick-panel/store/quick-
 import { resetStorageRuntimeForTests } from "@/features/quick-panel/store/startup-storage";
 import { ThemeProvider } from "@/theme";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { GestureHandlerRootView, State } from "react-native-gesture-handler";
+import {
+  fireGestureHandler,
+  getByGestureTestId,
+} from "react-native-gesture-handler/jest-utils";
 import { Appearance, Dimensions } from "react-native";
 import i18n from "../i18next/i18next";
 import { reusedThreeTargetCalibrations } from "../test-fixtures/qpbc-baseline-fixtures";
@@ -55,7 +60,13 @@ it.each([
     .mockRejectedValueOnce(new Error("out of memory"))
     .mockRejectedValueOnce(new Error("errors.imagePickerRestartRequired"))
     .mockResolvedValueOnce(replacement);
-  await render(<ThemeProvider><CustomizeScreen /></ThemeProvider>);
+  await render(
+    <GestureHandlerRootView>
+      <ThemeProvider>
+        <CustomizeScreen />
+      </ThemeProvider>
+    </GestureHandlerRootView>,
+  );
   expect(screen.getByText(i18n.t("mode." + target))).toBeTruthy();
   expect(screen.getByTestId("photo-tile")).toHaveStyle({ width: 180, height: 184 });
   await press("chooseImage");
@@ -70,9 +81,13 @@ it.each([
     expect(screen.getByText("78%")).toBeTruthy();
     const slider = screen.getByTestId("button-panel-opacity-slider");
     await act(() => slider.props.onLayout({ nativeEvent: { layout: { width: 324 } } }));
-    const event = { nativeEvent: { locationX: 108 } };
-    await fireEvent(slider, "responderGrant", event);
-    await fireEvent(slider, "responderRelease", event);
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId("button-panel-opacity-slider-gesture"), [
+        { state: State.BEGAN, x: 108 },
+        { state: State.ACTIVE, x: 108 },
+        { state: State.END, x: 108 },
+      ]);
+    });
     expect(screen.getByText("32%")).toBeTruthy();
     await press("identifiersTab");
     expect(screen.getByText(i18n.t("customize.exportPngs"))).toBeTruthy();

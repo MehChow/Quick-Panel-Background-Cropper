@@ -6,9 +6,10 @@ import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { AppBottomSheetProps } from "./AppBottomSheet";
 import { BottomSheetContent } from "./BottomSheetContent";
+import { HeaderDraggableBottomSheet } from "./HeaderDraggableBottomSheet";
 import { NativeOverlayContext } from "./NativeOverlayContext";
 
-export type { AppBottomSheetProps } from "./AppBottomSheet";
+export type { AppBottomSheetProps, BottomSheetDragDismissZone } from "./AppBottomSheet";
 
 const OVERLAY_HOST_STYLE = {
   height: 1,
@@ -18,7 +19,14 @@ const OVERLAY_HOST_STYLE = {
   width: 1,
 };
 
-export function AppBottomSheet({ visible, ...props }: AppBottomSheetProps) {
+export function AppBottomSheet({
+  dragDismissZone = "sheet",
+  visible,
+  ...props
+}: AppBottomSheetProps) {
+  if (dragDismissZone === "header") {
+    return <HeaderDraggableBottomSheet {...props} visible={visible} />;
+  }
   return visible ? <PresentedSheet {...props} /> : null;
 }
 
@@ -27,7 +35,7 @@ function PresentedSheet({
   onDismiss,
   sheetGesturesEnabled = true,
   ...content
-}: Omit<AppBottomSheetProps, "visible">) {
+}: Omit<AppBottomSheetProps, "dragDismissZone" | "visible">) {
   const { colors, radii, spacing } = useAppTheme();
   const insets = useSafeAreaInsets();
   const sheet = useRef<ModalBottomSheetRef>(null);

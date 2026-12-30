@@ -55,14 +55,19 @@ Shared primitives have zero workflow, store, storage, or router dependencies
   with scroll fallback, `48 dp` bottom clearance + navigation insets collapsing
   to `16 dp` above IME, Android Back ownership), `QuietToolbar`, `AppDialog`
   (Compose `BasicAlertDialog`, supports dismissible / non-dismissible /
-  Back-only exit), `AppBottomSheet` (Compose `ModalBottomSheet`, bounded scroll
-  or `scrollable={false}` for inner viewports).
+  Back-only exit), `AppBottomSheet` (Compose `ModalBottomSheet` for Help sheets,
+  or `dragDismissZone="header"` via `HeaderDraggableBottomSheet` for interactive
+  sheets like Q5 and Position so only the top drag handle and title/subtitle
+  header drag to dismiss while lists and sliders never trigger sheet movement;
+  bounded scroll or `scrollable={false}` for inner viewports).
 - **ProgressFill** animates the highlighted width over 250 ms with quadratic
   ease-out in both directions. Calibration uses a 4 dp track and F5 uses an
   8 dp track with a rounded fill. Reduced motion skips the transition.
 - **Sheet actions** use `primaryAction` and an optional `secondaryAction`
   for a full-width button or a large pair. The footer moves down with the
-  sheet as the backdrop fades. Compose controls the timing.
+  sheet as the backdrop fades before invoking the action callback (Compose
+  controls Help sheet timing; Reanimated drives header-draggable sheets and
+  snaps under reduced motion).
 - **Dialog headers** center the icon, flexible title and optional trailing
   badge vertically in one row with `8 dp` gaps. The `20 dp` icon sits
   directly on the dialog surface without a background or border. Long titles

@@ -5,8 +5,17 @@ import type {
 } from "@/features/quick-panel/customize/hooks/useButtonCustomizeControls";
 import type { ButtonIdentifierPlacementSettings } from "@/features/quick-panel/model/button-customize-settings";
 import { darkTheme, lightTheme } from "@/theme";
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render as rtlRender } from "@testing-library/react-native";
+import type { ReactElement } from "react";
 import { Appearance, StyleSheet } from "react-native";
+import { GestureHandlerRootView, State } from "react-native-gesture-handler";
+import {
+  fireGestureHandler,
+  getByGestureTestId,
+} from "react-native-gesture-handler/jest-utils";
+
+const render = (ui: ReactElement) =>
+  rtlRender(<GestureHandlerRootView>{ui}</GestureHandlerRootView>);
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -105,12 +114,14 @@ describe("ButtonCustomizeControls", () => {
 
     for (const mode of ["both", "icon", "none"] as const) {
       await screen.rerender(
-        <ButtonCustomizeControls
-          {...baseProps}
-          buttonControls={createButtonControls({ buttonIdentifierContentMode: mode })}
-          identifiers
-          onTabChange={onTabChange}
-        />,
+        <GestureHandlerRootView>
+          <ButtonCustomizeControls
+            {...baseProps}
+            buttonControls={createButtonControls({ buttonIdentifierContentMode: mode })}
+            identifiers
+            onTabChange={onTabChange}
+          />
+        </GestureHandlerRootView>,
       );
       expect(
         screen.getByTestId(`button-adjustment-identifier-symbol-${mode}`, {
@@ -131,31 +142,43 @@ describe("ButtonCustomizeControls", () => {
   it("does not echo a controlled intensity update back to the owner", async () => {
     const screen = await render(<ButtonCustomizeControls {...baseProps} />);
     await screen.rerender(
-      <ButtonCustomizeControls
-        {...baseProps}
-        buttonControls={createButtonControls({ buttonPanelOpacity: 32 })}
-      />,
+      <GestureHandlerRootView>
+        <ButtonCustomizeControls
+          {...baseProps}
+          buttonControls={createButtonControls({ buttonPanelOpacity: 32 })}
+        />
+      </GestureHandlerRootView>,
     );
     expect(screen.getByText("32%")).toBeTruthy();
     expect(onButtonPanelOpacityChange).not.toHaveBeenCalled();
     expect(onButtonPanelOpacityCommit).not.toHaveBeenCalled();
   });
 
-  it("routes live intensity separately from completion and rolls back cancellation", async () => {
+  it("routes live intensity separately from completion and keeps + commits the last value on interruption", async () => {
     const screen = await render(<ButtonCustomizeControls {...baseProps} />);
     const slider = screen.getByTestId("button-panel-opacity-slider");
     await act(() => slider.props.onLayout({ nativeEvent: { layout: { width: 124 } } }));
-    const touch = (locationX: number) => ({ nativeEvent: { locationX } });
-    await fireEvent(slider, "responderGrant", touch(0));
-    expect(onButtonPanelOpacityChange).toHaveBeenLastCalledWith(0);
-    await fireEvent(slider, "responderMove", touch(44));
+    const gesture = getByGestureTestId("button-panel-opacity-slider-gesture");
+    await act(async () => {
+      fireGestureHandler(gesture, [
+        { state: State.BEGAN, x: 0 },
+        { state: State.ACTIVE, x: 44 },
+        { state: State.CANCELLED, x: 0 },
+      ]);
+    });
+    expect(onButtonPanelOpacityChange).toHaveBeenCalledWith(0);
     expect(onButtonPanelOpacityChange).toHaveBeenLastCalledWith(32);
-    await fireEvent(slider, "responderTerminate");
-    expect(onButtonPanelOpacityChange).toHaveBeenLastCalledWith(78);
-    expect(onButtonPanelOpacityCommit).not.toHaveBeenCalled();
-    await fireEvent(slider, "responderGrant", touch(76));
-    await fireEvent(slider, "responderRelease", touch(124));
-    await fireEvent(slider, "responderRelease", touch(76));
+    expect(onButtonPanelOpacityCommit).toHaveBeenCalledTimes(1);
+    expect(onButtonPanelOpacityCommit).toHaveBeenLastCalledWith(32);
+
+    onButtonPanelOpacityCommit.mockClear();
+    await act(async () => {
+      fireGestureHandler(gesture, [
+        { state: State.BEGAN, x: 76 },
+        { state: State.ACTIVE, x: 124 },
+        { state: State.END, x: 124 },
+      ]);
+    });
     expect(onButtonPanelOpacityCommit).toHaveBeenCalledTimes(1);
     expect(onButtonPanelOpacityCommit).toHaveBeenCalledWith(100);
   });

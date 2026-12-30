@@ -1,6 +1,17 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render as rtlRender, screen } from "@testing-library/react-native";
+import type { ReactElement } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { CustomizeScreen } from "@/features/quick-panel/customize/CustomizeScreen";
 import type { QuickPanelPreset } from "@/features/quick-panel/model/types";
+
+const render = async (ui: ReactElement) => {
+  const result = await rtlRender(<GestureHandlerRootView>{ui}</GestureHandlerRootView>);
+  return {
+    ...result,
+    rerender: (nextUi: ReactElement) =>
+      result.rerender(<GestureHandlerRootView>{nextUi}</GestureHandlerRootView>),
+  };
+};
 
 const mockUseCustomizeScreen = jest.fn();
 let mockPreparingPreview = false;

@@ -54,21 +54,19 @@ export function CustomizePreviewSection({
         style={{ paddingTop: 16, paddingBottom: hasButtonPanels ? 0 : 16 }}
         onLayout={(event) => setPreviewSlotHeight(event.nativeEvent.layout.height)}
       >
-        {isAppearanceDialogOpen ? null : (
-          <QuickPanelPreview
-            buttonIdentifierAppearance={buttonControls.buttonIdentifierAppearance}
-            buttonPanelOpacity={buttonControls.buttonPanelOpacity / 100}
-            identifierPositions={buttonControls.identifierPositions}
-            image={image}
-            onAdjustingChange={onAdjustingChange}
-            onTransformChange={onTransformChange}
-            preset={preset}
-            previewUri={previewUri}
-            maxHeight={previewSlotHeight ? Math.max(1, previewSlotHeight - (hasButtonPanels ? 16 : 32)) : undefined}
-            buttonIdentifierContentMode={buttonControls.buttonIdentifierContentMode}
-            transform={transform}
-          />
-        )}
+        <QuickPanelPreview
+          buttonIdentifierAppearance={buttonControls.buttonIdentifierAppearance}
+          buttonPanelOpacity={buttonControls.buttonPanelOpacity / 100}
+          identifierPositions={buttonControls.identifierPositions}
+          image={image}
+          onAdjustingChange={onAdjustingChange}
+          onTransformChange={onTransformChange}
+          preset={preset}
+          previewUri={previewUri}
+          maxHeight={previewSlotHeight ? Math.max(1, previewSlotHeight - (hasButtonPanels ? 16 : 32)) : undefined}
+          buttonIdentifierContentMode={buttonControls.buttonIdentifierContentMode}
+          transform={transform}
+        />
       </View>
       {hasButtonPanels ? (
         <ButtonCustomizeControls

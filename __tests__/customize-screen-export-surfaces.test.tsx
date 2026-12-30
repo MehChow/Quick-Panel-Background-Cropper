@@ -1,4 +1,13 @@
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render as rtlRender, screen } from "@testing-library/react-native";
+import type { ReactElement } from "react";
+import { GestureHandlerRootView, State } from "react-native-gesture-handler";
+import {
+  fireGestureHandler,
+  getByGestureTestId,
+} from "react-native-gesture-handler/jest-utils";
+
+const render = (ui: ReactElement) =>
+  rtlRender(<GestureHandlerRootView>{ui}</GestureHandlerRootView>);
 import { CustomizeScreen } from "@/features/quick-panel/customize/CustomizeScreen";
 import type { QuickPanelPreset } from "@/features/quick-panel/model/types";
 
@@ -152,9 +161,20 @@ function createScreenState(
 async function slide(id: string, percent: number) {
   const slider = screen.getByTestId(id);
   await act(() => slider.props.onLayout({ nativeEvent: { layout: { width: 124 } } }));
-  const event = { nativeEvent: { locationX: percent + 12 } };
-  await fireEvent(slider, "responderGrant", event);
-  await fireEvent(slider, "responderRelease", event);
+  const x = percent + 12;
+  if (slider.props.onResponderGrant) {
+    const event = { nativeEvent: { locationX: x } };
+    await fireEvent(slider, "responderGrant", event);
+    await fireEvent(slider, "responderRelease", event);
+    return;
+  }
+  await act(async () => {
+    fireGestureHandler(getByGestureTestId(`${id}-gesture`), [
+      { state: State.BEGAN, x },
+      { state: State.ACTIVE, x },
+      { state: State.END, x },
+    ]);
+  });
 }
 
 describe("CustomizeScreen export surfaces", () => {
