@@ -1,6 +1,5 @@
 import { act, renderHook } from "@testing-library/react-native";
 import { useAdvancedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/hooks/useAdvancedCalibrationScreen";
-import { useCombinedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/combined/hooks/useCombinedCalibrationScreen";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
 import { createInitialQuickPanelStateData } from "@/features/quick-panel/store/quick-panel-defaults";
 const mockPick = jest.fn();
@@ -35,7 +34,7 @@ it("uses prepared coordinates for Combined and keeps saved calibrations unchange
   useQuickPanelStore.setState({ selectedAdvancedTarget: "combined" });
   const before = useQuickPanelStore.getState();
   mockPick.mockResolvedValue(prepared);
-  const hook = await renderHook(() => useCombinedCalibrationScreen());
+  const hook = await renderHook(() => useAdvancedCalibrationScreen());
   await act(async () => hook.result.current.importScreenshot());
   const after = useQuickPanelStore.getState();
   expect(after.calibrationDraft?.target).toBe("combined");

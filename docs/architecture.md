@@ -35,7 +35,8 @@
   `useTargetSelection`. Continue calls `selectAdvancedTarget` once and uses
   the resulting step to route to setup or Customize. Only a nonempty successful
   export writes the active target to versioned storage.
-- `calibration/advanced` and `calibration/advanced/combined` own setup. The
+- `calibration/advanced` owns setup across all three targets (`AdvancedCalibrationScreen`,
+  `useAdvancedCalibrationScreen`, `CalibrationFlow`, `advanced-steps.ts`). The
   retired `/calibration` route redirects to selection. Direct entries into setup
   and Customize require an active target, and Customize requires its layout.
 - `startup`: consent-gated 1.x → 2.x startup gate (`StartupResetGate`, `StartupResetDialog`,
@@ -100,13 +101,19 @@ for how features request new shared 2.0 component variants.
 
 ## Geometry and gestures
 
-`calibration/advanced/advanced-steps.ts` supplies one sequence per target.
-`CalibrationFlow` derives the header and footer from the same phases as the
-controllers. Import ends when the picker installs a prepared screenshot.
-Alignment expands to one navigation stop per enabled panel and retains one
-step number. The two controllers share `useCalibrationSetup` for import,
-crop commits and route exit. Abandoning a saved layout rebuilds its previous
-preset in memory. The save path still runs only on review confirmation.
+`calibration/advanced/advanced-steps.ts` supplies one unified step and phase
+sequence per target (six steps for Controls only and Buttons only, seven for
+Controls + Buttons) plus deterministic next/previous phase and panel-visibility
+helpers. `AdvancedCalibrationScreen` and the target-parameterized
+`useAdvancedCalibrationScreen` controller drive `CalibrationFlow` across all
+three targets, deriving header and footer state from the same phases. Import
+ends when the picker installs a prepared screenshot. Alignment expands to one
+navigation stop per enabled panel and retains one step number. The unified
+controller owns grid clamping (1–8), `leavingDraft`/`leavingPhase` exit
+stability across all three targets, setup lifecycle (`useCalibrationSetup`) for
+import, crop commits and route exit, active/review validation and the panel
+commit gate (`useAdvancedPanelCommitGate`). Abandoning a saved layout rebuilds
+its previous preset in memory. The save path still runs only on review confirmation.
 
 `OuterCropCanvas` fits the full working screenshot to its measured stage.
 A pan captures its starting rectangle once, converts total translation by

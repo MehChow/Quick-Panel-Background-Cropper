@@ -56,41 +56,50 @@ jest.mock("@/features/quick-panel/calibration/advanced/hooks/useAdvancedCalibrat
 
 function createScreenState() {
   return {
+    activePanelFamily: null,
     activePanelId: null,
+    activePanelIssue: null,
     advancedDraft: null,
+    beginCrop: jest.fn(),
     beginPanelGesture: jest.fn(),
     buttons: [],
     canGoBack: false,
     closeLeaveDialog: jest.fn(),
+    commitCrop: jest.fn(),
     commitPanelGesture: jest.fn(),
+    confirmCrop: jest.fn(),
     controlEnabledPanels: [],
     enabledPanels: [],
     error: null,
     errorKey: null,
+    focusPanel: jest.fn(),
     goBack: jest.fn(),
     goForward: jest.fn(),
     grid: { columns: 4, rows: 5 },
     importScreenshot: jest.fn(),
+    isButtonSelectionPhase: false,
     isConfirmPhase: false,
+    isControlSelectionPhase: false,
+    isCropping: false,
     isGridPhase: false,
+    isImporting: false,
     isLeaveDialogOpen: false,
     isOuterPhase: true,
-    isPanelSelectionPhase: false,
+    isPanelGesturePending: false,
     leaveCalibration: jest.fn(),
     panelItems: [],
     panels: null,
     phase: "outer",
     requestLeaveCalibration: jest.fn(),
+    reviewIssue: null,
     saveCalibration: jest.fn(),
-    setAdvancedEnabledPanels: jest.fn(),
-    setAdvancedButtons: jest.fn(),
-    setAdvancedOuterRect: jest.fn(),
-    isPanelGesturePending: false,
+    setButtons: jest.fn(),
     setColumns: jest.fn(),
+    setEnabledControls: jest.fn(),
     setRows: jest.fn(),
     setSnapSensitivity: jest.fn(),
     snapSensitivity: "balanced" as const,
-    selectedAdvancedTarget: "controls",
+    target: "controls" as const,
   };
 }
 
@@ -119,10 +128,10 @@ describe("AdvancedCalibrationScreen empty state", () => {
           width: 1080,
         },
       },
+      isButtonSelectionPhase: true,
       isOuterPhase: false,
-      isPanelSelectionPhase: true,
       phase: "panelSelection",
-      selectedAdvancedTarget: "buttons",
+      target: "buttons",
     });
 
     await render(<AdvancedCalibrationScreen />);
@@ -253,7 +262,7 @@ describe("AdvancedCalibrationScreen empty state", () => {
       panels: {
         "button-1": { height: 100, radius: 0, width: 100, x: 10, y: 20 },
       },
-      selectedAdvancedTarget: "buttons" as const,
+      target: "buttons" as const,
     });
 
     await render(<AdvancedCalibrationScreen />);

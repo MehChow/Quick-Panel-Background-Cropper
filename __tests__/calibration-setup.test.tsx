@@ -1,6 +1,5 @@
 import { act, renderHook } from "@testing-library/react-native";
 import { calibrationStep, calibrationSteps, phaseOrder } from "@/features/quick-panel/calibration/advanced/advanced-steps";
-import { useCombinedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/combined/hooks/useCombinedCalibrationScreen";
 import { useAdvancedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/hooks/useAdvancedCalibrationScreen";
 import { cropHandle, dragCrop } from "@/features/quick-panel/calibration/advanced/outer-gesture";
 import { validOuterRect } from "@/features/quick-panel/model/calibration-geometry";
@@ -41,7 +40,6 @@ it("resolves edges in screen points and clamps deltas in full working pixels", (
 });
 
 for (const target of ["controls", "buttons", "combined"] as const) {
-  const useController = target === "combined" ? useCombinedCalibrationScreen : useAdvancedCalibrationScreen;
   const first = target === "combined" ? "controlSelection" : "panelSelection";
 
   it(`numbers every ${target} step consecutively, sharing alignment across panels`, () => {
@@ -55,7 +53,7 @@ for (const target of ["controls", "buttons", "combined"] as const) {
 
   it(`commits a single valid ${target} crop before Next, preserves it on Back and rejects stale gestures`, async () => {
     store.getState().selectAdvancedTarget(target);
-    const { result } = await renderHook(() => useController());
+    const { result } = await renderHook(() => useAdvancedCalibrationScreen());
     await act(() => result.current.goForward());
     expect(result.current.phase).toBe("outer");
     await act(async () => result.current.importScreenshot());
@@ -86,7 +84,7 @@ for (const target of ["controls", "buttons", "combined"] as const) {
     store.setState(layouts);
     store.getState().selectAdvancedTarget(target);
     store.getState().goToAdvancedCalibration();
-    const { result } = await renderHook(() => useController());
+    const { result } = await renderHook(() => useAdvancedCalibrationScreen());
     await act(async () => result.current.importScreenshot());
     const previous = result.current.advancedDraft;
     mockPick.mockResolvedValueOnce(null).mockRejectedValueOnce(new Error("decode")).mockResolvedValueOnce(replacement);
@@ -146,7 +144,7 @@ it("does not overwrite a new target or release its picker lock after switching m
 
 it("ignores duplicate replacement and Next until a cancelled picker settles", async () => {
   store.getState().selectAdvancedTarget("combined");
-  const { result } = await renderHook(() => useCombinedCalibrationScreen());
+  const { result } = await renderHook(() => useAdvancedCalibrationScreen());
   await act(async () => result.current.importScreenshot());
   const before = result.current.advancedDraft;
   let cancel!: (value: null) => void;

@@ -21,7 +21,6 @@ const owners = {
   "/result": feature + "/result/ResultScreen",
   "/update-dialog-preview": devOwners["/update-dialog-preview"],
 };
-const combined = feature + "/calibration/advanced/combined/CombinedCalibrationScreen";
 const resultModules = {
   panel: feature + "/result/components/ExportSuccessPanel.tsx",
   tile: feature + "/result/components/ExportNumberedTile.tsx",
@@ -121,7 +120,7 @@ function audit() {
     ...[...Object.keys(allOwners), "/calibration"].filter((route) => !routes.includes(route)),
     ...Object.values(allOwners).filter((owner) => !screens.includes(owner)),
     ...embedded.filter((name) => !overlays.includes(name)),
-    ...screens.filter((file) => ![...Object.values(allOwners), combined].includes(file)),
+    ...screens.filter((file) => !Object.values(allOwners).includes(file)),
     ...routes.filter((r) => r !== "/calibration" && !allOwners[r]),
     ...overlays.filter((o) => !surfaces[o] && !embedded.includes(o)),
   ];
@@ -130,7 +129,6 @@ function audit() {
     if (!inventory.some((s) => destination(s) === route))
       throw new Error("Stale route " + route);
   }
-  if (!screens.includes(combined)) throw new Error("Missing Combined screen");
   for (const [surface, code] of Object.entries(surfaces)) {
     if (!overlays.includes(surface) || !inventory.some((scene) => scene.inventory === code))
       throw new Error("Unmapped " + surface);
@@ -154,9 +152,7 @@ function audit() {
     destinations: Object.fromEntries(
       inventory.map((scene) => {
         const route = destination(scene);
-        const owner =
-          route === "/advanced-calibration" && scene.flow === "combined" ? combined : owners[route];
-        return [scene.id, { route, owner }];
+        return [scene.id, { route, owner: owners[route] }];
       }),
     ),
     surfaces,

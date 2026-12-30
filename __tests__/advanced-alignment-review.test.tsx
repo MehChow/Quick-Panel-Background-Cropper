@@ -9,7 +9,6 @@ import {
 } from "@/features/quick-panel/calibration/advanced/panel-validation";
 import { AdvancedPanelCanvas } from "@/features/quick-panel/calibration/advanced/components/AdvancedPanelCanvas";
 import { AdvancedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/AdvancedCalibrationScreen";
-import { CombinedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/combined/CombinedCalibrationScreen";
 import { createInitialQuickPanelStateData } from "@/features/quick-panel/store/quick-panel-defaults";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
 import type { ButtonCalibrationItem, ControlPanelRects, PanelRect } from "@/features/quick-panel/model/types";
@@ -180,7 +179,7 @@ describe("Step 6 alignment and Step 7 review validation", () => {
       },
     });
 
-    await renderScreen(<CombinedCalibrationScreen />);
+    await renderScreen(<AdvancedCalibrationScreen />);
 
     // Outer -> Controls -> Buttons -> Grid -> Align Button box (1 of 9)
     for (let i = 0; i < 4; i += 1) {

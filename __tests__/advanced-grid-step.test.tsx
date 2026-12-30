@@ -8,7 +8,6 @@ import { AdvancedGridSheet } from "@/features/quick-panel/calibration/advanced/A
 import { AdvancedPanelCanvas } from "@/features/quick-panel/calibration/advanced/components/AdvancedPanelCanvas";
 import { CalibrationFlow } from "@/features/quick-panel/calibration/advanced/CalibrationFlow";
 import { useAdvancedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/hooks/useAdvancedCalibrationScreen";
-import { useCombinedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/combined/hooks/useCombinedCalibrationScreen";
 import type { PanelRect } from "@/features/quick-panel/model/types";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
 import { loadCalibrations } from "@/features/quick-panel/store/calibration-storage";
@@ -183,7 +182,7 @@ describe("Q6/Q7 snapping grid geometry, overlay and persistence", () => {
     });
 
     function GridHarness() {
-      const controller = useCombinedCalibrationScreen();
+      const controller = useAdvancedCalibrationScreen("combined");
       return (
         <CalibrationFlow
           controller={{ ...controller, phase: "grid", isGridPhase: true }}
@@ -323,7 +322,7 @@ describe("Q6/Q7 snapping grid geometry, overlay and persistence", () => {
         buttons: [buttonItem],
       },
     });
-    const combinedHook = await renderHook(() => useCombinedCalibrationScreen());
+    const combinedHook = await renderHook(() => useAdvancedCalibrationScreen("combined"));
     await act(async () => {
       combinedHook.result.current.goForward(); // outer -> controlSelection
     });

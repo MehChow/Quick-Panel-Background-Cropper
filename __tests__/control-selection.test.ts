@@ -1,5 +1,4 @@
 import { act, renderHook } from "@testing-library/react-native";
-import { useCombinedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/combined/hooks/useCombinedCalibrationScreen";
 import { useAdvancedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/hooks/useAdvancedCalibrationScreen";
 import { createInitialQuickPanelStateData } from "@/features/quick-panel/store/quick-panel-defaults";
 import { useQuickPanelStore as store } from "@/features/quick-panel/store/quick-panel-store";
@@ -19,7 +18,6 @@ const layouts = {
 
 describe.each(["controls", "combined"] as const)("%s", (target) => {
   const combined = target === "combined";
-  const useController = combined ? useCombinedCalibrationScreen : useAdvancedCalibrationScreen;
   const saved = combined ? combinedTargetBaseline : controlsOnlyBaseline;
 
   beforeEach(() => {
@@ -32,7 +30,7 @@ describe.each(["controls", "combined"] as const)("%s", (target) => {
 
   it(`blocks empty ${target}, keeps one Control through Back and skips disabled panels`, async () => {
     const state = store.getState();
-    const { result } = await renderHook(() => useController());
+    const { result } = await renderHook(() => useAdvancedCalibrationScreen());
     const next = () => act(() => result.current.goForward());
     await next();
     await act(() => state.setEnabledControls([]));

@@ -19,7 +19,6 @@ const mmkvModules = new Set([
 const fields = {
   SelectModeScreen: ["isHelpOpen"],
   useAdvancedCalibrationScreen: ["phase", "grid"],
-  useCombinedCalibrationScreen: ["phase", "grid"],
   CalibrationFlow: ["isGridHelpOpen", "isHelpOpen"],
   useCalibrationSetup: ["isLeaveDialogOpen"],
   ButtonPanelSelection: ["query", "pendingCustomLabel"],

@@ -6,11 +6,12 @@ import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-sto
 import { BackHandler } from "react-native";
 
 const mockBack = jest.fn();
+const mockDismissTo = jest.fn();
 const mockTrack = jest.fn();
 const mockRelease = jest.fn();
 
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: mockBack, dismissTo: jest.fn() }),
+  useRouter: () => ({ back: mockBack, dismissTo: mockDismissTo }),
 }));
 
 jest.mock("@/features/quick-panel/image-import/pick-image-from-library", () => ({
@@ -47,6 +48,7 @@ describe("advanced calibration leave guard", () => {
   beforeEach(() => {
     useQuickPanelStore.setState(createInitialQuickPanelStateData());
     mockBack.mockClear();
+    mockDismissTo.mockClear();
     mockTrack.mockClear();
     mockRelease.mockClear();
     (pickImageFromLibrary as jest.Mock).mockResolvedValue(screenshot);
@@ -133,7 +135,7 @@ describe("advanced calibration leave guard", () => {
     await act(async () => getHook().importScreenshot());
 
     await act(() => getHook().goForward());
-    await act(() => getHook().setAdvancedEnabledPanels(["buttonBox"]));
+    await act(() => getHook().setEnabledControls(["buttonBox"]));
     await act(() => getHook().goForward());
     await act(() => getHook().goForward());
     expect(getHook().phase).toBe("buttonBox");
@@ -161,7 +163,7 @@ describe("advanced calibration leave guard", () => {
 
     const outer = useQuickPanelStore.getState().calibrationDraft!.outerRect!;
     await act(() => getHook().goForward());
-    await act(() => getHook().setAdvancedButtons([{
+    await act(() => getHook().setButtons([{
       id: "button-1",
       label: "Wi-Fi",
       customIconId: null,
@@ -184,4 +186,62 @@ describe("advanced calibration leave guard", () => {
     await act(() => getHook().goForward());
     expect(getHook().phase).toBe("confirm");
   });
+
+  it.each(["controls", "buttons", "combined"] as const)(
+    "keeps leavingDraft and leavingPhase stable after saving %s",
+    async (target) => {
+      useQuickPanelStore.setState({
+        ...createInitialQuickPanelStateData(),
+        selectedAdvancedTarget: target,
+      });
+      await render(<HookProbe />);
+      await act(async () => getHook().importScreenshot());
+      const outer = useQuickPanelStore.getState().calibrationDraft!.outerRect!;
+
+      await act(() => getHook().goForward());
+      if (target !== "buttons") {
+        await act(() => getHook().setEnabledControls(["buttonBox"]));
+        await act(() => getHook().goForward());
+      }
+      if (target !== "controls") {
+        await act(() =>
+          getHook().setButtons([
+            {
+              id: "button-1",
+              label: "Wi-Fi",
+              customIconId: null,
+              rect: { x: outer.x + 10, y: outer.y + 10, width: 80, height: 80, radius: 0 },
+            },
+          ]),
+        );
+        await act(() => getHook().goForward());
+      }
+      // Grid -> alignment panel(s) -> confirm
+      await act(() => getHook().goForward());
+      if (target !== "buttons") {
+        await act(() =>
+          useQuickPanelStore.getState().setPanel("buttonBox", {
+            x: outer.x + 10,
+            y: outer.y + 120,
+            width: 80,
+            height: 80,
+            radius: 0,
+          }),
+        );
+        await act(() => getHook().goForward());
+      }
+      if (target !== "controls") {
+        await act(() => getHook().goForward());
+      }
+      expect(getHook().phase).toBe("confirm");
+
+      const draftBeforeSave = getHook().advancedDraft;
+      await act(() => getHook().saveCalibration());
+
+      expect(mockDismissTo).toHaveBeenCalledWith("/customize");
+      expect(useQuickPanelStore.getState().calibrationDraft).toBeNull();
+      expect(getHook().phase).toBe("confirm");
+      expect(getHook().advancedDraft).toEqual(draftBeforeSave);
+    },
+  );
 });

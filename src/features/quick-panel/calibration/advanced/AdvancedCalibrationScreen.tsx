@@ -1,45 +1,58 @@
+import type { AdvancedTarget } from "../../model/types";
 import { useQuickPanelStore } from "../../store/quick-panel-store";
+import { quickPanelSelectors } from "../../store/selectors";
 import { CalibrationFlow } from "./CalibrationFlow";
-import { CombinedCalibrationScreen } from "./combined/CombinedCalibrationScreen";
 import { AdvancedPanelSelection } from "./components/AdvancedPanelSelection";
 import { ButtonPanelSelection } from "./components/ButtonPanelSelection";
 import { useAdvancedCalibrationScreen } from "./hooks/useAdvancedCalibrationScreen";
 
 export function AdvancedCalibrationScreen() {
-  const target = useQuickPanelStore((state) => state.selectedAdvancedTarget);
-  return target === "combined" ? <CombinedCalibrationScreen /> : <SingleFamilySetup key={target} />;
+  const target = useQuickPanelStore(quickPanelSelectors.activeTarget) ?? "controls";
+  return <CalibrationScreenContent key={target} target={target} />;
 }
 
-function SingleFamilySetup() {
-  const controller = useAdvancedCalibrationScreen();
-  const { advancedDraft, selectedAdvancedTarget, isPanelSelectionPhase, enabledPanels } = controller;
-  const target = selectedAdvancedTarget ?? "controls";
+interface ContentProps {
+  target: AdvancedTarget;
+}
+
+function CalibrationScreenContent({ target: routeTarget }: ContentProps) {
+  const controller = useAdvancedCalibrationScreen(routeTarget);
+  const {
+    advancedDraft,
+    buttons,
+    controlEnabledPanels,
+    isButtonSelectionPhase,
+    isControlSelectionPhase,
+    target,
+  } = controller;
   const screenshot = advancedDraft?.screenshot;
   const outerRect = advancedDraft?.outerRect;
+  const emptySelection =
+    (isControlSelectionPhase && !controlEnabledPanels.length) ||
+    (isButtonSelectionPhase && !buttons.length);
 
   return (
     <CalibrationFlow
       controller={controller}
+      emptySelection={emptySelection}
       target={target}
-      emptySelection={isPanelSelectionPhase && !enabledPanels.length}
     >
-      {isPanelSelectionPhase && screenshot && outerRect && (
-        target === "buttons" ? (
-          <ButtonPanelSelection
-            buttons={controller.buttons}
-            outerRect={outerRect}
-            screenshot={screenshot}
-            onButtonsChange={controller.setAdvancedButtons}
-          />
-        ) : (
-          <AdvancedPanelSelection
-            enabledPanels={controller.controlEnabledPanels}
-            outerRect={outerRect}
-            screenshot={screenshot}
-            onEnabledPanelsChange={controller.setAdvancedEnabledPanels}
-          />
-        )
-      )}
+      {screenshot && outerRect && isControlSelectionPhase ? (
+        <AdvancedPanelSelection
+          enabledPanels={controlEnabledPanels}
+          outerRect={outerRect}
+          screenshot={screenshot}
+          onEnabledPanelsChange={controller.setEnabledControls}
+        />
+      ) : null}
+      {screenshot && outerRect && isButtonSelectionPhase ? (
+        <ButtonPanelSelection
+          buttons={buttons}
+          outerRect={outerRect}
+          screenshot={screenshot}
+          onButtonsChange={controller.setButtons}
+        />
+      ) : null}
     </CalibrationFlow>
   );
 }

@@ -317,6 +317,7 @@ function transformSource(filename, src, options = {}) {
 test("only Android capture redirects Result links and shared export files to fixture services", () => {
   const { resultModules, destinations } = audit();
   assert.equal(destinations["controls-good-lock-unavailable"].owner, "src/features/quick-panel/result/ResultScreen");
+  assert.equal(destinations["combined-review"].owner, "src/features/quick-panel/calibration/advanced/AdvancedCalibrationScreen");
   for (const [filename, stub, native] of [
     [resultModules.links, "external", "expo-linking"],
     ["src/features/quick-panel/shared/export-files.ts", "exports", "expo-media-library"],
@@ -339,7 +340,6 @@ test("capture seeds every configured hook in the real modules and rejects partia
   const targets = {
     SelectModeScreen: ["isHelpOpen"],
     useAdvancedCalibrationScreen: ["phase", "grid"],
-    useCombinedCalibrationScreen: ["phase", "grid"],
     CalibrationFlow: ["isGridHelpOpen", "isHelpOpen"],
     useCalibrationSetup: ["isLeaveDialogOpen"],
     ButtonPanelSelection: ["query", "pendingCustomLabel"],

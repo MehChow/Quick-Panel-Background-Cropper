@@ -9,18 +9,17 @@ import { validOuterRect } from "../../model/calibration-geometry";
 import { calibrationStep } from "./advanced-steps";
 import { AdvancedCalibrationControls } from "./AdvancedCalibrationControls";
 import { AdvancedGridSheet } from "./AdvancedGridSheet";
-import type { useCombinedCalibrationScreen } from "./combined/hooks/useCombinedCalibrationScreen";
 import { AdvancedCalibrationLeaveDialog } from "./components/AdvancedCalibrationLeaveDialog";
 import { AdvancedPanelCanvas } from "./components/AdvancedPanelCanvas";
 import { CalibrationHeader } from "./components/CalibrationHeader";
 import { OuterCropCanvas } from "./components/OuterCropCanvas";
 import { OuterCropHelpSheet } from "./components/OuterCropHelpSheet";
 import { ScreenshotGuide } from "./components/ScreenshotGuide";
-import type { useAdvancedCalibrationScreen } from "./hooks/useAdvancedCalibrationScreen";
+import type { AdvancedCalibrationController } from "./hooks/useAdvancedCalibrationScreen";
 import { formatAlignmentIssue } from "./panel-validation";
 
 interface Props {
-  controller: ReturnType<typeof useAdvancedCalibrationScreen | typeof useCombinedCalibrationScreen>;
+  controller: AdvancedCalibrationController;
   target: AdvancedTarget;
   emptySelection: boolean;
   children: ReactNode;

@@ -1,9 +1,8 @@
 import { act, render } from "@testing-library/react-native";
-import { useCombinedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/combined/hooks/useCombinedCalibrationScreen";
+import { useAdvancedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/hooks/useAdvancedCalibrationScreen";
 import { pickImageFromLibrary } from "@/features/quick-panel/image-import/pick-image-from-library";
 import { createInitialQuickPanelStateData } from "@/features/quick-panel/store/quick-panel-defaults";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
-import { BackHandler } from "react-native";
 import { createElement } from "react";
 
 const mockBack = jest.fn();
@@ -24,12 +23,12 @@ jest.mock("@/features/quick-panel/cache/useOwnedImageCache", () => ({
 }));
 
 type HookWindow = typeof globalThis & {
-  __combinedCalibrationHook?: ReturnType<typeof useCombinedCalibrationScreen>;
+  __combinedCalibrationHook?: ReturnType<typeof useAdvancedCalibrationScreen>;
   __mmkvStore?: Map<string, boolean | string>;
 };
 
 function HookProbe() {
-  const hook = useCombinedCalibrationScreen();
+  const hook = useAdvancedCalibrationScreen("combined");
   (globalThis as HookWindow).__combinedCalibrationHook = hook;
   return null;
 }
@@ -78,12 +77,12 @@ describe("combined calibration controller", () => {
     expect(getHook().grid).toEqual({ columns: 1, rows: 8 });
 
     await act(() => {
-      getHook().setCombinedEnabledControls(["buttonBox"]);
+      getHook().setEnabledControls(["buttonBox"]);
     });
     await act(() => getHook().goForward());
     expect(getHook().phase).toBe("buttonSelection");
     await act(() => {
-      getHook().setCombinedButtons([
+      getHook().setButtons([
         {
           id: "button-1",
           label: "Wi-Fi",
@@ -130,9 +129,9 @@ describe("combined calibration controller", () => {
     await render(createElement(HookProbe));
     await act(async () => getHook().importScreenshot());
     await act(() => getHook().goForward());
-    await act(() => getHook().setCombinedEnabledControls(["buttonBox", "brightness"]));
+    await act(() => getHook().setEnabledControls(["buttonBox", "brightness"]));
     await act(() => getHook().goForward());
-    await act(() => getHook().setCombinedButtons([{
+    await act(() => getHook().setButtons([{
       id: "button-1",
       label: "Wi-Fi",
       customIconId: null,
