@@ -4,10 +4,12 @@ Simple Git, Play testing, versioning guide.
 
 ## Branches
 
-For the 2.0.0 upgrade, use the [ticket workflow](../AGENTS.md#qpbc-200-work)
-on `ui/revamp` in place of the usual feature branches from `dev`. Each
-ticket gets its own branch. This does not change the repository default,
-production branch, release approvals or Play upload rules.
+For Phase 6 of the 2.0.0 UI revamp, use the
+[ticket workflow](../AGENTS.md#qpbc-200-work) on `uiux/refine` (branched from
+`dev` after merging `ui/revamp` and `arch/revamp`) in place of the usual
+feature branches from `dev`. Each ticket gets its own branch. This does not
+change the repository default, production branch, release approvals or Play
+upload rules.
 
 - `main`: production source. Production-ready only.
 - `dev`: accepted work for next version. Keep tests green.

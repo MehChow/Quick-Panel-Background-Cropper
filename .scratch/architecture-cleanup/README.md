@@ -2,7 +2,9 @@
 
 [Specification](spec.md) · [2.0.0 plan](../qpbc-2-0-0/README.md) · [Reset decision](../../docs/adr/0001-qpbc-2-reset.md) · [Testing guide](../../docs/testing.md#choose-checks-for-the-change)
 
-This plan decomposes the six architectural and setup improvements into eight independently verifiable tickets targeting `arch/revamp` (branched from `dev` after merging `ui/revamp`). Safety nets (capture seam assertions, CI coverage, and dependency/dev-route hygiene) land first so structural refactors run behind automated checks.
+**All 8 tickets are complete on `arch/revamp` and merged to `dev`.** Continue with [layout and motion refinement](../../design/ui-revamp-progress.md#phase-6--layout-and-motion) on `uiux/refine`.
+
+This plan decomposed the six architectural and setup improvements into eight independently verifiable tickets targeting `arch/revamp` (branched from `dev` after merging `ui/revamp`). Safety nets (capture seam assertions, CI coverage, and dependency/dev-route hygiene) landed first so structural refactors ran behind automated checks.
 
 ## Ticket sequence
 

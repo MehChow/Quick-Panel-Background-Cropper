@@ -3,9 +3,11 @@
 Use these maintained references for current behavior. Release metadata lives in
 `app.json`; framework and package versions live in `package.json`.
 
-The [23 implementation tickets](../.scratch/qpbc-2-0-0/README.md#ticket-sequence) for 2.0.0 are complete.
+Both `ui/revamp` ([23 implementation tickets](../.scratch/qpbc-2-0-0/README.md#ticket-sequence))
+and `arch/revamp` ([8 architecture cleanup tickets](../.scratch/architecture-cleanup/README.md#ticket-sequence))
+are complete and merged to `dev`.
 Start with [layout and motion refinement](../design/ui-revamp-progress.md#phase-6--layout-and-motion)
-and [select checks by scope](testing.md#choose-checks-for-the-change).
+on `uiux/refine` and [select checks by scope](testing.md#choose-checks-for-the-change).
 The [first-launch specification](../.scratch/qpbc-2-0-0/spec.md#first-launch-and-updates)
 and [ADR-0002](adr/0002-qpbc-2-upgrade-notice.md) describe the accepted
 automatic upgrade and shared announcement.

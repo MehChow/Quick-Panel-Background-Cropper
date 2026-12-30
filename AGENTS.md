@@ -9,12 +9,15 @@ Controls and Buttons. Release metadata lives in `app.json`.
 
 - Start with [layout and motion refinement](design/ui-revamp-progress.md#phase-6--layout-and-motion)
   and [choose checks for the change](docs/testing.md#choose-checks-for-the-change).
-  The [original 23 tickets](.scratch/qpbc-2-0-0/README.md#ticket-sequence) are complete.
+  Both `ui/revamp` (the [original 23 tickets](.scratch/qpbc-2-0-0/README.md#ticket-sequence))
+  and `arch/revamp` (the [8 architecture cleanup tickets](.scratch/architecture-cleanup/README.md#ticket-sequence))
+  are complete and merged to `dev`.
   The [2.0.0 specification](.scratch/qpbc-2-0-0/spec.md) takes precedence over 1.x notes.
-- Use `ui/revamp` as the integration branch. For each ticket, check its
-  GitHub blockers and create a separate `ticket/NN-slug` branch from the
-  current integrated `ui/revamp`. Target `ui/revamp` for integration.
-  Keep unrelated work intact. Leave production and release branches alone.
+- Use `uiux/refine` as the base/integration branch for Phase 6 refinement. For
+  each ticket, check its GitHub blockers and create a separate `ticket/NN-slug`
+  branch from the current integrated `uiux/refine`. Target `uiux/refine` for
+  integration. Keep unrelated work intact. Leave production and release
+  branches alone.
 - Implement and verify the ticket's acceptance criteria. Record the result
   and close the corresponding GitHub issue as completed only after both
   are done. Keep blocked or unverified issues open and tell the user which

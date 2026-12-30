@@ -1,8 +1,10 @@
 # QPBC UI Revamp Progress
 
 **Current focus · [Phase 6](#phase-6--layout-and-motion)** — refine layout,
-animations, and transitions on `ui/revamp`. All 23 implementation tickets are
-complete; production promotion remains a separate decision.
+animations, and transitions on `uiux/refine`. Both `ui/revamp` (all 23
+implementation tickets) and `arch/revamp` (all 8 architecture cleanup tickets)
+are complete and merged to `dev`; production promotion remains a separate
+decision.
 
 **Living 2.0 UI source of truth.** Use
 [qpbc-ui-revamp.fig](openpencil/qpbc-ui-revamp.fig) via OpenPencil MCP
@@ -46,6 +48,7 @@ trackers live in Git history.
 - [x] **14–20** — Customize tabs, Position & per-part Appearance sheets, sequential export, failure recovery, and Result screen.
 - [x] **21–22** — Retired AniUI, Gorhom, and Default; verified [device journeys](../docs/screenshot-reference.md) and [Play Internal builds](../docs/dev-release-flow.md#play-internal-verification).
 - [x] **23** — Active-panel gesture drafts and [calibration profile](../.scratch/qpbc-2-0-0/calibration-profile.md) (after Internal build `30000054`).
+- [x] **24–31 (`arch/revamp`)** — Hardened capture seam and CI, dev-route isolation, feature boundaries, domain-scoped storage, unified calibration draft/controller, and pure appearance-draft transitions ([plan](../.scratch/architecture-cleanup/README.md#ticket-sequence)); both `ui/revamp` and `arch/revamp` merged to `dev`.
 
 ## Phase 6 — Layout and motion
 

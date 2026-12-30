@@ -99,7 +99,7 @@ Run the full suite after shared rendering, storage, localization, or broad
 cleanup changes. Do not install an older jest-expo from historical examples.
 
 [Verify CI](../.github/workflows/verify.yml) runs on pull requests, tags and
-all branch pushes, including `arch/revamp` and `ui/revamp`. It uses Node 24 on
+all branch pushes, including `dev` and `uiux/refine`. It uses Node 24 on
 Ubuntu, installs with `npm ci` and runs both commands above. The
 [screenshot host tests](../screenshots/checks.cjs) transform the current app
 modules, exercise deliberate mismatches and check journey timing without

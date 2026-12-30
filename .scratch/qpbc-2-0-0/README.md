@@ -2,7 +2,7 @@
 
 [Visual comparison](comparison.md) · [Specification](spec.md) · [Frame register](coverage.md) · [1.7.5 baseline](baseline/1.7.5-baseline.md) · [Legacy mapping](../../docs/screen-inventory.md) · [Upgrade decision](../../docs/adr/0002-qpbc-2-upgrade-notice.md)
 
-**All 23 tickets are complete on `ui/revamp`.** The [ticket index](#ticket-sequence) records the original scope and dependencies. Continue with [layout and motion refinement](../../design/ui-revamp-progress.md#phase-6--layout-and-motion). Use the [testing guide](../../docs/testing.md#choose-checks-for-the-change) and [device testing retrospective](testing-retro.md) to select checks.
+**All 23 tickets are complete on `ui/revamp` and merged to `dev`.** The [ticket index](#ticket-sequence) records the original scope and dependencies. Continue with [layout and motion refinement](../../design/ui-revamp-progress.md#phase-6--layout-and-motion) on `uiux/refine`. Use the [testing guide](../../docs/testing.md#choose-checks-for-the-change) and [device testing retrospective](testing-retro.md) to select checks.
 
 ## Implementation record
 
