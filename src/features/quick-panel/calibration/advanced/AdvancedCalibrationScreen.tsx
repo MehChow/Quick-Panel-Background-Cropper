@@ -50,6 +50,7 @@ function CalibrationScreenContent({ target: routeTarget }: ContentProps) {
           buttons={buttons}
           outerRect={outerRect}
           screenshot={screenshot}
+          showEmptySelectionError={Boolean(controller.error)}
           onButtonsChange={controller.setButtons}
         />
       ) : null}

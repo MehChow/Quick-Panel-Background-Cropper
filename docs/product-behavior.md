@@ -177,15 +177,21 @@ open) and opens the confirmed outer area preview. Search filters the full
 32-item catalog across both localized and canonical English names. Select a
 catalog row to add its Button; selected rows show a checkmark and highlight.
 Tap a selected row or its chip’s × to remove it. Chips stay in selection order,
-cannot be dragged, keep non-overlapping 48 dp touch targets, and use distinct
-colors for built-in (blue) vs. custom (amber) Buttons. With zero Buttons
-selected, empty guidance and an inline error notice stay visible while **Next**
-remains disabled. Searching an already-selected canonical, localized, or custom
-label shows duplicate feedback without offering a duplicate custom row;
-non-built-in queries offer a single-line `"Add “…”"` row that opens the Q5
-icon sheet (`Preset (32)` / `Generic (28)`, peeking 4-column grid with bottom
-scroll fade, and `"Add “…”"` primary CTA). Dismissing Q5 via scrim, swipe, or
-Android Back preserves the search query and existing selections. In the gallery,
+cannot be dragged, keep non-overlapping 48 dp touch targets with 16 dp vertical
+spacing between rows and around the chip strip, and use distinct colors for
+built-in (blue) vs. custom (amber) Buttons. On first landing with zero Buttons
+selected, empty guidance appears above the catalog while **Next** remains
+disabled. After clearing selected Buttons back to zero (or returning with saved
+Buttons and clearing them), the inline error notice replaces that guidance in
+place above the catalog and hides while a search query is entered; leaving Step
+4 with zero Buttons resets to the initial guidance. Searching an already-selected
+canonical, localized, or custom label shows duplicate feedback without offering
+a duplicate custom row; non-built-in queries offer a single-line `"Add “…”"` row
+that blurs search, dismisses the keyboard, and opens the Q5 icon sheet
+(`Preset (32)` / `Generic (28)`, peeking 4-column grid with bottom scroll fade,
+and `"Add “…”"` primary CTA). Confirming or dismissing Q5 via scrim, swipe, or
+Android Back keeps the keyboard closed; dismissing preserves the search query
+and existing selections. In the gallery,
 Q1b shows Wi-Fi, Bluetooth, custom Shazam (Music icon), Quick Share and Mobile
 Data. Together with the four S6 Controls, they give nine panels for alignment
 and [review](../design/ui-revamp-progress.md#layout-review). R5 keeps the R2

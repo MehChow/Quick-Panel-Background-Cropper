@@ -60,7 +60,15 @@ function checkScene(scene, state, tree, t) {
   }
   if (scene.inventory === "A04") {
     visible(tree, t("setup.peek"));
-    if (scene.empty) visible(tree, t("errors.selectAdvancedButton"));
+    if (scene.empty) {
+      if (scene.error) {
+        visible(tree, t("errors.selectAdvancedButton"));
+        assert.ok(!contains(tree, t("advancedCalibration.noButtonsSelected")));
+      } else {
+        visible(tree, t("advancedCalibration.noButtonsSelected"));
+        assert.ok(!contains(tree, t("errors.selectAdvancedButton")));
+      }
+    }
     if (scene.id.endsWith("-duplicate")) visible(tree, t("advancedCalibration.duplicateButtonHint"));
   }
   if (scene.inventory === "O10") {

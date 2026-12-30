@@ -22,7 +22,7 @@ export function SelectedButtonChips({
   translateLabel,
   onRemove,
 }: Props) {
-  const { spacing } = useAppTheme();
+  const { spacing, touch } = useAppTheme();
 
   return (
     <ScrollView
@@ -30,7 +30,7 @@ export function SelectedButtonChips({
         columnGap: spacing.sm,
         flexDirection: "row",
         flexWrap: "wrap",
-        rowGap: spacing.sm,
+        rowGap: 0,
       }}
       keyboardShouldPersistTaps="handled"
       nestedScrollEnabled
@@ -38,7 +38,8 @@ export function SelectedButtonChips({
       style={{
         flexGrow: 0,
         flexShrink: 0,
-        maxHeight: keyboardVisible ? undefined : 112,
+        marginVertical: -spacing.sm,
+        maxHeight: keyboardVisible ? undefined : touch.minTarget * 2,
       }}
       testID="selected-buttons-wrap"
     >

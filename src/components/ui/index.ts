@@ -48,7 +48,7 @@ export {
 } from "./ScrollFadeOverlay";
 export type { ScrollFadeOverlayProps } from "./ScrollFadeOverlay";
 export { SearchInput } from "./SearchInput";
-export type { SearchInputProps } from "./SearchInput";
+export type { SearchInputProps, SearchInputRef } from "./SearchInput";
 export { SegmentedControl } from "./SegmentedControl";
 export type {
   SegmentedControlProps,

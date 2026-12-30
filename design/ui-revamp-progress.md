@@ -60,6 +60,37 @@ and `.agents/skills/verify-qpbc/SKILL.md` for each reported issue:
 
 Record affected frames, reproduction steps, fix, checks, and remaining gaps with each finding. Keep [release acceptance](../docs/production-manual-test-checklist.md) tied to the exact candidate.
 
+### Button selection spacing, empty state, and keyboard
+
+Selected chips previously stacked 8 dp `rowGap` onto the 48 dp touch wrapper
+around each 32 dp pill, creating 24 dp vertical gaps between rows and around
+the chip strip. Step 4 also showed the red empty-selection error on first
+arrival alongside the neutral guidance card, and adding a custom Button
+reopened the soft keyboard when Q5 dismissed because search kept native focus.
+
+`SelectedButtonChips` now uses `rowGap: 0`, `marginVertical: -8`, and a 96 dp
+two-row viewport cap when the keyboard is closed, reducing vertical chip gaps
+to 16 dp (12 dp with the keyboard open) while preserving non-overlapping 48 dp
+touch targets. First landing with zero Buttons shows only the neutral guidance
+card while **Next** stays disabled; after selecting and clearing all Buttons
+(or clearing pre-selected Buttons), the inline error replaces the guidance in
+the top slot above the catalog and hides while searching, resetting if leaving
+Step 4 with zero Buttons. Tapping **Add “…”** blurs search and dismisses the
+keyboard before opening Q5 so the keyboard stays closed on both confirm and
+cancel. Updated `Q1`, `Q1b`, `Q2`, `Q3`, `Q4`, and `Q5` across both Dark and
+Light themes in `qpbc-ui-revamp.fig` and inspected the exported `Q1b` and `Q3`
+frames.
+
+On QPBC Dev in Dark, validated and inspected `combined-buttons`,
+`combined-buttons-empty`, `combined-buttons-error`, `combined-buttons-keyboard`,
+`combined-buttons-custom`, and `combined-buttons-duplicate` across `en`,
+`zh-TW`, and `es`. Fresh and saved Buttons journeys passed in English,
+verifying initial empty guidance, select-then-clear error replacement, and
+keyboard dismissal across Q5 cancel and confirm. Host tests and `npm run verify`
+cover both themes, all three languages, narrow/wide viewports, spacing metrics,
+deferred error transitions, and keyboard dismissal. Light theme, alternate
+widths, and the other navigation mode remain unverified on device.
+
 ### Progress bars
 
 Calibration previously jumped between steps. F5 restarted its counter during
