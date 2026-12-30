@@ -28,8 +28,10 @@ decisions and Phase 6 status.
   `AppGradientBackground`, `expo-system-ui`, `expo-splash-screen`,
   `expo-status-bar`, `expo-navigation-bar`, and `NativeSurfaceHost` with no
   stored theme switcher.
-- Dev inspection routes (`__DEV__`-only): `/theme-reference`, `/expo-ui-probe`,
-  and `/component-gallery`.
+- Use `/theme-reference`, `/expo-ui-probe` and `/component-gallery` in QPBC Dev
+  to inspect tokens, Android controls and shared components. Keep examples in
+  [`src/dev`](../src/dev) alongside the reset and update inspectors. ESLint
+  prevents features, shared UI and theme foundations from importing them.
 - **Android Expo UI adoption choices** (from
   [Ticket 04 findings](../.scratch/qpbc-2-0-0/expo-ui-probe-findings.md)):
   Jetpack Compose `Button`, `Switch`, `ModalBottomSheet`, and `BasicAlertDialog`

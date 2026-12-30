@@ -3,15 +3,20 @@
 ## Code map
 
 - `src/app` contains Expo Router entry points and shared providers. The production
-  [Metro block list](../metro.config.js) excludes the four inspectors and
-  `/update-dialog-preview` from route discovery. `/calibration` remains a redirect only.
+  [Metro block list](../metro.config.js) excludes all five inspector routes and
+  the entire `src/dev` tree. `/calibration` remains a redirect only.
+- [`src/dev`](../src/dev) owns the [five inspectors](screen-inventory.md#additional-states).
+  Only their route wrappers in `src/app` expose them to navigation. Each wrapper
+  redirects to `/` when `__DEV__` is false. Theme Reference reads foundation tokens,
+  Component Gallery exercises shared UI, Reset Probe uses isolated reset fixtures
+  and Play Update Preview reuses the production dialogs.
 - The [capture transformer](../screenshots/transformer.cjs) runs only in the
   [opt-in Android development session](screenshot-reference.md#coverage-and-boundaries).
   Missing hook seeds or source patches fail the capture build. Production
   uses the normal Metro transformer and has no imports from `screenshots/runtime`.
 - `src/theme`: typed 2.0 foundation tokens (Dark charcoal/plum and Light Caramel cream),
   system-appearance provider (`ThemeProvider`, `useSystemColorScheme`), `NativeSurfaceHost`
-  wrapper for `@expo/ui`, and the development-only `theme-reference` inspector.
+  wrapper for `@expo/ui`.
 - `src/dev/expo-ui-probe`: development-only (`__DEV__`-guarded via `/expo-ui-probe`)
   Android interaction fixture probing universal `@expo/ui` controls, Jetpack Compose
   escape hatches (`ModalBottomSheet`, `BasicAlertDialog`, `Button`, `Switch`, `Slider`),
@@ -32,9 +37,6 @@
 - `calibration/advanced` and `calibration/advanced/combined` own setup. The
   retired `/calibration` route redirects to selection. Direct entries into setup
   and Customize require an active target, and Customize requires its layout.
-- `src/dev/component-gallery` & `src/dev/reset-probe`: development-only (`__DEV__`-guarded)
-  `/component-gallery` shared 2.0 UI gallery and `/reset-probe` isolated 1.x → 2.x storage
-  fixture probe.
 - `startup`: consent-gated 1.x → 2.x startup gate (`StartupResetGate`, `StartupResetDialog`,
   `useStartupResetGate`) running before Zustand hydration, cache maintenance, launch
   announcements, Play update checks, or route side effects.
@@ -50,7 +52,7 @@
 - `home`: redesigned 2.0 Landing screen (`LandingScreen`, `LandingExampleCard`,
   `LandingQuickPanelArtwork`) and Play in-app update + single-launch-notice
   coordinator (`UpdateDialogCoordinator`, `PlayUpdateHost`, `PlayUpdateDialog`,
-  `PlayUpdateProgressBlock`, `PlayUpdateSuccessDialog`, `PlayUpdatePreviewScreen`,
+  `PlayUpdateProgressBlock`, `PlayUpdateSuccessDialog`,
   `usePlayUpdate`) built on `@/components/ui` with zero AniUI dependencies.
 - `release`: current startup announcement descriptor (`ReleaseAnnouncementContent`),
   `@/components/ui` dialog (`ReleaseAnnouncementDialog`), and acknowledgement host
@@ -63,8 +65,9 @@ Keep domain logic separable from screen styling during the UI revamp.
 Use the [task map](task-map.md) to locate owners/tests and the
 [glossary](../GLOSSARY.md) for product terminology.
 
-ESLint enforces resolved import boundaries for relative and alias imports:
-the model stays independent of feature controllers/state and app/UI modules;
+ESLint resolves relative paths and aliases. Features, shared UI primitives and
+theme modules cannot import or re-export `src/dev` modules.
+The model stays independent of feature controllers/state and app/UI modules;
 `src/theme` stays independent of Quick Panel features, UI libraries and app routes;
 `src/components/ui` stays independent of Quick Panel workflows, storage, Zustand,
 Expo Router and app routes. Lint rejects imports and re-exports of the retired

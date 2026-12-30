@@ -7,6 +7,10 @@ active refinement in [Phase 6](../design/ui-revamp-progress.md#phase-6--layout-a
 
 ## Stateless OpenPencil lookup
 
+Run `npm ci` with development dependencies to install the locked
+`@open-pencil/mcp` tools. Keep app-side inspection examples in
+[`src/dev`](../src/dev) and follow the [inspector checks](testing.md#test-boundaries).
+
 1. Call `list_documents` (or `open_document` on `design/openpencil/qpbc-ui-revamp.fig`).
 2. Call `get_page_tree(depth: 2)` on the target page (or `find_nodes` by screen/component name), then `get_node` or `export_image` for exact tokens, spacing, and visual comparison.
 

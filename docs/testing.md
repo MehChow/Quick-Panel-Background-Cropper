@@ -117,9 +117,15 @@ their existing guides.
   geometry, cache, export surface, wrapper navigation and locale tests.
 - [Shared control tests](../__tests__/ui-components.test.tsx) cover the active library.
   [Outer crop](../__tests__/calibration-image-surface.test.tsx) and [sheet sizing](../__tests__/help-sheet-sizing.test.tsx) exercise S4 and S5 directly.
-- Check a production Android export and its source map for the absence of the
-  five [development routes](screen-inventory.md#additional-states), their screens
-  and the capture runtime. Verify the retired link still reaches selection.
+- Run `npm test -- --runInBand theme-shell expo-ui-probe ui-components startup-reset-gate landing-and-launch eslint-boundaries`
+  for the five [development routes](screen-inventory.md#additional-states), their
+  redirects to `/` and the import rules protecting features, shared UI and theme.
+  Run `npm run screenshots:inventory` and `npm run screenshots:test` to check
+  the inspector owners, S04 capture and production Metro exclusions.
+- From a clean `npm ci` checkout, run `npx expo export --platform android --source-maps`.
+  Check the production bundle and map for all five route files, `src/dev`,
+  `screenshots/runtime` and the capture transformer. All must be absent.
+  Confirm production routes are present and the retired link still reaches selection.
 - `__tests__/eslint-boundaries.test.ts` exercises permitted and forbidden
   imports with real ESLint resolution. Keep it aligned with `eslint.config.js`.
 - Keep shared setup limited to genuinely shared mocks; mock heavy leaves locally

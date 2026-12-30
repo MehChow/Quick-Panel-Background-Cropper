@@ -2,9 +2,11 @@
 
 Use `screenshots/inventory.ts` as the exact ID source and `design/openpencil/qpbc-ui-revamp.fig` (both `Dark theme` and `Light theme`) as the visual source of truth.
 
+The [five inspectors](../../../docs/screen-inventory.md#additional-states) live under `src/dev`. Only S04 has a capture ID. Open the other four interactively in QPBC Dev and leave reset fixtures untouched.
+
 | Feature | OpenPencil section (`Dark/Light theme`) | Focused Jest entry points | Device capture / journey scope | Empirical pass proof |
 | --- | --- | --- | --- | --- |
-| Launch, updates & 1.x→2.x reset | `Normal Flow / 1. Launch and updates` & `Error UIs / 1. Launch and updates · Errors` | `__tests__/landing-and-launch.test.tsx`, `__tests__/startup-reset-gate.test.tsx`, `__tests__/play-update*.test.tsx` | `--ids home,home-announcement,home-reset-warning,home-offer,home-error` | Theme, localized copy, Continue vs. Back/Exit reset boundary |
+| Launch, updates & 1.x→2.x reset | `Normal Flow / 1. Launch and updates` & `Error UIs / 1. Launch and updates · Errors` | `__tests__/landing-and-launch.test.tsx`, `__tests__/startup-reset-gate.test.tsx`, `__tests__/play-update*.test.tsx` | `--ids home,home-announcement,home-reset-warning,home-offer,home-error,update-preview` | Theme, localized copy, Continue vs. Back/Exit reset boundary |
 | Target selection & Help | `Normal Flow / 2. Choose target` (`T1`–`T4`) | `__tests__/select-mode-screen-layout.test.tsx`, `__tests__/quick-panel-transitions.test.ts` | `--ids target-controls-saved,target-buttons,target-combined,target-loop,mode-help` | Carousel wrap, saved vs. fresh route, Help dismissal preserves target |
 | Calibration setup & outer crop | `Normal Flow / 3. Calibration / Step 1–2` & `Error UIs / 3. Calibration · Errors` | `__tests__/calibration-setup.test.tsx`, `__tests__/calibration-image-surface.test.tsx`, `__tests__/calibration-header.test.tsx` | `--ids combined-import,combined-import-busy,combined-outer,combined-outer-help,combined-leave` | Exact crop bounds, retry retains crop, Back/Leave guard |
 | Control & Button selection | `Normal Flow / 3. Calibration / Step 3–4` | `__tests__/advanced-panel-selection.test.tsx`, `__tests__/button-panel-selection.test.tsx`, `__tests__/custom-button-icon-dialog.test.tsx` | `--ids controls-controls,controls-controls-preview,buttons-buttons,buttons-buttons-keyboard,buttons-icon-other` | Peek matches crop, keyboard/search/duplicate handling, custom icon chip |

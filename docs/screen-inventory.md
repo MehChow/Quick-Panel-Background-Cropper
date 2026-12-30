@@ -60,6 +60,17 @@ The [screenshot runbook](screenshot-reference.md) also uses scenario groups with
 | disabled | Pending panel gesture, duplicate submit, invalid advance and busy actions |
 | keyboard | Q2 search and E1–E2 HEX, including dismissal order |
 
-The [upgrade warning](adr/0001-qpbc-2-reset.md) (`O16`, `StartupResetDialog`) has no frozen frame. Exercise both choices, interruption and clean install separately. F5–F7 add explicit progress and distinguish capture failure from potentially partial Gallery writes. D7b and D7c exercise two different Undo operations. Development builds also expose `/theme-reference` (`src/app/theme-reference.tsx`), `/expo-ui-probe` (`src/app/expo-ui-probe.tsx`), `/component-gallery` (`src/app/component-gallery.tsx`), `/reset-probe` (`src/app/reset-probe.tsx`) and `/update-dialog-preview` (S04) to inspect foundation tokens, `@expo/ui` Android controls, shared 2.0 UI primitives, isolated 1.x → 2.x reset fixtures and update states on device. The [production Metro configuration](../metro.config.js) excludes all five routes from discovery. Their development wrappers also check `__DEV__`.
+The [upgrade warning](adr/0001-qpbc-2-reset.md) (`O16`, `StartupResetDialog`) has no frozen frame. Exercise both choices, interruption and clean install separately. F5–F7 add explicit progress and distinguish capture failure from potentially partial Gallery writes. D7b and D7c exercise two different Undo operations.
+
+The five inspector routes in `src/app` redirect home when `__DEV__` is false.
+[Production Metro](../metro.config.js) excludes their wrappers and `src/dev`.
+
+| QPBC Dev route | Owner under `src/dev` | Coverage |
+| --- | --- | --- |
+| `/theme-reference` | `theme-reference/ThemeReferenceScreen.tsx` | Foundation tokens and typography |
+| `/expo-ui-probe` | `expo-ui-probe/ExpoUiProbeScreen.tsx` | Android Expo UI controls |
+| `/component-gallery` | `component-gallery/ComponentGalleryScreen.tsx` | Shared 2.0 primitives |
+| `/reset-probe` | `reset-probe/ResetProbeScreen.tsx` | 1.x → 2.x reset diagnostics |
+| `/update-dialog-preview` | `play-update-preview/PlayUpdatePreviewScreen.tsx` | S04, captured as `update-preview` |
 
 The active runner audits 289 scenarios and covers en, zh and es in both schemes with six fresh and saved journeys. S5 replaces the four legacy outer zoom captures and the scrolled example state with paired inline diagrams, and R4/R7 replace the three remaining alignment/review zoom captures (`O08`) with paired inline vector diagrams. R8 uses the second alignment panel. D01, D02 and O08 remain historical references only. The only `/calibration` route is a redirect to `/select-mode`. The runner retains shared picker errors and Good Lock fallback under Controls only, and drops the two obsolete Default error injections.

@@ -299,14 +299,20 @@ describe("Landing (L1) and Launch Dialogs (L2-L6)", () => {
   it("redirects /update-dialog-preview home outside development", async () => {
     devGlobal.__DEV__ = false;
     await render(<UpdateDialogPreviewRoute />);
-    expect(screen.getByTestId("router-redirect")).toHaveTextContent("/");
+    expect(screen.getByTestId("router-redirect").props.children).toBe("/");
     expect(screen.queryByTestId("update-dialog-preview-screen")).toBeNull();
   });
 
-  it.each(["en", "zh", "es"] as const)(
-    "renders /update-dialog-preview across L2-L6 preview states in %s",
-    async (locale) => {
+  it.each([
+    ["en", "dark", 390], ["en", "light", 320],
+    ["zh", "dark", 320], ["zh", "light", 430],
+    ["es", "dark", 430], ["es", "light", 390],
+  ] as const)(
+    "renders /update-dialog-preview across L2-L6 in %s, %s at %i dp",
+    async (locale, scheme, width) => {
       devGlobal.__DEV__ = true;
+      jest.spyOn(Appearance, "getColorScheme").mockReturnValue(scheme);
+      Dimensions.set({ window: { ...Dimensions.get("window"), width } });
       await i18n.changeLanguage(locale);
       await render(
         <ThemeProvider>

@@ -1,6 +1,7 @@
 # QPBC Dev screenshot references
 
-Use this runbook to capture and validate QPBC Dev screens and journeys on the
+Use this runbook and the [screenshot skill](../.agents/skills/qpbc-screenshots/SKILL.md)
+to capture and validate QPBC Dev screens and journeys on the
 paired Samsung Galaxy S25+. For visual truth (tokens, layouts, copy, overlays),
 inspect [qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig) via
 OpenPencil MCP ([lookup guide](ui-revamp-workflow.md)). For scenario IDs, read
@@ -100,7 +101,13 @@ the capture build. Check the named module against the transformer and rerun
 `npm run screenshots:test` before capturing again.
 
 - Each customization target has fresh and saved journeys using real `agent-device` taps, navigation, validation, and sequential PNG rendering into temporary app files.
-- Excluded from automated capture (verify manually per [manual acceptance](production-manual-test-checklist.md)): system picker/permission UI, external Good Lock / Galaxy Store, applied QuickStar panel, production version label, native cold-start splash, and `__DEV__`-only inspection routes (`/theme-reference`, `/expo-ui-probe`, `/component-gallery`, `/reset-probe`, `/update-dialog-preview`).
+- `--ids update-preview` captures S04 at `/update-dialog-preview`. The
+  [inventory audit](../screenshots/runner/inventory.cjs) checks all five
+  inspectors under `src/dev` and records repository-relative screen owners.
+- Inspect `/theme-reference`, `/expo-ui-probe`, `/component-gallery` and
+  `/reset-probe` interactively in QPBC Dev. Other [manual checks](production-manual-test-checklist.md)
+  include the system picker and permissions, external Good Lock and Galaxy Store,
+  applied QuickStar panel, production version label and native cold-start splash.
 
 ## Placement and maintenance
 
