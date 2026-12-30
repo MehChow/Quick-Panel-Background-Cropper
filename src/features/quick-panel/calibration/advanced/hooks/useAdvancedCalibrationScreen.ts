@@ -6,28 +6,26 @@ import {
   clampGridValue,
   getDefaultAdvancedSnapGrid,
 } from "../advanced-grid";
-import { getButtonPanelItems, getButtonPanelRects } from "../buttons-geometry";
 import {
-  advancedPanelPhases,
   getVisiblePanelIds,
   phaseOrder,
   isPanelPhase,
   type AdvancedCalibrationPhase,
 } from "../advanced-steps";
 import { getActivePanelIssue, getReviewLayoutIssue } from "../panel-validation";
-import { controlPanelIcons } from "../../../model/control-icons";
 import type {
-  AdvancedCalibrationDraft,
+  ActiveCalibrationDraft,
   AdvancedSnapGrid,
-  ButtonPanelId,
   ButtonCalibrationItem,
   ControlPanelId,
-  EditablePanelItem,
   PanelId,
   PanelRect,
-  PanelRects,
 } from "../../../model/types";
-import { getPanelLabel } from "../../../model/i18n";
+import {
+  getDraftPanelItems,
+  getDraftPanelOrder,
+  getDraftPanelRects,
+} from "../../../store/calibration-draft";
 import { useQuickPanelStore } from "../../../store/quick-panel-store";
 import { quickPanelSelectors } from "../../../store/selectors";
 import { useSnapSensitivityPreference } from "../../../store/preferences-storage";
@@ -39,39 +37,38 @@ export function useAdvancedCalibrationScreen() {
   const {
     advancedCalibration,
     advancedButtonsCalibration,
-    advancedDraft,
-    advancedButtonsDraft,
+    calibrationDraft,
     selectedAdvancedTarget,
     errorKey,
     error,
     setError,
-    setAdvancedScreenshot,
-    setAdvancedOuterRect,
-    confirmAdvancedOuterRect,
-    setAdvancedEnabledPanels,
-    setAdvancedPanel,
-    setAdvancedButtons,
-    setAdvancedButtonPanel,
-    acceptAdvancedCalibration,
+    setScreenshot,
+    setOuterRect,
+    confirmOuterRect,
+    setEnabledControls,
+    setButtons,
+    setPanel,
+    acceptCalibration,
   } = useQuickPanelStore(useShallow(quickPanelSelectors.advancedCalibrationScreen));
-  const savedCalibration = selectedAdvancedTarget === "buttons"
+  const target = selectedAdvancedTarget === "buttons" ? "buttons" : "controls";
+  const savedCalibration = target === "buttons"
     ? advancedButtonsCalibration
     : advancedCalibration;
   const [phase, setPhase] = useState<AdvancedCalibrationPhase>("outer");
   const [grid, setGrid] = useState<AdvancedSnapGrid>(() =>
-    savedCalibration?.grid ?? { columns: 4, rows: 5 }
+    savedCalibration?.grid ?? { columns: 4, rows: 5 },
   );
-  const [leavingDraft, setLeavingDraft] = useState<AdvancedCalibrationDraft | null>(null);
+  const [leavingDraft, setLeavingDraft] = useState<ActiveCalibrationDraft | null>(null);
   const [leavingPhase, setLeavingPhase] = useState<AdvancedCalibrationPhase | null>(null);
 
-  const currentDraft = selectedAdvancedTarget === "buttons" ? advancedButtonsDraft : advancedDraft;
+  const currentDraft = calibrationDraft?.target === target ? calibrationDraft : null;
   const setup = useCalibrationSetup({
     atStart: phase === "outer",
     screenshot: currentDraft?.screenshot ?? null,
-    setOuter: setAdvancedOuterRect,
-    confirm: confirmAdvancedOuterRect,
+    setOuter: setOuterRect,
+    confirm: confirmOuterRect,
     install: (image, rect) => {
-      setAdvancedScreenshot(image, rect);
+      setScreenshot(image, rect);
       setGrid(savedCalibration?.grid ?? getDefaultAdvancedSnapGrid(rect));
       setLeavingDraft(null);
       setLeavingPhase(null);
@@ -79,23 +76,11 @@ export function useAdvancedCalibrationScreen() {
     },
   });
 
-  const displayedDraft = selectedAdvancedTarget === "buttons" ? advancedButtonsDraft : advancedDraft ?? leavingDraft;
-  const displayedPhase = selectedAdvancedTarget === "buttons" || advancedDraft ? phase : leavingPhase ?? phase;
-  const enabledControls = advancedPanelPhases.filter((id) => advancedDraft?.enabledPanels.includes(id));
-  const enabledPanels: PanelId[] = selectedAdvancedTarget === "buttons"
-    ? advancedButtonsDraft?.buttons.map((button) => button.id) ?? []
-    : enabledControls;
-  const panelItems: EditablePanelItem[] = selectedAdvancedTarget === "buttons"
-    ? getButtonPanelItems(advancedButtonsDraft?.buttons ?? [])
-    : enabledControls.map((id) => ({
-        id,
-        label: getPanelLabel(id),
-        family: "control",
-        iconName: controlPanelIcons[id],
-      }));
-  const panels: PanelRects | null = selectedAdvancedTarget === "buttons"
-    ? getButtonPanelRects(advancedButtonsDraft?.buttons ?? [])
-    : advancedDraft?.panels ?? null;
+  const displayedDraft = target === "buttons" ? currentDraft : currentDraft ?? leavingDraft;
+  const displayedPhase = target === "buttons" || currentDraft ? phase : leavingPhase ?? phase;
+  const enabledPanels: PanelId[] = displayedDraft ? getDraftPanelOrder(displayedDraft) : [];
+  const panelItems = displayedDraft ? getDraftPanelItems(displayedDraft) : [];
+  const panels = displayedDraft ? getDraftPanelRects(displayedDraft) : null;
   const order = phaseOrder(selectedAdvancedTarget ?? "controls", enabledPanels) as AdvancedCalibrationPhase[];
   const index = order.indexOf(displayedPhase);
   const previousPhase = order[index - 1] ?? null;
@@ -112,13 +97,12 @@ export function useAdvancedCalibrationScreen() {
     : null;
 
   const saveCalibration = () => {
-    const draftForSave = currentDraft;
-    if (reviewIssue || !draftForSave?.screenshot || !draftForSave.outerRect) {
+    if (reviewIssue || !currentDraft?.screenshot || !currentDraft.outerRect) {
       return;
     }
-    if (acceptAdvancedCalibration(grid)) {
-      if (selectedAdvancedTarget !== "buttons" && advancedDraft?.screenshot && advancedDraft.outerRect) {
-        setLeavingDraft(advancedDraft);
+    if (acceptCalibration(grid)) {
+      if (currentDraft.target === "controls") {
+        setLeavingDraft(currentDraft);
         setLeavingPhase(phase);
       }
       router.dismissTo("/customize");
@@ -126,16 +110,7 @@ export function useAdvancedCalibrationScreen() {
   };
 
   const commitPanel = (id: PanelId, rect: PanelRect) => {
-    if (
-      selectedAdvancedTarget === "buttons" &&
-      advancedButtonsDraft?.buttons.some((button) => button.id === id)
-    ) {
-      setAdvancedButtonPanel(id as ButtonPanelId, rect);
-      return;
-    }
-    if (advancedDraft?.enabledPanels.includes(id as ControlPanelId)) {
-      setAdvancedPanel(id as ControlPanelId, rect);
-    }
+    setPanel(id, rect);
   };
   const {
     beginPanelGesture,
@@ -157,8 +132,8 @@ export function useAdvancedCalibrationScreen() {
     }
     if (displayedPhase === "outer" && !setup.confirmCrop()) return;
     if (displayedPhase === "panelSelection" && enabledPanels.length === 0) {
-      if (selectedAdvancedTarget === "buttons") setAdvancedButtons([]);
-      else setAdvancedEnabledPanels([]);
+      if (target === "buttons") setButtons([]);
+      else setEnabledControls([]);
       return;
     }
     if (!nextPhase) {
@@ -177,14 +152,14 @@ export function useAdvancedCalibrationScreen() {
   };
 
   const updateEnabledPanels = (nextPanels: ControlPanelId[]) => {
-    setAdvancedEnabledPanels(nextPanels);
+    setEnabledControls(nextPanels);
     if (isPanelPhase(displayedPhase) && !nextPanels.some((id) => id === displayedPhase)) {
       setPhase("panelSelection");
     }
   };
 
   const updateButtons = (buttons: ButtonCalibrationItem[]) => {
-    setAdvancedButtons(buttons);
+    setButtons(buttons);
     if (isPanelPhase(displayedPhase) && !buttons.some((button) => button.id === displayedPhase)) {
       setPhase("panelSelection");
     }
@@ -195,8 +170,8 @@ export function useAdvancedCalibrationScreen() {
     advancedDraft: displayedDraft,
     activePanelId,
     activePanelIssue,
-    buttons: advancedButtonsDraft?.buttons ?? [],
-    controlEnabledPanels: advancedDraft?.enabledPanels ?? [],
+    buttons: displayedDraft?.target === "buttons" ? displayedDraft.buttons : [],
+    controlEnabledPanels: displayedDraft?.target === "controls" ? displayedDraft.enabledControls : [],
     panelItems,
     panels,
     reviewIssue,
@@ -228,7 +203,7 @@ export function useAdvancedCalibrationScreen() {
       setGrid((current) => ({ ...current, rows: clampGridValue(rows) })),
     setAdvancedEnabledPanels: updateEnabledPanels,
     setAdvancedButtons: updateButtons,
-    setAdvancedOuterRect,
+    setAdvancedOuterRect: setOuterRect,
     setSnapSensitivity,
     snapSensitivity,
   };

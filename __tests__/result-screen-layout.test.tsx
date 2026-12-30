@@ -1,8 +1,10 @@
 import { ExportSuccessPanel } from "@/features/quick-panel/result/components/ExportSuccessPanel";
 import { GoodLockUnavailableDialog } from "@/features/quick-panel/result/components/GoodLockUnavailableDialog";
 import { useGoodLockLink } from "@/features/quick-panel/result/useGoodLockLink";
-import { createAdvancedPreset } from "@/features/quick-panel/calibration/advanced/advanced-geometry";
-import { createCombinedPreset } from "@/features/quick-panel/calibration/advanced/combined/combined-preset";
+import {
+  createAdvancedPreset,
+  createCombinedPreset,
+} from "@/features/quick-panel/model/calibration-presets";
 import { ResultScreen } from "@/features/quick-panel/result/ResultScreen";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
 import { ThemeProvider } from "@/theme";

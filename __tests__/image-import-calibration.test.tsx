@@ -24,22 +24,24 @@ it.each(["controls", "buttons"] as const)("uses prepared coordinates for Advance
   expect(mockPick).toHaveBeenCalledTimes(1);
   expect(hook.result.current.isImporting).toBe(true);
   await act(async () => { finish(prepared); await pending; });
-  const state = useQuickPanelStore.getState();
-  const draft = target === "buttons" ? state.advancedButtonsDraft : state.advancedDraft;
+  const draft = useQuickPanelStore.getState().calibrationDraft;
+  expect(draft?.target).toBe(target);
   expect(draft?.screenshot).toEqual(prepared);
   expect(draft?.outerRect?.width).toBeLessThan(2048);
   expect(hook.result.current.isImporting).toBe(false);
 });
 
-it("uses prepared coordinates for Combined and keeps other drafts unchanged", async () => {
+it("uses prepared coordinates for Combined and keeps saved calibrations unchanged", async () => {
   useQuickPanelStore.setState({ selectedAdvancedTarget: "combined" });
   const before = useQuickPanelStore.getState();
   mockPick.mockResolvedValue(prepared);
   const hook = await renderHook(() => useCombinedCalibrationScreen());
   await act(async () => hook.result.current.importScreenshot());
   const after = useQuickPanelStore.getState();
-  expect(after.advancedCombinedDraft?.screenshot).toEqual(prepared);
-  expect(after.advancedCombinedDraft?.outerRect?.width).toBeLessThan(2048);
-  expect(after.advancedDraft).toBe(before.advancedDraft);
-  expect(after.advancedButtonsDraft).toBe(before.advancedButtonsDraft);
+  expect(after.calibrationDraft?.target).toBe("combined");
+  expect(after.calibrationDraft?.screenshot).toEqual(prepared);
+  expect(after.calibrationDraft?.outerRect?.width).toBeLessThan(2048);
+  expect(after.advancedCalibration).toBe(before.advancedCalibration);
+  expect(after.advancedButtonsCalibration).toBe(before.advancedButtonsCalibration);
+  expect(after.advancedCombinedCalibration).toBe(before.advancedCombinedCalibration);
 });

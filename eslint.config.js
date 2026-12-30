@@ -56,6 +56,20 @@ const zones = [
     message: "Export lifecycle dependencies must be supplied through its interface.",
   },
   {
+    target: `${quickPanel}/store`,
+    from: [
+      `${quickPanel}/calibration`,
+      `${quickPanel}/customize`,
+      `${quickPanel}/result`,
+      `${quickPanel}/select-mode`,
+      `${quickPanel}/home`,
+      `${quickPanel}/startup`,
+      `${quickPanel}/cache`,
+      `${quickPanel}/shared`,
+    ],
+    message: "Store must stay independent of feature workflows.",
+  },
+  {
     target: [persistence, ...domainStoragePaths],
     from: [
       `${quickPanel}/release`,

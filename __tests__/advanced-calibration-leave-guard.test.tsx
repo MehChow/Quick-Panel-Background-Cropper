@@ -138,14 +138,15 @@ describe("advanced calibration leave guard", () => {
     await act(() => getHook().goForward());
     expect(getHook().phase).toBe("buttonBox");
 
-    const outer = useQuickPanelStore.getState().advancedDraft!.outerRect!;
+    const outer = useQuickPanelStore.getState().calibrationDraft!.outerRect!;
     const finalRect = { x: outer.x + 10, y: outer.y + 20, width: 80, height: 80, radius: 0 };
     await act(() => getHook().beginPanelGesture("buttonBox", 1));
     await act(() => getHook().goForward());
     expect(getHook().phase).toBe("buttonBox");
 
     await act(() => getHook().commitPanelGesture("buttonBox", 1, finalRect));
-    expect(useQuickPanelStore.getState().advancedDraft?.panels?.buttonBox).toEqual(finalRect);
+    const draft = useQuickPanelStore.getState().calibrationDraft;
+    expect(draft?.target === "controls" ? draft.controlPanels?.buttonBox : null).toEqual(finalRect);
     await act(() => getHook().goForward());
     expect(getHook().phase).toBe("confirm");
   });
@@ -158,7 +159,7 @@ describe("advanced calibration leave guard", () => {
     await render(<HookProbe />);
     await act(async () => getHook().importScreenshot());
 
-    const outer = useQuickPanelStore.getState().advancedButtonsDraft!.outerRect!;
+    const outer = useQuickPanelStore.getState().calibrationDraft!.outerRect!;
     await act(() => getHook().goForward());
     await act(() => getHook().setAdvancedButtons([{
       id: "button-1",

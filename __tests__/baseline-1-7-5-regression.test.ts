@@ -1,12 +1,12 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { arePanelsValid } from "@/features/quick-panel/model/calibration-geometry";
 import {
-  arePanelsValid,
   createAdvancedPreset,
-} from "@/features/quick-panel/calibration/advanced/advanced-geometry";
-import { createButtonsPreset } from "@/features/quick-panel/calibration/advanced/buttons-geometry";
-import { createCombinedPreset } from "@/features/quick-panel/calibration/advanced/combined/combined-preset";
+  createButtonsPreset,
+  createCombinedPreset,
+} from "@/features/quick-panel/model/calibration-presets";
 import { getPanelImageTransform } from "@/features/quick-panel/customize/panel-image-transform";
 import {
   getButtonDisplayLabel,

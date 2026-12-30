@@ -112,14 +112,3 @@ export function resizeRect(
   }
   return { ...rect, width: rect.width + dx, height: rect.height + dy };
 }
-
-export function validOuterRect(
-  rect: PanelRect | null | undefined,
-  image: PickedImage | null | undefined,
-): rect is PanelRect {
-  if (!image || !rect) return false;
-  const { x, y, width, height } = rect;
-  return [image.width, image.height, x, y, width, height].every(Number.isFinite)
-    && x >= 0 && y >= 0 && width > 0 && height > 0
-    && x + width <= image.width + 1e-6 && y + height <= image.height + 1e-6;
-}

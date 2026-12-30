@@ -4,26 +4,26 @@ import { useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { getDefaultAdvancedSnapGrid, clampGridValue } from "../../advanced-grid";
 import {
-  getCombinedPanelOrder,
   getPreviousCombinedPhase,
   getNextCombinedPhase,
   getVisibleCombinedPanelIds,
   type CombinedCalibrationPhase,
 } from "../combined-steps";
 import { getActivePanelIssue, getReviewLayoutIssue } from "../../panel-validation";
-import {
-  getCombinedPanelItems,
-  getCombinedPanelRects,
-} from "../combined-calibration-state";
 import type {
-  AdvancedCombinedDraft,
   AdvancedSnapGrid,
   ButtonCalibrationItem,
+  CombinedCalibrationDraft,
   ControlPanelId,
   PanelFamily,
   PanelId,
   PanelRect,
 } from "../../../../model/types";
+import {
+  getDraftPanelItems,
+  getDraftPanelOrder,
+  getDraftPanelRects,
+} from "../../../../store/calibration-draft";
 import { useQuickPanelStore } from "../../../../store/quick-panel-store";
 import { quickPanelSelectors } from "../../../../store/selectors";
 import { useSnapSensitivityPreference } from "../../../../store/preferences-storage";
@@ -34,32 +34,33 @@ export function useCombinedCalibrationScreen() {
   const { snapSensitivity, setSnapSensitivity } = useSnapSensitivityPreference();
   const {
     advancedCombinedCalibration,
-    advancedCombinedDraft,
+    calibrationDraft,
     errorKey,
     error,
     setError,
-    setCombinedScreenshot,
-    setCombinedOuterRect,
-    confirmCombinedOuterRect,
-    setCombinedEnabledControls,
-    setCombinedButtons,
-    setCombinedPanel,
-    acceptCombinedCalibration,
+    setScreenshot,
+    setOuterRect,
+    confirmOuterRect,
+    setEnabledControls,
+    setButtons,
+    setPanel,
+    acceptCalibration,
   } = useQuickPanelStore(useShallow(quickPanelSelectors.combinedCalibrationScreen));
   const [phase, setPhase] = useState<CombinedCalibrationPhase>("outer");
   const [grid, setGrid] = useState<AdvancedSnapGrid>(() =>
     advancedCombinedCalibration?.grid ?? { columns: 4, rows: 5 },
   );
-  const [leavingDraft, setLeavingDraft] = useState<AdvancedCombinedDraft | null>(null);
+  const [leavingDraft, setLeavingDraft] = useState<CombinedCalibrationDraft | null>(null);
   const [leavingPhase, setLeavingPhase] = useState<CombinedCalibrationPhase | null>(null);
 
+  const currentDraft = calibrationDraft?.target === "combined" ? calibrationDraft : null;
   const setup = useCalibrationSetup({
     atStart: phase === "outer",
-    screenshot: advancedCombinedDraft?.screenshot ?? null,
-    setOuter: setCombinedOuterRect,
-    confirm: confirmCombinedOuterRect,
+    screenshot: currentDraft?.screenshot ?? null,
+    setOuter: setOuterRect,
+    confirm: confirmOuterRect,
     install: (image, rect) => {
-      setCombinedScreenshot(image, rect);
+      setScreenshot(image, rect);
       setGrid(advancedCombinedCalibration?.grid ?? getDefaultAdvancedSnapGrid(rect));
       setLeavingDraft(null);
       setLeavingPhase(null);
@@ -67,20 +68,19 @@ export function useCombinedCalibrationScreen() {
     },
   });
 
-  const draft = advancedCombinedDraft ?? leavingDraft;
-  const displayedPhase = advancedCombinedDraft ? phase : leavingPhase ?? phase;
-  const panelOrder = getCombinedPanelOrder(
-    draft?.enabledControls ?? [],
-    draft?.buttons ?? [],
-  );
-  const panelItems = draft ? getCombinedPanelItems(draft) : [];
-  const panels = draft ? getCombinedPanelRects(draft) : null;
+  const draft = currentDraft ?? leavingDraft;
+  const displayedPhase = currentDraft ? phase : leavingPhase ?? phase;
+  const panelOrder = draft ? getDraftPanelOrder(draft) : [];
+  const panelItems = draft ? getDraftPanelItems(draft) : [];
+  const panels = draft ? getDraftPanelRects(draft) : null;
   const visiblePanelIds = getVisibleCombinedPanelIds(displayedPhase, panelOrder);
   const activePanelId = panelOrder.includes(displayedPhase as PanelId)
-    ? displayedPhase as PanelId
+    ? (displayedPhase as PanelId)
     : null;
   const activePanelFamily: PanelFamily | null = activePanelId
-    ? activePanelId.startsWith("button-") ? "button" : "control"
+    ? activePanelId.startsWith("button-")
+      ? "button"
+      : "control"
     : null;
   const previousPhase = getPreviousCombinedPhase(displayedPhase, panelOrder);
   const isOuterPhase = displayedPhase === "outer";
@@ -95,12 +95,7 @@ export function useCombinedCalibrationScreen() {
     ? getReviewLayoutIssue(panelItems, panels, draft.outerRect)
     : null;
   const commitPanel = (id: PanelId, rect: PanelRect) => {
-    if (
-      draft?.enabledControls.includes(id as ControlPanelId) ||
-      draft?.buttons.some((button) => button.id === id)
-    ) {
-      setCombinedPanel(id, rect);
-    }
+    setPanel(id, rect);
   };
   const {
     beginPanelGesture,
@@ -114,11 +109,11 @@ export function useCombinedCalibrationScreen() {
     }
     if (isOuterPhase && !setup.confirmCrop()) return;
     if (isControlSelectionPhase && !draft?.enabledControls.length) {
-      setCombinedEnabledControls([]);
+      setEnabledControls([]);
       return;
     }
     if (isButtonSelectionPhase && !draft?.buttons.length) {
-      setCombinedButtons([]);
+      setButtons([]);
       return;
     }
     const next = getNextCombinedPhase(displayedPhase, panelOrder);
@@ -141,22 +136,22 @@ export function useCombinedCalibrationScreen() {
   };
 
   const saveCalibration = () => {
-    if (reviewIssue || !advancedCombinedDraft) {
+    if (reviewIssue || !currentDraft) {
       return;
     }
-    if (acceptCombinedCalibration(grid)) {
-      setLeavingDraft(advancedCombinedDraft);
+    if (acceptCalibration(grid)) {
+      setLeavingDraft(currentDraft);
       setLeavingPhase(phase);
       router.dismissTo("/customize");
     }
   };
 
   const updateControls = (ids: ControlPanelId[]) => {
-    setCombinedEnabledControls(ids);
+    setEnabledControls(ids);
   };
 
   const updateButtons = (buttons: ButtonCalibrationItem[]) => {
-    setCombinedButtons(buttons);
+    setButtons(buttons);
   };
 
   return {
@@ -182,11 +177,13 @@ export function useCombinedCalibrationScreen() {
     phase: displayedPhase,
     reviewIssue,
     saveCalibration,
-    setColumns: (columns: number) => setGrid((current) => ({ ...current, columns: clampGridValue(columns) })),
-    setRows: (rows: number) => setGrid((current) => ({ ...current, rows: clampGridValue(rows) })),
+    setColumns: (columns: number) =>
+      setGrid((current) => ({ ...current, columns: clampGridValue(columns) })),
+    setRows: (rows: number) =>
+      setGrid((current) => ({ ...current, rows: clampGridValue(rows) })),
     setCombinedEnabledControls: updateControls,
     setCombinedButtons: updateButtons,
-    setCombinedOuterRect,
+    setCombinedOuterRect: setOuterRect,
     beginPanelGesture,
     commitPanelGesture,
     isPanelGesturePending,

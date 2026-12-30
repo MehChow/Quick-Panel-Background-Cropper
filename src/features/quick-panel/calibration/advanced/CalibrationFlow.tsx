@@ -5,7 +5,7 @@ import type { AdvancedTarget } from "../../model/types";
 import { PanelAlignmentHelpSheet } from "../../shared/PanelAlignmentHelpSheet";
 import { PanelReviewHelpSheet } from "../../shared/PanelReviewHelpSheet";
 import { markHelpSeen } from "../../store/preferences-storage";
-import { validOuterRect } from "../shared/calibration-rect";
+import { validOuterRect } from "../../model/calibration-geometry";
 import { calibrationStep } from "./advanced-steps";
 import { AdvancedCalibrationControls } from "./AdvancedCalibrationControls";
 import { AdvancedGridSheet } from "./AdvancedGridSheet";

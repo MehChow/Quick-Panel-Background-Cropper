@@ -23,14 +23,13 @@ export function useReport(pathname: string) {
       if (AppState.currentState !== "active") return;
       const {step,transform,exports,lastExportedAdvancedTarget,selectedAdvancedTarget,activePreset,image,isExporting} = useQuickPanelStore.getState();
       const state = useQuickPanelStore.getState();
-      const draft = state.advancedDraft ?? state.advancedButtonsDraft ?? state.advancedCombinedDraft;
-      const buttonDraft = state.advancedButtonsDraft ?? state.advancedCombinedDraft;
+      const draft = state.calibrationDraft;
       void report({
         ...(draft?.outerRect && {
           crop: draft.outerRect,
-          enabledControls: state.advancedDraft?.enabledPanels ?? state.advancedCombinedDraft?.enabledControls,
-          ...(buttonDraft && {
-            selectedButtons: buttonDraft.buttons.map((item) => ({
+          enabledControls: draft.target === "buttons" ? undefined : draft.enabledControls,
+          ...(draft.target !== "controls" && {
+            selectedButtons: draft.buttons.map((item) => ({
               id: item.id,
               label: item.label,
               customIconId: item.customIconId,

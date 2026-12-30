@@ -10,11 +10,11 @@ describe("Quick Panel calibration errors", () => {
     const store = useQuickPanelStore.getState();
 
     store.selectAdvancedTarget("buttons");
-    store.setAdvancedScreenshot(
+    store.setScreenshot(
       { uri: "file:///screenshot.png", width: 100, height: 100 },
       { x: 0, y: 0, width: 100, height: 100, radius: 0 },
     );
-    store.setAdvancedButtons([]);
+    store.setButtons([]);
 
     expect(useQuickPanelStore.getState().error).toBe(
       "Select at least one Button to continue.",
@@ -24,16 +24,16 @@ describe("Quick Panel calibration errors", () => {
   it("uses distinct combined selection errors", () => {
     const store = useQuickPanelStore.getState();
     store.selectAdvancedTarget("combined");
-    store.setCombinedScreenshot(
+    store.setScreenshot(
       { uri: "file:///screenshot.png", width: 200, height: 400 },
       { x: 0, y: 0, width: 200, height: 400, radius: 0 },
     );
-    store.setCombinedEnabledControls([]);
+    store.setEnabledControls([]);
     expect(useQuickPanelStore.getState().error).toBe(
       "At least one Control is required.",
     );
-    store.setCombinedEnabledControls(["buttonBox"]);
-    store.setCombinedButtons([]);
+    store.setEnabledControls(["buttonBox"]);
+    store.setButtons([]);
     expect(useQuickPanelStore.getState().error).toBe(
       "Select at least one Button to continue.",
     );

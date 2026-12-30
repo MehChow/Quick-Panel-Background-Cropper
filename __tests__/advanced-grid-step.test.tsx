@@ -172,7 +172,8 @@ describe("Q6/Q7 snapping grid geometry, overlay and persistence", () => {
     await i18n.changeLanguage("en");
     useQuickPanelStore.setState({
       selectedAdvancedTarget: "combined",
-      advancedCombinedDraft: {
+      calibrationDraft: {
+        target: "combined",
         screenshot,
         outerRect,
         enabledControls: ["buttonBox", "brightness", "volume", "mediaPlayer"],
@@ -247,11 +248,12 @@ describe("Q6/Q7 snapping grid geometry, overlay and persistence", () => {
     // 1. Controls only
     useQuickPanelStore.setState({
       selectedAdvancedTarget: "controls",
-      advancedDraft: {
+      calibrationDraft: {
+        target: "controls",
         screenshot,
         outerRect,
-        enabledPanels: ["buttonBox"],
-        panels: controlPanels,
+        enabledControls: ["buttonBox"],
+        controlPanels,
       },
     });
     const controlsHook = await renderHook(() => useAdvancedCalibrationScreen());
@@ -280,7 +282,8 @@ describe("Q6/Q7 snapping grid geometry, overlay and persistence", () => {
     // 2. Buttons only
     useQuickPanelStore.setState({
       selectedAdvancedTarget: "buttons",
-      advancedButtonsDraft: {
+      calibrationDraft: {
+        target: "buttons",
         screenshot,
         outerRect,
         buttons: [buttonItem],
@@ -311,7 +314,8 @@ describe("Q6/Q7 snapping grid geometry, overlay and persistence", () => {
     // 3. Controls + Buttons
     useQuickPanelStore.setState({
       selectedAdvancedTarget: "combined",
-      advancedCombinedDraft: {
+      calibrationDraft: {
+        target: "combined",
         screenshot,
         outerRect,
         enabledControls: ["buttonBox"],
@@ -351,30 +355,33 @@ describe("Q6/Q7 snapping grid geometry, overlay and persistence", () => {
     // Save Controls only with 3 x 6
     useQuickPanelStore.setState({
       selectedAdvancedTarget: "controls",
-      advancedDraft: {
+      calibrationDraft: {
+        target: "controls",
         screenshot,
         outerRect,
-        enabledPanels: ["buttonBox", "brightness", "volume", "mediaPlayer"],
-        panels: controlPanels,
+        enabledControls: ["buttonBox", "brightness", "volume", "mediaPlayer"],
+        controlPanels,
       },
     });
-    expect(store.acceptAdvancedCalibration({ columns: 3, rows: 6 })).toBe(true);
+    expect(store.acceptCalibration({ columns: 3, rows: 6 })).toBe(true);
 
     // Save Buttons only with 8 x 1
     useQuickPanelStore.setState({
       selectedAdvancedTarget: "buttons",
-      advancedButtonsDraft: {
+      calibrationDraft: {
+        target: "buttons",
         screenshot,
         outerRect,
         buttons: [buttonItem],
       },
     });
-    expect(store.acceptAdvancedCalibration({ columns: 8, rows: 1 })).toBe(true);
+    expect(store.acceptCalibration({ columns: 8, rows: 1 })).toBe(true);
 
     // Save Combined with 4 x 8
     useQuickPanelStore.setState({
       selectedAdvancedTarget: "combined",
-      advancedCombinedDraft: {
+      calibrationDraft: {
+        target: "combined",
         screenshot,
         outerRect,
         enabledControls: ["buttonBox", "brightness", "volume", "mediaPlayer"],
@@ -382,19 +389,20 @@ describe("Q6/Q7 snapping grid geometry, overlay and persistence", () => {
         buttons: [buttonItem],
       },
     });
-    expect(store.acceptCombinedCalibration({ columns: 4, rows: 8 })).toBe(true);
+    expect(store.acceptCalibration({ columns: 4, rows: 8 })).toBe(true);
 
     // Re-save Controls only with 1 x 1 -> Buttons & Combined must stay untouched
     useQuickPanelStore.setState({
       selectedAdvancedTarget: "controls",
-      advancedDraft: {
+      calibrationDraft: {
+        target: "controls",
         screenshot,
         outerRect,
-        enabledPanels: ["buttonBox", "brightness", "volume", "mediaPlayer"],
-        panels: controlPanels,
+        enabledControls: ["buttonBox", "brightness", "volume", "mediaPlayer"],
+        controlPanels,
       },
     });
-    expect(store.acceptAdvancedCalibration({ columns: 1, rows: 1 })).toBe(true);
+    expect(store.acceptCalibration({ columns: 1, rows: 1 })).toBe(true);
 
     const state = useQuickPanelStore.getState();
     expect(state.advancedCalibration?.grid).toEqual({ columns: 1, rows: 1 });

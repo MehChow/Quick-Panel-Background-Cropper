@@ -1,13 +1,13 @@
 import { AdvancedPanelSelection } from "../components/AdvancedPanelSelection";
 import { ButtonPanelSelection } from "../components/ButtonPanelSelection";
 import type {
-  AdvancedCombinedDraft,
+  CombinedCalibrationDraft,
   ControlPanelId,
   ButtonCalibrationItem,
 } from "../../../model/types";
 
 interface Props {
-  draft: AdvancedCombinedDraft;
+  draft: CombinedCalibrationDraft;
   isButtonSelectionPhase: boolean;
   isControlSelectionPhase: boolean;
   onButtonsChange: (buttons: ButtonCalibrationItem[]) => void;

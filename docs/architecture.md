@@ -28,8 +28,9 @@
   verified Android Compose controls and React Native fallbacks behind typed QPBC
   interfaces, paired with the development-only `/component-gallery`
   (`src/dev/component-gallery`).
-- `src/features/quick-panel/model`: panel definitions, geometry, icons, identifier
-  metrics, color normalization and customization setting types/defaults.
+- `src/features/quick-panel/model`: panel definitions, geometry, shared calibration
+  geometry and preset builders (`calibration-geometry.ts`, `calibration-presets.ts`),
+  icons, identifier metrics, color normalization and customization setting types/defaults.
 - `select-mode` owns the T1–T3 carousel and T4 Help. Browsing stays local to
   `useTargetSelection`. Continue calls `selectAdvancedTarget` once and uses
   the resulting step to route to setup or Customize. Only a nonempty successful
@@ -40,8 +41,11 @@
 - `startup`: consent-gated 1.x → 2.x startup gate (`StartupResetGate`, `StartupResetDialog`,
   `useStartupResetGate`) running before Zustand hydration, cache maintenance, launch
   announcements, Play update checks, or route side effects.
-- `store`: Zustand transitions, atomic panel actions, lazy `hydrateFromStorage()` hydration,
-  and workflow defaults. Four domain-scoped storage modules form the public persistence
+- `store`: Zustand transitions, unified target-parameterized calibration draft
+  (`store/calibration-draft.ts` with one `ActiveCalibrationDraft` union and
+  target-scoped `setScreenshot`, `setOuterRect`, `confirmOuterRect`,
+  `setEnabledControls`, `setButtons`, `setPanel`, `acceptCalibration` actions),
+  lazy `hydrateFromStorage()` hydration, and workflow defaults. Four domain-scoped storage modules form the public persistence
   surface: `store/startup-storage.ts` (startup reset boundary and dev diagnostics),
   `store/calibration-storage.ts` (saved calibrations and last-exported target preselection),
   `store/preferences-storage.ts` (Button customize settings, Combined intensity, snap
@@ -79,6 +83,8 @@ import Customize. Button selection and Appearance both use `useKeyboardVisible`
 from `@/components/ui`. Features, shared UI primitives and
 theme modules cannot import or re-export `src/dev` modules.
 The model stays independent of feature controllers/state and app/UI modules;
+`store` stays independent of Calibration and other feature workflows (one-way
+`calibration -> store -> model` seam);
 `src/theme` stays independent of Quick Panel features, UI libraries and app routes;
 `src/components/ui` stays independent of Quick Panel workflows, storage, Zustand,
 Expo Router and app routes. Lint rejects imports and re-exports of the retired
@@ -108,10 +114,10 @@ the display scale and updates the draft on the UI thread. Finalization commits
 one matching token, including on cancellation. The store validates finite,
 positive bounds against the screenshot before advancing and again on save.
 
-S6 changes only the draft's enabled IDs. Both store actions reject panel
-updates for disabled Controls. Saving retains all four rectangles alongside
-the enabled list. Validation uses the enabled IDs and each preset filters
-its visual and Good Lock orders independently.
+S6 changes only the draft's enabled Control IDs. `setPanel` rejects panel
+updates for disabled Controls across both Controls-only and Combined drafts.
+Saving retains all four rectangles alongside the enabled list. Validation uses
+the enabled IDs and each preset filters its visual and Good Lock orders independently.
 
 S7 shares `CalibrationAreaPreview` with Button selection. The transparent
 modal owns taps and Android Back. The clip has no border or padding.

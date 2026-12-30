@@ -1,11 +1,8 @@
 import { advancedPanelPhases, phaseOrder } from "../advanced-steps";
-import { arePanelsValid } from "../advanced-geometry";
 import type {
   ButtonCalibrationItem,
   ControlPanelId,
   PanelId,
-  PanelRects,
-  PanelRect,
 } from "../../../model/types";
 
 export type CombinedCalibrationPhase =
@@ -15,8 +12,6 @@ export type CombinedCalibrationPhase =
   | "grid"
   | PanelId
   | "confirm";
-
-export type CombinedActivePanelError = "invalid" | "overlap" | null;
 
 export function getCombinedPanelOrder(
   enabledControls: ControlPanelId[],
@@ -32,25 +27,27 @@ export function getCombinedPhaseOrder(
   enabledControls: ControlPanelId[],
   buttons: ButtonCalibrationItem[],
 ): CombinedCalibrationPhase[] {
-  return getCombinedPhaseOrderFromPanelOrder(getCombinedPanelOrder(enabledControls, buttons));
+  return getCombinedPhaseOrderFromPanelOrder(
+    getCombinedPanelOrder(enabledControls, buttons),
+  );
 }
 
 export function getNextCombinedPhase(
   phase: CombinedCalibrationPhase,
   panelOrder: PanelId[],
 ): CombinedCalibrationPhase | null {
-  const phaseOrder = getCombinedPhaseOrderFromPanelOrder(panelOrder);
-  const index = phaseOrder.indexOf(phase);
-  return phaseOrder[index + 1] ?? null;
+  const order = getCombinedPhaseOrderFromPanelOrder(panelOrder);
+  const index = order.indexOf(phase);
+  return order[index + 1] ?? null;
 }
 
 export function getPreviousCombinedPhase(
   phase: CombinedCalibrationPhase,
   panelOrder: PanelId[],
 ): CombinedCalibrationPhase | null {
-  const phaseOrder = getCombinedPhaseOrderFromPanelOrder(panelOrder);
-  const index = phaseOrder.indexOf(phase);
-  return phaseOrder[index - 1] ?? null;
+  const order = getCombinedPhaseOrderFromPanelOrder(panelOrder);
+  const index = order.indexOf(phase);
+  return order[index - 1] ?? null;
 }
 
 export function getVisibleCombinedPanelIds(
@@ -65,24 +62,6 @@ export function getVisibleCombinedPanelIds(
   }
   const index = panelOrder.indexOf(phase as PanelId);
   return index < 0 ? [] : panelOrder.slice(0, index + 1);
-}
-
-export function getCombinedActivePanelError(
-  activeId: PanelId,
-  visiblePanelIds: PanelId[],
-  panels: PanelRects,
-  outerRect: PanelRect,
-): CombinedActivePanelError {
-  const activeRect = panels[activeId];
-  if (!activeRect || !arePanelsValid({ [activeId]: activeRect }, outerRect, [activeId])) {
-    return "invalid";
-  }
-  const completedIds = visiblePanelIds.filter((id) => id !== activeId);
-  return arePanelsValid(
-    panels,
-    outerRect,
-    [...completedIds, activeId],
-  ) ? null : "overlap";
 }
 
 function getCombinedPhaseOrderFromPanelOrder(

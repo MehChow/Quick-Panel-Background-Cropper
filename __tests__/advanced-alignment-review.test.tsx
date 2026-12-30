@@ -170,7 +170,8 @@ describe("Step 6 alignment and Step 7 review validation", () => {
       ...createInitialQuickPanelStateData(),
       selectedAdvancedTarget: "combined",
       step: "advancedCalibration",
-      advancedCombinedDraft: {
+      calibrationDraft: {
+        target: "combined",
         screenshot,
         outerRect,
         enabledControls: ["buttonBox", "brightness", "volume", "mediaPlayer"],
@@ -198,7 +199,7 @@ describe("Step 6 alignment and Step 7 review validation", () => {
 
     // Move Bluetooth to overlap Wi-Fi (R3)
     await act(() => {
-      useQuickPanelStore.getState().setCombinedPanel("button-2", rect(480, 342, 480, 204));
+      useQuickPanelStore.getState().setPanel("button-2", rect(480, 342, 480, 204));
     });
     expect(screen.getByText("Overlap")).toBeTruthy();
     expect(
@@ -210,7 +211,7 @@ describe("Step 6 alignment and Step 7 review validation", () => {
 
     // Move Bluetooth clear -> advance through Shazam, Quick Share, Mobile Data to Review (Step 7 of 7)
     await act(() => {
-      useQuickPanelStore.getState().setCombinedPanel("button-2", validButtons[1].rect);
+      useQuickPanelStore.getState().setPanel("button-2", validButtons[1].rect);
     });
     await fireEvent.press(screen.getByText("Next"));
     expect(screen.getByText("Align Shazam")).toBeTruthy();
@@ -226,7 +227,7 @@ describe("Step 6 alignment and Step 7 review validation", () => {
 
     // Make Media player extend out of bounds on Review (R6)
     await act(() => {
-      useQuickPanelStore.getState().setCombinedPanel(
+      useQuickPanelStore.getState().setPanel(
         "mediaPlayer",
         { ...validControls.mediaPlayer, x: validControls.mediaPlayer.x + 40 },
       );
@@ -240,11 +241,12 @@ describe("Step 6 alignment and Step 7 review validation", () => {
     await fireEvent.press(screen.getByText("Fix Media player"));
     expect(screen.getByText("Align Media player")).toBeTruthy();
     expect(screen.getByText("Panel 4 of 9")).toBeTruthy();
-    expect(useQuickPanelStore.getState().advancedCombinedDraft?.buttons[2]?.rect).toEqual(validButtons[2].rect);
+    const draftAfterFix = useQuickPanelStore.getState().calibrationDraft;
+    expect(draftAfterFix?.target === "combined" ? draftAfterFix.buttons[2]?.rect : null).toEqual(validButtons[2].rect);
 
     // Fix Media player and return to Review, then save valid layout
     await act(() => {
-      useQuickPanelStore.getState().setCombinedPanel("mediaPlayer", validControls.mediaPlayer);
+      useQuickPanelStore.getState().setPanel("mediaPlayer", validControls.mediaPlayer);
     });
     for (let i = 0; i < 6; i += 1) {
       await fireEvent.press(screen.getByText("Next"));
@@ -274,11 +276,12 @@ describe("Step 6 alignment and Step 7 review validation", () => {
       selectedAdvancedTarget: "controls",
       step: "advancedCalibration",
       advancedCalibration: existingSaved,
-      advancedDraft: {
+      calibrationDraft: {
+        target: "controls",
         screenshot,
         outerRect,
-        enabledPanels: ["buttonBox", "brightness"],
-        panels: {
+        enabledControls: ["buttonBox", "brightness"],
+        controlPanels: {
           ...validControls,
           brightness: { ...validControls.brightness, x: validControls.brightness.x + 50 },
         },
@@ -311,7 +314,8 @@ describe("Step 6 alignment and Step 7 review validation", () => {
       ...createInitialQuickPanelStateData(),
       selectedAdvancedTarget: "buttons",
       step: "advancedCalibration",
-      advancedButtonsDraft: {
+      calibrationDraft: {
+        target: "buttons",
         screenshot,
         outerRect,
         buttons: validButtons.map((b, index) =>
@@ -328,7 +332,7 @@ describe("Step 6 alignment and Step 7 review validation", () => {
     await fireEvent.press(screen.getByText("Next"));
     // Step through panels (fix Bluetooth briefly so Next advances to Review, then push out of bounds on Review)
     await act(() => {
-      useQuickPanelStore.getState().setAdvancedButtonPanel("button-2", validButtons[1].rect);
+      useQuickPanelStore.getState().setPanel("button-2", validButtons[1].rect);
     });
     for (let i = 0; i < 5; i += 1) {
       await fireEvent.press(screen.getByText("Next"));
@@ -337,7 +341,7 @@ describe("Step 6 alignment and Step 7 review validation", () => {
     expect(screen.getByText("Review layout")).toBeTruthy();
 
     await act(() => {
-      useQuickPanelStore.getState().setAdvancedButtonPanel(
+      useQuickPanelStore.getState().setPanel(
         "button-2",
         { ...validButtons[1].rect, x: validButtons[1].rect.x + 50 },
       );
@@ -347,6 +351,7 @@ describe("Step 6 alignment and Step 7 review validation", () => {
     await fireEvent.press(screen.getByTestId("review-fix-panel-button-2"));
     expect(screen.getByText("Align Bluetooth")).toBeTruthy();
     expect(screen.getByText("Panel 2 of 5")).toBeTruthy();
-    expect(useQuickPanelStore.getState().advancedButtonsDraft?.buttons[2]?.rect).toEqual(validButtons[2].rect);
+    const buttonDraftAfterFix = useQuickPanelStore.getState().calibrationDraft;
+    expect(buttonDraftAfterFix?.target === "buttons" ? buttonDraftAfterFix.buttons[2]?.rect : null).toEqual(validButtons[2].rect);
   });
 });

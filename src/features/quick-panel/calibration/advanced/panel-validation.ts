@@ -1,26 +1,7 @@
+import { isRectInside, rectanglesOverlap } from "../../model/calibration-geometry";
 import type { EditablePanelItem, PanelId, PanelRect, PanelRects } from "../../model/types";
 
-const BOUNDS_EPSILON = 0.75;
-
-export function rectanglesOverlap(a: PanelRect, b: PanelRect) {
-  return (
-    a.x < b.x + b.width - BOUNDS_EPSILON &&
-    a.x + a.width > b.x + BOUNDS_EPSILON &&
-    a.y < b.y + b.height - BOUNDS_EPSILON &&
-    a.y + a.height > b.y + BOUNDS_EPSILON
-  );
-}
-
-export function isRectInside(rect: PanelRect, outer: PanelRect) {
-  return (
-    rect.width > 0 &&
-    rect.height > 0 &&
-    rect.x >= outer.x - BOUNDS_EPSILON &&
-    rect.y >= outer.y - BOUNDS_EPSILON &&
-    rect.x + rect.width <= outer.x + outer.width + BOUNDS_EPSILON &&
-    rect.y + rect.height <= outer.y + outer.height + BOUNDS_EPSILON
-  );
-}
+export { isRectInside, rectanglesOverlap };
 
 export type AlignmentPanelIssue =
   | {

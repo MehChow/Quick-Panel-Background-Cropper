@@ -1,4 +1,4 @@
-import { createButtonsPreset } from "@/features/quick-panel/calibration/advanced/buttons-geometry";
+import { createButtonsPreset } from "@/features/quick-panel/model/calibration-presets";
 import { s25PlusOneUi85Preset } from "@/features/quick-panel/model/preset";
 import type { GeneratedExport } from "@/features/quick-panel/model/types";
 import {

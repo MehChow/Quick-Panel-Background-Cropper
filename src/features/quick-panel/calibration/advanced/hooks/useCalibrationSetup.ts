@@ -5,8 +5,8 @@ import { useOwnedImageCache } from "../../../cache/useOwnedImageCache";
 import { useImageImport } from "../../../image-import/useImageImport";
 import type { PanelRect, PickedImage } from "../../../model/types";
 import { useQuickPanelStore } from "../../../store/quick-panel-store";
+import { validOuterRect } from "../../../model/calibration-geometry";
 import { getSuggestedCalibrationRect } from "../../shared/calibration-preset";
-import { validOuterRect } from "../../shared/calibration-rect";
 
 interface SetupOptions {
   atStart: boolean;

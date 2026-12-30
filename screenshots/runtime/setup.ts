@@ -75,57 +75,92 @@ export async function setup(job: Request) {
   if (scene.journey === "new") {
     // Replace manual dragging with the measured rectangles. Selection, validation,
     // Next, save, import and sequential export still go through the app's handlers.
-    unsubscribe = store.subscribe((next,prev)=>{
-      if (next.advancedDraft?.screenshot && !prev.advancedDraft?.screenshot) {
-        store.setState({advancedDraft:{...next.advancedDraft,outerRect,panels}});
+    unsubscribe = store.subscribe((next, prev) => {
+      const draft = next.calibrationDraft;
+      const prevDraft = prev.calibrationDraft;
+      if (draft?.screenshot) {
+        if (draft.target === "controls" && !prevDraft?.screenshot) {
+          store.setState({
+            calibrationDraft: { ...draft, outerRect, controlPanels: panels },
+          });
+        } else if (
+          draft.target === "buttons" &&
+          (!prevDraft?.screenshot ||
+            (prevDraft.target === "buttons" &&
+              draft.buttons.length !== prevDraft.buttons.length))
+        ) {
+          store.setState({
+            calibrationDraft: {
+              ...draft,
+              outerRect,
+              buttons: draft.buttons.map((item, index) => ({
+                ...item,
+                rect: buttons[index]?.rect ?? item.rect,
+              })),
+            },
+          });
+        } else if (
+          draft.target === "combined" &&
+          (!prevDraft?.screenshot ||
+            (prevDraft.target === "combined" &&
+              draft.buttons.length !== prevDraft.buttons.length))
+        ) {
+          store.setState({
+            calibrationDraft: {
+              ...draft,
+              outerRect,
+              controlPanels: panels,
+              buttons: draft.buttons.map((item, index) => ({
+                ...item,
+                rect: buttons[index]?.rect ?? item.rect,
+              })),
+            },
+          });
+        }
       }
-      const picked = next.advancedButtonsDraft;
-      if (picked?.screenshot && (!prev.advancedButtonsDraft?.screenshot ||
-        picked.buttons.length !== prev.advancedButtonsDraft.buttons.length)) {
-        store.setState({
-          advancedButtonsDraft: {
-            ...picked,
-            outerRect,
-            buttons: picked.buttons.map((item, index) => ({
-              ...item,
-              rect: buttons[index]?.rect ?? item.rect,
-            })),
-          },
-        });
+      if (next.image && !prev.image) {
+        state.setTransform(placement(flow, next.image, next.activePreset));
       }
-      const both = next.advancedCombinedDraft;
-      if (both?.screenshot && (!prev.advancedCombinedDraft?.screenshot ||
-          both.buttons.length !== prev.advancedCombinedDraft.buttons.length)) {
-        store.setState({
-          advancedCombinedDraft: {
-            ...both,
-            outerRect,
-            controlPanels: panels,
-            buttons: both.buttons.map((item, index) => ({
-              ...item,
-              rect: buttons[index]?.rect ?? item.rect,
-            })),
-          },
-        });
-      }
-      if (next.image && !prev.image) state.setTransform(placement(flow,next.image,next.activePreset));
     });
     return;
   }
   state.selectAdvancedTarget(flow);
   if (scene.phase || customize || scene.journey === "saved") {
-    if (!customize && !scene.journey) Object.assign(seeds,{phase:scene.phase,grid});
+    if (!customize && !scene.journey) Object.assign(seeds, { phase: scene.phase, grid });
     if (flow === "combined") {
-      store.setState({advancedCombinedDraft: {screenshot,outerRect,controlPanels:panels,enabledControls:enabled,buttons}});
+      store.setState({
+        calibrationDraft: {
+          target: "combined",
+          screenshot,
+          outerRect,
+          controlPanels: panels,
+          enabledControls: enabled,
+          buttons,
+        },
+      });
     } else if (flow === "buttons") {
-      store.setState({advancedButtonsDraft: {screenshot,outerRect,buttons}});
+      store.setState({
+        calibrationDraft: {
+          target: "buttons",
+          screenshot,
+          outerRect,
+          buttons,
+        },
+      });
     } else {
-      store.setState({advancedDraft: {screenshot,outerRect,panels,enabledPanels:enabled}});
+      store.setState({
+        calibrationDraft: {
+          target: "controls",
+          screenshot,
+          outerRect,
+          controlPanels: panels,
+          enabledControls: enabled,
+        },
+      });
     }
   }
   if (customize || scene.journey === "saved") {
-    const valid = flow === "combined"
-      ? state.acceptCombinedCalibration(grid) : state.acceptAdvancedCalibration(grid);
+    const valid = state.acceptCalibration(grid);
     if (!valid) throw new Error("Invalid calibration for " + scene.id);
     if (scene.journey) {
       state.goToLanding();

@@ -3,7 +3,7 @@ import { calibrationStep, calibrationSteps, phaseOrder } from "@/features/quick-
 import { useCombinedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/combined/hooks/useCombinedCalibrationScreen";
 import { useAdvancedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/hooks/useAdvancedCalibrationScreen";
 import { cropHandle, dragCrop } from "@/features/quick-panel/calibration/advanced/outer-gesture";
-import { validOuterRect } from "@/features/quick-panel/calibration/shared/calibration-rect";
+import { validOuterRect } from "@/features/quick-panel/model/calibration-geometry";
 import { createInitialQuickPanelStateData } from "@/features/quick-panel/store/quick-panel-defaults";
 import { useQuickPanelStore as store } from "@/features/quick-panel/store/quick-panel-store";
 import { reusedThreeTargetCalibrations as saved } from "../test-fixtures/qpbc-baseline-fixtures";
@@ -75,9 +75,7 @@ for (const target of ["controls", "buttons", "combined"] as const) {
     await act(() => result.current.commitCrop(2, { ...crop, x: 10 }));
     expect(result.current.advancedDraft?.outerRect).toEqual(crop);
     await act(() => {
-      const state = store.getState();
-      const change = target === "combined" ? state.setCombinedOuterRect : state.setAdvancedOuterRect;
-      change({ ...crop, width: image.width });
+      store.getState().setOuterRect({ ...crop, width: image.width });
       result.current.goForward();
     });
     expect(result.current.phase).toBe("outer");
@@ -110,7 +108,7 @@ for (const target of ["controls", "buttons", "combined"] as const) {
     await act(() => result.current.leaveCalibration());
     expect(mockBack).toHaveBeenCalledTimes(1);
     expect(store.getState()).toMatchObject({ ...layouts, step: "imageSelection", selectedAdvancedTarget: target,
-      advancedDraft: null, advancedButtonsDraft: null, advancedCombinedDraft: null });
+      calibrationDraft: null });
   });
 }
 
@@ -123,7 +121,7 @@ it("rejects a late screenshot after Back before the route unmounts", async () =>
   await act(() => { pending = result.current.importScreenshot(); });
   await act(() => result.current.requestLeaveCalibration());
   await act(async () => { finish(image); await pending; });
-  expect(store.getState().advancedDraft).toBeNull();
+  expect(store.getState().calibrationDraft).toBeNull();
   expect(mockDelete).toHaveBeenCalledWith(image.ownedCacheUris, expect.anything());
 });
 
@@ -140,9 +138,9 @@ it("does not overwrite a new target or release its picker lock after switching m
   await act(() => { store.getState().selectAdvancedTarget("buttons"); });
   await act(() => { second = result.current.importScreenshot(); });
   await act(async () => { finishFirst({ ...image, ownedCacheUris: ["first"] }); await first; });
-  expect(store.getState()).toMatchObject({ isProcessingImage: true, advancedDraft: null, advancedButtonsDraft: null });
+  expect(store.getState()).toMatchObject({ isProcessingImage: true, calibrationDraft: null });
   await act(async () => { finishSecond(replacement); await second; });
-  expect(store.getState().advancedButtonsDraft?.screenshot).toEqual(replacement);
+  expect(store.getState().calibrationDraft).toMatchObject({ target: "buttons", screenshot: replacement });
   expect(store.getState().isProcessingImage).toBe(false);
 });
 
