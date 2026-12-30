@@ -8,7 +8,9 @@ active refinement in [Phase 6](../design/ui-revamp-progress.md#phase-6--layout-a
 ## Stateless OpenPencil lookup
 
 Run `npm ci` with development dependencies to install the locked
-`@open-pencil/mcp` tools. Keep app-side inspection examples in
+`@open-pencil/mcp` 0.18.0 tools. In T3 Code, use the project’s OpenPencil
+entry with the desktop app running and the QPBC document open. Launch the
+local stdio bridge through Node to use the locked version. Keep app-side inspection examples in
 [`src/dev`](../src/dev) and follow the [inspector checks](testing.md#test-boundaries).
 
 1. Call `list_documents` (or `open_document` on `design/openpencil/qpbc-ui-revamp.fig`).
