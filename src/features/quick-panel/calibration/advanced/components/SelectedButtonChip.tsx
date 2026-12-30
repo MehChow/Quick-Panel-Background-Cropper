@@ -18,7 +18,7 @@ export function SelectedButtonChip({
   removeLabel,
   onRemove,
 }: Props) {
-  const { colors, radii, touch } = useAppTheme();
+  const { colors, radii } = useAppTheme();
   const isCustom = Boolean(button.customIconId);
   const surfaceColor = isCustom
     ? colors.chipCustomSurface
@@ -37,12 +37,8 @@ export function SelectedButtonChip({
     <Pressable
       accessibilityLabel={`${removeLabel} ${displayLabel}`}
       accessibilityRole="button"
+      hitSlop={{ bottom: 4, left: 4, right: 4, top: 4 }}
       onPress={onRemove}
-      style={{
-        justifyContent: "center",
-        minHeight: touch.minTarget,
-        minWidth: touch.minTarget,
-      }}
       testID={`selected-button-chip-${button.id}`}
     >
       {({ pressed }) => (

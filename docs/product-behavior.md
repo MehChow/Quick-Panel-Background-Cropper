@@ -176,10 +176,15 @@ In [Q1–Q5](../design/ui-revamp-progress.md#button-selection) (including
 open) and opens the confirmed outer area preview. Search filters the full
 32-item catalog across both localized and canonical English names. Select a
 catalog row to add its Button; selected rows show a checkmark and highlight.
-Tap a selected row or its chip’s × to remove it. Chips stay in selection order,
-cannot be dragged, keep non-overlapping 48 dp touch targets with 16 dp vertical
-spacing between rows and around the chip strip, and use distinct colors for
-built-in (blue) vs. custom (amber) Buttons. On first landing with zero Buttons
+Tap a selected row or its chip’s × to remove it. Selected chips stay in
+selection order inside a recessed scrollable tray (`8 dp` horizontal and
+vertical chip gaps, non-overlapping `40 dp` vertical touch reach via `hitSlop`,
+distinct blue built-in vs. amber custom cues) and cannot be dragged. Up to two
+rows hug cleanly with no extra chrome; once chips exceed two rows while the
+keyboard is closed, the tray caps at 2.5 rows (`106 dp`) so the next row peeks
+into a bottom scroll fade (with a top fade when scrolled), adds a compact
+`Selected {{count}}` header with a vertical scroll cue, and auto-scrolls to the
+newest chip whenever a Button is added. On first landing with zero Buttons
 selected, empty guidance appears above the catalog while **Next** remains
 disabled. After clearing selected Buttons back to zero (or returning with saved
 Buttons and clearing them), the inline error notice replaces that guidance in

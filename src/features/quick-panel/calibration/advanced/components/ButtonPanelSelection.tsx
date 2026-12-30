@@ -107,6 +107,9 @@ export function ButtonPanelSelection({
           keyboardVisible={keyboardVisible}
           onRemove={toggleLabel}
           removeLabel={t("advancedCalibration.remove")}
+          selectedCountLabel={t("advancedCalibration.selectedButtons", {
+            count: buttons.length,
+          })}
           translateLabel={translateLabel}
         />
       ) : showEmptyError ? (

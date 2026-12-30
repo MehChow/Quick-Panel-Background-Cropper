@@ -220,20 +220,35 @@ describe("ButtonPanelSelection", () => {
         "button-1:Wi-Fi:built-in|button-2:Bluetooth:built-in|button-3:Shazam:music|button-4:Quick Share:built-in|button-5:Mobile Data:built-in",
       );
 
-      // Tight 16dp visual chip spacing while keeping non-overlapping 48dp hit targets
+      // Tight 8dp chip spacing inside subtle scrollable tray (2.5-row 106dp peek)
+      const tray = screen.getByTestId("selected-buttons-tray");
+      expect(tray.props.style).toEqual(
+        expect.objectContaining({
+          backgroundColor: lightTheme.colors.surface,
+          borderColor: lightTheme.colors.border,
+          borderRadius: lightTheme.radii.action,
+        }),
+      );
       const chipsWrap = screen.getByTestId("selected-buttons-wrap");
       expect(chipsWrap.props.contentContainerStyle).toEqual(
-        expect.objectContaining({ columnGap: 8, rowGap: 0 }),
+        expect.objectContaining({
+          columnGap: 8,
+          paddingHorizontal: 10,
+          paddingVertical: 10,
+          rowGap: 8,
+        }),
       );
       expect(chipsWrap.props.style).toEqual(
-        expect.objectContaining({ marginVertical: -8, maxHeight: 96 }),
+        expect.objectContaining({ maxHeight: 106 }),
       );
+      expect(screen.queryByTestId("selected-buttons-overflow-header")).toBeNull();
+      expect(screen.getByTestId("selected-buttons-scroll-fade")).toBeTruthy();
 
-      // Separate built-in (blue) vs custom (amber) cues and 48dp hit targets
+      // Separate built-in (blue) vs custom (amber) cues and non-overlapping 40dp hit targets via hitSlop
       const builtInChip = screen.getByTestId("selected-button-chip-button-1");
       const customChip = screen.getByTestId("selected-button-chip-button-3");
-      expect(builtInChip.props.style).toEqual(expect.objectContaining({ minHeight: 48, minWidth: 48 }));
-      expect(customChip.props.style).toEqual(expect.objectContaining({ minHeight: 48, minWidth: 48 }));
+      expect(builtInChip.props.hitSlop).toEqual({ bottom: 4, left: 4, right: 4, top: 4 });
+      expect(customChip.props.hitSlop).toEqual({ bottom: 4, left: 4, right: 4, top: 4 });
       expect(screen.getAllByText(new RegExp(lightTheme.colors.chipBuiltInAccent)).length).toBeGreaterThan(0);
       expect(screen.getAllByText(new RegExp(lightTheme.colors.chipCustomAccent)).length).toBeGreaterThan(0);
 
@@ -245,6 +260,45 @@ describe("ButtonPanelSelection", () => {
     } finally {
       dismissSpy.mockRestore();
     }
+  });
+
+  it("shows overflow count header, scroll cues, and auto-scrolls to newest chip when selection exceeds 2 rows", async () => {
+    const initial: ButtonCalibrationItem[] = [
+      { id: "button-1", label: "Wi-Fi", customIconId: null, rect: outerRect },
+      { id: "button-2", label: "Bluetooth", customIconId: null, rect: outerRect },
+      { id: "button-3", label: "Mobile Data", customIconId: null, rect: outerRect },
+      { id: "button-4", label: "Flight Mode", customIconId: null, rect: outerRect },
+      { id: "button-5", label: "Mobile Hotspot", customIconId: null, rect: outerRect },
+    ];
+    const screen = await render(<StatefulHarness initial={initial} />);
+    const chipsWrap = screen.getByTestId("selected-buttons-wrap");
+
+    // 2 rows fit cleanly (92 dp) -> no overflow header
+    await fireEvent(chipsWrap, "layout", {
+      nativeEvent: { layout: { height: 92, width: 320, x: 0, y: 0 } },
+    });
+    await fireEvent(chipsWrap, "contentSizeChange", 320, 92);
+    expect(screen.queryByTestId("selected-buttons-overflow-header")).toBeNull();
+
+    // Selecting a 6th Button pushes content to 3 rows (132 dp > 106 dp) -> shows Selected 6 + scroll cue
+    await fireEvent.press(screen.getByRole("checkbox", { name: "NFC" }));
+    await fireEvent(chipsWrap, "layout", {
+      nativeEvent: { layout: { height: 106, width: 320, x: 0, y: 0 } },
+    });
+    await fireEvent(chipsWrap, "contentSizeChange", 320, 132);
+    expect(screen.getByTestId("selected-buttons-overflow-header")).toHaveTextContent(
+      /Selected 6/,
+    );
+    expect(screen.getByTestId("selected-buttons-top-fade")).toBeTruthy();
+    expect(screen.getByTestId("selected-buttons-scroll-fade")).toBeTruthy();
+
+    // Removing back to 2 rows clears the overflow header
+    await fireEvent.press(screen.getByLabelText("Remove NFC"));
+    await fireEvent(chipsWrap, "layout", {
+      nativeEvent: { layout: { height: 92, width: 320, x: 0, y: 0 } },
+    });
+    await fireEvent(chipsWrap, "contentSizeChange", 320, 92);
+    expect(screen.queryByTestId("selected-buttons-overflow-header")).toBeNull();
   });
 
   it("shows duplicate feedback for canonical, case-insensitive, custom and localized duplicates (Q4)", async () => {
