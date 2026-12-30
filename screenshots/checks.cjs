@@ -374,7 +374,8 @@ test("capture patches each real appearance, preview and storage target or names 
     ["customize/components/ButtonAppearanceColorControls.tsx", "width < 360", /__qpbcInitial\(['"]appearanceWidth['"], width\) < 360/],
     ["customize/components/ButtonAppearancePresetCards.tsx", "width < 360", /__qpbcInitial\(['"]appearanceWidth['"], width\) < 360/],
     ["customize/hooks/useCustomizePreviewImage.ts", "if (!image) {", /__qpbcInitial\(['"]holdPreview['"], false\)/],
-    ["store/storage.ts", "react-native-mmkv", /screenshots\/runtime\/memory/],
+    ["store/preferences-storage.ts", "react-native-mmkv", /screenshots\/runtime\/memory/],
+    ["store/launch-storage.ts", "react-native-mmkv", /screenshots\/runtime\/memory/],
     ["store/persistence/storage-instance.ts", "react-native-mmkv", /screenshots\/runtime\/memory/],
   ]) {
     const filename = "src/features/quick-panel/" + file;
@@ -385,14 +386,26 @@ test("capture patches each real appearance, preview and storage target or names 
     assert.throws(() => transformSource(filename, src.replace(literal, "changed")),
       { message: new RegExp(file + ".*missing source match") });
   }
-  assert.throws(() => transformSource("src/features/quick-panel/new-store.ts", 'import "react-native-mmkv";'),
-    /Unisolated preferences/);
+  for (const unisolated of [
+    "src/features/quick-panel/new-store.ts",
+    "src/features/quick-panel/store/startup-storage.ts",
+    "src/features/quick-panel/store/calibration-storage.ts",
+  ]) {
+    assert.throws(() => transformSource(unisolated, 'import "react-native-mmkv";'),
+      /Unisolated preferences/);
+  }
 });
 
 test("non-capture transforms leave hooks, native storage and entry points untouched", () => {
   for (const options of [{ dev: false }, { platform: "ios" }]) {
-    for (const filename of ["src/features/quick-panel/CustomizeScreen.tsx", "src/features/quick-panel/store/storage.ts",
-      "src/app/_layout.tsx", "node_modules/expo-router/entry.js"]) {
+    for (const filename of [
+      "src/features/quick-panel/CustomizeScreen.tsx",
+      "src/features/quick-panel/store/preferences-storage.ts",
+      "src/features/quick-panel/store/launch-storage.ts",
+      "src/features/quick-panel/store/persistence/storage-instance.ts",
+      "src/app/_layout.tsx",
+      "node_modules/expo-router/entry.js",
+    ]) {
       const code = transformSource(filename, 'import "react-native-mmkv"; const [isHelpOpen] = useState(false);', options);
       assert.match(code, /react-native-mmkv/);
       assert.doesNotMatch(code, /__qpbcInitial|screenshots\/runtime/);

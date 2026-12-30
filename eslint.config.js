@@ -4,6 +4,12 @@ const expoConfig = require("eslint-config-expo/flat");
 
 const quickPanel = "./src/features/quick-panel";
 const persistence = `${quickPanel}/store/persistence`;
+const domainStoragePaths = [
+  `${quickPanel}/store/startup-storage.ts`,
+  `${quickPanel}/store/calibration-storage.ts`,
+  `${quickPanel}/store/preferences-storage.ts`,
+  `${quickPanel}/store/launch-storage.ts`,
+];
 const lifecycle = `${quickPanel}/customize/hooks/useSequentialExportLifecycle.ts`;
 const sharedUi = "./src/components/ui";
 
@@ -49,12 +55,26 @@ const zones = [
     from: [`${quickPanel}/store`, `${quickPanel}/customize/hooks/useSequentialExport.ts`],
     message: "Export lifecycle dependencies must be supplied through its interface.",
   },
+  {
+    target: [persistence, ...domainStoragePaths],
+    from: [
+      `${quickPanel}/release`,
+      `${quickPanel}/home`,
+      `${quickPanel}/startup`,
+      `${quickPanel}/select-mode`,
+      `${quickPanel}/calibration`,
+      `${quickPanel}/customize`,
+      `${quickPanel}/result`,
+      `${quickPanel}/cache`,
+    ],
+    message: "Storage modules must stay independent of release metadata and feature workflows.",
+  },
 ];
 
 const persistenceZone = {
   target: ".",
   from: persistence,
-  message: "Use the storage facade instead of persistence internals.",
+  message: "Use a domain storage module instead of persistence internals.",
 };
 
 const restrictedPaths = (restrictedZones) => [
@@ -64,7 +84,7 @@ const restrictedPaths = (restrictedZones) => [
 
 const persistenceFiles = [
   `${persistence.slice(2)}/**`,
-  `${quickPanel.slice(2)}/store/storage.ts`,
+  ...domainStoragePaths.map((filePath) => filePath.slice(2)),
 ];
 
 const retiredImports = {

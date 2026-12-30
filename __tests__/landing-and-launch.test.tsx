@@ -1,8 +1,10 @@
 import UpdateDialogPreviewRoute from "@/app/update-dialog-preview";
 import { LandingScreen } from "@/features/quick-panel/home/LandingScreen";
 import { UpdateDialogCoordinator } from "@/features/quick-panel/home/play-update/UpdateDialogCoordinator";
+import { activeReleaseAnnouncementId } from "@/features/quick-panel/release/ReleaseAnnouncementContent";
+import { acknowledgeReleaseAnnouncement } from "@/features/quick-panel/store/launch-storage";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
-import * as storage from "@/features/quick-panel/store/storage";
+import { resetStorageRuntimeForTests } from "@/features/quick-panel/store/startup-storage";
 import { darkTheme, lightTheme, ThemeProvider } from "@/theme";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import type { ComponentProps } from "react";
@@ -108,7 +110,7 @@ describe("Landing (L1) and Launch Dialogs (L2-L6)", () => {
     mockPlayCheck.mockResolvedValue({ available: false, status: 0, versionCode: 0 });
     mockPlayStart.mockResolvedValue("declined");
     mockPlayComplete.mockResolvedValue(true);
-    storage.resetStorageRuntimeForTests();
+    resetStorageRuntimeForTests();
     Dimensions.set({ window: { ...originalWindow, height: 844, width: 390 } });
     jest.spyOn(Appearance, "getColorScheme").mockReturnValue("dark");
     await i18n.changeLanguage("en");
@@ -227,7 +229,7 @@ describe("Landing (L1) and Launch Dialogs (L2-L6)", () => {
   });
 
   it("exercises full Play update UI flow from offer -> disabled start -> downloading -> installing -> error -> retry", async () => {
-    storage.acknowledgeReleaseAnnouncement(storage.activeReleaseAnnouncementId);
+    acknowledgeReleaseAnnouncement(activeReleaseAnnouncementId);
     let resolveStart: (value: "accepted" | "declined" | "failed") => void = () => {};
     mockPlayCheck.mockResolvedValue({ available: true, status: 0, versionCode: 30000052 });
     mockPlayStart.mockImplementationOnce(

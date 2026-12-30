@@ -2,8 +2,17 @@ import ResetProbeRoute from "@/app/reset-probe";
 import { StartupResetGate } from "@/features/quick-panel/startup/StartupResetGate";
 import { useStartupResetGate } from "@/features/quick-panel/startup/useStartupResetGate";
 import { UpdateDialogCoordinator } from "@/features/quick-panel/home/play-update/UpdateDialogCoordinator";
+import { activeReleaseAnnouncementId } from "@/features/quick-panel/release/ReleaseAnnouncementContent";
+import {
+  getDefaultPreselectedTarget,
+  saveCalibrations,
+} from "@/features/quick-panel/store/calibration-storage";
+import {
+  acknowledgeReleaseAnnouncement,
+  loadAcknowledgedReleaseAnnouncement,
+} from "@/features/quick-panel/store/launch-storage";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
-import * as storage from "@/features/quick-panel/store/storage";
+import * as startupStorage from "@/features/quick-panel/store/startup-storage";
 import { ThemeProvider } from "@/theme";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react-native";
 import { useEffect } from "react";
@@ -123,7 +132,7 @@ function ProtectedDirectRoute({ routeName }: { routeName: string }) {
   }, [routeName]);
   return (
     <Text testID="protected-route">
-      {`${routeName}:${controlsCalibrated ? "calibrated" : "empty"}:${storage.getDefaultPreselectedTarget()}`}
+      {`${routeName}:${controlsCalibrated ? "calibrated" : "empty"}:${getDefaultPreselectedTarget()}`}
     </Text>
   );
 }
@@ -132,7 +141,7 @@ describe("StartupResetGate", () => {
   beforeEach(async () => {
     jest.clearAllMocks();
     mockPathname = "/";
-    storage.resetStorageRuntimeForTests();
+    startupStorage.resetStorageRuntimeForTests();
     useQuickPanelStore.setState({
       advancedCalibration: null,
       advancedButtonsCalibration: null,
@@ -144,7 +153,7 @@ describe("StartupResetGate", () => {
 
   it("blocks direct routes, store hydration, cache maintenance, and launch dialogs until Continue, and preserves legacy data on Exit/Back/relaunch", async () => {
     mockPathname = "/customize";
-    const legacyMap = seedInstance(storage.LEGACY_STORAGE_ID, legacyFull1xMmkvSnapshot);
+    const legacyMap = seedInstance(startupStorage.LEGACY_STORAGE_ID, legacyFull1xMmkvSnapshot);
     const legacyBefore = Object.fromEntries(legacyMap.entries());
     const exitSpy = jest.spyOn(BackHandler, "exitApp").mockImplementation(() => {});
     let backListener: (() => boolean) | undefined;
@@ -173,7 +182,7 @@ describe("StartupResetGate", () => {
     expect(mockPlayUpdateCheck).not.toHaveBeenCalled();
     expect(mockSplashHide).toHaveBeenCalledTimes(1);
     expect(useQuickPanelStore.getState().advancedCalibration).toBeNull();
-    expect(getMmkvGlobals().__mmkvExistingIds?.has(storage.STORAGE_V2_ID)).toBe(false);
+    expect(getMmkvGlobals().__mmkvExistingIds?.has(startupStorage.STORAGE_V2_ID)).toBe(false);
 
     // Tapping scrim does not dismiss or unblock
     await fireEvent.press(
@@ -186,7 +195,7 @@ describe("StartupResetGate", () => {
     await fireEvent.press(screen.getByTestId("startup-reset-exit"));
     expect(exitSpy).toHaveBeenCalledTimes(1);
     expect(Object.fromEntries(legacyMap.entries())).toEqual(legacyBefore);
-    expect(getMmkvGlobals().__mmkvExistingIds?.has(storage.STORAGE_V2_ID)).toBe(false);
+    expect(getMmkvGlobals().__mmkvExistingIds?.has(startupStorage.STORAGE_V2_ID)).toBe(false);
 
     // Hardware Android Back also exits and preserves legacy data
     await act(async () => {
@@ -197,7 +206,7 @@ describe("StartupResetGate", () => {
 
     // Simulating process death and relaunch re-offers the warning
     await firstMount.unmount();
-    storage.resetStorageRuntimeForTests();
+    startupStorage.resetStorageRuntimeForTests();
 
     await render(
       <ThemeProvider>
@@ -216,9 +225,9 @@ describe("StartupResetGate", () => {
   });
 
   it("guards double-tap Continue, clears legacy storage, starts at Controls only, and keeps launch announcement independent", async () => {
-    const legacyMap = seedInstance(storage.LEGACY_STORAGE_ID, legacyFull1xMmkvSnapshot);
+    const legacyMap = seedInstance(startupStorage.LEGACY_STORAGE_ID, legacyFull1xMmkvSnapshot);
     const otherStore = seedInstance("other-store", { keep: "yes" });
-    const confirmSpy = jest.spyOn(storage, "confirmLegacyResetAndInitializeV2");
+    const confirmSpy = jest.spyOn(startupStorage, "confirmLegacyResetAndInitializeV2");
 
     // Verify synchronous double-tap on the controller executes cleanup exactly once
     const { result } = await renderHook(() => useStartupResetGate());
@@ -232,10 +241,10 @@ describe("StartupResetGate", () => {
 
     // Re-seed legacy store to also verify full StartupResetGate UI flow + independent announcement
     confirmSpy.mockClear();
-    storage.resetStorageRuntimeForTests();
-    getMmkvGlobals().__mmkvInstances?.get(storage.STORAGE_V2_ID)?.clear();
-    getMmkvGlobals().__mmkvExistingIds?.delete(storage.STORAGE_V2_ID);
-    const uiLegacyMap = seedInstance(storage.LEGACY_STORAGE_ID, legacyFull1xMmkvSnapshot);
+    startupStorage.resetStorageRuntimeForTests();
+    getMmkvGlobals().__mmkvInstances?.get(startupStorage.STORAGE_V2_ID)?.clear();
+    getMmkvGlobals().__mmkvExistingIds?.delete(startupStorage.STORAGE_V2_ID);
+    const uiLegacyMap = seedInstance(startupStorage.LEGACY_STORAGE_ID, legacyFull1xMmkvSnapshot);
 
     await render(
       <ThemeProvider>
@@ -263,8 +272,8 @@ describe("StartupResetGate", () => {
     await fireEvent.press(
       screen.getByText(en.translation.releaseAnnouncement.v2_0.gotIt),
     );
-    expect(storage.loadAcknowledgedReleaseAnnouncement()).toBe(
-      storage.activeReleaseAnnouncementId,
+    expect(loadAcknowledgedReleaseAnnouncement()).toBe(
+      activeReleaseAnnouncementId,
     );
 
     confirmSpy.mockRestore();
@@ -283,11 +292,11 @@ describe("StartupResetGate", () => {
     expect(screen.getByTestId("protected-route")).toHaveTextContent("/:empty:controls");
     expect(mockRunColdStartCacheMaintenance).toHaveBeenCalledTimes(1);
 
-    storage.saveCalibrations(reusedThreeTargetCalibrations);
-    storage.acknowledgeReleaseAnnouncement(storage.activeReleaseAnnouncementId);
+    saveCalibrations(reusedThreeTargetCalibrations);
+    acknowledgeReleaseAnnouncement(activeReleaseAnnouncementId);
     await first.unmount();
 
-    storage.resetStorageRuntimeForTests();
+    startupStorage.resetStorageRuntimeForTests();
     await render(
       <ThemeProvider>
         <StartupResetGate>
@@ -305,10 +314,10 @@ describe("StartupResetGate", () => {
   });
 
   it("offers Retry and Exit on unreadable storage and failed cleanup, then recovers once storage works", async () => {
-    seedInstance(storage.LEGACY_STORAGE_ID, legacyPreferencesOnly1xMmkvSnapshot);
+    seedInstance(startupStorage.LEGACY_STORAGE_ID, legacyPreferencesOnly1xMmkvSnapshot);
     const faults = getMmkvGlobals().__mmkvFaults!;
     faults.clearAllError = {
-      [storage.LEGACY_STORAGE_ID]: new Error("write lock"),
+      [startupStorage.LEGACY_STORAGE_ID]: new Error("write lock"),
     };
 
     await render(
@@ -333,8 +342,8 @@ describe("StartupResetGate", () => {
   });
 
   it("blocks on unreadable 2.x storage without erasing data and recovers on Retry", async () => {
-    const v2Map = seedInstance(storage.STORAGE_V2_ID, {
-      [storage.storageBoundaryKey]: "{corrupted",
+    const v2Map = seedInstance(startupStorage.STORAGE_V2_ID, {
+      [startupStorage.storageBoundaryKey]: "{corrupted",
       "quick-panel.calibrations": JSON.stringify(reusedThreeTargetCalibrations),
     });
 
@@ -356,7 +365,7 @@ describe("StartupResetGate", () => {
 
     // Repair boundary record and tap Retry -> preserves saved calibrations without clearing
     v2Map.set(
-      storage.storageBoundaryKey,
+      startupStorage.storageBoundaryKey,
       JSON.stringify({
         schemaVersion: 2,
         state: "ready",
@@ -373,9 +382,9 @@ describe("StartupResetGate", () => {
   });
 
   it("resumes an interrupted authorized reset on relaunch without re-prompting", async () => {
-    const legacyMap = seedInstance(storage.LEGACY_STORAGE_ID, legacyFull1xMmkvSnapshot);
-    seedInstance(storage.STORAGE_V2_ID, {
-      [storage.storageBoundaryKey]: JSON.stringify({
+    const legacyMap = seedInstance(startupStorage.LEGACY_STORAGE_ID, legacyFull1xMmkvSnapshot);
+    seedInstance(startupStorage.STORAGE_V2_ID, {
+      [startupStorage.storageBoundaryKey]: JSON.stringify({
         schemaVersion: 2,
         state: "reset-authorized",
         legacyResetOrigin: "legacy-reset",
@@ -394,7 +403,7 @@ describe("StartupResetGate", () => {
     expect(screen.queryByTestId("startup-reset-gate-blocked")).toBeNull();
     expect(legacyMap.size).toBe(0);
     expect(screen.getByTestId("protected-route")).toHaveTextContent("/:empty:controls");
-    expect(storage.readStorageBoundaryRecord()?.state).toBe("ready");
+    expect(startupStorage.readStorageBoundaryRecord()?.state).toBe("ready");
   });
 
   it.each([
@@ -405,7 +414,7 @@ describe("StartupResetGate", () => {
     "presents localized Continue / Exit warning in %s",
     async (locale, copy) => {
       await i18n.changeLanguage(locale);
-      seedInstance(storage.LEGACY_STORAGE_ID, legacyPreferencesOnly1xMmkvSnapshot);
+      seedInstance(startupStorage.LEGACY_STORAGE_ID, legacyPreferencesOnly1xMmkvSnapshot);
 
       await render(
         <ThemeProvider>

@@ -6,7 +6,7 @@ import {
   loadCombinedButtonImageIntensity,
   saveButtonCustomizeSettings,
   saveCombinedButtonImageIntensity,
-} from "@/features/quick-panel/store/storage";
+} from "@/features/quick-panel/store/preferences-storage";
 import { act, renderHook } from "@testing-library/react-native";
 
 describe("useButtonCustomizeControls", () => {

@@ -8,7 +8,7 @@ import {
   applyDevStorageFixture,
   inspectDevStorageDiagnostics,
   type StorageDiagnosticsSnapshot,
-} from "@/features/quick-panel/store/storage";
+} from "@/features/quick-panel/store/startup-storage";
 import { useAppTheme } from "@/theme";
 import { useState } from "react";
 import { View } from "react-native";

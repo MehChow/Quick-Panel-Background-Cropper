@@ -3,7 +3,7 @@ import { useCombinedCalibrationScreen } from "@/features/quick-panel/calibration
 import { useAdvancedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/hooks/useAdvancedCalibrationScreen";
 import { createInitialQuickPanelStateData } from "@/features/quick-panel/store/quick-panel-defaults";
 import { useQuickPanelStore as store } from "@/features/quick-panel/store/quick-panel-store";
-import { loadCalibrations } from "@/features/quick-panel/store/storage";
+import { loadCalibrations } from "@/features/quick-panel/store/calibration-storage";
 import {
   buttonsOnlyBaseline, combinedTargetBaseline, controlsOnlyBaseline,
 } from "../test-fixtures/qpbc-baseline-fixtures";

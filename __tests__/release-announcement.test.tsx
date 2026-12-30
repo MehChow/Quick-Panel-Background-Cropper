@@ -1,9 +1,9 @@
 import { ReleaseAnnouncementHost } from "@/features/quick-panel/release/ReleaseAnnouncementHost";
+import { activeReleaseAnnouncementId } from "@/features/quick-panel/release/ReleaseAnnouncementContent";
 import {
   acknowledgeReleaseAnnouncement,
-  activeReleaseAnnouncementId,
   loadAcknowledgedReleaseAnnouncement,
-} from "@/features/quick-panel/store/storage";
+} from "@/features/quick-panel/store/launch-storage";
 import { darkTheme, lightTheme, ThemeProvider } from "@/theme";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { ComponentProps } from "react";

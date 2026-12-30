@@ -2,8 +2,9 @@ import CalibrationRoute from "@/app/advanced-calibration";
 import RetiredRoute from "@/app/calibration";
 import CustomizeRoute from "@/app/customize";
 import { SelectModeScreen } from "@/features/quick-panel/select-mode/SelectModeScreen";
+import * as calibrationStorage from "@/features/quick-panel/store/calibration-storage";
 import { useQuickPanelStore as store } from "@/features/quick-panel/store/quick-panel-store";
-import * as storage from "@/features/quick-panel/store/storage";
+import { resetStorageRuntimeForTests } from "@/features/quick-panel/store/startup-storage";
 import { darkTheme, lightTheme, ThemeProvider } from "@/theme";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Appearance, Dimensions, StyleSheet } from "react-native";
@@ -40,7 +41,7 @@ const png = { id: "button-1", label: "Wi-Fi", fileName: "1.png", uri: "file://1"
 
 beforeEach(async () => {
   jest.clearAllMocks();
-  storage.resetStorageRuntimeForTests();
+  resetStorageRuntimeForTests();
   store.getState().hydrateFromStorage();
   jest.spyOn(Appearance, "getColorScheme").mockReturnValue("dark");
   await i18n.changeLanguage("en");
@@ -154,7 +155,7 @@ it("rethemes the visible card and open Help in place, then dismisses via the scr
 for (const target of ["controls", "buttons", "combined"] as const) {
   it(`keeps the last successful ${target} preselection when another setup is abandoned`, async () => {
     const actions = store.getState();
-    storage.saveCalibrations(reusedThreeTargetCalibrations);
+    calibrationStorage.saveCalibrations(reusedThreeTargetCalibrations);
     actions.hydrateFromStorage();
     actions.selectAdvancedTarget(target);
     actions.finishExport([png]);
@@ -168,7 +169,7 @@ for (const target of ["controls", "buttons", "combined"] as const) {
     actions.goToAdvancedCalibration();
     actions.goToModeSelection();
     actions.hydrateFromStorage();
-    expect(storage.loadLastExportedAdvancedTarget()).toBe(target);
+    expect(calibrationStorage.loadLastExportedAdvancedTarget()).toBe(target);
     await show();
     expect(screen.getByTestId(`card-center-${target}`)).toBeTruthy();
     expect(screen.getByText("Saved layout")).toBeTruthy();
@@ -176,7 +177,7 @@ for (const target of ["controls", "buttons", "combined"] as const) {
 
   it.each([true, false])(`routes ${target} independently when saved is %s`, async (saved) => {
     const fixture = reusedThreeTargetCalibrations;
-    storage.saveCalibrations({
+    calibrationStorage.saveCalibrations({
       default: fixture.default,
       advancedControls: (target === "controls") === saved ? fixture.advancedControls : null,
       advancedButtons: (target === "buttons") === saved ? fixture.advancedButtons : null,
@@ -192,13 +193,13 @@ for (const target of ["controls", "buttons", "combined"] as const) {
       selectedAdvancedTarget: target,
       step: saved ? "imageSelection" : "advancedCalibration",
     });
-    expect(storage.loadLastExportedAdvancedTarget()).toBeNull();
+    expect(calibrationStorage.loadLastExportedAdvancedTarget()).toBeNull();
   });
 }
 
 it("restores only the last successful 2.x export after cancellation, failure and reopening", async () => {
-  storage.saveLastExportedMode("default");
-  storage.saveLastExportedAdvancedTarget("buttons");
+  calibrationStorage.saveLastExportedMode("default");
+  calibrationStorage.saveLastExportedAdvancedTarget("buttons");
   store.getState().hydrateFromStorage();
   const first = await show();
   expect(screen.getByText("Controls only")).toBeTruthy();
@@ -225,10 +226,10 @@ it("restores only the last successful 2.x export after cancellation, failure and
 
 it("retains compatibility data on save without making it a selectable target", () => {
   const fixture = reusedThreeTargetCalibrations;
-  storage.saveCalibrations(fixture);
-  storage.saveTargetCalibrations({ advancedControls: null, advancedCombined: null, advancedButtons: null });
+  calibrationStorage.saveCalibrations(fixture);
+  calibrationStorage.saveTargetCalibrations({ advancedControls: null, advancedCombined: null, advancedButtons: null });
   store.getState().hydrateFromStorage();
-  expect(storage.loadCalibrations().default).toEqual(fixture.default);
+  expect(calibrationStorage.loadCalibrations().default).toEqual(fixture.default);
   for (const target of ["controls", "buttons", "combined"] as const) {
     expect(store.getState().selectAdvancedTarget(target)).toBe(false);
   }
@@ -244,7 +245,7 @@ it("blocks Customize until the selected target itself has been calibrated", asyn
 });
 
 it("redirects retired and unselected routes even with a stored historical layout", async () => {
-  storage.saveCalibrations(reusedThreeTargetCalibrations);
+  calibrationStorage.saveCalibrations(reusedThreeTargetCalibrations);
   store.getState().hydrateFromStorage();
   await render(<><RetiredRoute /><CalibrationRoute /><CustomizeRoute /></>);
   expect(screen.getAllByText("/select-mode")).toHaveLength(3);

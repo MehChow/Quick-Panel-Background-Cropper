@@ -9,10 +9,8 @@ import type {
   PanelRect,
   PickedImage,
 } from "@/features/quick-panel/model/types";
-import {
-  activeReleaseAnnouncementId,
-  type SavedCalibrations,
-} from "@/features/quick-panel/store/storage";
+import { activeReleaseAnnouncementId } from "@/features/quick-panel/release/ReleaseAnnouncementContent";
+import type { SavedCalibrations } from "@/features/quick-panel/store/calibration-storage";
 
 export const baselineScreenshotSize = {
   width: 1080,

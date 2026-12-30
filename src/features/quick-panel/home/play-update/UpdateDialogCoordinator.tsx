@@ -4,7 +4,7 @@ import {
   clearPendingPlayUpdate,
   hasCompletedPlayUpdate,
   loadAcknowledgedReleaseAnnouncement,
-} from "@/features/quick-panel/store/storage";
+} from "@/features/quick-panel/store/launch-storage";
 import * as Application from "expo-application";
 import { useEffect, useState } from "react";
 import { PlayUpdateHost } from "./PlayUpdateHost";

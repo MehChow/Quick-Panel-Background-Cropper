@@ -14,7 +14,7 @@ jest.mock("@/features/quick-panel/cache/cache-files", () => ({
   cleanupStaleAppOwnedCache: () => mockCleanupStaleAppOwnedCache(),
 }));
 
-jest.mock("@/features/quick-panel/store/storage", () => ({
+jest.mock("@/features/quick-panel/store/preferences-storage", () => ({
   loadLastImageDiskCacheClearAt: () => mockLoadLastImageDiskCacheClearAt(),
   saveLastImageDiskCacheClearAt: (timestamp: number) =>
     mockSaveLastImageDiskCacheClearAt(timestamp),

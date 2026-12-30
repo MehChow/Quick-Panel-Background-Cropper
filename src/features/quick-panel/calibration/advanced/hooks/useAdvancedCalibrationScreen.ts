@@ -30,7 +30,7 @@ import type {
 import { getPanelLabel } from "../../../model/i18n";
 import { useQuickPanelStore } from "../../../store/quick-panel-store";
 import { quickPanelSelectors } from "../../../store/selectors";
-import { useSnapSensitivityPreference } from "../../../store/storage";
+import { useSnapSensitivityPreference } from "../../../store/preferences-storage";
 import { useAdvancedPanelCommitGate } from "./useAdvancedPanelCommitGate";
 
 export function useAdvancedCalibrationScreen() {

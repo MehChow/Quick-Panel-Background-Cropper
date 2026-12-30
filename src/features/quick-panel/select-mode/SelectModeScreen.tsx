@@ -4,7 +4,7 @@ import { Lucide } from "@react-native-vector-icons/lucide";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { markHelpSeen } from "../store/storage";
+import { markHelpSeen } from "../store/preferences-storage";
 import { ModeHelpSheet } from "./ModeHelpSheet";
 import { TargetCarousel } from "./TargetCarousel";
 import { pages } from "./targets";

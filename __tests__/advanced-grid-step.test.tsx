@@ -11,7 +11,8 @@ import { useAdvancedCalibrationScreen } from "@/features/quick-panel/calibration
 import { useCombinedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/combined/hooks/useCombinedCalibrationScreen";
 import type { PanelRect } from "@/features/quick-panel/model/types";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
-import { resetStorageRuntimeForTests, loadCalibrations } from "@/features/quick-panel/store/storage";
+import { loadCalibrations } from "@/features/quick-panel/store/calibration-storage";
+import { resetStorageRuntimeForTests } from "@/features/quick-panel/store/startup-storage";
 import { ThemeProvider } from "@/theme";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react-native";
 import { Appearance } from "react-native";

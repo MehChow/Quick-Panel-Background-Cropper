@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { AdvancedTarget } from "../../model/types";
 import { PanelAlignmentHelpSheet } from "../../shared/PanelAlignmentHelpSheet";
 import { PanelReviewHelpSheet } from "../../shared/PanelReviewHelpSheet";
-import { markHelpSeen } from "../../store/storage";
+import { markHelpSeen } from "../../store/preferences-storage";
 import { validOuterRect } from "../shared/calibration-rect";
 import { calibrationStep } from "./advanced-steps";
 import { AdvancedCalibrationControls } from "./AdvancedCalibrationControls";

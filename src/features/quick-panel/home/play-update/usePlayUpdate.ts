@@ -1,11 +1,12 @@
 import { usePathname } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
+import { activeReleaseAnnouncement } from "../../release/ReleaseAnnouncementContent";
 import {
   clearPendingPlayUpdate,
   savePendingPlayUpdate,
   usePlayUpdatePreferences,
-} from "../../store/storage";
+} from "../../store/launch-storage";
 import { playUpdate, type PlayUpdateState } from "./play-update-native";
 
 const ACTIVE_STATUSES = [1, 2, 3, 11];
@@ -17,7 +18,7 @@ function clampProgress(bytesDownloaded: number, totalBytes: number): number {
 export function usePlayUpdate() {
   const focused = usePathname() === "/";
   const { declinedVersion, setDeclinedVersion, announcementAcknowledged } =
-    usePlayUpdatePreferences();
+    usePlayUpdatePreferences(activeReleaseAnnouncement.id);
   const [version, setVersion] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [installing, setInstalling] = useState(false);

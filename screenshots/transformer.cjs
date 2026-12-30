@@ -10,6 +10,12 @@ const substitutes = {
   "src/features/quick-panel/shared/export-files.ts": "exports",
 };
 
+const mmkvModules = new Set([
+  "src/features/quick-panel/store/launch-storage.ts",
+  "src/features/quick-panel/store/persistence/storage-instance.ts",
+  "src/features/quick-panel/store/preferences-storage.ts",
+]);
+
 const fields = {
   SelectModeScreen: ["isHelpOpen"],
   useAdvancedCalibrationScreen: ["phase", "grid"],
@@ -81,7 +87,7 @@ module.exports = {
       if (src === input.src) throw new Error("Capture " + name + ": missing source match for " + expected);
       return expo.transform({...input, src});
     }
-    if (file === "storage" || file === "storage-instance") {
+    if (mmkvModules.has(name)) {
       const memory = path.relative(path.dirname(name), "screenshots/runtime/memory").replaceAll("\\", "/");
       return patch(/["']react-native-mmkv["']/g, '"' + memory + '"');
     }

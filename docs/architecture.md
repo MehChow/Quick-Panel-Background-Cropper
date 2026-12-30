@@ -41,8 +41,13 @@
   `useStartupResetGate`) running before Zustand hydration, cache maintenance, launch
   announcements, Play update checks, or route side effects.
 - `store`: Zustand transitions, atomic panel actions, lazy `hydrateFromStorage()` hydration,
-  and workflow defaults. `store/storage.ts` is the public persistence facade; `store/persistence`
-  owns lazy MMKV setup, versioned 2.x boundary (`startup-reset-boundary.ts`), keys and
+  and workflow defaults. Four domain-scoped storage modules form the public persistence
+  surface: `store/startup-storage.ts` (startup reset boundary and dev diagnostics),
+  `store/calibration-storage.ts` (saved calibrations and last-exported target preselection),
+  `store/preferences-storage.ts` (Button customize settings, Combined intensity, snap
+  sensitivity, seen-help and disk-cache timestamp) and `store/launch-storage.ts`
+  (announcement acknowledgement and Play update preferences). Private `store/persistence`
+  owns lazy MMKV setup, the versioned 2.x boundary (`startup-reset-boundary.ts`), keys and
   compatibility codecs.
 - `image-import`: picker access, working-image preparation and import lifecycle.
 - `shared`: screen structure, contextual help and `export-files.ts`. Customize
@@ -57,9 +62,9 @@
   coordinator (`UpdateDialogCoordinator`, `PlayUpdateHost`, `PlayUpdateDialog`,
   `PlayUpdateProgressBlock`, `PlayUpdateSuccessDialog`,
   `usePlayUpdate`) built on `@/components/ui` with zero AniUI dependencies.
-- `release`: current startup announcement descriptor (`ReleaseAnnouncementContent`),
-  `@/components/ui` dialog (`ReleaseAnnouncementDialog`), and acknowledgement host
-  (`ReleaseAnnouncementHost`).
+- `release`: active announcement identifier and startup descriptor
+  (`ReleaseAnnouncementContent`), `@/components/ui` dialog (`ReleaseAnnouncementDialog`),
+  and acknowledgement host (`ReleaseAnnouncementHost`).
 - Repository-root `i18next/languages.ts` and `i18next/locales`: supported
   languages and copy.
 
@@ -78,8 +83,10 @@ The model stays independent of feature controllers/state and app/UI modules;
 `src/components/ui` stays independent of Quick Panel workflows, storage, Zustand,
 Expo Router and app routes. Lint rejects imports and re-exports of the retired
 UI kit and Gorhom bottom sheets across the app, harness and tests. No legacy
-callers are exempt. Consumers use
-`store/storage.ts` rather than persistence internals. The export lifecycle
+callers are exempt. Consumers use the domain storage modules (`store/startup-storage.ts`,
+`store/calibration-storage.ts`, `store/preferences-storage.ts`,
+`store/launch-storage.ts`) rather than persistence internals, and storage
+modules stay independent of release metadata and feature workflows. The export lifecycle
 receives state/navigation integration through callbacks in its wrapper. These
 boundaries are checked by `__tests__/eslint-boundaries.test.ts`. See
 [styling](styling.md#shared-20-ui-library-srccomponentsui-and-component-gallery)

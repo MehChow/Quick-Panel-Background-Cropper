@@ -26,7 +26,7 @@ import type {
 } from "../../../../model/types";
 import { useQuickPanelStore } from "../../../../store/quick-panel-store";
 import { quickPanelSelectors } from "../../../../store/selectors";
-import { useSnapSensitivityPreference } from "../../../../store/storage";
+import { useSnapSensitivityPreference } from "../../../../store/preferences-storage";
 import { useAdvancedPanelCommitGate } from "../../hooks/useAdvancedPanelCommitGate";
 
 export function useCombinedCalibrationScreen() {

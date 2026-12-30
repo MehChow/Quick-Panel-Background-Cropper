@@ -18,7 +18,7 @@ import {
   loadCalibrations,
   loadLastExportedAdvancedTarget,
   loadLastExportedMode,
-} from "./storage";
+} from "./calibration-storage";
 
 export interface QuickPanelStateData {
   step: QuickPanelStep;

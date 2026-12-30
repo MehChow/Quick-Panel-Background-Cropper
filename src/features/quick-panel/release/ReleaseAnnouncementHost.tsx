@@ -2,7 +2,7 @@ import { useState } from "react";
 import {
   acknowledgeReleaseAnnouncement,
   loadAcknowledgedReleaseAnnouncement,
-} from "../store/storage";
+} from "../store/launch-storage";
 import { activeReleaseAnnouncement } from "./ReleaseAnnouncementContent";
 import { ReleaseAnnouncementDialog } from "./ReleaseAnnouncementDialog";
 

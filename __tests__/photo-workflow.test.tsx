@@ -1,7 +1,8 @@
 import { CustomizeScreen } from "@/features/quick-panel/customize/CustomizeScreen";
 import { pickImageFromLibrary } from "@/features/quick-panel/image-import/pick-image-from-library";
+import { saveCalibrations } from "@/features/quick-panel/store/calibration-storage";
 import { useQuickPanelStore as store } from "@/features/quick-panel/store/quick-panel-store";
-import * as storage from "@/features/quick-panel/store/storage";
+import { resetStorageRuntimeForTests } from "@/features/quick-panel/store/startup-storage";
 import { ThemeProvider } from "@/theme";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Appearance, Dimensions } from "react-native";
@@ -29,8 +30,8 @@ const replacement = { uri: "file:///next.png", width: 800, height: 950 };
 const press = (key: string) => fireEvent.press(screen.getByText(i18n.t("customize." + key)));
 
 beforeEach(() => {
-  storage.resetStorageRuntimeForTests();
-  storage.saveCalibrations(reusedThreeTargetCalibrations);
+  resetStorageRuntimeForTests();
+  saveCalibrations(reusedThreeTargetCalibrations);
   store.getState().hydrateFromStorage();
   jest.mocked(pickImageFromLibrary).mockReset();
 });

@@ -21,7 +21,7 @@ import {
   loadCombinedButtonImageIntensity,
   saveButtonCustomizeSettings,
   saveCombinedButtonImageIntensity,
-} from "../../store/storage";
+} from "../../store/preferences-storage";
 
 export interface ButtonCustomizeControlState {
   buttonIdentifierAppearance: ButtonIdentifierAppearance;

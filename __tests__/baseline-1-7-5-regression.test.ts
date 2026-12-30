@@ -21,17 +21,19 @@ import {
   exportSidePixels,
 } from "@/features/quick-panel/model/panel-geometry";
 import {
-  loadAcknowledgedReleaseAnnouncement,
-  loadButtonCustomizeSettings,
   loadCalibrations,
-  loadCombinedButtonImageIntensity,
   loadLastExportedAdvancedTarget,
   loadLastExportedMode,
+  saveCalibrations,
+} from "@/features/quick-panel/store/calibration-storage";
+import { loadAcknowledgedReleaseAnnouncement } from "@/features/quick-panel/store/launch-storage";
+import {
+  hasSeenHelp,
+  loadButtonCustomizeSettings,
+  loadCombinedButtonImageIntensity,
   loadLastImageDiskCacheClearAt,
   loadSnapSensitivity,
-  hasSeenHelp,
-  saveCalibrations,
-} from "@/features/quick-panel/store/storage";
+} from "@/features/quick-panel/store/preferences-storage";
 import { createEmptyQuickPanelStateData } from "@/features/quick-panel/store/quick-panel-defaults";
 import { getTargetState } from "@/features/quick-panel/store/quick-panel-transitions";
 import en from "../i18next/locales/en";

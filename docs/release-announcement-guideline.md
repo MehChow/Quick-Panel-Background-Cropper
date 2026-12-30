@@ -41,8 +41,8 @@ Do not use it for every small bug fix or patch release. If the update requires d
 
 | Purpose                        | File                                                                   |
 | ------------------------------ | ---------------------------------------------------------------------- |
-| Persistent acknowledgement API | `src/features/quick-panel/store/storage.ts`                            |
-| Active release descriptor      | `src/features/quick-panel/release/ReleaseAnnouncementContent.ts`       |
+| Persistent acknowledgement API | `src/features/quick-panel/store/launch-storage.ts`                     |
+| Active release ID & descriptor | `src/features/quick-panel/release/ReleaseAnnouncementContent.ts`       |
 | Reusable dialog shell          | `src/features/quick-panel/release/ReleaseAnnouncementDialog.tsx`       |
 | Startup host and navigation    | `src/features/quick-panel/release/ReleaseAnnouncementHost.tsx`, `src/features/quick-panel/home/play-update/UpdateDialogCoordinator.tsx` |
 | Root startup mounting          | `src/app/_layout.tsx`                                                  |
@@ -66,7 +66,7 @@ Before editing code, prepare these decisions:
 
 ### 1. Change the active ID
 
-In `src/features/quick-panel/store/storage.ts`, replace the active ID only when the new announcement should be shown:
+In `src/features/quick-panel/release/ReleaseAnnouncementContent.ts`, replace the active ID only when the new announcement should be shown:
 
 ```ts
 export const activeReleaseAnnouncementId = "v4-permission-gate";

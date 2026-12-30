@@ -4,7 +4,7 @@ import { useQuickPanelStore as store } from "@/features/quick-panel/store/quick-
 import {
   helpEntryIds, markHelpSeen, saveButtonCustomizeSettings,
   saveCombinedButtonImageIntensity, saveSnapSensitivity,
-} from "@/features/quick-panel/store/storage";
+} from "@/features/quick-panel/store/preferences-storage";
 import i18n from "../../i18next/i18next";
 import { type Locale, type Scenario } from "../inventory";
 import { resetExportHarness } from "./exports";
