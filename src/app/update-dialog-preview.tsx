@@ -1,4 +1,4 @@
-import { PlayUpdatePreviewScreen } from "@/features/quick-panel/home/play-update/PlayUpdatePreviewScreen";
+import { PlayUpdatePreviewScreen } from "@/dev/play-update-preview/PlayUpdatePreviewScreen";
 import { Redirect } from "expo-router";
 
 export default function UpdateDialogPreviewRoute() {

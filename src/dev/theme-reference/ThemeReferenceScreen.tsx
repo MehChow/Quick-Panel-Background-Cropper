@@ -9,7 +9,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useAppTheme } from "../ThemeProvider";
+import { useAppTheme } from "@/theme";
 import { FoundationColorSwatches } from "./FoundationColorSwatches";
 import { FoundationNativeHostSection } from "./FoundationNativeHostSection";
 import { FoundationTargetCalibrationSection } from "./FoundationTargetCalibrationSection";

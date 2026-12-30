@@ -1,5 +1,5 @@
 import { Text, View } from "react-native";
-import type { QpbcTheme } from "../types";
+import type { QpbcTheme } from "@/theme";
 
 interface FoundationColorSwatchesProps {
   theme: QpbcTheme;

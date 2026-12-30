@@ -400,20 +400,29 @@ test("Metro opt-in cannot activate in production or a regular development sessio
 });
 
 test("production Metro excludes all inspection routes and keeps the three-target workflow", () => {
-  const { developmentRoutes, owners, scenes, journeys } = audit();
+  const { developmentRoutes, devOwners, owners, destinations, scenes, journeys, screens } = audit();
+  assert.equal(developmentRoutes.length, 5);
+  assert.deepEqual(destinations["update-preview"], {
+    route: "/update-dialog-preview",
+    owner: "src/dev/play-update-preview/PlayUpdatePreviewScreen",
+  });
   const routes = [...new Set([...Object.keys(owners), ...developmentRoutes, "/calibration"])];
+  const routeFile = (route) => "src/app" + (route === "/" ? "/index" : route) + ".tsx";
+  const screenFile = (owner) => owner + ".tsx";
+  const files = [...routes.map(routeFile), ...screens.map(screenFile)];
+  const devFiles = [...developmentRoutes.map(routeFile), ...Object.values(devOwners).map(screenFile)];
   assert.equal(journeys.length, 6);
   assert.deepEqual(flows, ["controls", "buttons", "combined"]);
   assert.equal(scenes.some((s) => ["D01", "D02", "O08"].includes(s.inventory)), false);
   for (const mode of ["production", "development"]) {
     const script =
       'const list = require("./metro.config.js").resolver.blockList;' +
-      'const routes = JSON.parse(process.argv[1]);' +
-      'console.log(JSON.stringify(routes.filter(r => list.some(re => re.test("/repo/src/app"+(r==="/" ? "/index" : r)+".tsx")))))';
-    const blocked = execFileSync(process.execPath, ["-e", script, JSON.stringify(routes)], {
+      'const files = JSON.parse(process.argv[1]);' +
+      'console.log(JSON.stringify(files.filter(f => list.some(re => re.test("/repo/" + f)))))';
+    const blocked = execFileSync(process.execPath, ["-e", script, JSON.stringify(files)], {
       encoding: "utf8", windowsHide: true, env: { ...process.env, NODE_ENV: mode },
     });
-    assert.deepEqual(JSON.parse(blocked).sort(), mode === "production" ? developmentRoutes.sort() : []);
+    assert.deepEqual(JSON.parse(blocked).sort(), mode === "production" ? devFiles.sort() : []);
   }
 });
 

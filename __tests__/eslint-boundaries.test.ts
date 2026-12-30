@@ -22,8 +22,19 @@ const sharedUiAction = "src/components/ui/ActionButton.tsx";
 const themeTokens = "src/theme/tokens.ts";
 const customizeScreen = `${feature}/customize/CustomizeScreen.tsx`;
 const newFeatureScreen = `${feature}/shared/NewRevampScreen.tsx`;
+const preview = "@/dev/play-update-preview/PlayUpdatePreviewScreen";
+const reference = "@/dev/theme-reference/ThemeReferenceScreen";
 
 const cases: BoundaryCase[] = [
+  { file: customizeScreen, dependency: preview, forbidden: true },
+  { file: lifecycle, dependency: "@/dev/reset-probe/reset-probe-fixtures", forbidden: true },
+  { file: sharedUiAction, dependency: "../../dev/component-gallery/ComponentGalleryScreen", forbidden: true },
+  { file: themeTokens, dependency: "../dev/theme-reference/ThemeReferenceScreen", forbidden: true },
+  { file: themeTokens, dependency: "@/dev/expo-ui-probe/probe-copy", forbidden: true },
+  { file: "src/app/theme-reference.tsx", dependency: reference, forbidden: false },
+  { file: "src/app/update-dialog-preview.tsx", dependency: preview, forbidden: false },
+  { file: "src/dev/theme-reference/ThemeReferenceScreen.tsx", dependency: "@/theme", forbidden: false },
+  { file: "src/dev/play-update-preview/PlayUpdatePreviewScreen.tsx", dependency: "@/features/quick-panel/home/play-update/PlayUpdateDialog", forbidden: false },
   ...[sharedUiAction, lifecycle, newFeatureScreen, "src/app/_layout.tsx", "screenshots/runtime/Layout.tsx", "__tests__/locales.test.ts"]
     .flatMap((file) => ["@/components/ani-ui", "@/components/ani-ui/text", "../ani-ui/button", "@gorhom/bottom-sheet", "@gorhom/bottom-sheet/lib"]
       .map((dependency) => ({ file, dependency, forbidden: true }))),
@@ -84,6 +95,12 @@ const fixtures = cases.flatMap((testCase) => forms.map(([form, source]) => ({
   ...testCase, name: `${testCase.forbidden ? "rejects" : "allows"} ${form}: ${testCase.file} -> ${testCase.dependency}`,
   source: source(testCase.dependency),
 })));
+for (const file of [customizeScreen, sharedUiAction, themeTokens]) {
+  for (const method of ["require", "import"]) {
+    fixtures.push({ file, dependency: reference, forbidden: true,
+      name: `rejects ${method}() from the dev tree in ${file}`, source: `${method}("${reference}");` });
+  }
+}
 for (const dependency of ["@/components/ani-ui", "@/components/ani-ui/text", "@gorhom/bottom-sheet"]) {
   fixtures.push({ file: "screenshots/transformer.cjs", dependency, forbidden: true,
     name: "rejects retired CommonJS dependency " + dependency, source: `require("${dependency}");` });

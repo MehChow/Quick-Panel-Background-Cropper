@@ -9,6 +9,11 @@ const sharedUi = "./src/components/ui";
 
 const zones = [
   {
+    target: ["./src/features", sharedUi, "./src/theme"],
+    from: "./src/dev",
+    message: "Production modules must stay independent of development inspectors.",
+  },
+  {
     target: `${quickPanel}/model`,
     from: quickPanel,
     except: ["./model"],

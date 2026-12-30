@@ -5,7 +5,6 @@
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.3",
     "@expo/ui": "~58.2.1",
-    "@open-pencil/mcp": "^0.17.0",
     "@react-native-firebase/app": "^25.1.0",
     "@react-native-firebase/crashlytics": "^25.1.0",
     "@react-native-vector-icons/lucide": "^13.1.2",
@@ -14,7 +13,6 @@
     "expo-build-properties": "~58.0.12",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.23",
-    "expo-device": "~58.0.5",
     "expo-file-system": "~58.0.18",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
@@ -31,7 +29,6 @@
     "expo-status-bar": "~58.0.6",
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
-    "expo-web-browser": "~58.1.0",
     "i18next": "^26.3.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -53,6 +50,7 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@open-pencil/mcp": "^0.17.0",
     "@tailwindcss/postcss": "^4.3.0",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "30.0.0",
@@ -83,7 +81,7 @@
     "lint": "expo lint",
     "check:links": "node ./scripts/check-markdown-links.cjs",
     "verify": "npm run test:ci && npm run typecheck && npm run lint && npm run check:links && git diff --check",
-    "convert-assets": "node ./convert-to-webp.js",
+    "convert-assets": "node ./scripts/convert-to-webp.cjs",
     "android": "node ./scripts/run-android-task.cjs dev",
     "build-apk": "node ./scripts/run-android-task.cjs apk",
     "build-release": "node ./scripts/build-release.cjs"

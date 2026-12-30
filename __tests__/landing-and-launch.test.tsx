@@ -1,5 +1,5 @@
+import UpdateDialogPreviewRoute from "@/app/update-dialog-preview";
 import { LandingScreen } from "@/features/quick-panel/home/LandingScreen";
-import { PlayUpdatePreviewScreen } from "@/features/quick-panel/home/play-update/PlayUpdatePreviewScreen";
 import { UpdateDialogCoordinator } from "@/features/quick-panel/home/play-update/UpdateDialogCoordinator";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
 import * as storage from "@/features/quick-panel/store/storage";
@@ -40,6 +40,10 @@ jest.mock("expo-application", () => ({
 }));
 
 jest.mock("expo-router", () => ({
+  Redirect: ({ href }: { href: string }) => {
+    const { Text } = jest.requireActual("react-native");
+    return <Text testID="router-redirect">{href}</Text>;
+  },
   usePathname: () => mockPathname,
   useRouter: () => ({
     back: mockRouterBack,
@@ -292,13 +296,21 @@ describe("Landing (L1) and Launch Dialogs (L2-L6)", () => {
     expect(mockPlayComplete).toHaveBeenCalledTimes(1);
   });
 
+  it("redirects /update-dialog-preview home outside development", async () => {
+    devGlobal.__DEV__ = false;
+    await render(<UpdateDialogPreviewRoute />);
+    expect(screen.getByTestId("router-redirect")).toHaveTextContent("/");
+    expect(screen.queryByTestId("update-dialog-preview-screen")).toBeNull();
+  });
+
   it.each(["en", "zh", "es"] as const)(
-    "renders PlayUpdatePreviewScreen across all L2-L6 preview states in %s",
+    "renders /update-dialog-preview across L2-L6 preview states in %s",
     async (locale) => {
+      devGlobal.__DEV__ = true;
       await i18n.changeLanguage(locale);
       await render(
         <ThemeProvider>
-          <PlayUpdatePreviewScreen />
+          <UpdateDialogPreviewRoute />
         </ThemeProvider>,
       );
 
