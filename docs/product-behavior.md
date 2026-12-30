@@ -249,9 +249,11 @@ The Image tab starts at 78% on a new Button target and saves the final
 slider value on release. Controls only has no tabs or intensity control.
 The Identifiers tab uses the 2.0 **Show on Buttons** selector (`Both`,
 `Icon`, `None`) with synchronized tab symbols, theme highlight outlines,
-conditional **Position** and **Appearance** rows, fixed-layout single-cell
-and corner notes, and `None` photo-only feedback while keeping preview
-bounds, image placement, and **Export PNGs** fixed. Static and animated
+side-by-side two-line **Position** and **Appearance** tiles when Position is
+adjustable (or a full-width **Appearance** row above a compact fixed-layout
+single-cell or corner note when Position is fixed), and `None` photo-only
+feedback while keeping preview bounds, image placement, and **Export PNGs**
+fixed without scrolling at standard heights. Static and animated
 identifier artwork renders shadow-free without OS font-scale
 distortion. **Position** opens the transactional 2.0 Position sheet
 (`B2`–`B7`, `C1`–`C3`, `C6`, `G7`) with equal-width `Cancel` and `Confirm`

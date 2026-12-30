@@ -30,7 +30,7 @@ export function ButtonCustomizeControls({
   const isReducedMotion = useReducedMotionEnabled();
   // Keep total height below the preview identical across tabs and content modes:
   // Image tab includes the 48 dp secondary action row + 10 dp gap in CustomizeActions.
-  const toolHeight = (height < 720 ? 104 : 144) + (identifiers ? 58 : 0);
+  const toolHeight = (height < 720 ? 104 : 114) + (identifiers ? 58 : 0);
 
   return (
     <View style={{ width: "100%" }}>

@@ -272,7 +272,7 @@ In [Customize 3](../design/ui-revamp-progress.md#customize-3), Export PNGs
 uses the same export flow from either tab. Change photo and Reset fit
 are separate editing actions that share the [secondary button style](styling.md#shared-layout).
 `ButtonAdjustmentTabs`, `IdentifierModeSymbol`, `IdentifierContentSelector`,
-`IdentifierConfigRow`, `IdentifiersTabContent`, `ButtonPositionSheet`,
+`IdentifierConfigRow`, `IdentifierConfigTile`, `IdentifiersTabContent`, `ButtonPositionSheet`,
 `ButtonPositionArrangementSelector`, `ButtonPositionControls`, and
 `ButtonPositionPreview` implement the 2.0 tabbed Customize controls and
 transactional Position sheet with zero AniUI or `@gorhom/bottom-sheet`

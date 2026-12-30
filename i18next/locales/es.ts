@@ -138,7 +138,7 @@ const es: Translations = {
       resetSidePadding: "Restablecer margen lateral",
       resetVerticalPosition: "Restablecer posición vertical",
       buttonsPhotoOnlyNote: "Los Botones solo mostrarán la foto.",
-      fixedSingleCellPlacementNote: "Los iconos permanecen centrados en celdas individuales.",
+      fixedSingleCellPlacementNote: "Los iconos quedan centrados en cada celda.",
       fixedCornerPlacementNote: "Este diseño usa posiciones fijas en las esquinas.",
       horizontalIdentifierPosition: "Posición horizontal",
       verticalIdentifierPosition: "Posición vertical",

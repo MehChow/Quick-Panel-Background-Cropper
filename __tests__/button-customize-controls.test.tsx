@@ -1,4 +1,5 @@
 import { ButtonCustomizeControls } from "@/features/quick-panel/customize/components/ButtonCustomizeControls";
+import { getInlineIconLabelStyle } from "@/features/quick-panel/customize/components/inline-icon-label-alignment";
 import type {
   ButtonCustomizeControlState,
   ButtonLayoutCapabilities,
@@ -7,7 +8,7 @@ import type { ButtonIdentifierPlacementSettings } from "@/features/quick-panel/m
 import { darkTheme, lightTheme } from "@/theme";
 import { act, fireEvent, render as rtlRender } from "@testing-library/react-native";
 import type { ReactElement } from "react";
-import { Appearance, StyleSheet } from "react-native";
+import { Appearance, Dimensions, Platform, StyleSheet } from "react-native";
 import { GestureHandlerRootView, State } from "react-native-gesture-handler";
 import {
   fireGestureHandler,
@@ -353,5 +354,124 @@ describe("ButtonCustomizeControls", () => {
     expect(screen.getByTestId("identifier-none-note").props.children).toBe(
       "customize.buttonsPhotoOnlyNote",
     );
+  });
+
+  it("places Position and Appearance in one two-line tile row, adapts to 320/390/600 dp widths and only enables scrolling on true overflow", async () => {
+    const dimSpy = jest.spyOn(Dimensions, "get").mockReturnValue({
+      fontScale: 1,
+      height: 844,
+      scale: 3,
+      width: 390,
+    });
+    try {
+      const screen = await render(<ButtonCustomizeControls {...baseProps} identifiers />);
+
+      expect(
+        StyleSheet.flatten(screen.getByTestId("button-customize-tool-slot").props.style).height,
+      ).toBe(172);
+
+      const tileRow = screen.getByTestId("identifier-config-tile-row");
+      expect(StyleSheet.flatten(tileRow.props.style)).toMatchObject({
+        flexDirection: "row",
+        gap: 10,
+      });
+
+      const positionTileStyle = StyleSheet.flatten(
+        screen.getByTestId("button-identifier-position-trigger").props.style,
+      );
+      const appearanceTileStyle = StyleSheet.flatten(
+        screen.getByTestId("button-identifier-color-trigger").props.style,
+      );
+      expect(positionTileStyle).toMatchObject({ flex: 1, minHeight: 66, paddingHorizontal: 12 });
+      expect(appearanceTileStyle).toMatchObject({ flex: 1, minHeight: 66, paddingHorizontal: 12 });
+
+      const scrollView = screen.getByTestId("identifiers-tab-scroll");
+      expect(scrollView.props.scrollEnabled).toBe(false);
+
+      await act(() => {
+        scrollView.props.onLayout({ nativeEvent: { layout: { height: 172 } } });
+        scrollView.props.onContentSizeChange(342, 162);
+      });
+      expect(screen.getByTestId("identifiers-tab-scroll").props.scrollEnabled).toBe(false);
+
+      await act(() => {
+        scrollView.props.onContentSizeChange(342, 184);
+      });
+      expect(screen.getByTestId("identifiers-tab-scroll").props.scrollEnabled).toBe(true);
+    } finally {
+      dimSpy.mockRestore();
+    }
+
+    for (const [width, height, expectedPad, expectedSlot] of [
+      [320, 680, 10, 162],
+      [600, 900, 12, 172],
+    ] as const) {
+      const spy = jest.spyOn(Dimensions, "get").mockReturnValue({
+        fontScale: 1,
+        height,
+        scale: 2,
+        width,
+      });
+      try {
+        const screen = await render(<ButtonCustomizeControls {...baseProps} identifiers />);
+        expect(
+          StyleSheet.flatten(screen.getByTestId("button-customize-tool-slot").props.style).height,
+        ).toBe(expectedSlot);
+        expect(
+          StyleSheet.flatten(screen.getByTestId("button-identifier-position-trigger").props.style),
+        ).toMatchObject({ paddingHorizontal: expectedPad });
+        await screen.unmount();
+      } finally {
+        spy.mockRestore();
+      }
+    }
+  });
+
+  it("renders full-width Appearance above the fixed-placement note on C5 and C7", async () => {
+    const screen = await render(
+      <ButtonCustomizeControls
+        {...baseProps}
+        buttonControls={createButtonControls({
+          buttonIdentifierContentMode: "icon",
+          layout: {
+            hasCornerButtons: false,
+            hasHorizontalButtons: false,
+            hasSingleButtons: true,
+            hasVerticalButtons: false,
+          },
+        })}
+        identifiers
+      />,
+    );
+
+    expect(screen.queryByTestId("identifier-config-tile-row")).toBeNull();
+    const appearance = screen.getByTestId("button-identifier-color-trigger");
+    const note = screen.getByTestId("identifier-fixed-placement-note");
+    expect(StyleSheet.flatten(appearance.props.style)).toMatchObject({
+      flexDirection: "row",
+      minHeight: 48,
+    });
+    const siblings = appearance.parent?.children ?? [];
+    expect(siblings.indexOf(appearance)).toBeLessThan(siblings.indexOf(note));
+  });
+
+  it("applies the optical vertical alignment offset only to CJK labels on Android", () => {
+    const originalOs = Platform.OS;
+    try {
+      Object.defineProperty(Platform, "OS", { configurable: true, value: "android" });
+      expect(getInlineIconLabelStyle("位置")).toEqual({
+        transform: [{ translateY: -1.25 }],
+      });
+      expect(getInlineIconLabelStyle("外觀")).toEqual({
+        transform: [{ translateY: -1.25 }],
+      });
+      expect(getInlineIconLabelStyle("Position")).toBeUndefined();
+      expect(getInlineIconLabelStyle("Posición")).toBeUndefined();
+
+      Object.defineProperty(Platform, "OS", { configurable: true, value: "ios" });
+      expect(getInlineIconLabelStyle("位置")).toBeUndefined();
+    } finally {
+      Object.defineProperty(Platform, "OS", { configurable: true, value: originalOs });
+    }
   });
 });

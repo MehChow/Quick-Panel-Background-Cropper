@@ -7,6 +7,7 @@ import {
   type ButtonIdentifierContentMode,
 } from "../../model/button-identifier-content";
 import { IdentifierModeSymbol } from "./IdentifierModeSymbol";
+import { getInlineIconLabelStyle } from "./inline-icon-label-alignment";
 
 interface IdentifierContentSelectorProps {
   mode: ButtonIdentifierContentMode;
@@ -53,6 +54,7 @@ export function IdentifierContentSelector({
           const suffix =
             option === "both" ? "Both" : option === "icon" ? "Icon" : "None";
           const color = selected ? colors.highlight : colors.secondary;
+          const optionLabel = t(`customize.buttonIdentifierContent${suffix}`);
           return (
             <Pressable
               key={option}
@@ -92,9 +94,12 @@ export function IdentifierContentSelector({
                 numberOfLines={1}
                 tone={selected ? "highlight" : "secondary"}
                 variant="caption"
-                style={{ fontWeight: selected ? "600" : "500" }}
+                style={[
+                  { fontWeight: selected ? "600" : "500" },
+                  !stackOptions && getInlineIconLabelStyle(optionLabel),
+                ]}
               >
-                {t(`customize.buttonIdentifierContent${suffix}`)}
+                {optionLabel}
               </AppText>
             </Pressable>
           );

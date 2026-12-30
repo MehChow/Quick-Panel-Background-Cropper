@@ -13,6 +13,7 @@ import Animated, { LinearTransition } from "react-native-reanimated";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
 import { useReducedMotionEnabled } from "../../shared/useReducedMotionEnabled";
 import { IdentifierModeSymbol } from "./IdentifierModeSymbol";
+import { getInlineIconLabelStyle } from "./inline-icon-label-alignment";
 
 interface ButtonAdjustmentTabsProps {
   identifiers: boolean;
@@ -117,10 +118,13 @@ export function ButtonAdjustmentTabs({
               numberOfLines={1}
               tone={selected ? "highlight" : "secondary"}
               variant="body"
-              style={{
-                flexShrink: 1,
-                fontWeight: selected ? "700" : "500",
-              }}
+              style={[
+                {
+                  flexShrink: 1,
+                  fontWeight: selected ? "700" : "500",
+                },
+                getInlineIconLabelStyle(label),
+              ]}
             >
               {label}
             </AppText>

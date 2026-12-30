@@ -60,6 +60,40 @@ and `.agents/skills/verify-qpbc/SKILL.md` for each reported issue:
 
 Record affected frames, reproduction steps, fix, checks, and remaining gaps with each finding. Keep [release acceptance](../docs/production-manual-test-checklist.md) tied to the exact candidate.
 
+### Customize compact Identifier tiles and CJK optical alignment
+
+On Customize (`A7`, `B1`, `C4`, `C5`, `C7`, `E7`, `G1`, `G5`), stacking full-width
+`Position` and `Appearance` rows inside `IdentifiersTabContent` totaled `~206 dp`
+within the fixed `202 dp` tool slot, causing a ~`4 dp` micro-scroll while leaving
+~`76 dp` of unused padding around the intensity slider on the height-locked `Image`
+tab. In Traditional Chinese on Android, CJK square ideographs beside Lucide icons
+also sat `3–4.5 px` below the icon midpoint due to system CJK fallback glyph metrics.
+
+`IdentifiersTabContent` now pairs `Position` and `Appearance` side-by-side in one
+two-line `IdentifierConfigTile` row (`166 × 68 dp` at `390 dp`, icon + title on top,
+live summary or swatches + chevron below, adapting horizontal padding and title size
+below `360 dp`), switches fixed-placement layouts (`C5` single-cell, `C7` corner) to
+a full-width `Appearance` row above a single-line centered note (with tightened
+Spanish single-cell copy `"Los iconos quedan centrados en cada celda."`), and guards
+scrolling (`scrollEnabled={viewportHeight > 0 && contentHeight > viewportHeight + 1}`)
+so standard heights never micro-scroll. `ButtonCustomizeControls` shrinks its
+height-locked standard tool slot from `144 / 202 dp` to `114 / 172 dp`, reclaiming
+`30 dp` of vertical preview room across both `Image` and `Identifiers` with zero
+tab-switch jump. `inline-icon-label-alignment.ts` applies a `-1.25 dp` Android CJK
+optical `translateY` to inline icon+label text across `ButtonAdjustmentTabs`,
+`IdentifierContentSelector`, `IdentifierConfigTile`, `IdentifierConfigRow`, and
+`IdentifiersTabContent`. Updated `Position tile` in `Components · Dark` / `Components · Light`
+and `A1`, `A3`–`A7`, `B1`, `C4`, `C5`, `C7`, `E7`, `G1`, and `G5` across both
+`Dark theme` and `Light theme` in `qpbc-ui-revamp.fig` and inspected the exported frames.
+
+Host checks (`npm run verify` and `npm run screenshots:test`) cover Dark/Light tokens,
+`320`/`390`/`600 dp` widths, short/standard slot locking, overflow-only scrolling,
+`C5`/`C7` ordering, and Android CJK optical alignment. On QPBC Dev in Dark (Galaxy S25+),
+captured, validated (`0` differences), and inspected 12 `en`/`es`/`zh` states plus
+before/after `zh` pixel measurements (`0.0 px` delta on `位置`/`外觀`/`圖示`,
+`+0.5 px` on `一同移動`, unchanged `en`). Light theme, alternate widths, reduced
+motion, and the other navigation mode remain unverified on device.
+
 ### Interactive bottom sheet header drag and slider ownership
 
 Jetpack Compose `ModalBottomSheet` previously applied `sheetGesturesEnabled`

@@ -3,6 +3,7 @@ import { useAppTheme } from "@/theme";
 import { Lucide, type LucideIconName } from "@react-native-vector-icons/lucide";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
+import { getInlineIconLabelStyle } from "./inline-icon-label-alignment";
 
 interface IdentifierConfigRowProps {
   accessibilityLabel: string;
@@ -57,7 +58,7 @@ export function IdentifierConfigRow({
         numberOfLines={1}
         tone="ink"
         variant="bodyStrong"
-        style={{ flex: 1, lineHeight: 21 }}
+        style={[{ flex: 1, lineHeight: 21 }, getInlineIconLabelStyle(title)]}
       >
         {title}
       </AppText>
