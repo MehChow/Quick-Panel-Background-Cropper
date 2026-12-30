@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react-native";
+import { cleanup, render, screen } from "@testing-library/react-native";
 import { Dimensions } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ThemeProvider } from "@/theme";
@@ -24,7 +24,10 @@ jest.mock("@/data/images", () => ({ images: { tutorialCorrect: 1 } }));
 
 describe("help sheet sizing", () => {
   const original = Dimensions.get("window");
-  afterEach(() => { Dimensions.set({ window: original }); });
+  afterEach(async () => {
+    await cleanup();
+    Dimensions.set({ window: original });
+  });
 
   it.each([320, 412, 884])("fits both outer crop examples at %i dp", async (width) => {
     Dimensions.set({ window: { width, height: 915, fontScale: 1, scale: 1 } });

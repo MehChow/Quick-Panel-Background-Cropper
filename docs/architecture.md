@@ -23,8 +23,9 @@
   and React Native gesture/capture boundaries outside `NativeSurfaceHost`.
 - `src/components/ui`: shared 2.0 UI primitives and responsive layout shell
   (`AppText`, `CompactStepper`, `IconAction`, `ActionButton`, `PairedActionFooter`,
-  `QuietToolbar`, `ToggleRow`, `SearchInput`, `SegmentedControl`, `InlineNotice`,
-  `ScrollFadeOverlay`, `ScreenShell`, `AppDialog`, `AppBottomSheet`) wrapping
+  `QuietToolbar`, `ToggleRow`, `SearchInput`, `SegmentedControl`,
+  `PercentageSlider`, `InlineNotice`, `ScrollFadeOverlay`, `ScreenShell`,
+  `AppDialog`, `AppBottomSheet`, `useKeyboardVisible`) wrapping
   verified Android Compose controls and React Native fallbacks behind typed QPBC
   interfaces, paired with the development-only `/component-gallery`
   (`src/dev/component-gallery`).
