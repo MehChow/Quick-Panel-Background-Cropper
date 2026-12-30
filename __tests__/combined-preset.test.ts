@@ -1,4 +1,4 @@
-import { createCombinedPreset } from "@/features/quick-panel/calibration/advanced/combined/combined-preset";
+import { createCombinedPreset } from "@/features/quick-panel/model/calibration-presets";
 import type { AdvancedCombinedCalibration } from "@/features/quick-panel/model/types";
 
 const outerRect = { x: 10, y: 20, width: 400, height: 600, radius: 0 };

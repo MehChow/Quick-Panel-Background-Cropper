@@ -59,13 +59,6 @@ export interface AdvancedCalibration {
   panels: ControlPanelRects;
 }
 
-export interface AdvancedCalibrationDraft {
-  screenshot: PickedImage | null;
-  outerRect: PanelRect | null;
-  enabledPanels: ControlPanelId[];
-  panels: ControlPanelRects | null;
-}
-
 export interface ButtonCalibrationItem {
   id: ButtonPanelId;
   label: string;
@@ -88,12 +81,6 @@ export interface AdvancedButtonsCalibration {
   buttons: ButtonCalibrationItem[];
 }
 
-export interface AdvancedButtonsDraft {
-  screenshot: PickedImage | null;
-  outerRect: PanelRect | null;
-  buttons: ButtonCalibrationItem[];
-}
-
 export interface AdvancedCombinedCalibration {
   screenshotWidth: number;
   screenshotHeight: number;
@@ -104,13 +91,41 @@ export interface AdvancedCombinedCalibration {
   buttons: ButtonCalibrationItem[];
 }
 
-export interface AdvancedCombinedDraft {
-  screenshot: PickedImage | null;
-  outerRect: PanelRect | null;
-  enabledControls: ControlPanelId[];
-  controlPanels: ControlPanelRects | null;
-  buttons: ButtonCalibrationItem[];
-}
+export type ActiveCalibrationDraft =
+  | {
+      target: "controls";
+      screenshot: PickedImage | null;
+      outerRect: PanelRect | null;
+      enabledControls: ControlPanelId[];
+      controlPanels: ControlPanelRects | null;
+    }
+  | {
+      target: "buttons";
+      screenshot: PickedImage | null;
+      outerRect: PanelRect | null;
+      buttons: ButtonCalibrationItem[];
+    }
+  | {
+      target: "combined";
+      screenshot: PickedImage | null;
+      outerRect: PanelRect | null;
+      enabledControls: ControlPanelId[];
+      controlPanels: ControlPanelRects | null;
+      buttons: ButtonCalibrationItem[];
+    };
+
+export type ControlsCalibrationDraft = Extract<
+  ActiveCalibrationDraft,
+  { target: "controls" }
+>;
+export type ButtonsCalibrationDraft = Extract<
+  ActiveCalibrationDraft,
+  { target: "buttons" }
+>;
+export type CombinedCalibrationDraft = Extract<
+  ActiveCalibrationDraft,
+  { target: "combined" }
+>;
 
 export interface PickedImage {
   mimeType?: string;

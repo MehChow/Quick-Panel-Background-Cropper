@@ -1,7 +1,5 @@
-import {
-  activeReleaseAnnouncementId,
-  storageBoundaryKey,
-} from "@/features/quick-panel/store/storage";
+import { activeReleaseAnnouncementId } from "@/features/quick-panel/release/ReleaseAnnouncementContent";
+import { storageBoundaryKey } from "@/features/quick-panel/store/startup-storage";
 
 const sampleCalibration = JSON.stringify({
   default: { rect: { x: 46, y: 572, width: 990, height: 1138, radius: 0 } },

@@ -1,4 +1,4 @@
-import { ThemeReferenceScreen } from "@/theme/reference/ThemeReferenceScreen";
+import { ThemeReferenceScreen } from "@/dev/theme-reference/ThemeReferenceScreen";
 import { Redirect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 

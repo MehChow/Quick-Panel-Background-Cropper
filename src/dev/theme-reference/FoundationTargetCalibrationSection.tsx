@@ -1,5 +1,5 @@
 import { Text, View } from "react-native";
-import type { QpbcTheme, ThemeTargetMode } from "../types";
+import type { QpbcTheme, ThemeTargetMode } from "@/theme";
 
 interface FoundationTargetCalibrationSectionProps {
   theme: QpbcTheme;

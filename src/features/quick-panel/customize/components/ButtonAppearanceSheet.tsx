@@ -1,3 +1,4 @@
+import { useKeyboardVisible } from "@/components/ui";
 import { useState } from "react";
 import { Keyboard } from "react-native";
 import type { ButtonIdentifierAppearance } from "../../model/button-identifier-color";
@@ -9,7 +10,6 @@ import type {
   PickedImage,
   QuickPanelPreset,
 } from "../../model/types";
-import { useKeyboardVisible } from "../../calibration/advanced/hooks/useKeyboardVisible";
 import {
   getCycledButtonIndex,
   getInspectableButtonPanels,

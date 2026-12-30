@@ -1,12 +1,12 @@
 import { PlayUpdateDialog } from "@/features/quick-panel/home/play-update/PlayUpdateDialog";
 import { UpdateDialogCoordinator } from "@/features/quick-panel/home/play-update/UpdateDialogCoordinator";
+import { activeReleaseAnnouncementId } from "@/features/quick-panel/release/ReleaseAnnouncementContent";
 import {
   acknowledgeReleaseAnnouncement,
-  activeReleaseAnnouncementId,
   hasCompletedPlayUpdate,
   loadAcknowledgedReleaseAnnouncement,
   savePendingPlayUpdate,
-} from "@/features/quick-panel/store/storage";
+} from "@/features/quick-panel/store/launch-storage";
 import { ThemeProvider } from "@/theme";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 

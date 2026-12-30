@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react-native";
-import { useCustomizeActions } from "@/features/quick-panel/customize/hooks/useCustomizeActions";
+import { useCustomizeScreen } from "@/features/quick-panel/customize/hooks/useCustomizeScreen";
 import { pickImageFromLibrary } from "@/features/quick-panel/image-import/pick-image-from-library";
 import { createInitialQuickPanelStateData } from "@/features/quick-panel/store/quick-panel-defaults";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
@@ -49,7 +49,7 @@ describe("Customize image cache ownership", () => {
     };
     useQuickPanelStore.getState().setImage(previousImage);
     (pickImageFromLibrary as jest.Mock).mockResolvedValue(normalizedImage);
-    const hook = await renderHook(() => useCustomizeActions());
+    const hook = await renderHook(() => useCustomizeScreen());
 
     await act(async () => hook.result.current.pickImage());
 
@@ -60,7 +60,7 @@ describe("Customize image cache ownership", () => {
 
   it("does not release the current source when import fails", async () => {
     (pickImageFromLibrary as jest.Mock).mockRejectedValue(new Error("errors.unableToProcessImage"));
-    const hook = await renderHook(() => useCustomizeActions());
+    const hook = await renderHook(() => useCustomizeScreen());
 
     await act(async () => hook.result.current.pickImage());
 

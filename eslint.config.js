@@ -4,10 +4,32 @@ const expoConfig = require("eslint-config-expo/flat");
 
 const quickPanel = "./src/features/quick-panel";
 const persistence = `${quickPanel}/store/persistence`;
+const domainStoragePaths = [
+  `${quickPanel}/store/startup-storage.ts`,
+  `${quickPanel}/store/calibration-storage.ts`,
+  `${quickPanel}/store/preferences-storage.ts`,
+  `${quickPanel}/store/launch-storage.ts`,
+];
 const lifecycle = `${quickPanel}/customize/hooks/useSequentialExportLifecycle.ts`;
+const appearanceDraft = `${quickPanel}/customize/appearance-draft.ts`;
 const sharedUi = "./src/components/ui";
 
 const zones = [
+  {
+    target: `${quickPanel}/customize`,
+    from: [`${quickPanel}/result`, `${quickPanel}/calibration`],
+    message: "Customize must stay independent of Result and Calibration.",
+  },
+  {
+    target: `${quickPanel}/result`,
+    from: `${quickPanel}/customize`,
+    message: "Result must stay independent of Customize.",
+  },
+  {
+    target: ["./src/features", sharedUi, "./src/theme"],
+    from: "./src/dev",
+    message: "Production modules must stay independent of development inspectors.",
+  },
   {
     target: `${quickPanel}/model`,
     from: quickPanel,
@@ -34,12 +56,45 @@ const zones = [
     from: [`${quickPanel}/store`, `${quickPanel}/customize/hooks/useSequentialExport.ts`],
     message: "Export lifecycle dependencies must be supplied through its interface.",
   },
+  {
+    target: appearanceDraft,
+    from: [`${quickPanel}/model/i18n.ts`, "./i18next"],
+    message: "Appearance draft transitions must stay free of i18n runtime imports.",
+  },
+  {
+    target: `${quickPanel}/store`,
+    from: [
+      `${quickPanel}/calibration`,
+      `${quickPanel}/customize`,
+      `${quickPanel}/result`,
+      `${quickPanel}/select-mode`,
+      `${quickPanel}/home`,
+      `${quickPanel}/startup`,
+      `${quickPanel}/cache`,
+      `${quickPanel}/shared`,
+    ],
+    message: "Store must stay independent of feature workflows.",
+  },
+  {
+    target: [persistence, ...domainStoragePaths],
+    from: [
+      `${quickPanel}/release`,
+      `${quickPanel}/home`,
+      `${quickPanel}/startup`,
+      `${quickPanel}/select-mode`,
+      `${quickPanel}/calibration`,
+      `${quickPanel}/customize`,
+      `${quickPanel}/result`,
+      `${quickPanel}/cache`,
+    ],
+    message: "Storage modules must stay independent of release metadata and feature workflows.",
+  },
 ];
 
 const persistenceZone = {
   target: ".",
   from: persistence,
-  message: "Use the storage facade instead of persistence internals.",
+  message: "Use a domain storage module instead of persistence internals.",
 };
 
 const restrictedPaths = (restrictedZones) => [
@@ -49,7 +104,7 @@ const restrictedPaths = (restrictedZones) => [
 
 const persistenceFiles = [
   `${persistence.slice(2)}/**`,
-  `${quickPanel.slice(2)}/store/storage.ts`,
+  ...domainStoragePaths.map((filePath) => filePath.slice(2)),
 ];
 
 const retiredImports = {
@@ -89,6 +144,13 @@ const restrictedMemoSyntax = [
   },
 ];
 
+const restrictedStoreSetStateSyntax = {
+  selector:
+    "MemberExpression[object.name='useQuickPanelStore'][property.name='setState']",
+  message:
+    "Mutate Quick Panel store state through store actions instead of calling useQuickPanelStore.setState directly.",
+};
+
 module.exports = defineConfig([
   expoConfig,
   {
@@ -101,6 +163,7 @@ module.exports = defineConfig([
       },
     },
     rules: {
+      "import/no-cycle": ["error", { ignoreExternal: true }],
       "import/no-restricted-paths": restrictedPaths(zones),
       "no-restricted-imports": restrictedImports(),
       "no-restricted-modules": ["error", { patterns: retiredImports.group }],
@@ -111,6 +174,17 @@ module.exports = defineConfig([
     files: ["**/*.{ts,tsx}"],
     rules: {
       "@typescript-eslint/no-explicit-any": "error",
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/**/__tests__/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        restrictedMemoSyntax[1],
+        restrictedStoreSetStateSyntax,
+      ],
     },
   },
   {
@@ -150,6 +224,31 @@ module.exports = defineConfig([
         {
           group: ["expo-router", "expo-router/**", "zustand", "zustand/**"],
           message: "Keep navigation and state integration in the export wrapper.",
+        },
+      ]),
+    },
+  },
+  {
+    files: [appearanceDraft.slice(2)],
+    rules: {
+      "no-restricted-imports": restrictedImports([
+        {
+          group: [
+            "react",
+            "react/**",
+            "react-native",
+            "react-native/**",
+            "react-native-reanimated",
+            "react-native-reanimated/**",
+            "reanimated-color-picker",
+            "reanimated-color-picker/**",
+            "react-i18next",
+            "react-i18next/**",
+            "i18next",
+            "i18next/**",
+          ],
+          message:
+            "Keep appearance draft transitions pure (no React, Reanimated, picker, or i18n runtime imports).",
         },
       ]),
     },

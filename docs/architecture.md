@@ -3,54 +3,74 @@
 ## Code map
 
 - `src/app` contains Expo Router entry points and shared providers. The production
-  [Metro block list](../metro.config.js) excludes the four inspectors and
-  `/update-dialog-preview` from route discovery. `/calibration` remains a redirect only.
+  [Metro block list](../metro.config.js) excludes all five inspector routes and
+  the entire `src/dev` tree. `/calibration` remains a redirect only.
+- [`src/dev`](../src/dev) owns the [five inspectors](screen-inventory.md#additional-states).
+  Only their route wrappers in `src/app` expose them to navigation. Each wrapper
+  redirects to `/` when `__DEV__` is false. Theme Reference reads foundation tokens,
+  Component Gallery exercises shared UI, Reset Probe uses isolated reset fixtures
+  and Play Update Preview reuses the production dialogs.
+- The [capture transformer](../screenshots/transformer.cjs) runs only in the
+  [opt-in Android development session](screenshot-reference.md#coverage-and-boundaries).
+  Missing hook seeds or source patches fail the capture build. Production
+  uses the normal Metro transformer and has no imports from `screenshots/runtime`.
 - `src/theme`: typed 2.0 foundation tokens (Dark charcoal/plum and Light Caramel cream),
   system-appearance provider (`ThemeProvider`, `useSystemColorScheme`), `NativeSurfaceHost`
-  wrapper for `@expo/ui`, and the development-only `theme-reference` inspector.
+  wrapper for `@expo/ui`.
 - `src/dev/expo-ui-probe`: development-only (`__DEV__`-guarded via `/expo-ui-probe`)
   Android interaction fixture probing universal `@expo/ui` controls, Jetpack Compose
   escape hatches (`ModalBottomSheet`, `BasicAlertDialog`, `Button`, `Switch`, `Slider`),
   and React Native gesture/capture boundaries outside `NativeSurfaceHost`.
 - `src/components/ui`: shared 2.0 UI primitives and responsive layout shell
   (`AppText`, `CompactStepper`, `IconAction`, `ActionButton`, `PairedActionFooter`,
-  `QuietToolbar`, `ToggleRow`, `SearchInput`, `SegmentedControl`, `InlineNotice`,
-  `ScrollFadeOverlay`, `ScreenShell`, `AppDialog`, `AppBottomSheet`) wrapping
+  `QuietToolbar`, `ToggleRow`, `SearchInput`, `SegmentedControl`,
+  `PercentageSlider`, `InlineNotice`, `ScrollFadeOverlay`, `ScreenShell`,
+  `AppDialog`, `AppBottomSheet`, `useKeyboardVisible`) wrapping
   verified Android Compose controls and React Native fallbacks behind typed QPBC
   interfaces, paired with the development-only `/component-gallery`
   (`src/dev/component-gallery`).
-- `src/features/quick-panel/model`: panel definitions, geometry, icons, identifier
-  metrics, color normalization and customization setting types/defaults.
+- `src/features/quick-panel/model`: panel definitions, geometry, shared calibration
+  geometry and preset builders (`calibration-geometry.ts`, `calibration-presets.ts`),
+  icons, identifier metrics, color normalization and customization setting types/defaults.
 - `select-mode` owns the T1–T3 carousel and T4 Help. Browsing stays local to
   `useTargetSelection`. Continue calls `selectAdvancedTarget` once and uses
   the resulting step to route to setup or Customize. Only a nonempty successful
   export writes the active target to versioned storage.
-- `calibration/advanced` and `calibration/advanced/combined` own setup. The
+- `calibration/advanced` owns setup across all three targets (`AdvancedCalibrationScreen`,
+  `useAdvancedCalibrationScreen`, `CalibrationFlow`, `advanced-steps.ts`). The
   retired `/calibration` route redirects to selection. Direct entries into setup
   and Customize require an active target, and Customize requires its layout.
-- `src/dev/component-gallery` & `src/dev/reset-probe`: development-only (`__DEV__`-guarded)
-  `/component-gallery` shared 2.0 UI gallery and `/reset-probe` isolated 1.x → 2.x storage
-  fixture probe.
 - `startup`: consent-gated 1.x → 2.x startup gate (`StartupResetGate`, `StartupResetDialog`,
   `useStartupResetGate`) running before Zustand hydration, cache maintenance, launch
   announcements, Play update checks, or route side effects.
-- `store`: Zustand transitions, atomic panel actions, lazy `hydrateFromStorage()` hydration,
-  and workflow defaults. `store/storage.ts` is the public persistence facade; `store/persistence`
-  owns lazy MMKV setup, versioned 2.x boundary (`startup-reset-boundary.ts`), keys and
+- `store`: Zustand transitions, unified target-parameterized calibration draft
+  (`store/calibration-draft.ts` with one `ActiveCalibrationDraft` union and
+  target-scoped `setScreenshot`, `setOuterRect`, `confirmOuterRect`,
+  `setEnabledControls`, `setButtons`, `setPanel`, `acceptCalibration` actions),
+  lazy `hydrateFromStorage()` hydration, and workflow defaults. Four domain-scoped storage modules form the public persistence
+  surface: `store/startup-storage.ts` (startup reset boundary and dev diagnostics),
+  `store/calibration-storage.ts` (saved calibrations and last-exported target preselection),
+  `store/preferences-storage.ts` (Button customize settings, Combined intensity, snap
+  sensitivity, seen-help and disk-cache timestamp) and `store/launch-storage.ts`
+  (announcement acknowledgement and Play update preferences). Private `store/persistence`
+  owns lazy MMKV setup, the versioned 2.x boundary (`startup-reset-boundary.ts`), keys and
   compatibility codecs.
 - `image-import`: picker access, working-image preparation and import lifecycle.
-- `shared`: screen structure and contextual help.
+- `shared`: screen structure, contextual help and `export-files.ts`. Customize
+  captures and saves files. Both Customize and Result use the same URI cleanup.
 - `customize`: shared composition, appearance editing and sequential export.
-- `result`: redesigned 2.0 Result screen (`ResultScreen`, `result-panel-layout.ts`) paired with `customize/components/{ExportSuccessPanel,ExportNumberedTile,GoodLockUnavailableDialog}.tsx` and `customize/useGoodLockLink.ts` built on `@/components/ui` with zero AniUI dependencies.
+- `result`: `ResultScreen`, `result-panel-layout.ts`, `ExportSuccessPanel`,
+  `ExportNumberedTile` and `GoodLockUnavailableDialog`. The local `useGoodLockLink`
+  hook coordinates the dialog and calls `services/good-lock-link.ts`.
 - `cache`: URI ownership, cleanup and cold-start recovery.
 - `home`: redesigned 2.0 Landing screen (`LandingScreen`, `LandingExampleCard`,
   `LandingQuickPanelArtwork`) and Play in-app update + single-launch-notice
   coordinator (`UpdateDialogCoordinator`, `PlayUpdateHost`, `PlayUpdateDialog`,
-  `PlayUpdateProgressBlock`, `PlayUpdateSuccessDialog`, `PlayUpdatePreviewScreen`,
+  `PlayUpdateProgressBlock`, `PlayUpdateSuccessDialog`,
   `usePlayUpdate`) built on `@/components/ui` with zero AniUI dependencies.
-- `release`: current startup announcement descriptor (`ReleaseAnnouncementContent`),
-  `@/components/ui` dialog (`ReleaseAnnouncementDialog`), and acknowledgement host
-  (`ReleaseAnnouncementHost`).
+- `release`: active announcement identifier and startup descriptor
+  (`ReleaseAnnouncementContent`), `@/components/ui` dialog (`ReleaseAnnouncementDialog`),
+  and acknowledgement host (`ReleaseAnnouncementHost`).
 - Repository-root `i18next/languages.ts` and `i18next/locales`: supported
   languages and copy.
 
@@ -59,28 +79,45 @@ Keep domain logic separable from screen styling during the UI revamp.
 Use the [task map](task-map.md) to locate owners/tests and the
 [glossary](../GLOSSARY.md) for product terminology.
 
-ESLint enforces resolved import boundaries for relative and alias imports:
-the model stays independent of feature controllers/state and app/UI modules;
+ESLint resolves relative paths and aliases. `import/no-cycle` rejects runtime
+cycles. Customize cannot import Result or Calibration, and Result cannot
+import Customize. Button selection and Appearance both use `useKeyboardVisible`
+from `@/components/ui`. Features, shared UI primitives and
+theme modules cannot import or re-export `src/dev` modules.
+The model stays independent of feature controllers/state and app/UI modules;
+`store` stays independent of Calibration and other feature workflows (one-way
+`calibration -> store -> model` seam);
 `src/theme` stays independent of Quick Panel features, UI libraries and app routes;
 `src/components/ui` stays independent of Quick Panel workflows, storage, Zustand,
 Expo Router and app routes. Lint rejects imports and re-exports of the retired
 UI kit and Gorhom bottom sheets across the app, harness and tests. No legacy
-callers are exempt. Consumers use
-`store/storage.ts` rather than persistence internals. The export lifecycle
-receives state/navigation integration through callbacks in its wrapper. These
-boundaries are checked by `__tests__/eslint-boundaries.test.ts`. See
+callers are exempt. Consumers use the domain storage modules (`store/startup-storage.ts`,
+`store/calibration-storage.ts`, `store/preferences-storage.ts`,
+`store/launch-storage.ts`) rather than persistence internals, and storage
+modules stay independent of release metadata and feature workflows. The export lifecycle
+receives state/navigation integration through callbacks in its wrapper,
+`customize/appearance-draft.ts` stays free of React, Reanimated, picker and i18n
+runtime imports, and production modules under `src/` must mutate Zustand state
+through `useQuickPanelStore` actions rather than direct `.setState` calls.
+These boundaries are checked by `__tests__/eslint-boundaries.test.ts`. See
 [styling](styling.md#shared-20-ui-library-srccomponentsui-and-component-gallery)
 for how features request new shared 2.0 component variants.
 
 ## Geometry and gestures
 
-`calibration/advanced/advanced-steps.ts` supplies one sequence per target.
-`CalibrationFlow` derives the header and footer from the same phases as the
-controllers. Import ends when the picker installs a prepared screenshot.
-Alignment expands to one navigation stop per enabled panel and retains one
-step number. The two controllers share `useCalibrationSetup` for import,
-crop commits and route exit. Abandoning a saved layout rebuilds its previous
-preset in memory. The save path still runs only on review confirmation.
+`calibration/advanced/advanced-steps.ts` supplies one unified step and phase
+sequence per target (six steps for Controls only and Buttons only, seven for
+Controls + Buttons) plus deterministic next/previous phase and panel-visibility
+helpers. `AdvancedCalibrationScreen` and the target-parameterized
+`useAdvancedCalibrationScreen` controller drive `CalibrationFlow` across all
+three targets, deriving header and footer state from the same phases. Import
+ends when the picker installs a prepared screenshot. Alignment expands to one
+navigation stop per enabled panel and retains one step number. The unified
+controller owns grid clamping (1–8), `leavingDraft`/`leavingPhase` exit
+stability across all three targets, setup lifecycle (`useCalibrationSetup`) for
+import, crop commits and route exit, active/review validation and the panel
+commit gate (`useAdvancedPanelCommitGate`). Abandoning a saved layout rebuilds
+its previous preset in memory. The save path still runs only on review confirmation.
 
 `OuterCropCanvas` fits the full working screenshot to its measured stage.
 A pan captures its starting rectangle once, converts total translation by
@@ -88,10 +125,10 @@ the display scale and updates the draft on the UI thread. Finalization commits
 one matching token, including on cancellation. The store validates finite,
 positive bounds against the screenshot before advancing and again on save.
 
-S6 changes only the draft's enabled IDs. Both store actions reject panel
-updates for disabled Controls. Saving retains all four rectangles alongside
-the enabled list. Validation uses the enabled IDs and each preset filters
-its visual and Good Lock orders independently.
+S6 changes only the draft's enabled Control IDs. `setPanel` rejects panel
+updates for disabled Controls across both Controls-only and Combined drafts.
+Saving retains all four rectangles alongside the enabled list. Validation uses
+the enabled IDs and each preset filters its visual and Good Lock orders independently.
 
 S7 shares `CalibrationAreaPreview` with Button selection. The transparent
 modal owns taps and Android Back. The clip has no border or padding.
@@ -184,14 +221,19 @@ reference release, transparency handling and thin-strip decode guard. Import
 controllers reject duplicate/stale completion and retain old data on cancel or
 failure. Never restore the retired 6144-edge/20MP rejection.
 
+Interactive and static previews share `QuickPanelPreviewProps` and
+`useQuickPanelPreviewLayout` in `customize/components/useQuickPanelPreviewLayout.ts`.
+Both render `QuickPanelPreviewStage`. Only the interactive path initializes gestures.
+
 Preview and export share panel rectangles, working-source dimensions,
 `{ x, y, scale }`, panel intensity, identifier content/appearance and normalized
 positions. A preview proxy changes the URI only, not logical dimensions.
-The photo workflow reuses `useImageImport` for both P1 and F3. A pending
-operation holds the edit in place. Only a current, successful selection
-installs the next source and fit. Import error keys select F4 when a source
-exists. Dismissal clears just that key. A8 draws a static example using
-`getExportSquareRect`, the current transform and the existing proxy URI.
+The photo workflow reuses `useImageImport` directly inside `useCustomizeScreen`
+for both P1 and F3. A pending operation holds the edit in place. Only a current,
+successful selection installs the next source and fit. Import error keys select
+F4 when a source exists. Dismissal clears just that key via `clearImportError`.
+A8 draws a static example using `getExportSquareRect`, the current transform and
+the existing proxy URI.
 
 Wait for proxy preparation before showing large-image previews; preparation
 failure can fall back to the working image. Never create per-panel transforms
@@ -300,9 +342,17 @@ hides only the circle while keeping the icon glyph visible at its own opacity.
 `ButtonAppearancePresetCards`, `ButtonAppearancePartSelector`,
 `ButtonAppearanceColorControls`, `ButtonAppearanceHexEditor`,
 `ButtonAppearanceSwatch`, `CheckerboardOpacitySlider`,
-`ButtonAppearanceOverallPreviewOverlay`, and `useButtonAppearanceDraft`
+`ButtonAppearanceOverallPreviewOverlay`, pure `customize/appearance-draft.ts`,
+and the thin `useButtonAppearanceDraft` adapter
 implement D1–D7c, E1, E2, E4–E7 (including fixed `96 dp` multi-row preview in
-E5b), and G1–G6 with zero AniUI dependencies. One native `Modal` owns the draft
+E5b), and G1–G6 with zero AniUI dependencies. `appearance-draft.ts` owns all
+transactional draft transitions (Quick vs. Parts tabs, Icon-mode hidden label
+preservation, zero-brightness HSV retention, HEX normalization/validation,
+Match opacity pending/undo snapshots, and Restore defaults undo snapshots)
+without React, Reanimated, picker, or i18n runtime imports, while
+`useButtonAppearanceDraft` synchronizes that state with Reanimated
+`SharedValue`s, `pickerRef`, localized HEX error text, and capture transformer
+state seeding. One native `Modal` owns the draft
 and keeps the picker mounted (`display: "none"`, non-interactive, hidden from
 accessibility) while Full preview (`E6`) or HEX entry (`E1`–`E2`) is open so
 HSV, zero-brightness hue, active tab, and selected part survive round trips and

@@ -6,36 +6,39 @@ import {
   type ColorFormatsObject,
   type ColorPickerRef,
 } from "reanimated-color-picker";
-import {
-  applyNeutralPresetToAppearance,
-  cloneButtonIdentifierAppearance,
-  formatHsvString,
-  getVisibleIdentifierParts,
-  hasMixedVisibleOpacity,
-  hexToHsv,
-  normalizeButtonIdentifierColor,
-  parseHsvString,
-  restoreDefaultAppearanceForPart,
-  restoreDefaultAppearanceForQuick,
-  type ButtonIdentifierAppearance,
-  type ButtonIdentifierBackgroundTheme,
-  type ButtonIdentifierPart,
-  type HsvColor,
+import type {
+  ButtonIdentifierAppearance,
+  ButtonIdentifierBackgroundTheme,
+  ButtonIdentifierPart,
 } from "../../model/button-identifier-color";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
+import {
+  applyAppearanceQuickPreset,
+  cancelAppearanceOpacityMatch,
+  closeAppearanceHexEditor,
+  commitAppearanceOpacity,
+  commitAppearancePickerColor,
+  createAppearanceDraft,
+  getAppearanceEditedPart,
+  getAppearancePickerValue,
+  getConfirmedAppearance,
+  getLiveAppearanceOpacities,
+  openAppearanceHexEditor,
+  resolveEditedAppearancePart,
+  restoreAppearanceDefaults,
+  selectAppearancePart,
+  selectAppearanceTab,
+  startAppearanceOpacityMatch,
+  undoAppearanceDefaults,
+  undoAppearanceOpacityMatch,
+  updateAppearanceHexText,
+  type AppearanceDraftState,
+  type AppearanceEditTab,
+  type OpacityMatchState,
+} from "../appearance-draft";
 import type { AnimatedButtonIdentifierAppearance } from "../components/button-identifier-animated-appearance";
 
-export type AppearanceEditTab = "quick" | "parts";
-
-type OpacityMatch = "pending" | Record<ButtonIdentifierPart, number> | null;
-
-interface DefaultsSnapshot {
-  appearance: ButtonIdentifierAppearance;
-  hsv: Record<ButtonIdentifierPart, HsvColor>;
-  match: OpacityMatch;
-  hexText: string;
-  hexError: string | null;
-}
+export type { AppearanceEditTab } from "../appearance-draft";
 
 export interface ButtonAppearanceDraftState {
   activeTab: AppearanceEditTab;
@@ -47,7 +50,7 @@ export interface ButtonAppearanceDraftState {
   hexText: string;
   initialPickerValue: string;
   isHexEditing: boolean;
-  match: OpacityMatch;
+  match: OpacityMatchState;
   startMatching: () => void;
   cancelMatching: () => void;
   undoMatch: () => void;
@@ -69,53 +72,54 @@ export interface ButtonAppearanceDraftState {
   readConfirmedAppearance: () => ButtonIdentifierAppearance;
 }
 
-function toPickerColorValue(color: string, hsv: HsvColor): string {
-  return hsv.v <= 0.001 ? formatHsvString(hsv) : color;
-}
-
 export function useButtonAppearanceDraft(
   initialAppearance: ButtonIdentifierAppearance,
   contentMode: ButtonIdentifierContentMode,
 ): ButtonAppearanceDraftState {
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<AppearanceEditTab>("quick");
-  const [selectedPart, setSelectedPart] = useState<ButtonIdentifierPart>("circle");
-  const resolvedSelectedPart: ButtonIdentifierPart =
-    contentMode === "icon" && selectedPart === "label" ? "circle" : selectedPart;
-  const editedPart: ButtonIdentifierPart =
-    activeTab === "quick" ? "icon" : resolvedSelectedPart;
+  // Keep initial state bindings stable for opt-in capture seeding.
+  const [activeTab] = useState<AppearanceEditTab>("quick");
+  const [selectedPart] = useState<ButtonIdentifierPart>("circle");
+  const [isHexEditing] = useState(false);
+  const initialEditedPart = resolveEditedAppearancePart(
+    activeTab,
+    selectedPart,
+    contentMode,
+  );
+  const [hexText] = useState<string>(initialAppearance[initialEditedPart].color);
+  const [hexError] = useState<string | null>(null);
 
-  const [draft, setDraft] = useState<ButtonIdentifierAppearance>(() =>
-    cloneButtonIdentifierAppearance(initialAppearance),
+  const [draftState, setDraftState] = useState<AppearanceDraftState>(() =>
+    createAppearanceDraft(initialAppearance, contentMode, {
+      activeTab,
+      selectedPart,
+      isHexEditing,
+      hexText,
+      hexInvalid: hexError !== null,
+    }),
   );
-  const [match, setMatch] = useState<OpacityMatch>(null);
-  const [defaultsSnapshot, setDefaultsSnapshot] = useState<DefaultsSnapshot | null>(null);
-  const visibleParts = getVisibleIdentifierParts(contentMode);
-  const latestDraftRef = useRef<ButtonIdentifierAppearance>(draft);
-  const editedPartRef = useRef<ButtonIdentifierPart>(editedPart);
-  const partHsvRef = useRef<Record<ButtonIdentifierPart, HsvColor>>({
-    circle: hexToHsv(initialAppearance.circle.color),
-    icon: hexToHsv(initialAppearance.icon.color),
-    label: hexToHsv(initialAppearance.label.color),
-  });
+  const latestStateRef = useRef<AppearanceDraftState>(draftState);
   const [initialPickerValue] = useState<string>(() =>
-    toPickerColorValue(
-      initialAppearance[editedPart].color,
-      hexToHsv(initialAppearance[editedPart].color),
-    ),
+    getAppearancePickerValue(draftState),
   );
-  const [isHexEditing, setIsHexEditing] = useState(false);
-  const [hexText, setHexText] = useState<string>(initialAppearance[editedPart].color);
-  const [hexError, setHexError] = useState<string | null>(null);
   const pickerRef = useRef<ColorPickerRef>(null);
 
-  const circleColor = useSharedValue(initialAppearance.circle.color);
-  const circleOpacity = useSharedValue(initialAppearance.circle.opacity / 100);
-  const iconColor = useSharedValue(initialAppearance.icon.color);
-  const iconOpacity = useSharedValue(initialAppearance.icon.opacity / 100);
-  const labelColor = useSharedValue(initialAppearance.label.color);
-  const labelOpacity = useSharedValue(initialAppearance.label.opacity / 100);
-  const activePartShared = useSharedValue<ButtonIdentifierPart>(editedPart);
+  const circleColor = useSharedValue(draftState.appearance.circle.color);
+  const circleOpacity = useSharedValue(draftState.appearance.circle.opacity / 100);
+  const iconColor = useSharedValue(draftState.appearance.icon.color);
+  const iconOpacity = useSharedValue(draftState.appearance.icon.opacity / 100);
+  const labelColor = useSharedValue(draftState.appearance.label.color);
+  const labelOpacity = useSharedValue(draftState.appearance.label.opacity / 100);
+  const activePartShared = useSharedValue<ButtonIdentifierPart>(
+    getAppearanceEditedPart(draftState),
+  );
+
+  const applyState = (next: AppearanceDraftState) => {
+    if (next === latestStateRef.current) return false;
+    latestStateRef.current = next;
+    setDraftState(next);
+    return true;
+  };
 
   const setColorShared = (part: ButtonIdentifierPart, color: string) => {
     if (part === "circle") circleColor.value = color;
@@ -123,27 +127,18 @@ export function useButtonAppearanceDraft(
     else iconColor.value = color;
   };
 
-  const syncAllSharedValues = (next: ButtonIdentifierAppearance) => {
-    circleColor.value = next.circle.color;
-    circleOpacity.value = next.circle.opacity / 100;
-    iconColor.value = next.icon.color;
-    iconOpacity.value = next.icon.opacity / 100;
-    labelColor.value = next.label.color;
-    labelOpacity.value = next.label.opacity / 100;
+  const syncAllSharedValues = (appearance: ButtonIdentifierAppearance) => {
+    circleColor.value = appearance.circle.color;
+    circleOpacity.value = appearance.circle.opacity / 100;
+    iconColor.value = appearance.icon.color;
+    iconOpacity.value = appearance.icon.opacity / 100;
+    labelColor.value = appearance.label.color;
+    labelOpacity.value = appearance.label.opacity / 100;
   };
 
-  const syncPickerToPart = (
-    nextPart: ButtonIdentifierPart,
-    nextDraft: ButtonIdentifierAppearance,
-  ) => {
-    editedPartRef.current = nextPart;
-    activePartShared.value = nextPart;
-    setHexText(nextDraft[nextPart].color);
-    setHexError(null);
-    pickerRef.current?.setColor(
-      toPickerColorValue(nextDraft[nextPart].color, partHsvRef.current[nextPart]),
-      0,
-    );
+  const syncPickerToState = (next: AppearanceDraftState) => {
+    activePartShared.value = getAppearanceEditedPart(next);
+    pickerRef.current?.setColor(getAppearancePickerValue(next), 0);
   };
 
   const handlePickerChange = (colors: ColorFormatsObject) => {
@@ -160,211 +155,88 @@ export function useButtonAppearanceDraft(
   };
 
   const handlePickerComplete = (colors: ColorFormatsObject) => {
-    setDefaultsSnapshot(null);
-    const part = editedPartRef.current;
-    const prevHsv = partHsvRef.current[part];
-    const nextColor =
-      normalizeButtonIdentifierColor(colorKit.HEX(colors.rgba, false)) ??
-      latestDraftRef.current[part].color;
-    const parsedHsv = parseHsvString(colors.hsv);
-    const nextHsv: HsvColor = parsedHsv
-      ? parsedHsv.v <= 0.001
-        ? {
-            h: parsedHsv.h === 0 && parsedHsv.s === 0 ? prevHsv.h : parsedHsv.h,
-            s: parsedHsv.h === 0 && parsedHsv.s === 0 ? prevHsv.s : parsedHsv.s,
-            v: 0,
-          }
-        : parsedHsv
-      : nextColor === "#000000"
-        ? { h: prevHsv.h, s: prevHsv.s, v: 0 }
-        : hexToHsv(nextColor);
-    partHsvRef.current[part] = nextHsv;
-    const next: ButtonIdentifierAppearance = {
-      ...cloneButtonIdentifierAppearance(latestDraftRef.current),
-      [part]: { ...latestDraftRef.current[part], color: nextColor },
-    };
-    latestDraftRef.current = next;
-    setColorShared(part, nextColor);
-    setDraft(next);
-    setHexText(nextColor);
-    setHexError(null);
+    const next = commitAppearancePickerColor(
+      latestStateRef.current,
+      colorKit.HEX(colors.rgba, false),
+      colors.hsv,
+    );
+    applyState(next);
+    const part = getAppearanceEditedPart(next);
+    setColorShared(part, next.appearance[part].color);
   };
 
   const handleTabChange = (tab: AppearanceEditTab) => {
-    if (tab === activeTab) return;
-    const nextPart: ButtonIdentifierPart =
-      tab === "quick" ? "icon" : resolvedSelectedPart;
-    if (match === "pending") setMatch(null);
-    setDefaultsSnapshot(null);
-    setActiveTab(tab);
-    syncPickerToPart(nextPart, latestDraftRef.current);
+    const next = selectAppearanceTab(latestStateRef.current, tab);
+    if (!applyState(next)) return;
+    syncPickerToState(next);
   };
 
   const handlePartSelect = (part: ButtonIdentifierPart) => {
-    const target: ButtonIdentifierPart =
-      contentMode === "icon" && part === "label" ? "circle" : part;
-    if (target !== resolvedSelectedPart) setDefaultsSnapshot(null);
-    setSelectedPart(target);
-    if (activeTab === "parts") {
-      syncPickerToPart(target, latestDraftRef.current);
+    const next = selectAppearancePart(latestStateRef.current, part);
+    applyState(next);
+    if (next.activeTab === "parts") {
+      syncPickerToState(next);
     }
   };
 
   const handleQuickPresetSelect = (theme: ButtonIdentifierBackgroundTheme) => {
-    setDefaultsSnapshot(null);
-    const next = applyNeutralPresetToAppearance(
-      latestDraftRef.current,
-      theme,
-      contentMode,
-    );
-    partHsvRef.current.circle = hexToHsv(next.circle.color);
-    if (contentMode !== "icon") {
-      partHsvRef.current.label = hexToHsv(next.label.color);
+    const next = applyAppearanceQuickPreset(latestStateRef.current, theme);
+    applyState(next);
+    circleColor.value = next.appearance.circle.color;
+    if (next.contentMode !== "icon") {
+      labelColor.value = next.appearance.label.color;
     }
-    latestDraftRef.current = next;
-    circleColor.value = next.circle.color;
-    if (contentMode !== "icon") {
-      labelColor.value = next.label.color;
-    }
-    setDraft(next);
   };
 
   const handleHexChange = (text: string) => {
-    setDefaultsSnapshot(null);
-    setHexText(text);
-    const normalized = normalizeButtonIdentifierColor(text);
-    if (!normalized) {
-      setHexError(t("customize.appearanceHexInvalid"));
-      return;
+    const next = updateAppearanceHexText(latestStateRef.current, text);
+    applyState(next);
+    if (!next.hexInvalid) {
+      const part = getAppearanceEditedPart(next);
+      setColorShared(part, next.appearance[part].color);
+      pickerRef.current?.setColor(getAppearancePickerValue(next), 0);
     }
-    const part = editedPartRef.current;
-    const prevHsv = partHsvRef.current[part];
-    const nextHsv =
-      normalized === "#000000"
-        ? { h: prevHsv.h, s: prevHsv.s, v: 0 }
-        : hexToHsv(normalized);
-    partHsvRef.current[part] = nextHsv;
-    const next: ButtonIdentifierAppearance = {
-      ...cloneButtonIdentifierAppearance(latestDraftRef.current),
-      [part]: { ...latestDraftRef.current[part], color: normalized },
-    };
-    latestDraftRef.current = next;
-    setColorShared(part, normalized);
-    pickerRef.current?.setColor(toPickerColorValue(normalized, nextHsv), 0);
-    setDraft(next);
-    setHexError(null);
   };
 
   const handleOpacityLiveChange = (value: number) => {
-    const step = Math.max(0, Math.min(100, Math.round(value)));
-    const current = latestDraftRef.current;
-    if (match === "pending" && step === current.icon.opacity) {
-      syncAllSharedValues(current);
-      return;
-    }
-    const alpha = step / 100;
-    if (activeTab === "quick") {
-      circleOpacity.value = alpha;
-      iconOpacity.value = alpha;
-      if (contentMode !== "icon") labelOpacity.value = alpha;
-      return;
-    }
-    if (resolvedSelectedPart === "circle") circleOpacity.value = alpha;
-    else if (resolvedSelectedPart === "label") labelOpacity.value = alpha;
-    else iconOpacity.value = alpha;
-  };
-
-  const applyDraft = (next: ButtonIdentifierAppearance) => {
-    latestDraftRef.current = next;
-    syncAllSharedValues(next);
-    setDraft(next);
+    const opacities = getLiveAppearanceOpacities(latestStateRef.current, value);
+    circleOpacity.value = opacities.circle / 100;
+    iconOpacity.value = opacities.icon / 100;
+    labelOpacity.value = opacities.label / 100;
   };
 
   const handleOpacityCommit = (value: number) => {
-    const step = Math.max(0, Math.min(100, Math.round(value)));
-    const current = latestDraftRef.current;
-    if (step === current[editedPart].opacity) {
-      syncAllSharedValues(current);
-      return;
-    }
-    const next = cloneButtonIdentifierAppearance(current);
-    if (activeTab === "quick") {
-      if (hasMixedVisibleOpacity(current, contentMode)) {
-        setMatch({
-          circle: current.circle.opacity,
-          icon: current.icon.opacity,
-          label: current.label.opacity,
-        });
-      }
-      for (const part of visibleParts) next[part].opacity = step;
-    } else {
-      setMatch(null);
-      next[editedPart].opacity = step;
-    }
-    setDefaultsSnapshot(null);
-    applyDraft(next);
+    const next = commitAppearanceOpacity(latestStateRef.current, value);
+    applyState(next);
+    syncAllSharedValues(next.appearance);
   };
 
-  const handleOpacityCancel = () => syncAllSharedValues(latestDraftRef.current);
+  const handleOpacityCancel = () => {
+    syncAllSharedValues(latestStateRef.current.appearance);
+  };
 
   const undoMatch = () => {
-    if (!match || match === "pending") return;
-    const next = cloneButtonIdentifierAppearance(latestDraftRef.current);
-    for (const part of visibleParts) next[part].opacity = match[part];
-    setMatch(null);
-    setDefaultsSnapshot(null);
-    applyDraft(next);
+    const next = undoAppearanceOpacityMatch(latestStateRef.current);
+    if (!applyState(next)) return;
+    syncAllSharedValues(next.appearance);
   };
 
   const handleRestoreDefaults = () => {
-    const current = latestDraftRef.current;
-    setDefaultsSnapshot({
-      appearance: current,
-      hsv: { ...partHsvRef.current },
-      match, hexText, hexError,
-    });
-    setMatch(null);
-    const quick = activeTab === "quick";
-    const next = quick
-      ? restoreDefaultAppearanceForQuick(current, contentMode)
-      : restoreDefaultAppearanceForPart(current, editedPart);
-    for (const part of quick ? visibleParts : [editedPart]) {
-      partHsvRef.current[part] = hexToHsv(next[part].color);
-    }
-    applyDraft(next);
-    syncPickerToPart(editedPart, next);
+    const next = restoreAppearanceDefaults(latestStateRef.current);
+    applyState(next);
+    syncAllSharedValues(next.appearance);
+    syncPickerToState(next);
   };
 
-  const undoDefaults = () => {
-    if (!defaultsSnapshot) return;
-    const { appearance, hsv, match, hexText, hexError } = defaultsSnapshot;
-    partHsvRef.current = hsv;
-    applyDraft(appearance);
-    syncPickerToPart(editedPart, appearance);
-    if (isHexEditing) {
-      setHexText(hexText);
-      setHexError(hexError);
-    }
-    setMatch(match);
-    setDefaultsSnapshot(null);
-  };
-
-  const openHexEditor = () => {
-    setHexText(latestDraftRef.current[editedPartRef.current].color);
-    setHexError(null);
-    setIsHexEditing(true);
-  };
-
-  const closeHexEditor = () => {
-    if (hexError !== null) {
-      setHexText(latestDraftRef.current[editedPartRef.current].color);
-      setHexError(null);
-    }
-    setIsHexEditing(false);
+  const handleUndoDefaults = () => {
+    const next = undoAppearanceDefaults(latestStateRef.current);
+    if (!applyState(next)) return;
+    syncAllSharedValues(next.appearance);
+    syncPickerToState(next);
   };
 
   return {
-    activeTab,
+    activeTab: draftState.activeTab,
     animatedAppearance: {
       circleColor,
       circleOpacity,
@@ -373,21 +245,24 @@ export function useButtonAppearanceDraft(
       labelColor,
       labelOpacity,
     },
-    confirmDisabled: hexError !== null,
-    draft,
-    editedPart,
-    hexError,
-    hexText,
+    confirmDisabled: draftState.hexInvalid,
+    draft: draftState.appearance,
+    editedPart: getAppearanceEditedPart(draftState),
+    hexError: draftState.hexInvalid ? t("customize.appearanceHexInvalid") : null,
+    hexText: draftState.hexText,
     initialPickerValue,
-    isHexEditing,
-    match,
-    startMatching: () => setMatch("pending"),
-    cancelMatching: () => setMatch(null),
+    isHexEditing: draftState.isHexEditing,
+    match: draftState.match,
+    startMatching: () =>
+      applyState(startAppearanceOpacityMatch(latestStateRef.current)),
+    cancelMatching: () =>
+      applyState(cancelAppearanceOpacityMatch(latestStateRef.current)),
     undoMatch,
-    undoDefaults: defaultsSnapshot ? undoDefaults : undefined,
+    undoDefaults: draftState.defaultsSnapshot ? handleUndoDefaults : undefined,
     pickerRef,
-    selectedPart: resolvedSelectedPart,
-    closeHexEditor,
+    selectedPart: draftState.selectedPart,
+    closeHexEditor: () =>
+      applyState(closeAppearanceHexEditor(latestStateRef.current)),
     handleHexChange,
     handleOpacityCancel,
     handleOpacityCommit,
@@ -398,8 +273,9 @@ export function useButtonAppearanceDraft(
     handleQuickPresetSelect,
     handleRestoreDefaults,
     handleTabChange,
-    openHexEditor,
+    openHexEditor: () =>
+      applyState(openAppearanceHexEditor(latestStateRef.current)),
     readConfirmedAppearance: () =>
-      cloneButtonIdentifierAppearance(latestDraftRef.current),
+      getConfirmedAppearance(latestStateRef.current),
   };
 }

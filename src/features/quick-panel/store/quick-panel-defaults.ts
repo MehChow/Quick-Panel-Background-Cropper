@@ -1,13 +1,11 @@
 import { s25PlusOneUi85Preset } from "../model/preset";
 import type { ExportFailure, ExportProgress } from "../model/export-status";
 import type {
+  ActiveCalibrationDraft,
   AdvancedCalibration,
   AdvancedButtonsCalibration,
-  AdvancedButtonsDraft,
   AdvancedCombinedCalibration,
-  AdvancedCombinedDraft,
   AdvancedTarget,
-  AdvancedCalibrationDraft,
   GeneratedExport,
   ImageTransform,
   PickedImage,
@@ -18,7 +16,7 @@ import {
   loadCalibrations,
   loadLastExportedAdvancedTarget,
   loadLastExportedMode,
-} from "./storage";
+} from "./calibration-storage";
 
 export interface QuickPanelStateData {
   step: QuickPanelStep;
@@ -28,9 +26,7 @@ export interface QuickPanelStateData {
   advancedCombinedCalibration: AdvancedCombinedCalibration | null;
   selectedAdvancedTarget: AdvancedTarget | null;
   activePreset: QuickPanelPreset;
-  advancedDraft: AdvancedCalibrationDraft | null;
-  advancedButtonsDraft: AdvancedButtonsDraft | null;
-  advancedCombinedDraft: AdvancedCombinedDraft | null;
+  calibrationDraft: ActiveCalibrationDraft | null;
   image: PickedImage | null;
   transform: ImageTransform;
   exports: GeneratedExport[];
@@ -68,9 +64,7 @@ export function createEmptyQuickPanelStateData(): QuickPanelStateData {
     advancedCombinedCalibration: null,
     selectedAdvancedTarget: null,
     activePreset: s25PlusOneUi85Preset,
-    advancedDraft: null,
-    advancedButtonsDraft: null,
-    advancedCombinedDraft: null,
+    calibrationDraft: null,
     image: null,
     transform: createEmptyTransform(),
     exports: [],
@@ -87,7 +81,10 @@ export function createInitialQuickPanelStateData(): QuickPanelStateData {
   const saved = loadCalibrations();
   return {
     ...createEmptyQuickPanelStateData(),
-    lastExportedAdvancedTarget: loadLastExportedMode() === "advanced" ? loadLastExportedAdvancedTarget() : null,
+    lastExportedAdvancedTarget:
+      loadLastExportedMode() === "advanced"
+        ? loadLastExportedAdvancedTarget()
+        : null,
     advancedCalibration: saved.advancedControls,
     advancedButtonsCalibration: saved.advancedButtons,
     advancedCombinedCalibration: saved.advancedCombined,

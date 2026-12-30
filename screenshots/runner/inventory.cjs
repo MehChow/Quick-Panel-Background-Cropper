@@ -4,21 +4,30 @@ const { inventory, flows, locales, colorSchemes } = require("../inventory.ts");
 const { translate } = require("./actions.cjs");
 const { destination } = require("./identity.cjs");
 
-const owners = {
-  "/": "home/LandingScreen",
-  "/select-mode": "select-mode/SelectModeScreen",
-  "/advanced-calibration": "calibration/advanced/AdvancedCalibrationScreen",
-  "/customize": "customize/CustomizeScreen",
-  "/result": "result/ResultScreen",
-  "/update-dialog-preview": "home/play-update/PlayUpdatePreviewScreen",
+const feature = "src/features/quick-panel";
+const devOwners = {
+  "/theme-reference": "src/dev/theme-reference/ThemeReferenceScreen",
+  "/expo-ui-probe": "src/dev/expo-ui-probe/ExpoUiProbeScreen",
+  "/component-gallery": "src/dev/component-gallery/ComponentGalleryScreen",
+  "/reset-probe": "src/dev/reset-probe/ResetProbeScreen",
+  "/update-dialog-preview": "src/dev/play-update-preview/PlayUpdatePreviewScreen",
 };
-const devOnlyRoutes = [
-  "/theme-reference",
-  "/expo-ui-probe",
-  "/component-gallery",
-  "/reset-probe",
-];
-const combined = "calibration/advanced/combined/CombinedCalibrationScreen";
+// Only the update preview has an automated scene (S04).
+const owners = {
+  "/": feature + "/home/LandingScreen",
+  "/select-mode": feature + "/select-mode/SelectModeScreen",
+  "/advanced-calibration": feature + "/calibration/advanced/AdvancedCalibrationScreen",
+  "/customize": feature + "/customize/CustomizeScreen",
+  "/result": feature + "/result/ResultScreen",
+  "/update-dialog-preview": devOwners["/update-dialog-preview"],
+};
+const resultModules = {
+  panel: feature + "/result/components/ExportSuccessPanel.tsx",
+  tile: feature + "/result/components/ExportNumberedTile.tsx",
+  dialog: feature + "/result/components/GoodLockUnavailableDialog.tsx",
+  handoff: feature + "/result/useGoodLockLink.ts",
+  links: feature + "/result/services/good-lock-link.ts",
+};
 const surfaces = {
   ReleaseAnnouncementDialog: "O01",
   ModeHelpSheet: "O02",
@@ -72,14 +81,16 @@ function audit() {
     if (!inventory.some((scene) => scene.inventory === code))
       throw new Error("Missing inventory row " + code);
   }
-  const files = fs
-    .readdirSync("src/features/quick-panel", { recursive: true })
-    .map((f) => f.replaceAll("\\", "/"))
+  const sourceFiles = (root) => fs
+    .readdirSync(root, { recursive: true })
+    .map((f) => root + "/" + f.replaceAll("\\", "/"))
     .filter((file) => /\.tsx?$/.test(file) && !file.includes("__tests__"));
-  const screens = files.filter((file) => file.endsWith("Screen.tsx")).map((file) => file.slice(0, -4));
+  const files = sourceFiles(feature);
+  const screens = [...files, ...sourceFiles("src/dev")]
+    .filter((file) => file.endsWith("Screen.tsx")).map((file) => file.slice(0, -4));
   const errors = {};
   for (const file of files) {
-    const src = fs.readFileSync("src/features/quick-panel/" + file, "utf8");
+    const src = fs.readFileSync(file, "utf8");
     for (const key of new Set(src.match(/\berrors\.\w+/g) ?? [])) {
       const covered = inventory.some((scene) => scene.expect === key ||
         (([
@@ -103,23 +114,21 @@ function audit() {
     "ButtonIdentifierOverlay",
     "PanelOverlay",
   ];
+  const allOwners = { ...owners, ...devOwners };
   const unmapped = [
-    ...[...devOnlyRoutes, "/calibration"].filter((route) => !routes.includes(route)),
+    ...Object.values(resultModules).filter((file) => !files.includes(file)),
+    ...[...Object.keys(allOwners), "/calibration"].filter((route) => !routes.includes(route)),
+    ...Object.values(allOwners).filter((owner) => !screens.includes(owner)),
     ...embedded.filter((name) => !overlays.includes(name)),
-    ...screens.filter((file) => ![...Object.values(owners), combined].includes(file)),
-    ...routes.filter((r) => r !== "/calibration" && !owners[r] && !devOnlyRoutes.includes(r)),
+    ...screens.filter((file) => !Object.values(allOwners).includes(file)),
+    ...routes.filter((r) => r !== "/calibration" && !allOwners[r]),
     ...overlays.filter((o) => !surfaces[o] && !embedded.includes(o)),
   ];
   if (unmapped.length) throw new Error("Audit new screens before capture: " + unmapped.join(", "));
-  for (const [route, owner] of Object.entries(owners)) {
-    if (
-      !routes.includes(route) ||
-      !files.includes(owner + ".tsx") ||
-      !inventory.some((s) => destination(s) === route)
-    )
+  for (const route of Object.keys(owners)) {
+    if (!inventory.some((s) => destination(s) === route))
       throw new Error("Stale route " + route);
   }
-  if (!screens.includes(combined)) throw new Error("Missing Combined screen");
   for (const [surface, code] of Object.entries(surfaces)) {
     if (!overlays.includes(surface) || !inventory.some((scene) => scene.inventory === code))
       throw new Error("Unmapped " + surface);
@@ -135,15 +144,15 @@ function audit() {
   }
   return {
     owners,
-    developmentRoutes: [...devOnlyRoutes, "/update-dialog-preview"],
+    resultModules,
+    developmentRoutes: Object.keys(devOwners),
+    devOwners,
     screens,
     errors,
     destinations: Object.fromEntries(
       inventory.map((scene) => {
         const route = destination(scene);
-        const owner =
-          route === "/advanced-calibration" && scene.flow === "combined" ? combined : owners[route];
-        return [scene.id, { route, owner }];
+        return [scene.id, { route, owner: owners[route] }];
       }),
     ),
     surfaces,

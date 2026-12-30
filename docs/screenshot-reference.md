@@ -1,6 +1,7 @@
 # QPBC Dev screenshot references
 
-Use this runbook to capture and validate QPBC Dev screens and journeys on the
+Use this runbook and the [screenshot skill](../.agents/skills/qpbc-screenshots/SKILL.md)
+to capture and validate QPBC Dev screens and journeys on the
 paired Samsung Galaxy S25+. For visual truth (tokens, layouts, copy, overlays),
 inspect [qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig) via
 OpenPencil MCP ([lookup guide](ui-revamp-workflow.md)). For scenario IDs, read
@@ -13,7 +14,8 @@ OpenPencil MCP ([lookup guide](ui-revamp-workflow.md)). For scenario IDs, read
 with [selected states](#select-states-and-languages) and `--partial` validation
 while iterating; reserve full runs for new baselines.
 
-Requirements: Node 24, `npm ci`, Android platform tools, global `agent-device`
+Run `npm run screenshots:test` with Node 24 and `npm ci` alone. Device runs
+also require Android platform tools, global `agent-device`
 CLI (tested with 0.21.15), installed debuggable QPBC Dev, and private local
 fixtures `screenshots/fixtures/quick-panel.jpeg` (1080 × 2340) and
 `screenshots/fixtures/background.png` (2432 × 1664) (ignored by Git; keep local).
@@ -66,6 +68,14 @@ scenario remounts. Inspect `run.json`, `diagnostics/`, and
 `.screenshot-results/metro.log` on failure. Never reset app storage or kill
 unrelated processes.
 
+Each [journey](../screenshots/runner/journeys.cjs) records `timing` in
+`journeys.json` on success or failure. `elapsedMs` covers the whole journey,
+including assertions and runner overhead, excluding pauses between resumes.
+The last attempt records input and its focus guards in `inputMs`, device
+snapshots in `snapshotMs`, and bridge waits and initial settling delays in
+`readinessMs`. `retryMs` includes extra polling delays and the full cost of
+discarded attempts. Each snapshot stays in `snapshotMs` during repeat polls.
+
 ## Review and validate
 
 ```powershell
@@ -82,12 +92,25 @@ npm run screenshots:validate -- --run editor --partial
 
 [screenshots/inventory.ts](../screenshots/inventory.ts) expands to **289 scenarios**
 per locale and theme (`18` Shared, `58` Controls only, `102` Buttons only, `111`
-Controls + Buttons). The capture Metro transformer (`APP_VARIANT=dev`,
-`QPBC_CAPTURE=1`) mounts real Expo Router screens in QPBC Dev while isolating
-picker, storage, export destination, and external links.
+Controls + Buttons). The [Metro transformer](../screenshots/transformer.cjs)
+requires `NODE_ENV=development`, `APP_VARIANT=dev` and `QPBC_CAPTURE=1`.
+It mounts real Expo Router screens in Android QPBC Dev while isolating the
+picker, storage, export destination and external links. The inventory checks
+Result’s panel, tile, dialog, hook and link service. The transformer substitutes
+`result/services/good-lock-link.ts` and `shared/export-files.ts` so fixture runs
+keep Good Lock, Galaxy Store and Gallery writes isolated. Missing `useState`
+seeds, appearance width overrides, preview holds or MMKV replacements stop
+the capture build. Check the named module against the transformer and rerun
+`npm run screenshots:test` before capturing again.
 
 - Each customization target has fresh and saved journeys using real `agent-device` taps, navigation, validation, and sequential PNG rendering into temporary app files.
-- Excluded from automated capture (verify manually per [manual acceptance](production-manual-test-checklist.md)): system picker/permission UI, external Good Lock / Galaxy Store, applied QuickStar panel, production version label, native cold-start splash, and `__DEV__`-only inspection routes (`/theme-reference`, `/expo-ui-probe`, `/component-gallery`, `/reset-probe`, `/update-dialog-preview`).
+- `--ids update-preview` captures S04 at `/update-dialog-preview`. The
+  [inventory audit](../screenshots/runner/inventory.cjs) checks all five
+  inspectors under `src/dev` and records repository-relative screen owners.
+- Inspect `/theme-reference`, `/expo-ui-probe`, `/component-gallery` and
+  `/reset-probe` interactively in QPBC Dev. Other [manual checks](production-manual-test-checklist.md)
+  include the system picker and permissions, external Good Lock and Galaxy Store,
+  applied QuickStar panel, production version label and native cold-start splash.
 
 ## Placement and maintenance
 

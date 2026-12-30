@@ -24,11 +24,12 @@ describe("advanced calibration atomic panel writes", () => {
     useQuickPanelStore.setState({
       ...createInitialQuickPanelStateData(),
       selectedAdvancedTarget: "controls",
-      advancedDraft: {
+      calibrationDraft: {
+        target: "controls",
         screenshot,
         outerRect,
-        enabledPanels: ["buttonBox", "brightness"],
-        panels: {
+        enabledControls: ["buttonBox", "brightness"],
+        controlPanels: {
           buttonBox: originalButtonBox,
           brightness: originalBrightness,
           volume: rect(0, 150, 80, 40),
@@ -37,14 +38,17 @@ describe("advanced calibration atomic panel writes", () => {
       },
     });
 
-    useQuickPanelStore.getState().setAdvancedPanel(
+    useQuickPanelStore.getState().setPanel(
       "brightness",
       rect(100, 100, 80, 40),
     );
 
-    const panels = useQuickPanelStore.getState().advancedDraft?.panels;
-    expect(panels?.buttonBox).toEqual(originalButtonBox);
-    expect(panels?.brightness).toEqual(rect(100, 100, 80, 40));
+    const draft = useQuickPanelStore.getState().calibrationDraft;
+    expect(draft?.target).toBe("controls");
+    if (draft?.target === "controls") {
+      expect(draft.controlPanels?.buttonBox).toEqual(originalButtonBox);
+      expect(draft.controlPanels?.brightness).toEqual(rect(100, 100, 80, 40));
+    }
   });
 
   it("changes only the requested Buttons-only panel", () => {
@@ -63,17 +67,25 @@ describe("advanced calibration atomic panel writes", () => {
     useQuickPanelStore.setState({
       ...createInitialQuickPanelStateData(),
       selectedAdvancedTarget: "buttons",
-      advancedButtonsDraft: { screenshot, outerRect, buttons: [buttonOne, buttonTwo] },
+      calibrationDraft: {
+        target: "buttons",
+        screenshot,
+        outerRect,
+        buttons: [buttonOne, buttonTwo],
+      },
     });
 
-    useQuickPanelStore.getState().setAdvancedButtonPanel(
+    useQuickPanelStore.getState().setPanel(
       "button-2",
       rect(100, 100, 80, 80),
     );
 
-    const buttons = useQuickPanelStore.getState().advancedButtonsDraft?.buttons;
-    expect(buttons?.[0]).toEqual(buttonOne);
-    expect(buttons?.[1]).toEqual({ ...buttonTwo, rect: rect(100, 100, 80, 80) });
+    const draft = useQuickPanelStore.getState().calibrationDraft;
+    expect(draft?.target).toBe("buttons");
+    if (draft?.target === "buttons") {
+      expect(draft.buttons[0]).toEqual(buttonOne);
+      expect(draft.buttons[1]).toEqual({ ...buttonTwo, rect: rect(100, 100, 80, 80) });
+    }
   });
 
   it("changes only the requested Combined panel", () => {
@@ -94,7 +106,8 @@ describe("advanced calibration atomic panel writes", () => {
     useQuickPanelStore.setState({
       ...createInitialQuickPanelStateData(),
       selectedAdvancedTarget: "combined",
-      advancedCombinedDraft: {
+      calibrationDraft: {
+        target: "combined",
         screenshot,
         outerRect,
         enabledControls: ["buttonBox", "brightness"],
@@ -108,18 +121,21 @@ describe("advanced calibration atomic panel writes", () => {
       },
     });
 
-    useQuickPanelStore.getState().setCombinedPanel(
+    useQuickPanelStore.getState().setPanel(
       "button-2",
       rect(200, 150, 80, 80),
     );
 
-    const draft = useQuickPanelStore.getState().advancedCombinedDraft;
-    expect(draft?.controlPanels?.buttonBox).toEqual(originalButtonBox);
-    expect(draft?.controlPanels?.brightness).toEqual(originalBrightness);
-    expect(draft?.buttons[0]).toEqual(buttonOne);
-    expect(draft?.buttons[1]).toEqual({
-      ...buttonTwo,
-      rect: rect(200, 150, 80, 80),
-    });
+    const draft = useQuickPanelStore.getState().calibrationDraft;
+    expect(draft?.target).toBe("combined");
+    if (draft?.target === "combined") {
+      expect(draft.controlPanels?.buttonBox).toEqual(originalButtonBox);
+      expect(draft.controlPanels?.brightness).toEqual(originalBrightness);
+      expect(draft.buttons[0]).toEqual(buttonOne);
+      expect(draft.buttons[1]).toEqual({
+        ...buttonTwo,
+        rect: rect(200, 150, 80, 80),
+      });
+    }
   });
 });

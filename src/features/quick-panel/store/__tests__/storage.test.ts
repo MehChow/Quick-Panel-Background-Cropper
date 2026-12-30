@@ -1,25 +1,32 @@
+import { renderHook, act } from "@testing-library/react-native";
 import {
-  hasSeenHelp,
-  acknowledgeReleaseAnnouncement,
-  loadAcknowledgedReleaseAnnouncement,
   loadCalibrations,
   loadLastExportedAdvancedTarget,
   loadLastExportedMode,
-  loadLastImageDiskCacheClearAt,
-  loadSnapSensitivity,
-  loadButtonCustomizeSettings,
-  loadCombinedButtonImageIntensity,
   saveCalibrations,
-  saveCombinedButtonImageIntensity,
-  saveLastImageDiskCacheClearAt,
   saveLastExportedAdvancedTarget,
   saveLastExportedMode,
-  markHelpSeen,
-  saveSnapSensitivity,
-  saveButtonCustomizeSettings,
-  type ButtonCustomizeSettings,
   type SavedCalibrations,
-} from "@/features/quick-panel/store/storage";
+} from "@/features/quick-panel/store/calibration-storage";
+import {
+  acknowledgeReleaseAnnouncement,
+  loadAcknowledgedReleaseAnnouncement,
+  usePlayUpdatePreferences,
+} from "@/features/quick-panel/store/launch-storage";
+import {
+  hasSeenHelp,
+  loadButtonCustomizeSettings,
+  loadCombinedButtonImageIntensity,
+  loadLastImageDiskCacheClearAt,
+  loadSeenHelp,
+  loadSnapSensitivity,
+  markHelpSeen,
+  saveButtonCustomizeSettings,
+  saveCombinedButtonImageIntensity,
+  saveLastImageDiskCacheClearAt,
+  saveSnapSensitivity,
+  type ButtonCustomizeSettings,
+} from "@/features/quick-panel/store/preferences-storage";
 
 interface MmkvTestGlobal {
   __mmkvStore?: Map<string, boolean | string>;
@@ -549,5 +556,65 @@ describe("storage", () => {
       advancedButtons: currentCalibrations.advancedButtons,
       advancedCombined: null,
     });
+  });
+
+  it("ignores unknown or malformed seen-help entries while preserving valid help acknowledgements", () => {
+    const mmkvStore = (globalThis as typeof globalThis & MmkvTestGlobal)
+      .__mmkvStore;
+    mmkvStore?.set("quick-panel.seen-help", "{bad json");
+    expect(loadSeenHelp()).toEqual({});
+    expect(hasSeenHelp("select-mode")).toBe(false);
+
+    mmkvStore?.set(
+      "quick-panel.seen-help",
+      JSON.stringify({ "select-mode": true, "unknown-entry": true, "calibration-outer": "yes" }),
+    );
+    expect(loadSeenHelp()).toEqual({ "select-mode": true });
+
+    markHelpSeen("customize-image-placement");
+    expect(loadSeenHelp()).toEqual({
+      "select-mode": true,
+      "customize-image-placement": true,
+    });
+    expect(hasSeenHelp("customize-image-placement")).toBe(true);
+  });
+
+  it("derives Play update announcement acknowledgement from the supplied announcement ID", async () => {
+    const { result, rerender } = await renderHook(
+      ({ id }: { id: string }) => usePlayUpdatePreferences(id),
+      { initialProps: { id: "release-a" } },
+    );
+
+    expect(result.current.announcementAcknowledged).toBe(false);
+    expect(result.current.declinedVersion).toBeUndefined();
+
+    await act(() => {
+      acknowledgeReleaseAnnouncement("release-a");
+      result.current.setDeclinedVersion("42");
+    });
+
+    expect(result.current.announcementAcknowledged).toBe(true);
+    expect(result.current.declinedVersion).toBe("42");
+
+    await rerender({ id: "release-b" });
+    expect(result.current.announcementAcknowledged).toBe(false);
+  });
+
+  it("keeps MMKV instantiation strictly lazy when loading domain storage modules", () => {
+    const mmkvModule = jest.requireMock("react-native-mmkv") as {
+      createMMKV: (config?: { id?: string }) => unknown;
+    };
+    const spy = jest.spyOn(mmkvModule, "createMMKV");
+    try {
+      jest.isolateModules(() => {
+        jest.requireActual("@/features/quick-panel/store/startup-storage");
+        jest.requireActual("@/features/quick-panel/store/calibration-storage");
+        jest.requireActual("@/features/quick-panel/store/preferences-storage");
+        jest.requireActual("@/features/quick-panel/store/launch-storage");
+      });
+      expect(spy).not.toHaveBeenCalled();
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

@@ -22,6 +22,7 @@ if (process.env.APP_VARIANT === "dev" && process.env.QPBC_CAPTURE === "1" &&
 if (process.env.NODE_ENV === "production") {
   module.exports.resolver.blockList = [
     ...module.exports.resolver.blockList,
+    /(?:^|[\\/])src[\\/]dev[\\/]/,
     /(?:^|[\\/])src[\\/]app[\\/](component-gallery|expo-ui-probe|reset-probe|theme-reference|update-dialog-preview)\.tsx$/,
   ];
 }

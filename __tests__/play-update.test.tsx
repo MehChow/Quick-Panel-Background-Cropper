@@ -1,9 +1,9 @@
 import { usePlayUpdate } from "@/features/quick-panel/home/play-update/usePlayUpdate";
+import { activeReleaseAnnouncementId } from "@/features/quick-panel/release/ReleaseAnnouncementContent";
 import {
   acknowledgeReleaseAnnouncement,
-  activeReleaseAnnouncementId,
   hasCompletedPlayUpdate,
-} from "@/features/quick-panel/store/storage";
+} from "@/features/quick-panel/store/launch-storage";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 
 const mockCheck = jest.fn();

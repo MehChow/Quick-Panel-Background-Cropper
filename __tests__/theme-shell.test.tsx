@@ -2,7 +2,7 @@ import { AppGradientBackground } from "@/features/quick-panel/shared/AppGradient
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
 import ThemeReferenceRoute from "@/app/theme-reference";
 import { darkTheme, lightTheme, NativeSurfaceHost, ThemeProvider, useAppTheme } from "@/theme";
-import { ThemeReferenceScreen } from "@/theme/reference/ThemeReferenceScreen";
+import { ThemeReferenceScreen } from "@/dev/theme-reference/ThemeReferenceScreen";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { useState } from "react";
 import { Appearance, AppState, type AppStateStatus, Platform, Pressable, Text, View } from "react-native";
@@ -254,8 +254,8 @@ describe("ThemeProvider and app-shell system appearance", () => {
     useQuickPanelStore.setState({
       step: "adjustBackground",
       selectedAdvancedTarget: "combined",
-      advancedCombinedDraft: {
-        screenshot: null, outerRect: initialDraftRect, enabledControls: ["buttonBox"], controlPanels: null, buttons: [],
+      calibrationDraft: {
+        target: "combined", screenshot: null, outerRect: initialDraftRect, enabledControls: ["buttonBox"], controlPanels: null, buttons: [],
       },
       image: initialPhoto,
       transform: initialTransform,
@@ -276,7 +276,7 @@ describe("ThemeProvider and app-shell system appearance", () => {
     const state = useQuickPanelStore.getState();
     expect(state.step).toBe("adjustBackground");
     expect(state.selectedAdvancedTarget).toBe("combined");
-    expect(state.advancedCombinedDraft?.outerRect).toEqual(initialDraftRect);
+    expect(state.calibrationDraft?.outerRect).toEqual(initialDraftRect);
     expect(state.image).toEqual(initialPhoto);
     expect(state.transform).toEqual(initialTransform);
     expect(new Set(mmkvStore?.keys() ?? [])).toEqual(mmkvKeysBefore);

@@ -1,8 +1,7 @@
 import { Button, Column, Switch, Text as NativeText } from "@expo/ui";
 import { useState } from "react";
 import { Text, View } from "react-native";
-import { NativeSurfaceHost } from "../NativeSurfaceHost";
-import type { QpbcTheme } from "../types";
+import { NativeSurfaceHost, type QpbcTheme } from "@/theme";
 
 interface FoundationNativeHostSectionProps {
   draftCount: number;

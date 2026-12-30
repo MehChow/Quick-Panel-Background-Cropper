@@ -5,7 +5,7 @@ import { View } from "react-native";
 import type { SnapSensitivity } from "../../../model/snap-sensitivity";
 import type { EditablePanelItem, PanelId, PanelRect, PanelRects, PickedImage } from "../../../model/types";
 import type { AdvancedSnapGrid } from "../advanced-grid";
-import { getVisiblePanelIds, isPanelPhase, type AdvancedCalibrationPhase } from "../advanced-steps";
+import { getVisiblePanelIds, isPanelPhase, type CalibrationPhase } from "../advanced-steps";
 import { clampCalibrationAreaRect, fitCalibrationArea } from "../calibration-area-geometry";
 import { AdvancedPanelBox } from "./AdvancedPanelBox";
 import { AdvancedSnapGridOverlay } from "./AdvancedSnapGridOverlay";
@@ -25,7 +25,7 @@ interface Props {
   isGridPhase?: boolean;
   isReview?: boolean;
   visiblePanelIds?: PanelId[];
-  phase?: AdvancedCalibrationPhase;
+  phase?: CalibrationPhase;
   panels: PanelRects;
   screenshot: PickedImage;
   snapSensitivity: SnapSensitivity;

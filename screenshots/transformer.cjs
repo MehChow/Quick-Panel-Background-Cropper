@@ -6,14 +6,19 @@ const substitutes = {
   "node_modules/expo-router/entry.js": "entry",
   "src/app/_layout.tsx": "Layout",
   "src/features/quick-panel/image-import/pick-image-from-library.ts": "picker",
-  "src/features/quick-panel/customize/services/good-lock-link.ts": "external",
-  "src/features/quick-panel/customize/services/export-files.ts": "exports",
+  "src/features/quick-panel/result/services/good-lock-link.ts": "external",
+  "src/features/quick-panel/shared/export-files.ts": "exports",
 };
+
+const mmkvModules = new Set([
+  "src/features/quick-panel/store/launch-storage.ts",
+  "src/features/quick-panel/store/persistence/storage-instance.ts",
+  "src/features/quick-panel/store/preferences-storage.ts",
+]);
 
 const fields = {
   SelectModeScreen: ["isHelpOpen"],
   useAdvancedCalibrationScreen: ["phase", "grid"],
-  useCombinedCalibrationScreen: ["phase", "grid"],
   CalibrationFlow: ["isGridHelpOpen", "isHelpOpen"],
   useCalibrationSetup: ["isLeaveDialogOpen"],
   ButtonPanelSelection: ["query", "pendingCustomLabel"],
@@ -28,12 +33,27 @@ const fields = {
 // Only initial values are supplied. The original hook, effects and event handlers still run.
 function seedPlugin({ types: t }, { file }) {
   return {visitor: {
-    VariableDeclarator({ node }) {
-      const field = node.id.elements?.[0]?.name;
-      if (!fields[file]?.includes(field) || node.init?.callee?.name !== "useState") return;
-      const args = [t.stringLiteral(field), node.init.arguments[0]];
-      node.init.arguments[0] = t.callExpression(
-        t.memberExpression(t.identifier("globalThis"), t.identifier("__qpbcInitial")), args);
+    Program(program) {
+      if (!fields[file]) return;
+      const missing = new Set(fields[file]);
+      // Visit the original bindings before Babel can lower array destructuring.
+      program.traverse({
+        VariableDeclarator({ node }) {
+          const field = node.id.elements?.[0]?.name;
+          const call = node.init;
+          if (!fields[file].includes(field) || !t.isCallExpression(call) ||
+              !t.isIdentifier(call.callee, { name: "useState" }) ||
+              !t.isExpression(call.arguments[0])) return;
+          call.arguments[0] = t.callExpression(
+            t.memberExpression(t.identifier("globalThis"), t.identifier("__qpbcInitial")),
+            [t.stringLiteral(field), call.arguments[0]],
+          );
+          missing.delete(field);
+        },
+      });
+      if (missing.size) {
+        throw new Error("Capture " + file + ": missing useState seeds for " + [...missing].join(", "));
+      }
     },
     JSXOpeningElement({ node }) {
       if (!["TextInput","Input"].includes(node.name.name)) return;
@@ -61,25 +81,26 @@ module.exports = {
       return expo.transform({...input, src});
     }
     if (!name.startsWith("src/features/quick-panel/")) return expo.transform(input);
-    if (file === "storage" || file === "storage-instance") {
-      const src = input.src.replace(/["']react-native-mmkv["']/g, '"' +
-        path.relative(path.dirname(name), "screenshots/runtime/memory").replaceAll("\\", "/") + '"');
-      if (src===input.src) throw new Error("Review capture storage isolation for "+name);
+    function patch(expected, replacement) {
+      const src = input.src.replace(expected, replacement);
+      if (src === input.src) throw new Error("Capture " + name + ": missing source match for " + expected);
       return expo.transform({...input, src});
+    }
+    if (mmkvModules.has(name)) {
+      const memory = path.relative(path.dirname(name), "screenshots/runtime/memory").replaceAll("\\", "/");
+      return patch(/["']react-native-mmkv["']/g, '"' + memory + '"');
     }
     if (input.src.includes("react-native-mmkv")) throw new Error("Unisolated preferences in "+name);
     // Constrain only the dev sheet and its responsive picker, never the phone display.
     if (file === "ButtonAppearanceSheetFrame") {
-      const src = input.src.replace("maxWidth: 520", "maxWidth: globalThis.__qpbcInitial('appearanceWidth', 520)");
-      return expo.transform({...input, src});
+      return patch("maxWidth: 520", "maxWidth: globalThis.__qpbcInitial('appearanceWidth', 520)");
     }
     if (file === "ButtonAppearanceColorControls" || file === "ButtonAppearancePresetCards") {
-      const src = input.src.replace("width < 360", "globalThis.__qpbcInitial('appearanceWidth', width) < 360");
-      return expo.transform({...input, src});
+      return patch("width < 360", "globalThis.__qpbcInitial('appearanceWidth', width) < 360");
     }
     if (file === "useCustomizePreviewImage") {
-      const src = input.src.replace("if (!image) {", "if (!image || globalThis.__qpbcInitial('holdPreview', false)) {");
-      return expo.transform({...input, src});
+      // Only the effect returns void. The later render guard must remain unchanged.
+      return patch(/if \(!image\) \{(?=\s*return;)/, "if (!image || globalThis.__qpbcInitial('holdPreview', false)) {");
     }
     return fields[file] || file === "ButtonAppearanceHexEditor"
       ? expo.transform({...input, plugins: [[seedPlugin, {file}], ...input.plugins ?? []]})

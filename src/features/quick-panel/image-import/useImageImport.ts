@@ -23,7 +23,7 @@ export function useImageImport(onSelected: (image: PickedImage) => void) {
   const cancelImport = () => {
     if (!operation.current) return;
     operation.current = null;
-    useQuickPanelStore.setState({ isProcessingImage: false });
+    useQuickPanelStore.getState().cancelImageProcessing();
   };
   useEffect(() => {
     mounted.current = true;
@@ -69,7 +69,7 @@ export function useImageImport(onSelected: (image: PickedImage) => void) {
       unsubscribe();
       if (operation.current === token) {
         operation.current = null;
-        useQuickPanelStore.setState({ isProcessingImage: false });
+        useQuickPanelStore.getState().cancelImageProcessing();
       }
     }
   };

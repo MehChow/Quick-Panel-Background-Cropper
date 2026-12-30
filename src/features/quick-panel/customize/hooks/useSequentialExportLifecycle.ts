@@ -25,7 +25,7 @@ import {
   capturePanelExport,
   cleanupCapturedExports,
   saveCapturedExports,
-} from "../services/export-files";
+} from "../../shared/export-files";
 
 export interface ExportSurfaceToken {
   contentMode?: ButtonIdentifierContentMode;

@@ -16,7 +16,7 @@ import { useButtonCustomizeControls } from "./hooks/useButtonCustomizeControls";
 import { useCustomizePreviewImage } from "./hooks/useCustomizePreviewImage";
 import { useCustomizeScreen } from "./hooks/useCustomizeScreen";
 import { useSequentialExport } from "./hooks/useSequentialExport";
-import { markHelpSeen } from "../store/storage";
+import { markHelpSeen } from "../store/preferences-storage";
 
 export function CustomizeScreen() {
   const { t } = useTranslation();

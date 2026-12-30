@@ -1,4 +1,6 @@
 import { ActionButton, AppText, QuietToolbar, ScreenShell } from "@/components/ui";
+import { PlayUpdateDialog, type UpdateDialogState } from "@/features/quick-panel/home/play-update/PlayUpdateDialog";
+import { PlayUpdateSuccessDialog } from "@/features/quick-panel/home/play-update/PlayUpdateSuccessDialog";
 import { activeReleaseAnnouncement } from "@/features/quick-panel/release/ReleaseAnnouncementContent";
 import { ReleaseAnnouncementDialog } from "@/features/quick-panel/release/ReleaseAnnouncementDialog";
 import { useAppTheme } from "@/theme";
@@ -6,8 +8,6 @@ import { type Href, useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { PlayUpdateDialog, type UpdateDialogState } from "./PlayUpdateDialog";
-import { PlayUpdateSuccessDialog } from "./PlayUpdateSuccessDialog";
 
 type PreviewState =
   | "announcement"

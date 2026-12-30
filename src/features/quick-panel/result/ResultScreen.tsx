@@ -1,7 +1,7 @@
 import { ActionButton, ScreenShell } from "@/components/ui";
-import { ExportSuccessPanel } from "@/features/quick-panel/customize/components/ExportSuccessPanel";
-import { GoodLockUnavailableDialog } from "@/features/quick-panel/customize/components/GoodLockUnavailableDialog";
-import { useGoodLockLink } from "@/features/quick-panel/customize/useGoodLockLink";
+import { ExportSuccessPanel } from "./components/ExportSuccessPanel";
+import { GoodLockUnavailableDialog } from "./components/GoodLockUnavailableDialog";
+import { useGoodLockLink } from "./useGoodLockLink";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
 import { quickPanelSelectors } from "@/features/quick-panel/store/selectors";
 import { useAppTheme } from "@/theme";
@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from "react-native-svg";
 import { useShallow } from "zustand/react/shallow";
-import { cleanupCapturedExports } from "../customize/services/export-files";
+import { cleanupCapturedExports } from "../shared/export-files";
 
 export function ResultScreen() {
   const { t } = useTranslation();

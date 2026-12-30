@@ -301,6 +301,118 @@ test("light and dark baselines stay distinct and mismatched scheme or locale fai
   );
 });
 
+function transformSource(filename, src, options = {}) {
+  const { ast } = require("./transformer.cjs").transform({
+    filename: path.resolve(filename),
+    src,
+    options: {
+      dev: true, platform: "android", projectRoot: process.cwd(),
+      customTransformOptions: { routerRoot: "src/app", engine: "hermes" },
+      ...options,
+    },
+  });
+  return require("@babel/generator").default(ast).code;
+}
+
+test("only Android capture redirects Result links and shared export files to fixture services", () => {
+  const { resultModules, destinations } = audit();
+  assert.equal(destinations["controls-good-lock-unavailable"].owner, "src/features/quick-panel/result/ResultScreen");
+  assert.equal(destinations["combined-review"].owner, "src/features/quick-panel/calibration/advanced/AdvancedCalibrationScreen");
+  for (const [filename, stub, native] of [
+    [resultModules.links, "external", "expo-linking"],
+    ["src/features/quick-panel/shared/export-files.ts", "exports", "expo-media-library"],
+  ]) {
+    const src = fs.readFileSync(filename, "utf8");
+    const capture = transformSource(filename, src);
+    assert.ok(capture.includes("screenshots/runtime/" + stub));
+    assert.ok(!capture.includes(native));
+    for (const options of [{ dev: false }, { platform: "ios" }]) {
+      const regular = transformSource(filename, src, options);
+      assert.ok(regular.includes(native));
+      assert.doesNotMatch(regular, /screenshots\/runtime/);
+    }
+  }
+});
+
+test("capture seeds every configured hook in the real modules and rejects partial matches", () => {
+  const root = "src/features/quick-panel/";
+  const files = fs.readdirSync(root, { recursive: true });
+  const targets = {
+    SelectModeScreen: ["isHelpOpen"],
+    useAdvancedCalibrationScreen: ["phase", "grid"],
+    CalibrationFlow: ["isGridHelpOpen", "isHelpOpen"],
+    useCalibrationSetup: ["isLeaveDialogOpen"],
+    ButtonPanelSelection: ["query", "pendingCustomLabel"],
+    CustomizeScreen: ["isHelpOpen", "identifiers"],
+    CustomizePreviewSection: ["isAppearanceDialogOpen", "isPositionSheetOpen"],
+    ButtonAppearanceSheet: ["focusedIndex", "isOverallPreviewOpen"],
+    useButtonAppearanceDraft: ["activeTab", "selectedPart", "isHexEditing", "hexText", "hexError"],
+    useGoodLockLink: ["isOpeningGoodLock", "isGoodLockDialogOpen", "isOpeningSamsungStore"],
+    useAdvancedPanelCommitGate: ["isPanelGesturePending"],
+  };
+  for (const [name, keys] of Object.entries(targets)) {
+    const filename = name === "useGoodLockLink" ? audit().resultModules.handoff :
+      root + files.find(file => path.parse(file).name === name && /\.tsx?$/.test(file));
+    const src = fs.readFileSync(filename, "utf8");
+    const code = transformSource(filename, src);
+    const seeds = [...code.matchAll(/globalThis\.__qpbcInitial\("(\w+)",/g)].map(match => match[1]);
+    assert.deepEqual(seeds.sort(), keys.sort(), name);
+    const missing = keys[0];
+    const changed = src.replace(new RegExp("\\[\\s*" + missing + "\\b"), "[renamed");
+    assert.throws(() => transformSource(filename, changed), new RegExp(name + ".*useState.*" + missing));
+  }
+  const file = root + "CustomizeScreen.tsx";
+  assert.throws(() => transformSource(file, "const [identifiers] = useState();"),
+    /CustomizeScreen.*useState.*isHelpOpen.*identifiers/);
+  const original = "const [identifiers] = useState(false), [isHelpOpen] = useState(() => true);";
+  assert.match(transformSource(file, original, { customTransformOptions: {} }), /__qpbcInitial\("identifiers", false\)/);
+});
+
+test("capture patches each real appearance, preview and storage target or names the missing match", () => {
+  for (const [file, literal, expected] of [
+    ["customize/components/ButtonAppearanceSheetFrame.tsx", "maxWidth: 520", /__qpbcInitial\(['"]appearanceWidth['"], 520\)/],
+    ["customize/components/ButtonAppearanceColorControls.tsx", "width < 360", /__qpbcInitial\(['"]appearanceWidth['"], width\) < 360/],
+    ["customize/components/ButtonAppearancePresetCards.tsx", "width < 360", /__qpbcInitial\(['"]appearanceWidth['"], width\) < 360/],
+    ["customize/hooks/useCustomizePreviewImage.ts", "if (!image) {", /__qpbcInitial\(['"]holdPreview['"], false\)/],
+    ["store/preferences-storage.ts", "react-native-mmkv", /screenshots\/runtime\/memory/],
+    ["store/launch-storage.ts", "react-native-mmkv", /screenshots\/runtime\/memory/],
+    ["store/persistence/storage-instance.ts", "react-native-mmkv", /screenshots\/runtime\/memory/],
+  ]) {
+    const filename = "src/features/quick-panel/" + file;
+    const src = fs.readFileSync(filename, "utf8");
+    const code = transformSource(filename, src);
+    assert.match(code, expected);
+    assert.doesNotMatch(code, /["']react-native-mmkv["']/);
+    assert.throws(() => transformSource(filename, src.replace(literal, "changed")),
+      { message: new RegExp(file + ".*missing source match") });
+  }
+  for (const unisolated of [
+    "src/features/quick-panel/new-store.ts",
+    "src/features/quick-panel/store/startup-storage.ts",
+    "src/features/quick-panel/store/calibration-storage.ts",
+  ]) {
+    assert.throws(() => transformSource(unisolated, 'import "react-native-mmkv";'),
+      /Unisolated preferences/);
+  }
+});
+
+test("non-capture transforms leave hooks, native storage and entry points untouched", () => {
+  for (const options of [{ dev: false }, { platform: "ios" }]) {
+    for (const filename of [
+      "src/features/quick-panel/CustomizeScreen.tsx",
+      "src/features/quick-panel/store/preferences-storage.ts",
+      "src/features/quick-panel/store/launch-storage.ts",
+      "src/features/quick-panel/store/persistence/storage-instance.ts",
+      "src/app/_layout.tsx",
+      "node_modules/expo-router/entry.js",
+    ]) {
+      const code = transformSource(filename, 'import "react-native-mmkv"; const [isHelpOpen] = useState(false);', options);
+      assert.match(code, /react-native-mmkv/);
+      assert.doesNotMatch(code, /__qpbcInitial|screenshots\/runtime/);
+    }
+  }
+});
+
 test("Metro opt-in cannot activate in production or a regular development session", () => {
   const script =
     'const path=require("./metro.config.js").transformer.babelTransformerPath;' +
@@ -321,20 +433,29 @@ test("Metro opt-in cannot activate in production or a regular development sessio
 });
 
 test("production Metro excludes all inspection routes and keeps the three-target workflow", () => {
-  const { developmentRoutes, owners, scenes, journeys } = audit();
+  const { developmentRoutes, devOwners, owners, destinations, scenes, journeys, screens } = audit();
+  assert.equal(developmentRoutes.length, 5);
+  assert.deepEqual(destinations["update-preview"], {
+    route: "/update-dialog-preview",
+    owner: "src/dev/play-update-preview/PlayUpdatePreviewScreen",
+  });
   const routes = [...new Set([...Object.keys(owners), ...developmentRoutes, "/calibration"])];
+  const routeFile = (route) => "src/app" + (route === "/" ? "/index" : route) + ".tsx";
+  const screenFile = (owner) => owner + ".tsx";
+  const files = [...routes.map(routeFile), ...screens.map(screenFile)];
+  const devFiles = [...developmentRoutes.map(routeFile), ...Object.values(devOwners).map(screenFile)];
   assert.equal(journeys.length, 6);
   assert.deepEqual(flows, ["controls", "buttons", "combined"]);
   assert.equal(scenes.some((s) => ["D01", "D02", "O08"].includes(s.inventory)), false);
   for (const mode of ["production", "development"]) {
     const script =
       'const list = require("./metro.config.js").resolver.blockList;' +
-      'const routes = JSON.parse(process.argv[1]);' +
-      'console.log(JSON.stringify(routes.filter(r => list.some(re => re.test("/repo/src/app"+(r==="/" ? "/index" : r)+".tsx")))))';
-    const blocked = execFileSync(process.execPath, ["-e", script, JSON.stringify(routes)], {
+      'const files = JSON.parse(process.argv[1]);' +
+      'console.log(JSON.stringify(files.filter(f => list.some(re => re.test("/repo/" + f)))))';
+    const blocked = execFileSync(process.execPath, ["-e", script, JSON.stringify(files)], {
       encoding: "utf8", windowsHide: true, env: { ...process.env, NODE_ENV: mode },
     });
-    assert.deepEqual(JSON.parse(blocked).sort(), mode === "production" ? developmentRoutes.sort() : []);
+    assert.deepEqual(JSON.parse(blocked).sort(), mode === "production" ? devFiles.sort() : []);
   }
 });
 
@@ -424,6 +545,53 @@ test("journey searches require focused, complete input even when a matching sugg
     guard() {}, agent() {}, snapshot: () => partial,
   }, {}, "es");
   await assert.rejects(composing.fill(partial, "DATA"), /Incomplete search/);
+});
+
+test("journey checkpoints time retries, polling and focus failures without counting resume downtime", async (t) => {
+  const { journeys } = require("./runner/journeys.cjs");
+  const dir = temp(t);
+  const options = { locale: "en", colorScheme: "dark", flow: "controls", retries: 1 };
+  const text = translate("en");
+  let clock = 0;
+  t.mock.method(performance, "now", () => clock);
+  t.mock.method(require("node:timers/promises"), "setTimeout", async ms => { clock += ms; });
+  t.mock.method(require("./runner/inventory.cjs"), "fingerprint", () => "test-source");
+  t.mock.method(console, "error", () => {});
+  let attempts = 0;
+  const link = {
+    connected: () => true,
+    async show() {
+      clock += 20;
+      if (++attempts === 1) throw new Error("Retry this mount");
+    },
+  };
+  const trees = [
+    '@e1 [button] "' + text("landing.startCustomizing") + '"',
+    "Still loading",
+    [text("mode.title"), text("mode.controls"), '@e2 [button] "' + text("mode.help") + '"'].join("\n"),
+  ];
+  const dev = {
+    snapshot() { clock += 7; return trees.shift(); },
+    guard() {
+      clock += 2;
+      if (!trees.length) throw new Error("QPBC Dev is not in focus");
+    },
+    agent() { clock += 5; },
+  };
+  const read = () => JSON.parse(fs.readFileSync(path.join(dir, "journeys.json")))[0];
+  await assert.rejects(journeys(dev, link, dir, options), /not in focus/);
+  assert.equal(attempts, 2);
+  assert.equal(read().steps.length, 1);
+  assert.deepEqual(read().timing, {
+    inputMs: 9, snapshotMs: 21, readinessMs: 260, retryMs: 260, elapsedMs: 550,
+  });
+  clock += 50000;
+  link.show = async () => { clock += 10; throw new Error("QPBC Dev is not in focus"); };
+  await assert.rejects(journeys(dev, link, dir, { ...options, resume: true }), /not in focus/);
+  assert.equal(attempts, 2);
+  assert.deepEqual(read().timing, {
+    inputMs: 0, snapshotMs: 0, readinessMs: 10, retryMs: 550, elapsedMs: 560,
+  });
 });
 
 test("saved journeys must exit recalibration and match the captured source", async (t) => {

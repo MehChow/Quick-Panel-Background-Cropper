@@ -1,36 +1,9 @@
-import { useState } from "react";
-import { useWindowDimensions, View } from "react-native";
+import { View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
-import type { ButtonIdentifierAppearance } from "../../model/button-identifier-color";
-import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
-import type { ButtonIdentifierPositions } from "../../model/button-identifier-layout";
-import type {
-  ImageTransform,
-  PickedImage,
-  QuickPanelPreset,
-} from "../../model/types";
 import { useQuickPanelPreviewGestures } from "../hooks/useQuickPanelPreviewGestures";
-import { getCustomizePreviewDisplayFrame } from "../preview-geometry";
-import type { AnimatedButtonIdentifierAppearance } from "./button-identifier-animated-appearance";
 import { QuickPanelPreviewStage } from "./QuickPanelPreviewStage";
 import { StaticQuickPanelPreview } from "./StaticQuickPanelPreview";
-
-export interface QuickPanelPreviewProps {
-  animatedButtonIdentifierAppearance?: AnimatedButtonIdentifierAppearance;
-  buttonIdentifierAppearance: ButtonIdentifierAppearance;
-  buttonPanelOpacity: number;
-  identifierPositions: ButtonIdentifierPositions;
-  interactive?: boolean;
-  buttonIdentifierContentMode: ButtonIdentifierContentMode;
-  image: PickedImage;
-  previewUri: string;
-  preset: QuickPanelPreset;
-  showAppGradientBackground?: boolean;
-  transform: ImageTransform;
-  onAdjustingChange: (isAdjusting: boolean) => void;
-  onTransformChange: (transform: ImageTransform) => void;
-  maxHeight?: number;
-}
+import { type QuickPanelPreviewProps, useQuickPanelPreviewLayout } from "./useQuickPanelPreviewLayout";
 
 export function QuickPanelPreview({
   interactive = true,
@@ -56,9 +29,8 @@ function InteractiveQuickPanelPreview({
   buttonIdentifierContentMode,
   maxHeight,
 }: Omit<QuickPanelPreviewProps, "interactive">) {
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const [containerWidth, setContainerWidth] = useState(0);
-  const previewFrame = getCustomizePreviewDisplayFrame(preset);
+  const { onContainerLayout, previewFrame, previewRatio, previewWidth } =
+    useQuickPanelPreviewLayout(preset, maxHeight);
   const {
     gesture,
     handleLayout,
@@ -72,14 +44,6 @@ function InteractiveQuickPanelPreview({
     onAdjustingChange,
     onTransformChange,
   });
-  const previewRatio = previewFrame.width / previewFrame.height;
-  const widthBasis = containerWidth || windowWidth;
-  const previewWidthBudget = Math.max(0, widthBasis);
-  const previewHeightBudget = maxHeight ?? windowHeight * 0.46;
-  const previewWidth = Math.min(
-    previewWidthBudget,
-    previewHeightBudget * previewRatio,
-  );
 
   const stage = (
     <QuickPanelPreviewStage
@@ -104,7 +68,7 @@ function InteractiveQuickPanelPreview({
   return (
     <View
       className="w-full items-center"
-      onLayout={(event) => setContainerWidth(event.nativeEvent.layout.width)}
+      onLayout={onContainerLayout}
     >
       <View style={{ width: previewWidth }}>
         <GestureDetector gesture={gesture}>{stage}</GestureDetector>

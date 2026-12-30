@@ -1,12 +1,14 @@
+import { StrictMode } from "react";
 import { useButtonCustomizeControls } from "@/features/quick-panel/customize/hooks/useButtonCustomizeControls";
 import { defaultButtonIdentifierAppearance } from "@/features/quick-panel/model/button-identifier-color";
 import { s25PlusOneUi85Preset } from "@/features/quick-panel/model/preset";
+import * as preferencesStorage from "@/features/quick-panel/store/preferences-storage";
 import {
   loadButtonCustomizeSettings,
   loadCombinedButtonImageIntensity,
   saveButtonCustomizeSettings,
   saveCombinedButtonImageIntensity,
-} from "@/features/quick-panel/store/storage";
+} from "@/features/quick-panel/store/preferences-storage";
 import { act, renderHook } from "@testing-library/react-native";
 
 describe("useButtonCustomizeControls", () => {
@@ -35,10 +37,7 @@ describe("useButtonCustomizeControls", () => {
         icon: { color: "#1A2B3C", opacity: 80 },
         label: { color: "#FFDAA8", opacity: 95 },
       },
-      buttonIdentifierArrangement: "apart",
       buttonPanelOpacity: 84,
-      horizontalIdentifierPadding: 42,
-      horizontalIdentifierPosition: 23,
       buttonIdentifierContentMode: "icon",
       identifierPositions: {
         arrangement: "apart",
@@ -46,7 +45,12 @@ describe("useButtonCustomizeControls", () => {
         horizontalPadding: 0.42,
         vertical: 0.77,
       },
-      verticalIdentifierPosition: 77,
+      placement: {
+        buttonIdentifierArrangement: "apart",
+        horizontalIdentifierPadding: 42,
+        horizontalIdentifierPosition: 23,
+        verticalIdentifierPosition: 77,
+      },
     });
 
     await act(() => {
@@ -129,16 +133,18 @@ describe("useButtonCustomizeControls", () => {
     );
     expect(reloadedButtons.result.current).toMatchObject({
       buttonPanelOpacity: 84,
-      buttonIdentifierArrangement: "apart",
       buttonIdentifierAppearance: {
         circle: { color: "#D5BDF7", opacity: 82 },
         icon: { color: "#1A2B3C", opacity: 100 },
         label: { color: "#FFDAA8", opacity: 95 },
       },
-      horizontalIdentifierPadding: 64,
-      horizontalIdentifierPosition: 23,
       buttonIdentifierContentMode: "icon",
-      verticalIdentifierPosition: 77,
+      placement: {
+        buttonIdentifierArrangement: "apart",
+        horizontalIdentifierPadding: 64,
+        horizontalIdentifierPosition: 23,
+        verticalIdentifierPosition: 77,
+      },
     });
   });
 
@@ -201,5 +207,54 @@ describe("useButtonCustomizeControls", () => {
 
     await act(() => hook.result.current.commitButtonPanelOpacity(42));
     expect(loadCombinedButtonImageIntensity()).toBe(42);
+  });
+
+  it("persists settings exactly once per commit outside React state updaters under StrictMode", async () => {
+    saveButtonCustomizeSettings({
+      buttonIdentifierAppearance: defaultButtonIdentifierAppearance,
+      buttonIdentifierArrangement: "together",
+      buttonPanelOpacity: 78,
+      horizontalIdentifierPadding: 35,
+      horizontalIdentifierPosition: 50,
+      buttonIdentifierContentMode: "both",
+      verticalIdentifierPosition: 50,
+    });
+    const saveSpy = jest.spyOn(preferencesStorage, "saveButtonCustomizeSettings");
+    try {
+      const hook = await renderHook(
+        () => useButtonCustomizeControls(s25PlusOneUi85Preset, "buttons"),
+        { wrapper: StrictMode },
+      );
+
+      await act(() => hook.result.current.setButtonPanelOpacity(55));
+      expect(saveSpy).not.toHaveBeenCalled();
+
+      await act(() => hook.result.current.commitButtonPanelOpacity(55));
+      expect(saveSpy).toHaveBeenCalledTimes(1);
+
+      await act(() => hook.result.current.setButtonIdentifierContentMode("icon"));
+      expect(saveSpy).toHaveBeenCalledTimes(2);
+
+      await act(() =>
+        hook.result.current.setButtonIdentifierPlacement({
+          buttonIdentifierArrangement: "apart",
+          horizontalIdentifierPadding: 40,
+          horizontalIdentifierPosition: 30,
+          verticalIdentifierPosition: 60,
+        }),
+      );
+      expect(saveSpy).toHaveBeenCalledTimes(3);
+
+      await act(() =>
+        hook.result.current.setButtonIdentifierAppearance({
+          circle: { color: "#112233", opacity: 80 },
+          icon: { color: "#FFFFFF", opacity: 90 },
+          label: { color: "#EEEEEE", opacity: 70 },
+        }),
+      );
+      expect(saveSpy).toHaveBeenCalledTimes(4);
+    } finally {
+      saveSpy.mockRestore();
+    }
   });
 });

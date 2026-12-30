@@ -1,9 +1,8 @@
 import { act, render } from "@testing-library/react-native";
-import { useCombinedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/combined/hooks/useCombinedCalibrationScreen";
+import { useAdvancedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/hooks/useAdvancedCalibrationScreen";
 import { pickImageFromLibrary } from "@/features/quick-panel/image-import/pick-image-from-library";
 import { createInitialQuickPanelStateData } from "@/features/quick-panel/store/quick-panel-defaults";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
-import { BackHandler } from "react-native";
 import { createElement } from "react";
 
 const mockBack = jest.fn();
@@ -24,12 +23,12 @@ jest.mock("@/features/quick-panel/cache/useOwnedImageCache", () => ({
 }));
 
 type HookWindow = typeof globalThis & {
-  __combinedCalibrationHook?: ReturnType<typeof useCombinedCalibrationScreen>;
+  __combinedCalibrationHook?: ReturnType<typeof useAdvancedCalibrationScreen>;
   __mmkvStore?: Map<string, boolean | string>;
 };
 
 function HookProbe() {
-  const hook = useCombinedCalibrationScreen();
+  const hook = useAdvancedCalibrationScreen("combined");
   (globalThis as HookWindow).__combinedCalibrationHook = hook;
   return null;
 }
@@ -48,6 +47,7 @@ const screenshot = {
 describe("combined calibration controller", () => {
   beforeEach(() => {
     useQuickPanelStore.setState(createInitialQuickPanelStateData());
+    useQuickPanelStore.getState().selectAdvancedTarget("combined");
     mockBack.mockClear();
     mockDismissTo.mockClear();
     mockTrack.mockClear();
@@ -77,12 +77,12 @@ describe("combined calibration controller", () => {
     expect(getHook().grid).toEqual({ columns: 1, rows: 8 });
 
     await act(() => {
-      getHook().setCombinedEnabledControls(["buttonBox"]);
+      getHook().setEnabledControls(["buttonBox"]);
     });
     await act(() => getHook().goForward());
     expect(getHook().phase).toBe("buttonSelection");
     await act(() => {
-      getHook().setCombinedButtons([
+      getHook().setButtons([
         {
           id: "button-1",
           label: "Wi-Fi",
@@ -129,9 +129,9 @@ describe("combined calibration controller", () => {
     await render(createElement(HookProbe));
     await act(async () => getHook().importScreenshot());
     await act(() => getHook().goForward());
-    await act(() => getHook().setCombinedEnabledControls(["buttonBox", "brightness"]));
+    await act(() => getHook().setEnabledControls(["buttonBox", "brightness"]));
     await act(() => getHook().goForward());
-    await act(() => getHook().setCombinedButtons([{
+    await act(() => getHook().setButtons([{
       id: "button-1",
       label: "Wi-Fi",
       customIconId: null,
@@ -141,7 +141,8 @@ describe("combined calibration controller", () => {
     await act(() => getHook().goForward());
     expect(getHook().phase).toBe("buttonBox");
 
-    const initialButtonBox = useQuickPanelStore.getState().advancedCombinedDraft?.controlPanels?.buttonBox;
+    const initialDraft = useQuickPanelStore.getState().calibrationDraft;
+    const initialButtonBox = initialDraft?.target === "combined" ? initialDraft.controlPanels?.buttonBox : undefined;
     await act(() => getHook().beginPanelGesture("buttonBox", 1));
     await act(() => getHook().goForward());
     expect(getHook().phase).toBe("buttonBox");
@@ -150,12 +151,14 @@ describe("combined calibration controller", () => {
     await act(() => getHook().commitPanelGesture("buttonBox", 1, finalRect));
     await act(() => getHook().goForward());
     expect(getHook().phase).toBe("brightness");
-    expect(useQuickPanelStore.getState().advancedCombinedDraft?.controlPanels?.buttonBox).toEqual(finalRect);
+    const committedDraft = useQuickPanelStore.getState().calibrationDraft;
+    expect(committedDraft?.target === "combined" ? committedDraft.controlPanels?.buttonBox : null).toEqual(finalRect);
 
     await act(() => getHook().commitPanelGesture("buttonBox", 1, {
       ...finalRect,
       x: 100,
     }));
-    expect(useQuickPanelStore.getState().advancedCombinedDraft?.controlPanels?.buttonBox).toEqual(finalRect);
+    const afterStaleDraft = useQuickPanelStore.getState().calibrationDraft;
+    expect(afterStaleDraft?.target === "combined" ? afterStaleDraft.controlPanels?.buttonBox : null).toEqual(finalRect);
   });
 });

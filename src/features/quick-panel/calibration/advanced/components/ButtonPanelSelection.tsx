@@ -1,4 +1,4 @@
-import { AppText, InlineNotice, SearchInput } from "@/components/ui";
+import { AppText, InlineNotice, SearchInput, useKeyboardVisible } from "@/components/ui";
 import { useAppTheme } from "@/theme";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,7 +10,6 @@ import {
   findDuplicateSelectedButton,
   findExactBuiltInButton,
 } from "../button-selection";
-import { useKeyboardVisible } from "../hooks/useKeyboardVisible";
 import { ButtonCatalogList } from "./ButtonCatalogList";
 import { CalibrationAreaPreview } from "./CalibrationAreaPreview";
 import { CustomButtonAddRow } from "./CustomButtonAddRow";

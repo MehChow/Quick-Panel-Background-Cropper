@@ -1,8 +1,10 @@
 import {
-  getAcceptAdvancedCombinedCalibrationResult,
-  getAdvancedCombinedCalibrationState,
+  getAcceptCalibrationResult,
+  getCalibrationStartState,
   getCancelExportState,
+  getCancelImageProcessingState,
   getClearExportFailureState,
+  getClearImportErrorState,
   getExportProgressState,
   getFailExportState,
   getFinishExportState,
@@ -35,8 +37,7 @@ describe("quick-panel transitions", () => {
   it.each(["controls", "buttons", "combined"] as const)("requires a screenshot and valid setup for %s", (target) => {
     const store = useQuickPanelStore.getState();
     expect(store.selectAdvancedTarget(target)).toBe(false);
-    const accept = target === "combined" ? store.acceptCombinedCalibration : store.acceptAdvancedCalibration;
-    expect(accept({ columns: 4, rows: 5 })).toBe(false);
+    expect(store.acceptCalibration({ columns: 4, rows: 5 })).toBe(false);
     expect(useQuickPanelStore.getState().step).toBe("advancedCalibration");
   });
 
@@ -98,13 +99,50 @@ describe("quick-panel transitions", () => {
       error: null,
       exportFailure: null,
     });
+
+    expect(getClearImportErrorState()).toEqual({
+      errorKey: null,
+    });
+
+    expect(getCancelImageProcessingState()).toEqual({
+      isProcessingImage: false,
+    });
+  });
+
+  it("clears only isProcessingImage when cancelling image processing via cancelImageProcessing", () => {
+    const store = useQuickPanelStore.getState();
+    store.startImageProcessing();
+    store.setError("Existing error");
+    store.cancelImageProcessing();
+    expect(useQuickPanelStore.getState()).toMatchObject({
+      error: "Existing error",
+      isProcessingImage: false,
+    });
+  });
+
+  it("clears only errorKey when dismissing an import error via clearImportError", () => {
+    const store = useQuickPanelStore.getState();
+    store.setError("Existing error");
+    store.failImageProcessing("Existing error", "errors.unableToProcessImage");
+    store.clearImportError();
+    expect(useQuickPanelStore.getState()).toMatchObject({
+      error: "Existing error",
+      errorKey: null,
+    });
   });
 
   it("selects the combined calibration target and preserves its saved geometry", () => {
-    expect(getAdvancedCombinedCalibrationState(combinedCalibration)).toMatchObject({
+    expect(
+      getCalibrationStartState("combined", {
+        advancedCalibration: null,
+        advancedButtonsCalibration: null,
+        advancedCombinedCalibration: combinedCalibration,
+      }),
+    ).toMatchObject({
       selectedAdvancedTarget: "combined",
       step: "advancedCalibration",
-      advancedCombinedDraft: {
+      calibrationDraft: {
+        target: "combined",
         screenshot: null,
         outerRect: combinedCalibration.outerRect,
         enabledControls: combinedCalibration.enabledControls,
@@ -115,10 +153,12 @@ describe("quick-panel transitions", () => {
   });
 
   it("accepts a combined calibration into the image-selection flow", () => {
-    expect(getAcceptAdvancedCombinedCalibrationResult(combinedCalibration)).toMatchObject({
+    expect(
+      getAcceptCalibrationResult({ target: "combined", calibration: combinedCalibration }),
+    ).toMatchObject({
       activePreset: { id: "one-ui-8-5-combined" },
       advancedCombinedCalibration: combinedCalibration,
-      advancedCombinedDraft: null,
+      calibrationDraft: null,
       step: "imageSelection",
     });
   });

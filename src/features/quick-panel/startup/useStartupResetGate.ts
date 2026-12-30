@@ -2,7 +2,7 @@ import {
   confirmLegacyResetAndInitializeV2,
   inspectAndPrepareStartupStorage,
   type StartupStorageResolution,
-} from "@/features/quick-panel/store/storage";
+} from "@/features/quick-panel/store/startup-storage";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useRef, useState } from "react";

@@ -3,7 +3,7 @@ import {
   loadButtonCustomizeSettings,
   saveButtonCustomizeSettings,
   saveCombinedButtonImageIntensity,
-} from "@/features/quick-panel/store/storage";
+} from "@/features/quick-panel/store/preferences-storage";
 import { ButtonAppearanceSheet } from "@/features/quick-panel/customize/components/ButtonAppearanceSheet";
 import { useButtonAppearanceDraft } from "@/features/quick-panel/customize/hooks/useButtonAppearanceDraft";
 import {

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useQuickPanelStore } from "../store/quick-panel-store";
 import { quickPanelSelectors } from "../store/selectors";
-import { getDefaultPreselectedTarget } from "../store/storage";
+import { getDefaultPreselectedTarget } from "../store/calibration-storage";
 import { adjacentTarget } from "./targets";
 
 export function useTargetSelection() {
