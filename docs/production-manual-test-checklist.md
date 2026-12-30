@@ -218,6 +218,9 @@ for Controls + Buttons. Repeat entry with a saved layout for each target.
 ## Layout and interaction
 
 - [ ] All changed screens and help sheets fit short phones and Fold widths.
+- [ ] Watch **Got it**, custom icon **Add** and Position **Confirm** and
+  **Cancel** slide the sheet down. Repeat a tap during dismissal and check
+  that the intended edit happens once or the draft is discarded as requested.
 - [ ] All three locales avoid clipping; keyboard entry leaves actions reachable.
 - [ ] Check disabled controls, Android Back, touch handling and safe areas.
 - [ ] [Interrupt changed transitions](ui-revamp-workflow.md#refining-the-app)

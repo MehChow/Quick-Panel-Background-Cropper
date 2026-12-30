@@ -56,6 +56,9 @@ Shared primitives have zero workflow, store, storage, or router dependencies
   (Compose `BasicAlertDialog`, supports dismissible / non-dismissible /
   Back-only exit), `AppBottomSheet` (Compose `ModalBottomSheet`, bounded scroll
   or `scrollable={false}` for inner viewports).
+- **Sheet actions** use `primaryAction` and an optional `secondaryAction`
+  for a full-width button or a large pair. The footer moves down with the
+  sheet as the backdrop fades. Compose controls the timing.
 - **Dialog headers** center the icon, flexible title and optional trailing
   badge vertically in one row with `8 dp` gaps. The `20 dp` icon sits
   directly on the dialog surface without a background or border. Long titles

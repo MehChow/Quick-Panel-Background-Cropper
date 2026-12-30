@@ -1,4 +1,4 @@
-import { AppBottomSheet, PairedActionFooter } from "@/components/ui";
+import { AppBottomSheet } from "@/components/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useWindowDimensions, View } from "react-native";
@@ -81,21 +81,16 @@ export function ButtonPositionSheet(props: ButtonPositionSheetProps) {
   return (
     <AppBottomSheet
       body={t(scopeKey)}
-      footer={(
-        <PairedActionFooter
-          primaryAction={{
-            label: t("common.confirm"),
-            onPress: () => props.onConfirm(draft),
-            testID: "position-sheet-confirm",
-          }}
-          secondaryAction={{
-            label: t("common.cancel"),
-            onPress: props.onCancel,
-            testID: "position-sheet-cancel",
-          }}
-          size="large"
-        />
-      )}
+      primaryAction={{
+        label: t("common.confirm"),
+        onPress: () => props.onConfirm(draft),
+        testID: "position-sheet-confirm",
+      }}
+      secondaryAction={{
+        label: t("common.cancel"),
+        onPress: props.onCancel,
+        testID: "position-sheet-cancel",
+      }}
       maxContentHeight={Math.max(240, Math.round(height * 0.68))}
       onDismiss={props.onCancel}
       testID="button-position-sheet"

@@ -1,4 +1,4 @@
-import { ActionButton, AppBottomSheet, AppText } from "@/components/ui";
+import { AppBottomSheet, AppText } from "@/components/ui";
 import { useAppTheme } from "@/theme";
 import { useTranslation } from "react-i18next";
 import { useWindowDimensions, View } from "react-native";
@@ -22,7 +22,7 @@ export function ModeHelpSheet({ onClose }: ModeHelpSheetProps) {
       body={t("mode.helpSubtitle")}
       testID="target-help"
       onDismiss={onClose}
-      footer={<ActionButton fullWidth label={t("mode.gotIt")} onPress={onClose} />}
+      primaryAction={{ label: t("mode.gotIt"), onPress: onClose }}
     >
       <View style={{
         backgroundColor: colors.surfaceElevated, borderColor: colors.border,

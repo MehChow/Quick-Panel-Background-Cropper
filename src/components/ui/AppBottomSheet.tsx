@@ -1,37 +1,22 @@
 import { useAppTheme } from "@/theme";
-import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BottomSheetContent } from "./BottomSheetContent";
+import { BottomSheetContent, type BottomSheetContentProps } from "./BottomSheetContent";
 import { resolveSheetBottomPadding } from "./layout-metrics";
 
-export interface AppBottomSheetProps {
-  body?: string;
-  children?: ReactNode;
+export interface AppBottomSheetProps extends Omit<BottomSheetContentProps, "bottomPadding" | "onAction"> {
   dismissible?: boolean;
-  footer?: ReactNode;
-  maxContentHeight?: number;
   onDismiss: () => void;
-  scrollable?: boolean;
-  scrollTestID?: string;
   sheetGesturesEnabled?: boolean;
-  testID?: string;
-  title: string;
   visible: boolean;
 }
 
 export function AppBottomSheet({
-  body,
-  children,
   dismissible = true,
-  footer,
-  maxContentHeight,
   onDismiss,
-  scrollable = true,
-  scrollTestID,
   testID,
-  title,
   visible,
+  ...content
 }: AppBottomSheetProps) {
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
@@ -98,17 +83,10 @@ export function AppBottomSheet({
             />
           </View>
           <BottomSheetContent
-            body={body}
+            {...content}
             bottomPadding={resolveSheetBottomPadding(insets.bottom, theme)}
-            footer={footer}
-            maxContentHeight={maxContentHeight}
-            scrollable={scrollable}
-            scrollTestID={scrollTestID}
             testID={testID}
-            title={title}
-          >
-            {children}
-          </BottomSheetContent>
+          />
         </View>
       </KeyboardAvoidingView>
     </Modal>

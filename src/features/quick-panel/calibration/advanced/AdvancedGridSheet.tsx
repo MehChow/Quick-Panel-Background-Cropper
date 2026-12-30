@@ -1,4 +1,4 @@
-import { ActionButton, AppBottomSheet } from "@/components/ui";
+import { AppBottomSheet } from "@/components/ui";
 import { useAppTheme } from "@/theme";
 import { useTranslation } from "react-i18next";
 import { useWindowDimensions, View } from "react-native";
@@ -30,7 +30,7 @@ export function AdvancedGridSheet({ onClose, target }: Props) {
   return (
     <AppBottomSheet
       body={t(subtitleKey)}
-      footer={<ActionButton fullWidth label={t("mode.gotIt")} onPress={onClose} />}
+      primaryAction={{ label: t("mode.gotIt"), onPress: onClose }}
       onDismiss={onClose}
       testID="grid-help-sheet"
       title={t("advancedCalibration.gridSheetTitle")}

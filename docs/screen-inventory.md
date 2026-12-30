@@ -32,7 +32,7 @@ The legacy gallery contains 243 captures including repeated paths. The 89 frames
 | R01 | Export success | X1 · Ordered tiles, final row, Back home |
 | R02 | Good Lock launch | X1 · Prevent duplicate opens and preserve Result on return |
 | O01 | Release announcement | L2 · Current highlights, applicable 1.x note and one Got it action |
-| O02 | Mode help | T4 · mode-help uses the saved Controls backdrop. Return to the invoking target |
+| O02 | Mode help | T4 · mode-help uses the saved Controls backdrop. Got it slides the sheet down over the invoking target |
 | O03 | Outer area help | S5 · Compare a correct crop and clipped edges |
 | O04 | Grid help | Q7 · Count across and down |
 | O05 | Alignment help | R4 · Preserve the active panel |
@@ -40,7 +40,7 @@ The legacy gallery contains 243 captures including repeated paths. The 89 frames
 | O07 | Image placement help | A8 · Show a square crop using the current transform |
 | O08 | Enlarged tutorial example | Historical only. S5, R4 and R7 show paired inline diagrams |
 | O09 | Area preview | S7 · Peek at S4 from either selection family, tap anywhere or Back to dismiss |
-| O10 | Custom icon dialog | Q5 · Preset and generic tabs in a sheet |
+| O10 | Custom icon dialog | Q5 · Preset and generic tabs in a sheet. Add closes the sheet before adding the selection once |
 | O11 | Leave calibration | R8 · Stay preserves the draft. Leave calibration preserves the prior save |
 | O12 | Identifier appearance | D1–D7c, E1–E2, E4–E5b, E7, G1–G6 · Quick and Parts share a draft with Match opacity and inline defaults Undo |
 | O13 | Overall preview | E6 · Return to the same sample, tab and draft |

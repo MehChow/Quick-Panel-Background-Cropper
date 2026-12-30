@@ -1,16 +1,24 @@
 import { useAppTheme } from "@/theme";
 import type { ReactNode } from "react";
 import { ScrollView, useWindowDimensions, View } from "react-native";
+import { ActionButton } from "./ActionButton";
 import { AppText } from "./AppText";
+import { PairedActionFooter, type FooterActionConfig } from "./PairedActionFooter";
+
+interface SheetAction extends FooterActionConfig {
+  onPress: () => void;
+}
 
 export interface BottomSheetContentProps {
   body?: string;
   bottomPadding: number;
   children?: ReactNode;
-  footer?: ReactNode;
   maxContentHeight?: number;
+  onAction?: (action: () => void) => void;
+  primaryAction?: SheetAction;
   scrollable?: boolean;
   scrollTestID?: string;
+  secondaryAction?: SheetAction;
   testID?: string;
   title: string;
 }
@@ -19,15 +27,23 @@ export function BottomSheetContent({
   body,
   bottomPadding,
   children,
-  footer,
   maxContentHeight,
+  onAction = (action) => action(),
+  primaryAction,
   scrollable = true,
   scrollTestID,
+  secondaryAction,
   testID,
   title,
 }: BottomSheetContentProps) {
   const { spacing } = useAppTheme();
   const { height } = useWindowDimensions();
+  const closingAction = (action: SheetAction) => ({
+    ...action,
+    onPress: () => {
+      onAction(action.onPress);
+    },
+  });
 
   return (
     <View
@@ -73,7 +89,19 @@ export function BottomSheetContent({
         )
       ) : null}
 
-      {footer ? <View style={{ width: "100%" }}>{footer}</View> : null}
+      {primaryAction ? (
+        <View style={{ width: "100%" }}>
+          {secondaryAction ? (
+            <PairedActionFooter
+              primaryAction={closingAction(primaryAction)}
+              secondaryAction={closingAction(secondaryAction)}
+              size="large"
+            />
+          ) : (
+            <ActionButton {...closingAction(primaryAction)} fullWidth />
+          )}
+        </View>
+      ) : null}
     </View>
   );
 }

@@ -1,4 +1,4 @@
-import { ActionButton, AppBottomSheet, AppText } from "@/components/ui";
+import { AppBottomSheet, AppText } from "@/components/ui";
 import { darkTheme, useAppTheme } from "@/theme";
 import { Lucide } from "@react-native-vector-icons/lucide";
 import { useTranslation } from "react-i18next";
@@ -35,7 +35,7 @@ export function PanelAlignmentHelpSheet({
   return (
     <AppBottomSheet
       body={t("advancedCalibration.panelHelpBody")}
-      footer={<ActionButton fullWidth label={t("mode.gotIt")} onPress={onClose} />}
+      primaryAction={{ label: t("mode.gotIt"), onPress: onClose }}
       onDismiss={onClose}
       testID="alignment-help-sheet"
       title={t("advancedCalibration.panelHelpTitle")}

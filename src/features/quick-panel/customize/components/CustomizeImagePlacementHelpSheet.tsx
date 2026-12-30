@@ -1,4 +1,4 @@
-import { ActionButton, AppBottomSheet, AppText } from "@/components/ui";
+import { AppBottomSheet, AppText } from "@/components/ui";
 import { useAppTheme } from "@/theme";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -23,7 +23,7 @@ export function CustomizeImagePlacementHelpSheet({ image, preset, previewUri, tr
   return (
     <AppBottomSheet visible onDismiss={onClose}
       title={t("customize.imagePlacementHelpTitle")} body={t("customize.imagePlacementHelpBody")}
-      footer={<ActionButton label={t("mode.gotIt")} fullWidth onPress={onClose} />}>
+      primaryAction={{ label: t("mode.gotIt"), onPress: onClose }}>
       <View style={{ padding: 16, alignItems: "center", gap: 12, borderRadius: 24,
         backgroundColor: colors.surfaceElevated, borderWidth: 1, borderColor: colors.border }}>
         <AppText variant="micro" tone="highlight" align="center">{t("customize.squareExport")}</AppText>

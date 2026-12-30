@@ -16,6 +16,10 @@ The [2.0.0 specification](../.scratch/qpbc-2-0-0/spec.md)
 retires Default and adds a [one-time automatic upgrade](adr/0002-qpbc-2-upgrade-notice.md).
 The 2.0 interface follows device appearance independently of identifier colors.
 
+On Android, **Got it** slides help sheets down. **Add** in the custom icon
+picker and **Confirm** or **Cancel** in Position use the same transition.
+The first tap determines the outcome. Back during dismissal leaves it intact.
+
 On cold start or direct route entry, `StartupResetGate` checks the versioned 2.x storage
 boundary before any store hydration, cache maintenance, launch announcement, Play update check,
 or route side effect runs. Clean installs start at **Controls only**.

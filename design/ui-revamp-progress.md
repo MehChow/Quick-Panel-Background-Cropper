@@ -60,6 +60,23 @@ and `.agents/skills/verify-qpbc/SKILL.md` for each reported issue:
 
 Record affected frames, reproduction steps, fix, checks, and remaining gaps with each finding. Keep [release acceptance](../docs/production-manual-test-checklist.md) tied to the exact candidate.
 
+### Bottom sheet dismissal
+
+Pressing **Got it** in T4 used to remove the sheet immediately. Android now
+slides the sheet and footer down together before calling the selected action.
+This also covers S5, Q7, R4, R7 and A8 help, Q5 **Add**, and Position
+**Confirm** and **Cancel**. The resting frames in both themes are unchanged.
+
+Compared before and after recordings of T4 in Dark, Traditional Chinese.
+Checked repeated taps, reopening, swipe, backdrop and Android Back on QPBC Dev.
+Fresh and saved Buttons journeys passed in English, including icon selection
+and Position draft checks on the fresh path. Validated and inspected Spanish
+`mode-help`, `buttons-icon-preset` and `buttons-position-both-apart` in Dark.
+Host tests cover competing actions during dismissal, reopening, failed native
+requests, both themes, all three languages and 320/390/600 dp widths.
+Light, reduced motion, alternate widths and the other navigation mode still
+need device checks.
+
 ### Mode selection motion
 
 Swiping T1–T3 used to move the row at most 64 dp, replace the center card

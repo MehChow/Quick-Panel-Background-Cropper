@@ -24,6 +24,11 @@ Combine rows when a change crosses boundaries. Explicit ticket checks still appl
 
 ## Routine checks
 
+Run [sheet dismissal tests](../__tests__/bottom-sheet-dismissal.test.tsx)
+for competing taps, native dismissal and reopening. On device, compare
+**Got it** with a swipe down. The Buttons journey also exercises **Add**
+with a search query and **Cancel** and **Confirm** with a Position draft.
+
 Run [calibration setup tests](../__tests__/calibration-setup.test.tsx)
 and [header tests](../__tests__/calibration-header.test.tsx) for the
 target sequences, crop coordinate conversion, stale callbacks, retry,

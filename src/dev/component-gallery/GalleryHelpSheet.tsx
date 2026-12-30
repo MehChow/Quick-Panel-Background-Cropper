@@ -1,4 +1,4 @@
-import { ActionButton, AppBottomSheet, AppText } from "@/components/ui";
+import { AppBottomSheet, AppText } from "@/components/ui";
 import { useAppTheme } from "@/theme";
 import { View } from "react-native";
 import type { GalleryCopy } from "./gallery-copy";
@@ -15,15 +15,11 @@ export function GalleryHelpSheet({ copy, onClose, visible }: GalleryHelpSheetPro
   return (
     <AppBottomSheet
       body={copy.helpBody}
-      footer={
-        <ActionButton
-          fullWidth
-          label={copy.gotItAction}
-          onPress={() => onClose("cta")}
-          size="large"
-          testID="gallery-help-sheet-cta"
-        />
-      }
+      primaryAction={{
+        label: copy.gotItAction,
+        onPress: () => onClose("cta"),
+        testID: "gallery-help-sheet-cta",
+      }}
       onDismiss={() => onClose("dismiss")}
       scrollTestID="gallery-help-sheet-scroll"
       testID="gallery-help-sheet"

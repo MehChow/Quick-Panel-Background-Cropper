@@ -29,6 +29,10 @@ For T1–T3, compare the resting cards with both galleries. Inspect a real
 swipe and arrow press for [carousel motion](../design/ui-revamp-progress.md#mode-selection-motion).
 The `target-loop` capture shows the settled state only.
 
+For `Surface / Bottom sheet`, compare T4 **Got it** with swipe dismissal.
+Check Q5 **Add** and both Position actions with a draft. The sheet and its
+footer leave together while the underlying screen stays fixed.
+
 For `Surface / Dialog`, check all four tones in each Components library.
 Compare L2 for the trailing version badge and X2 for a title that wraps
 beside the icon. See [dialog header sizing](styling.md).
