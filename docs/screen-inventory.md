@@ -25,7 +25,7 @@ The legacy gallery contains 243 captures including repeated paths. The 89 frames
 | A11 | Review and save | R5–R6 · All selected panels, bounds repair and confirmation |
 | C01 | Choose background | P1, F1–F2 · Choose image, prepare photo and preview, or recalibrate the current target |
 | C02 | Photo placement | A1–A3, F3–F4 · Change photo, Reset fit, Keep current and Try another |
-| C03 | Button image intensity | A3–A4 · 78% initially, stored separately for each Button target |
+| C03 | Button image intensity | A3–A4 · 60% initially, stored separately for each Button target |
 | C04 | Identifier content | A5–A7, B1, C3–C5, C7 · Both, Icon, None and span rules |
 | C05 | Horizontal position | B2–B7, C1–C3, G7 · Together and Apart have separate values |
 | C06 | Vertical position | C1–C3, C6, G7 · Preserve the other axis |

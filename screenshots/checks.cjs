@@ -765,7 +765,7 @@ test("photo scenes cover every saved target, proxy hold, replacement and stable 
       const scene = find("positioned");
       const state = {id: scene.id, unapplied: [], order: []};
       const preview = tree + " quick-panel-preview-stage ";
-      checkScene(scene, state, preview + "78%", t);
+      checkScene(scene, state, preview + "60%", t);
       if (flow !== "controls") assert.throws(() => checkScene(scene, state, preview + "32%", t));
     }
   }

@@ -296,7 +296,7 @@ function checkScene(scene, state, tree, t) {
     if (scene.flow === "controls") assert.ok(!contains(tree, t("customize.identifiersTab")));
     else {
       visible(tree, t("customize.identifiersTab"));
-      visible(tree, (scene.settings?.buttonPanelOpacity ?? 78) + "%");
+      visible(tree, (scene.settings?.buttonPanelOpacity ?? 60) + "%");
     }
   }
   if (scene.inventory === "C04") {

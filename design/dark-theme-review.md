@@ -80,7 +80,7 @@ The Combined example uses seven steps. Controls only skips Button selection, and
 
 **Rendering risk.** The [released overlay](../src/features/quick-panel/customize/components/ButtonIdentifierOverlay.tsx) applies opacity to the whole group. Leaving that multiplier in place at 70% and also applying 70% per part would reduce a non-overlapping part to 49%. Compare overlapping glyph/circle pixels too, since group and individual opacity composite differently. The [current styles](../src/features/quick-panel/customize/components/button-identifier-content.ts) also add a shadow. The Dark artwork has shadow-free labels. Validate readability on light and dark photos and make the same change in static preview, live draft and export.
 
-Keep image intensity independent from identifier opacity. Photo intensity defaults to **78% separately for Buttons only and Controls + Buttons**. Appearance and placement are shared. The [default identifier settings](../src/features/quick-panel/model/button-customize-settings.ts) use 70% opacity, a dark neutral and white glyph. The 100% lavender examples illustrate edits.
+Keep image intensity independent from identifier opacity. Photo intensity defaults to **60% separately for Buttons only and Controls + Buttons**. Appearance and placement are shared. The [default identifier settings](../src/features/quick-panel/model/button-customize-settings.ts) use 70% opacity, a dark neutral and white glyph. The 100% lavender examples illustrate edits.
 
 ### Export and Result
 

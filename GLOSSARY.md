@@ -102,7 +102,7 @@ _Avoid_: Export source.
 across the selected layout.
 
 **Button image intensity** controls photo visibility on Buttons. It starts at
-78% independently for Buttons only and Controls + Buttons. Identifier
+60% independently for Buttons only and Controls + Buttons. Identifier
 opacity and Control backgrounds are unaffected.
 
 **Reset fit** restores the starting pan and zoom without changing identifiers

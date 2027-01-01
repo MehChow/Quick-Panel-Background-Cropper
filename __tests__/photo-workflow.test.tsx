@@ -78,7 +78,7 @@ it.each([
     expect(screen.queryByRole("tab")).toBeNull();
     expect(screen.queryByRole("adjustable")).toBeNull();
   } else {
-    expect(screen.getByText("78%")).toBeTruthy();
+    expect(screen.getByText("60%")).toBeTruthy();
     const slider = screen.getByTestId("button-panel-opacity-slider");
     await act(() => slider.props.onLayout({ nativeEvent: { layout: { width: 324 } } }));
     await act(async () => {

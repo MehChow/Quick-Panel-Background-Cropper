@@ -347,7 +347,7 @@ async function journey({ dev, link, delay, retryDelay }, locale, colorScheme, fl
   await tap(t("mode.gotIt"), "button", photo("chooseAnotherImage"));
   await unchanged(1);
   if (hasButtons) {
-    visible(tree, "78%");
+    visible(tree, "60%");
     await tap(photo("identifiersTab"), undefined, photo("buttonIdentifierContentTitle"));
     visible(tree, photo("positionRowTitle"));
     visible(tree, photo("appearanceRowTitle"));
@@ -411,7 +411,7 @@ async function journey({ dev, link, delay, retryDelay }, locale, colorScheme, fl
   const readyForExport = await link.wait(
     (s) => !s.busy && s.photos === 5 && s.imageWidth === 2048 && s.imageHeight === 1536,
   );
-  if (hasButtons) visible(tree, "78%");
+  if (hasButtons) visible(tree, "60%");
   // Run 1: capture failure after panel #1 -> F6, zero Gallery writes, owned files cleaned, edits preserved.
   await tap(t("customize.exportPngs"), "button", t("export.captureFailedTitle"));
   visible(tree, t("export.captureFailedBody"));

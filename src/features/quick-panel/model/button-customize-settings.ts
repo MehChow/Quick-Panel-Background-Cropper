@@ -32,10 +32,10 @@ export const defaultButtonCustomizeSettings: ButtonCustomizeSettings = {
   },
   buttonIdentifierArrangement: defaultButtonIdentifierArrangement,
   buttonIdentifierContentMode: "both",
-  buttonPanelOpacity: 78,
+  buttonPanelOpacity: 60,
   horizontalIdentifierPadding: defaultHorizontalIdentifierPadding,
   horizontalIdentifierPosition: defaultHorizontalIdentifierPosition,
   verticalIdentifierPosition: defaultVerticalIdentifierPosition,
 };
 
-export const defaultCombinedButtonImageIntensity = 78;
+export const defaultCombinedButtonImageIntensity = 60;

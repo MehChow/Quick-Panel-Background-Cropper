@@ -277,7 +277,7 @@ describe("CustomizeScreen export surfaces", () => {
         icon: { color: "#FFFFFF", opacity: 70 },
         label: { color: "#666666", opacity: 70 },
       },
-      buttonPanelOpacity: 0.78,
+      buttonPanelOpacity: 0.6,
       identifierPositions: {
         arrangement: "together",
         horizontal: 0.5,
@@ -292,7 +292,7 @@ describe("CustomizeScreen export surfaces", () => {
         icon: { color: "#FFFFFF", opacity: 70 },
         label: { color: "#666666", opacity: 70 },
       },
-      buttonPanelOpacity: 0.78,
+      buttonPanelOpacity: 0.6,
       identifierPositions: {
         arrangement: "together",
         horizontal: 0.5,
@@ -332,7 +332,7 @@ describe("CustomizeScreen export surfaces", () => {
         icon: { color: "#FFFFFF", opacity: 70 },
         label: { color: "#666666", opacity: 70 },
       },
-      buttonPanelOpacity: 0.78,
+      buttonPanelOpacity: 0.6,
       identifierPositions: {
         arrangement: "apart",
         horizontal: 0.35,
@@ -346,7 +346,7 @@ describe("CustomizeScreen export surfaces", () => {
         icon: { color: "#FFFFFF", opacity: 70 },
         label: { color: "#666666", opacity: 70 },
       },
-      buttonPanelOpacity: 0.78,
+      buttonPanelOpacity: 0.6,
       identifierPositions: {
         arrangement: "apart",
         horizontal: 0.35,
@@ -479,8 +479,8 @@ describe("CustomizeScreen export surfaces", () => {
 
     await render(<CustomizeScreen />);
 
-    expect(mockPreviewProps).toMatchObject({ buttonPanelOpacity: 0.78 });
-    expect(mockExportProps).toMatchObject({ buttonPanelOpacity: 0.78 });
+    expect(mockPreviewProps).toMatchObject({ buttonPanelOpacity: 0.6 });
+    expect(mockExportProps).toMatchObject({ buttonPanelOpacity: 0.6 });
 
     await fireEvent.press(screen.getByTestId("button-adjustment-image-tab"));
     await slide("button-panel-opacity-slider", 35);
@@ -554,9 +554,9 @@ describe("CustomizeScreen export surfaces", () => {
     const second = await render(<CustomizeScreen />);
     expect(mockPreviewProps).toMatchObject({
       buttonIdentifierContentMode: "icon",
-      buttonPanelOpacity: 0.78,
+      buttonPanelOpacity: 0.6,
     });
-    await slide("button-panel-opacity-slider", 60);
+    await slide("button-panel-opacity-slider", 85);
     await second.unmount();
 
     mockUseCustomizeScreen.mockReturnValue({

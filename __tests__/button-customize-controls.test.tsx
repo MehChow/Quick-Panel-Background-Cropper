@@ -64,7 +64,7 @@ function createButtonControls(
       label: { color: "#FFDAA8", opacity: 95 },
     },
     buttonIdentifierContentMode: "both",
-    buttonPanelOpacity: 78,
+    buttonPanelOpacity: 60,
     identifierPositions: {
       arrangement: placement.buttonIdentifierArrangement,
       horizontal: placement.horizontalIdentifierPosition / 100,
@@ -95,7 +95,7 @@ describe("ButtonCustomizeControls", () => {
     const onTabChange = jest.fn();
     const screen = await render(<ButtonCustomizeControls {...baseProps} onTabChange={onTabChange} />);
 
-    expect(screen.getByText("78%")).toBeTruthy();
+    expect(screen.getByText("60%")).toBeTruthy();
     expect(screen.queryByTestId("button-identifier-content-row")).toBeNull();
     expect(
       screen.getByTestId("button-adjustment-identifier-symbol-both", {

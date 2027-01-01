@@ -231,7 +231,7 @@ unaffected. Confirm saves across both Button targets; Cancel, backdrop
 dismissal, and Android Back discard (with Back closing Full preview, the
 keyboard, HEX editor or pending Match opacity slider before cancelling the sheet).
 
-Button image intensity defaults to 78%. Combined persists its intensity
+Button image intensity defaults to 60%. Combined persists its intensity
 separately from Buttons-only, while the identifier settings remain shared.
 
 ## Image import, preview and export
@@ -248,7 +248,7 @@ outside dismissal also keeps the exact prior framing. **Reset fit** affects
 only placement. Help shows the visible slice of a square export and explains
 how zooming creates room to pan. Neither opening nor closing it changes the edit.
 
-The Image tab starts at 78% on a new Button target and saves the final
+The Image tab starts at 60% on a new Button target and saves the final
 slider value on release. Controls only has no tabs or intensity control.
 The Identifiers tab uses the 2.0 **Show on Buttons** selector (`Both`,
 `Icon`, `None`) with synchronized tab symbols, theme highlight outlines,
