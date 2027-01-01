@@ -15,7 +15,7 @@ export interface Scenario {
   inventory: string;
   expect: string;
   phase?: Phase;
-  interaction?: "match" | "adjust-match" | "restore" | "preview" | "keyboard" | "other" | "export" | "export-scroll" | "carousel" | "recalibrate";
+  interaction?: "match" | "adjust-match" | "restore" | "preview" | "keyboard" | "other" | "export" | "export-scroll" | "carousel" | "recalibrate" | "check-overlap";
   overlay?: "announcement" | "offer" | "disabled" | "updating" | "progress" | "error" | "success" | "storageError";
   saved?: boolean;
   target?: AdvancedTarget;
@@ -121,8 +121,9 @@ for (const flow of flows) {
   scene("review-help", "O06", "advancedCalibration.reviewHelpTitle", {phase: "confirm", seeds: {isHelpOpen: true}});
   const error = combined ? "invalidCombinedPanels" : "invalidAdvancedPanels";
   scene("bounds-error", "error", "@fix", {phase: "confirm", error});
+  if (combined) scene("wifi-default", "A10", "@button", {phase: "button-1"});
   scene("overlap", "error", "advancedCalibration.overlapPill",
-    {phase: hasButtons ? "button-2" : "brightness", error: combined ? "combinedPanelOverlap" : error});
+    {phase: hasButtons ? "button-2" : "brightness", interaction: "check-overlap", error: combined ? "combinedPanelOverlap" : error});
   scene("import-failed", "error", "setup.failed", {error: "unableToProcessImage"});
   scene("outer-unconfirmed", "error", "errors.confirmOuterFirst", {phase: "outer", error: "confirmOuterFirst"});
   const customize = (name: string, inventory: string, expect: string, options: Partial<Scenario> = {}) =>

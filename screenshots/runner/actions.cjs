@@ -18,6 +18,10 @@ function contains(tree, text) {
 function visible(tree, text) {
   if (!contains(tree, text)) throw new Error("Missing visible " + text);
 }
+function hasOverlapPill(tree, t) {
+  // The English scene ID and the header message also contain "overlap".
+  return tree.includes(`[text] ${JSON.stringify(t("advancedCalibration.overlapPill"))}`);
+}
 function labelForButton(phase, t) {
   const label = ["wi-fi", "bluetooth", "Shazam", "quick-share", "mobile-data"][
     Number(phase.split("-")[1]) - 1
@@ -213,10 +217,21 @@ function checkScene(scene, state, tree, t) {
       ? labelForButton(scene.phase, t)
       : t("panels." + scene.phase);
     visible(tree, t("setup.alignmentTitle", panel));
-    visible(tree, t("advancedCalibration.panelSubtitle"));
+    const instruction = t("advancedCalibration.panelSubtitle");
+    if (scene.interaction === "check-overlap") {
+      const other = scene.flow === "controls" ? t("panels.buttonBox") : t("buttonLabels.wi-fi");
+      visible(tree, t("advancedCalibration.panelOverlapNotice", panel, other));
+      assert.ok(!contains(tree, instruction), "Overlap should replace the instruction");
+    } else {
+      visible(tree, instruction);
+    }
+  }
+  if (scene.id === "combined-wifi-default") {
+    assert.ok(!hasOverlapPill(tree, t));
+    visible(tree, t("advancedCalibration.next"));
   }
   if (scene.id.endsWith("-overlap")) {
-    visible(tree, t("advancedCalibration.overlapPill"));
+    assert.ok(hasOverlapPill(tree, t), "Missing overlap pill");
     visible(tree, t("advancedCalibration.snapStrengthTitle"));
   }
   if (scene.interaction === "other") visible(tree, t("advancedCalibration.customIconStar"));
@@ -415,6 +430,11 @@ function actions(device, bridge, locale, settle = delay) {
   }
   async function performInteraction(scene, tree) {
     switch (scene.interaction) {
+      case "check-overlap":
+        assert.ok(!hasOverlapPill(tree, t), "Premature overlap warning");
+        visible(tree, t("advancedCalibration.panelSubtitle"));
+        press(tree, t("advancedCalibration.next"), "button");
+        break;
       case "restore":
         press(tree, t("customize.appearanceRestoreDefaults"), "button");
         break;

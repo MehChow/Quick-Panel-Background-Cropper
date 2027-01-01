@@ -108,7 +108,10 @@ for Controls + Buttons. Repeat entry with a saved layout for each target.
       the four S6 Controls and five Q1b Buttons, including custom Shazam.
       Verify zero, one and eight confirmed
       orange boxes at panels 1, 2 and 9. Check that outer handle centers
-      land on the green boundary. Trigger and clear an overlap. Earlier
+      land on the green boundary. Start with Wi-Fi over Button box. Check
+      that only Next reveals the overlap and blocks advance. The warning replaces
+      the instruction without moving the preview, count or slider. Resize into a
+      smaller overlap, verify the warning clears, tap Next again, then fix it. Earlier
       boxes must stay visible. Check the slider thumb and label at all three stops.
 - [ ] Advance to [R5](../design/ui-revamp-progress.md#layout-review).
       Check that the same crop shows nine orange boxes with no handles or

@@ -21,7 +21,7 @@ The legacy gallery contains 243 captures including repeated paths. The 89 frames
 | A07 | Brightness alignment | R1b · Previous panel stays fixed |
 | A08 | Volume alignment | R1 pattern · Use actual panel and counter |
 | A09 | Media player alignment | R1 pattern · Last Control when all enabled |
-| A10 | Button alignment | R2–R3 · Commit pending movement before checking overlap |
+| A10 | Button alignment | R2–R3 · Default Wi-Fi stays neutral. On Next, conflicts replace the instruction under the title |
 | A11 | Review and save | R5–R6 · All selected panels, bounds repair and confirmation |
 | C01 | Choose background | P1, F1–F2 · Choose image, prepare photo and preview, or recalibrate the current target |
 | C02 | Photo placement | A1–A3, F3–F4 · Change photo, Reset fit, Keep current and Try another |
@@ -73,4 +73,4 @@ The five inspector routes in `src/app` redirect home when `__DEV__` is false.
 | `/reset-probe` | `reset-probe/ResetProbeScreen.tsx` | 1.x → 2.x reset diagnostics |
 | `/update-dialog-preview` | `play-update-preview/PlayUpdatePreviewScreen.tsx` | S04, captured as `update-preview` |
 
-The active runner audits 289 scenarios and covers en, zh and es in both schemes with six fresh and saved journeys. S5 replaces the four legacy outer zoom captures and the scrolled example state with paired inline diagrams, and R4/R7 replace the three remaining alignment/review zoom captures (`O08`) with paired inline vector diagrams. R8 uses the second alignment panel. D01, D02 and O08 remain historical references only. The only `/calibration` route is a redirect to `/select-mode`. The runner retains shared picker errors and Good Lock fallback under Controls only, and drops the two obsolete Default error injections.
+The active runner audits 290 scenarios and covers en, zh and es in both schemes with six fresh and saved journeys. S5 replaces the four legacy outer zoom captures and the scrolled example state with paired inline diagrams, and R4/R7 replace the three remaining alignment/review zoom captures (`O08`) with paired inline vector diagrams. R8 uses the second alignment panel. D01, D02 and O08 remain historical references only. The only `/calibration` route is a redirect to `/select-mode`. The runner retains shared picker errors and Good Lock fallback under Controls only, and drops the two obsolete Default error injections.

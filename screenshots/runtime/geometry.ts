@@ -1,6 +1,7 @@
 import { getFitTransform, clampTransform } from "@/features/quick-panel/model/image-placement";
 import type { ButtonCalibrationItem, PickedImage, QuickPanelPreset } from "@/features/quick-panel/model/types";
 import { controls, type Flow, type Scenario } from "../inventory";
+import { createButtonItems } from "@/features/quick-panel/calibration/advanced/button-selection";
 
 // Measured in the 1080 x 2340 fixture. Scale after the app's normal import processing.
 export function layout(scene: Scenario, screenshot: PickedImage) {
@@ -67,6 +68,7 @@ export function layout(scene: Scenario, screenshot: PickedImage) {
   }
   if (scene.shape === "one") buttons = buttons.slice(0,1);
   if (scene.empty) buttons = [];
+  if (scene.id === "combined-wifi-default") buttons = createButtonItems(buttons, outerRect);
   if (scene.id.endsWith("-overlap")) {
     if (scene.flow === "controls") panels.brightness = rect(48,945,986,204);
     else buttons[1].rect = rect(480,342,480,204);

@@ -251,10 +251,8 @@ const en = {
       confirmSubtitle: "Check every orange box sits cleanly on its panel edges.",
       overlapPill: "Overlap",
       outOfBoundsPill: "Out of bounds",
-      panelOverlapNotice:
-        "{{panel}} overlaps {{other}}. Move it clear of completed boxes.",
-      panelOutOfBoundsNotice:
-        "{{panel}} extends outside the outer area. Move or resize it inside the green box.",
+      panelOverlapNotice: "Overlaps {{other}}. Move or resize the box.",
+      panelOutOfBoundsNotice: "Move or resize the box inside the green frame.",
       reviewOutOfBoundsNotice:
         "{{panel}} extends outside the outer area. Tap Fix {{panel}} or the red box to realign it.",
       reviewOverlapNotice:

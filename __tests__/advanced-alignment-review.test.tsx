@@ -1,8 +1,10 @@
 import React from "react";
+import { StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { ThemeProvider } from "@/theme";
+import { createButtonItems } from "@/features/quick-panel/calibration/advanced/button-selection";
 import {
   getActivePanelIssue,
   getReviewLayoutIssue,
@@ -176,6 +178,64 @@ describe("Step 6 alignment and Step 7 review validation", () => {
     });
   });
 
+  it("checks the default Wi-Fi overlap only on Next and clears feedback after each adjustment", async () => {
+    const defaults = createButtonItems(validButtons, outerRect);
+    useQuickPanelStore.setState({
+      selectedAdvancedTarget: "combined",
+      step: "advancedCalibration",
+      calibrationDraft: {
+        target: "combined",
+        screenshot,
+        outerRect,
+        enabledControls: ["buttonBox", "brightness", "volume", "mediaPlayer"],
+        controlPanels: validControls,
+        buttons: defaults,
+      },
+    });
+    await renderScreen(<AdvancedCalibrationScreen />);
+    for (let i = 0; i < 8; i += 1) {
+      await fireEvent.press(screen.getByText("Next"));
+    }
+    const box = () => screen.getByTestId("panel-box-button-1");
+    const conflict = "Overlaps Button box. Move or resize the box.";
+    const instruction = "Drag the box or resize it from the corners.";
+    const initialHeight = StyleSheet.flatten(screen.getByText(instruction).props.style).height;
+    expect(screen.getByText("Panel 5 of 9")).toBeTruthy();
+    expect(screen.getByText("Wi-Fi")).toBeTruthy();
+    expect(box()).toHaveStyle({ borderStyle: "solid" });
+    expect(screen.queryByText("Overlap")).toBeNull();
+    expect(screen.queryByText(conflict)).toBeNull();
+
+    await fireEvent.press(screen.getByText("Next"));
+    expect(screen.getByText("Panel 5 of 9")).toBeTruthy();
+    expect(box()).toHaveStyle({ borderStyle: "dashed" });
+    expect(screen.getByText("Overlap")).toBeTruthy();
+    expect(screen.queryByText(instruction)).toBeNull();
+    expect(screen.getByText(conflict)).toHaveStyle({ height: initialHeight });
+    expect(screen.queryByTestId("calibration-validation-notice")).toBeNull();
+    expect(screen.getByTestId("advanced-snap-sensitivity-slider")).toBeTruthy();
+    const canvas = screen.getByTestId("advanced-align-canvas");
+    await fireEvent(canvas, "gestureBegin", "button-1", 1);
+    await fireEvent(canvas, "gestureCommit", "button-1", 0, validButtons[0].rect);
+    expect(screen.getByText(conflict)).toBeTruthy();
+    await fireEvent(canvas, "gestureCommit", "button-1", 1, defaults[0].rect);
+    expect(screen.getByText(conflict)).toBeTruthy();
+    await fireEvent(canvas, "gestureBegin", "button-1", 2);
+    await fireEvent(canvas, "gestureCommit", "button-1", 2, { ...defaults[0].rect, height: 400 });
+    expect(screen.queryByText(conflict)).toBeNull();
+    expect(screen.getByText(instruction)).toHaveStyle({ height: initialHeight });
+    expect(box()).toHaveStyle({ borderStyle: "solid" });
+    await fireEvent.press(screen.getByText("Next"));
+    expect(screen.getByText(conflict)).toBeTruthy();
+
+    await fireEvent(canvas, "gestureBegin", "button-1", 3);
+    await fireEvent(canvas, "gestureCommit", "button-1", 3, validButtons[0].rect);
+    expect(screen.queryByText(conflict)).toBeNull();
+    expect(box()).toHaveStyle({ borderStyle: "solid" });
+    await fireEvent.press(screen.getByText("Next"));
+    expect(screen.getByText("Align Bluetooth")).toBeTruthy();
+  });
+
   it("walks all 9 Combined panels in guided order, blocks R3 overlap, and repairs R6 via named Fix without losing draft", async () => {
     useQuickPanelStore.setState({
       ...createInitialQuickPanelStateData(),
@@ -209,21 +269,22 @@ describe("Step 6 alignment and Step 7 review validation", () => {
     expect(screen.getByText("Panel 6 of 9")).toBeTruthy();
 
     // Move Bluetooth to overlap Wi-Fi (R3)
-    await act(() => {
-      useQuickPanelStore.getState().setPanel("button-2", rect(480, 342, 480, 204));
-    });
+    const canvas = screen.getByTestId("advanced-align-canvas");
+    await fireEvent(canvas, "gestureBegin", "button-2", 1);
+    await fireEvent(canvas, "gestureCommit", "button-2", 1, rect(480, 342, 480, 204));
+    expect(screen.queryByText("Overlap")).toBeNull();
+    await fireEvent.press(screen.getByText("Next"));
     expect(screen.getByText("Overlap")).toBeTruthy();
     expect(
-      screen.getByText("Bluetooth overlaps Wi-Fi. Move it clear of completed boxes."),
+      screen.getByText("Overlaps Wi-Fi. Move or resize the box."),
     ).toBeTruthy();
     // Next is blocked while overlapping
     await fireEvent.press(screen.getByText("Next"));
     expect(screen.getByText("Align Bluetooth")).toBeTruthy();
 
     // Move Bluetooth clear -> advance through Shazam, Quick Share, Mobile Data to Review (Step 7 of 7)
-    await act(() => {
-      useQuickPanelStore.getState().setPanel("button-2", validButtons[1].rect);
-    });
+    await fireEvent(canvas, "gestureBegin", "button-2", 2);
+    await fireEvent(canvas, "gestureCommit", "button-2", 2, validButtons[1].rect);
     await fireEvent.press(screen.getByText("Next"));
     expect(screen.getByText("Align Shazam")).toBeTruthy();
     expect(screen.getByText("Panel 7 of 9")).toBeTruthy();
@@ -312,6 +373,8 @@ describe("Step 6 alignment and Step 7 review validation", () => {
     expect(screen.getByText("Align Brightness")).toBeTruthy();
     expect(screen.getByText("Panel 2 of 2")).toBeTruthy();
     expect(screen.getByText("Out of bounds")).toBeTruthy();
+    expect(screen.getByText("Move or resize the box inside the green frame.")).toBeTruthy();
+    expect(screen.queryByTestId("calibration-validation-notice")).toBeNull();
 
     // Abandon recalibration via leave dialog -> prior saved layout stays untouched
     await fireEvent.press(screen.getAllByLabelText("Back")[0]);

@@ -257,10 +257,8 @@ const es: Translations = {
         "Comprueba que cada cuadro naranja encaje bien en los bordes de su panel.",
       overlapPill: "Superpuesto",
       outOfBoundsPill: "Fuera de límites",
-      panelOverlapNotice:
-        "{{panel}} se superpone con {{other}}. Muévelo lejos de los cuadros completados.",
-      panelOutOfBoundsNotice:
-        "{{panel}} sobresale del área exterior. Muévelo o ajústalo dentro del marco verde.",
+      panelOverlapNotice: "Se superpone a {{other}}. Ajusta el cuadro.",
+      panelOutOfBoundsNotice: "Ajusta el cuadro dentro del marco verde.",
       reviewOutOfBoundsNotice:
         "{{panel}} sobresale del área exterior. Toca Corregir {{panel}} o el cuadro rojo para realinearlo.",
       reviewOverlapNotice:

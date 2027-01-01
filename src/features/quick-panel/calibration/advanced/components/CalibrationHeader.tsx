@@ -10,11 +10,12 @@ interface Props {
   target: AdvancedTarget;
   step: CalibrationStep;
   panel?: string;
+  alignmentError?: string | null;
   onBack: () => void;
   onHelp?: () => void;
 }
 
-export function CalibrationHeader({ target, step, panel, onBack, onHelp }: Props) {
+export function CalibrationHeader({ target, step, panel, alignmentError, onBack, onHelp }: Props) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
   const reducedMotion = useReducedMotionEnabled();
@@ -35,6 +36,8 @@ export function CalibrationHeader({ target, step, panel, onBack, onHelp }: Props
   const subtitle = prefix && step === "grid"
     ? `advancedCalibration.${prefix}GridSubtitle`
     : subtitles[step];
+  // Keep the canvas fixed while switching between the instruction and the error.
+  const alignmentLines = step === "alignment" ? (width < 360 ? 2 : 1) : undefined;
 
   return (
     <View style={{ gap: 10 }}>
@@ -58,7 +61,16 @@ export function CalibrationHeader({ target, step, panel, onBack, onHelp }: Props
       </View>
       <View style={{ gap: 4, paddingTop: 8 }}>
         <AppText variant="title">{t(`setup.${step}Title`, { panel })}</AppText>
-        <AppText tone="secondary" style={{ lineHeight: 20 }}>{t(subtitle, { panel })}</AppText>
+        <AppText
+          accessibilityRole={alignmentError ? "alert" : undefined}
+          adjustsFontSizeToFit={Boolean(alignmentLines)}
+          minimumFontScale={0.85}
+          numberOfLines={alignmentLines}
+          style={{ lineHeight: 20, height: alignmentLines && alignmentLines * 20 }}
+          tone={alignmentError ? "error" : "secondary"}
+        >
+          {alignmentError ?? t(subtitle, { panel })}
+        </AppText>
       </View>
     </View>
   );

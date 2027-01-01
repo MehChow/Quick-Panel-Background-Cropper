@@ -107,8 +107,10 @@ Shared primitives have zero workflow, store, storage, or router dependencies
   to fit the container and height limit. The default limit is 46% of window height.
 - **Functional calibration colors (not decorative):** Outer crop = green;
   active Controls = purple; active Buttons = blue; completed panels = orange;
-  overlap/out-of-bounds = error red paired with a `2 px` dashed outline and
-  alert icon. Never reuse calibration geometry colors for generic chrome, and
+  reported overlap and out-of-bounds errors use red paired with a `2 px` dashed outline and
+  alert icon. In alignment the error replaces the instruction below the title.
+  Reserve the same height for either message (20 dp, or 40 dp below 360 dp)
+  so the preview stays fixed. Never reuse calibration geometry colors for generic chrome, and
   keep exported artwork/identifier settings independent of the app palette.
 - **Token guidance:** Maintain typed roles in `src/theme` and `qpbc-` utilities
   in `global.css`. Check both palettes and Uniwind output when adding a role.

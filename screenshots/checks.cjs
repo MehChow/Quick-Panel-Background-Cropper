@@ -701,12 +701,26 @@ test("Grid step and Help sheet captures cover 4x8 and all 1-8 limit combinations
   }
 });
 
+test("the overlap scene name and header cannot stand in for the visible alert pill", () => {
+  const scene = inventory.find((item) => item.id === "combined-overlap");
+  const state = { id: scene.id, unapplied: [] };
+  const t = translate("en");
+  const header = [
+    "scene-combined-overlap", t("mode.combined"), "Step 6 of 7",
+    t("setup.alignmentTitle", "Bluetooth"), t("advancedCalibration.panelOverlapNotice"),
+    t("advancedCalibration.snapStrengthTitle"),
+  ].join("\n");
+  assert.throws(() => checkScene(scene, state, header, t), /Missing overlap pill/);
+  checkScene(scene, state, header + '\n@e10 [text] "Overlap"', t);
+});
+
 test("Alignment (R1-R4) and Review (R5-R7) captures cover all targets and retire legacy zoom scenarios", () => {
   assert.equal(inventory.some((s) => s.id.includes("-zoom-")), false);
   for (const flow of flows) {
     for (const suffix of ["snap-low", "snap-strong", "gesture-pending", "review", "review-help", "bounds-error", "overlap"]) {
       const scene = inventory.find((item) => item.id === flow + "-" + suffix);
       assert.ok(scene, "Missing alignment/review scene " + flow + "-" + suffix);
+      if (suffix === "overlap") assert.equal(scene.interaction, "check-overlap");
       const state = {
         id: scene.id,
         token: "mounted",

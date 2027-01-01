@@ -7,7 +7,7 @@ image. This glossary names the concepts used across its customization paths.
 
 **Panel**: A Quick Panel region that receives its own background, belonging to
 the Control or Button family. During alignment the active panel can be
-moved or resized. Completed panels show their last confirmed rectangles.
+moved or resized. Next checks its placement against earlier panels. Completed panels show their last confirmed rectangles.
 
 **Control**: One of Button box, Media player, Brightness or Volume.
 Turning a Control off in S6 keeps its rectangle for later use. Only enabled

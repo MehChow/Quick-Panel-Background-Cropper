@@ -60,6 +60,28 @@ and `.agents/skills/verify-qpbc/SKILL.md` for each reported issue:
 
 Record affected frames, reproduction steps, fix, checks, and remaining gaps with each finding. Keep [release acceptance](../docs/production-manual-test-checklist.md) tied to the exact candidate.
 
+### Panel alignment overlap feedback
+
+In Controls + Buttons, confirm four Controls and reach Wi-Fi (panel 5 of 9).
+Its default box can extend over Button box. Previously R3 appeared on entry
+and Next was disabled. Keep the normal R2 styling until Next rejects the
+placement. A committed move or resize clears R3 even when the boxes still
+overlap. Next checks the new position. Bounds and review checks stay active.
+
+In [Dark R3](openpencil/alignment-overlap-dark.png) and
+[Light R3](openpencil/alignment-overlap-light.png), the conflict replaces the
+instruction below the title. Both use R2’s 406 px preview and 148 px footer.
+Earlier versions added a footer card that shrank the preview to 340 px.
+The slider stays visible and the review repair card remains in R6.
+
+The alignment tests cover default placement, a stale commit, a stationary
+tap, an incomplete correction and a valid correction. Host checks passed
+in both themes at 320, 390 and 600 dp. On Samsung QPBC Dev in Dark, all
+15 captures passed partial validation across English, Traditional Chinese
+and Spanish. `combined-wifi-default` had no warning. The green frame bounds
+matched exactly in `combined-adjust-bluetooth` and `combined-overlap`, as did
+the counter and slider pixels. Light still needs a device check.
+
 ### Customize compact Identifier tiles and CJK optical alignment
 
 On Customize (`A7`, `B1`, `C4`, `C5`, `C7`, `E7`, `G1`, `G5`), stacking full-width

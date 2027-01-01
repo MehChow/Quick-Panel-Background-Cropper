@@ -54,6 +54,28 @@ it("updates a six-step counter immediately with reduced motion", async () => {
 
 for (const scheme of ["light", "dark"] as const) {
   it.each([
+    ["es", 320, 40], ["en", 390, 20], ["zh", 600, 20],
+  ] as const)("keeps alignment feedback in the instruction slot in " + scheme + " %s at %i dp", async (locale, width, height) => {
+    Dimensions.set({ window: { ...original, width, fontScale: 1 } });
+    jest.spyOn(Appearance, "getColorScheme").mockReturnValue(scheme);
+    await i18n.changeLanguage(locale);
+    const instruction = i18n.t("advancedCalibration.panelSubtitle");
+    const message = i18n.t("advancedCalibration.panelOverlapNotice", { other: "Wi-Fi" });
+    const header = (alignmentError?: string) => (
+      <ThemeProvider>
+        <CalibrationHeader step="alignment" target="combined" panel="Bluetooth"
+          alignmentError={alignmentError} onBack={jest.fn()} />
+      </ThemeProvider>
+    );
+    const view = await render(header());
+    expect(screen.getByText(instruction)).toHaveStyle({ height });
+    await view.rerender(header(message));
+    expect(screen.queryByText(instruction)).toBeNull();
+    expect(screen.getByText(message)).toHaveStyle({ height });
+    expect(screen.getByRole("alert")).toHaveTextContent(message);
+  });
+
+  it.each([
     ["es", 320, 568], ["en", 390, 844], ["zh", 600, 960],
   ] as const)("keeps localized actions and progress in " + scheme + " %s at %i dp", async (locale, width, height) => {
     Dimensions.set({ window: { ...original, width, height, fontScale: 1 } });

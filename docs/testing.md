@@ -60,7 +60,9 @@ Run [alignment and review tests](../__tests__/advanced-alignment-review.test.tsx
 [gesture tests](../__tests__/advanced-panel-gesture.test.ts) and
 [commit gate tests](../__tests__/advanced-panel-commit-gate.test.tsx) for
 nine-panel Combined and six-step single-family alignment, 21 interior dots on
-both alignment and review, R3 named overlap blocking, R6 one-tap named Fix and
+both alignment and review, a neutral default Wi-Fi box, R3 on Next only,
+fixed header space when the instruction changes to a warning, clearing and
+rechecking a still-overlapping adjustment, R6 one-tap named Fix and
 dashed-box tap repair preserving the rest of the draft, disabled-Control
 exclusion, independent saves, abandoned recalibration and R4/R7 `AppBottomSheet`
 diagrams. The [panel box tests](../__tests__/advanced-panel-box-gesture.test.tsx)

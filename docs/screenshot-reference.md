@@ -90,9 +90,13 @@ npm run screenshots:validate -- --run editor --partial
 
 ## Coverage and boundaries
 
-[screenshots/inventory.ts](../screenshots/inventory.ts) expands to **289 scenarios**
-per locale and theme (`18` Shared, `58` Controls only, `102` Buttons only, `111`
-Controls + Buttons). The [Metro transformer](../screenshots/transformer.cjs)
+[screenshots/inventory.ts](../screenshots/inventory.ts) expands to **290 scenarios**
+per locale and theme (`18` Shared, `58` Controls only, `102` Buttons only, `112`
+Controls + Buttons). `combined-wifi-default` uses the generated Wi-Fi box before
+validation. Each `*-overlap` scenario checks for a neutral start, then taps Next
+to reveal R3. Compare `combined-adjust-bluetooth` with `combined-overlap` to
+check the preview stays fixed as the instruction changes to a conflict.
+The [Metro transformer](../screenshots/transformer.cjs)
 requires `NODE_ENV=development`, `APP_VARIANT=dev` and `QPBC_CAPTURE=1`.
 It mounts real Expo Router screens in Android QPBC Dev while isolating the
 picker, storage, export destination and external links. The inventory checks

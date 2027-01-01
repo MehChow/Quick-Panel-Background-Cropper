@@ -196,10 +196,13 @@ dependencies (retiring `PanelAlignmentTips`). Only the cropped screenshot and gr
 dots sit inside the rounded clip mask; the bright green guide (drawn outside
 the clip at `inset: -2`, matching S4, S7 and Q6) and panel boxes render
 above it so corner handles (`12 px` dots with `#14141A` borders) and R6
-out-of-bounds panels are never clipped. `getActivePanelIssue` blocks progression
-across all three targets when the committed active box extends out of bounds or
-overlaps an earlier completed box, pairing a dashed `#F28B9A` outline, alert pill
-and named `InlineNotice` while keeping transient overlap allowed during movement.
+out-of-bounds panels are never clipped. `useAdvancedCalibrationScreen` uses
+`getActivePanelIssue` to guard Next for all three targets. Bounds errors appear
+immediately. Only a failed Next or explicit review repair reveals an overlap.
+The controller clears the warning on Back or a committed geometry change,
+including moves that still overlap. Stale and unchanged gestures leave it intact.
+`CalibrationFlow` routes alignment errors to the fixed instruction space in
+`CalibrationHeader`. Review keeps the footer notice and repair actions.
 `getReviewLayoutIssue` checks every enabled/selected panel (excluding disabled
 Controls) on Step 7 and drives both the named `Fix {{panel}}` CTA and tappable
 dashed red box via `focusPanel`, returning directly to the offending panel while

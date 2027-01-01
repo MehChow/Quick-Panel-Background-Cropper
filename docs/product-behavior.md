@@ -153,10 +153,13 @@ Low / Balanced / Strong snap strength affects interaction only. There is no
 snapping Off mode.
 
 Active Controls are purple, active Buttons blue, and completed boxes orange.
-While editing, panels may overlap temporarily. Next checks earlier panels in
-the sequence and blocks progression across all three targets with a dashed error
-outline, alert pill, and named conflict notice (R3) until the overlap or bounds
-issue is cleared. Review (Step 7, R5–R7) displays all selected panels in orange
+Default and adjusted boxes keep their normal outline even when they overlap.
+On all three targets, **Next** checks earlier panels and stays on the current
+panel if there is a conflict. Replace the instruction under the title with
+the named conflict (R3), show the dashed outline and alert pill, and disable
+Next. Keep the preview, counter and slider fixed. A committed move or resize clears that warning
+even if the boxes still overlap. Next checks the new placement again. Bounds
+errors remain immediate. Review (Step 7, R5–R7) displays all selected panels in orange
 alongside the interior grid dots and checks every enabled/selected panel for
 bounds and overlap (ignoring disabled Controls). Any invalid panel renders in the
 dashed error style with a named notice and a one-tap **Fix \<panel\>** action
