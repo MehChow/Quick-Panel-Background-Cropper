@@ -60,6 +60,33 @@ and `.agents/skills/verify-qpbc/SKILL.md` for each reported issue:
 
 Record affected frames, reproduction steps, fix, checks, and remaining gaps with each finding. Keep [release acceptance](../docs/production-manual-test-checklist.md) tied to the exact candidate.
 
+### Image intensity vertical centering
+
+On the Customize `Image` tab (`A1`, `A3`–`A6`, and dimmed behind `A8`, `F3`,
+`F4`, `F6`, `F7`), centering `PercentageSlider` (`68 dp` layout box, `56 dp`
+visual height with `12 dp` empty bottom touch padding below the thumb) inside the
+`114 dp` / `104 dp` tool slot left `23 dp` above the label vs `47 dp` below the
+thumb once `ScreenShell`'s `12 dp` footer top padding was included.
+
+Added `paddingTop: 24` (`12 dp` slider bottom touch padding + `12 dp` footer
+top padding) to the `Image` tab panel in `ButtonCustomizeControls`, centering
+the visible `56 dp` label + slider cleanly across both standard (`35 / 35 dp`)
+and short (`30 / 30 dp`) slots without changing total slot height or preview
+stability. Updated `A1`, `A3`–`A6`, `A8`, `F3`, `F4`, `F6`, and `F7` across
+both `Dark theme` and `Light theme` in `qpbc-ui-revamp.fig` (`y = 579` → `591`,
+and synced the dimmed Customize background on `A8`/`F3`/`F4`/`F6`/`F7`),
+reopened the document to flush OpenPencil's renderer cache, and documented the
+save → close → reopen refresh rule in `.agents/skills/open-pencil/SKILL.md` and
+`docs/ui-revamp-workflow.md`.
+
+Host checks (`npm run verify` — 98 suites / 1,271 tests, typecheck, lint,
+markdown links, and `git diff --check` — plus `npm run screenshots:test` 26/26)
+cover standard/short/wide slot bounds and optical padding. On QPBC Dev in Dark
+(Galaxy S25+), captured, validated (`0` differences), and visually inspected 9
+`en`/`zh`/`es` states (`combined-positioned`, `buttons-positioned`,
+`buttons-identifiers`). Light theme, alternate widths, reduced motion, and the
+other navigation mode remain unverified on device.
+
 ### Identifiers Studio Dock (compact fixed-height config area)
 
 The previous Identifiers config area (`B1`, `A7`, `C4`, `C5`, `C7`, `E7`, `G1`, `G5`)

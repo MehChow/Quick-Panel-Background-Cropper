@@ -109,6 +109,12 @@ describe("ButtonCustomizeControls", () => {
     const imageToolHeight = StyleSheet.flatten(
       screen.getByTestId("button-customize-tool-slot").props.style,
     ).height as number;
+    expect(
+      StyleSheet.flatten(screen.getByTestId("button-customize-tool-panel").props.style),
+    ).toMatchObject({
+      justifyContent: "center",
+      paddingTop: 24,
+    });
 
     await fireEvent.press(screen.getByTestId("button-adjustment-identifier-tab"));
     expect(onTabChange).toHaveBeenCalledWith(true);
@@ -134,6 +140,9 @@ describe("ButtonCustomizeControls", () => {
         screen.getByTestId("button-customize-tool-slot").props.style,
       ).height as number;
       expect(identifiersHeight).toBe(imageToolHeight + 58);
+      expect(
+        StyleSheet.flatten(screen.getByTestId("button-customize-tool-panel").props.style).paddingTop,
+      ).toBeUndefined();
     }
 
     await fireEvent.press(screen.getByTestId("button-adjustment-image-tab"));
@@ -447,6 +456,16 @@ describe("ButtonCustomizeControls", () => {
         width,
       });
       try {
+        const imageScreen = await render(<ButtonCustomizeControls {...baseProps} />);
+        expect(
+          StyleSheet.flatten(imageScreen.getByTestId("button-customize-tool-slot").props.style)
+            .height,
+        ).toBe(expectedSlot - 58);
+        expect(
+          StyleSheet.flatten(imageScreen.getByTestId("button-customize-tool-panel").props.style),
+        ).toMatchObject({ justifyContent: "center", paddingTop: 24 });
+        await imageScreen.unmount();
+
         const screen = await render(<ButtonCustomizeControls {...baseProps} identifiers />);
         expect(
           StyleSheet.flatten(screen.getByTestId("button-customize-tool-slot").props.style).height,

@@ -57,7 +57,7 @@ beside the icon. See [dialog header sizing](styling.md).
 
 1. Inspect `qpbc-ui-revamp.fig` read-only while exploring or implementing code changes; never edit the `.fig` file speculatively.
 2. When a UI change modifies visual layout, tokens, components, overlays, or English mockup copy, **confirm the change with the user first**.
-3. After user confirmation, update the matching frames (and `Foundation` / `Components` pages when tokens or shared controls change) across **both** `Dark theme` and `Light theme` via OpenPencil MCP (following `.agents/skills/open-pencil/SKILL.md`), then inspect the updated nodes/exports to verify alignment. Keep `Legacy UI · Screenshots & flows` read-only.
+3. After user confirmation, update the matching frames (and `Foundation` / `Components` pages when tokens or shared controls change) across **both** `Dark theme` and `Light theme` via OpenPencil MCP (following `.agents/skills/open-pencil/SKILL.md`), save (`save_document`), and refresh the open tab (`close_document` → `open_document`) before exporting or inspecting PNGs so stale desktop renderer caches cannot misdraw `INSTANCE` child icons. Keep `Legacy UI · Screenshots & flows` read-only.
 
 ## Verification
 
