@@ -187,7 +187,7 @@ describe("ButtonCustomizeControls", () => {
   it.each([
     ["dark", darkTheme],
     ["light", lightTheme],
-  ] as const)("applies flush connected bar tokens, dividers, and configuration row tokens in %s mode", async (scheme, theme) => {
+  ] as const)("applies detached mode cards and Studio Dock tokens in %s mode", async (scheme, theme) => {
     const schemeSpy = jest.spyOn(Appearance, "getColorScheme").mockReturnValue(scheme);
     try {
       const screen = await render(
@@ -202,60 +202,53 @@ describe("ButtonCustomizeControls", () => {
         screen.getByTestId("button-identifier-content-row").props.style,
       );
       expect(contentRowStyle).toMatchObject({
-        backgroundColor: theme.colors.surface,
-        borderColor: theme.colors.configurationBorder,
-        borderRadius: theme.radii.action,
-        borderWidth: 1,
-        overflow: "hidden",
+        flexDirection: "row",
+        gap: 8,
+        height: 48,
       });
+      const expectedActiveBorder = `${theme.colors.highlight}${theme.isDark ? "88" : "80"}`;
       const iconOptionStyle = StyleSheet.flatten(
         screen.getByTestId("button-content-icon").props.style,
       );
       expect(iconOptionStyle).toMatchObject({
         backgroundColor: theme.colors.surfaceActive,
+        borderColor: expectedActiveBorder,
+        borderRadius: theme.radii.action,
+        borderWidth: 1.25,
+        flexDirection: "row",
+        height: 48,
       });
-      expect(iconOptionStyle.borderWidth).toBeUndefined();
-      expect(iconOptionStyle.borderRadius).toBeUndefined();
       expect(
-        StyleSheet.flatten(screen.getByTestId("button-content-both").props.style).backgroundColor,
-      ).toBe("transparent");
-      expect(
-        StyleSheet.flatten(screen.getByTestId("button-content-divider-1").props.style),
+        StyleSheet.flatten(screen.getByTestId("button-content-both").props.style),
       ).toMatchObject({
-        backgroundColor: theme.colors.borderStrong,
-        width: 1,
+        backgroundColor: theme.colors.surface,
+        borderColor: theme.colors.border,
+        borderRadius: theme.radii.action,
+        borderWidth: 1,
+        flexDirection: "row",
+        height: 48,
+      });
+      expect(screen.queryByTestId("button-content-divider-1")).toBeNull();
+      expect(screen.queryByTestId("button-content-divider-2")).toBeNull();
+
+      const dockStyle = StyleSheet.flatten(
+        screen.getByTestId("identifier-config-dock").props.style,
+      );
+      expect(dockStyle).toMatchObject({
+        backgroundColor: theme.colors.surfaceElevated,
+        borderColor: theme.colors.border,
+        borderRadius: 18,
+        borderWidth: 1,
+        flexDirection: "row",
+        height: 70,
+        overflow: "hidden",
       });
       expect(
-        StyleSheet.flatten(screen.getByTestId("button-content-divider-2").props.style),
+        StyleSheet.flatten(screen.getByTestId("identifier-config-dock-divider").props.style),
       ).toMatchObject({
-        backgroundColor: theme.colors.borderStrong,
+        backgroundColor: theme.colors.border,
+        height: 40,
         width: 1,
-      });
-
-      await screen.rerender(
-        <GestureHandlerRootView>
-          <ButtonCustomizeControls
-            {...baseProps}
-            buttonControls={createButtonControls({ buttonIdentifierContentMode: "both" })}
-            identifiers
-          />
-        </GestureHandlerRootView>,
-      );
-      expect(
-        StyleSheet.flatten(screen.getByTestId("button-content-divider-1").props.style)
-          .backgroundColor,
-      ).toBe(theme.colors.borderStrong);
-      expect(
-        StyleSheet.flatten(screen.getByTestId("button-content-divider-2").props.style)
-          .backgroundColor,
-      ).toBe(theme.colors.border);
-
-      const positionRowStyle = StyleSheet.flatten(
-        screen.getByTestId("button-identifier-position-trigger").props.style,
-      );
-      expect(positionRowStyle).toMatchObject({
-        backgroundColor: theme.colors.configurationRow,
-        borderColor: theme.colors.configurationBorder,
       });
     } finally {
       schemeSpy.mockRestore();
@@ -401,7 +394,7 @@ describe("ButtonCustomizeControls", () => {
     );
   });
 
-  it("places Position and Appearance in one two-line tile row, adapts to 320/390/600 dp widths and only enables scrolling on true overflow", async () => {
+  it("uses a fixed non-scrollable Studio Dock across 320/390/600 dp widths with horizontal mode cards", async () => {
     const dimSpy = jest.spyOn(Dimensions, "get").mockReturnValue({
       fontScale: 1,
       height: 844,
@@ -414,11 +407,13 @@ describe("ButtonCustomizeControls", () => {
       expect(
         StyleSheet.flatten(screen.getByTestId("button-customize-tool-slot").props.style).height,
       ).toBe(172);
+      expect(screen.queryByTestId("identifiers-tab-scroll")).toBeNull();
+      expect(screen.getByTestId("identifiers-tab-content")).toBeTruthy();
 
-      const tileRow = screen.getByTestId("identifier-config-tile-row");
-      expect(StyleSheet.flatten(tileRow.props.style)).toMatchObject({
+      const dock = screen.getByTestId("identifier-config-dock");
+      expect(StyleSheet.flatten(dock.props.style)).toMatchObject({
         flexDirection: "row",
-        gap: 10,
+        height: 70,
       });
 
       const positionTileStyle = StyleSheet.flatten(
@@ -427,29 +422,23 @@ describe("ButtonCustomizeControls", () => {
       const appearanceTileStyle = StyleSheet.flatten(
         screen.getByTestId("button-identifier-color-trigger").props.style,
       );
-      expect(positionTileStyle).toMatchObject({ flex: 1, minHeight: 66, paddingHorizontal: 12 });
-      expect(appearanceTileStyle).toMatchObject({ flex: 1, minHeight: 66, paddingHorizontal: 12 });
-
-      const scrollView = screen.getByTestId("identifiers-tab-scroll");
-      expect(scrollView.props.scrollEnabled).toBe(false);
-
-      await act(() => {
-        scrollView.props.onLayout({ nativeEvent: { layout: { height: 172 } } });
-        scrollView.props.onContentSizeChange(342, 162);
+      expect(positionTileStyle).toMatchObject({
+        flex: 1,
+        height: "100%",
+        paddingHorizontal: 14,
       });
-      expect(screen.getByTestId("identifiers-tab-scroll").props.scrollEnabled).toBe(false);
-
-      await act(() => {
-        scrollView.props.onContentSizeChange(342, 184);
+      expect(appearanceTileStyle).toMatchObject({
+        flex: 1,
+        height: "100%",
+        paddingHorizontal: 14,
       });
-      expect(screen.getByTestId("identifiers-tab-scroll").props.scrollEnabled).toBe(true);
     } finally {
       dimSpy.mockRestore();
     }
 
     for (const [width, height, expectedPad, expectedSlot] of [
       [320, 680, 10, 162],
-      [600, 900, 12, 172],
+      [600, 900, 14, 172],
     ] as const) {
       const spy = jest.spyOn(Dimensions, "get").mockReturnValue({
         fontScale: 1,
@@ -462,6 +451,9 @@ describe("ButtonCustomizeControls", () => {
         expect(
           StyleSheet.flatten(screen.getByTestId("button-customize-tool-slot").props.style).height,
         ).toBe(expectedSlot);
+        expect(
+          StyleSheet.flatten(screen.getByTestId("button-content-both").props.style),
+        ).toMatchObject({ flexDirection: "row", height: 48 });
         expect(
           StyleSheet.flatten(screen.getByTestId("button-identifier-position-trigger").props.style),
         ).toMatchObject({ paddingHorizontal: expectedPad });
@@ -489,12 +481,12 @@ describe("ButtonCustomizeControls", () => {
       />,
     );
 
-    expect(screen.queryByTestId("identifier-config-tile-row")).toBeNull();
+    expect(screen.queryByTestId("identifier-config-dock")).toBeNull();
     const appearance = screen.getByTestId("button-identifier-color-trigger");
     const note = screen.getByTestId("identifier-fixed-placement-note");
     expect(StyleSheet.flatten(appearance.props.style)).toMatchObject({
       flexDirection: "row",
-      minHeight: 48,
+      height: 48,
     });
     const siblings = appearance.parent?.children ?? [];
     expect(siblings.indexOf(appearance)).toBeLessThan(siblings.indexOf(note));

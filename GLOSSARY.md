@@ -114,9 +114,11 @@ HEX. Quick and Parts share one appearance draft.
 
 In [Customize 3](design/ui-revamp-progress.md#customize-3), **Show on Buttons**
 offers **Both** (icon and label), **Icon** (icon only) and **None** (photo
-only) in a flush connected bar. The active segment fills edge-to-edge inside
-the rounded bar with theme highlight typography and symbol. The Identifiers tab repeats
-its symbol. The **Position** and **Appearance** rows open separate sheets.
+only) as three detached horizontal mode cards. The active card uses the active
+surface fill, a subtle highlight accent border, and theme highlight typography
+and symbol. The Identifiers tab repeats its symbol. Below the mode cards, a
+connected dual-readout **Position** and **Appearance** dock (or full-width
+**Appearance** bar on fixed layouts) opens separate sheets.
 Use **Position** to preview identifier placement. The sheet pairs
 **Cancel** and **Confirm** in equal-width buttons. **Together** moves
 the icon and label as a pair. **Apart** places them at opposite ends of a

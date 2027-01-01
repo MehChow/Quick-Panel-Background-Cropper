@@ -4,12 +4,14 @@ import type { ButtonIdentifierContentMode } from "../../model/button-identifier-
 
 interface IdentifierModeSymbolProps {
   color: string;
+  compact?: boolean;
   mode: ButtonIdentifierContentMode;
   testID?: string;
 }
 
 export function IdentifierModeSymbol({
   color,
+  compact = false,
   mode,
   testID,
 }: IdentifierModeSymbolProps) {
@@ -21,10 +23,10 @@ export function IdentifierModeSymbol({
       style={{
         alignItems: "center",
         flexDirection: "row",
-        gap: mode === "both" ? 1 : 0,
-        height: 18,
+        gap: mode === "both" ? (compact ? 1.5 : 1) : 0,
+        height: compact ? 16 : 18,
         justifyContent: "center",
-        width: 22,
+        width: compact ? undefined : 22,
       }}
     >
       {mode === "both" ? (
@@ -35,7 +37,7 @@ export function IdentifierModeSymbol({
               style={{
                 backgroundColor: color,
                 borderRadius: 1,
-                height: 1.6,
+                height: compact ? 1.5 : 1.6,
                 width: 7,
               }}
             />
@@ -43,7 +45,7 @@ export function IdentifierModeSymbol({
               style={{
                 backgroundColor: color,
                 borderRadius: 1,
-                height: 1.6,
+                height: compact ? 1.5 : 1.6,
                 width: 5,
               }}
             />
@@ -53,7 +55,7 @@ export function IdentifierModeSymbol({
         <Lucide
           color={color}
           name={mode === "none" ? "eye-off" : "star"}
-          size={18}
+          size={compact ? 16 : 18}
         />
       )}
     </View>

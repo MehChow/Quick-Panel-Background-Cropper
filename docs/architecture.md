@@ -288,8 +288,8 @@ are separate editing actions that share the [secondary button style](styling.md#
 `ButtonPositionPreview` implement the 2.0 tabbed Customize controls and
 transactional Position sheet with zero AniUI or `@gorhom/bottom-sheet`
 dependencies (retiring `ButtonAdjustmentSlider`).
-The Identifiers tab icon and the Show on Buttons flush connected bar reflect the same
-content mode as the preview, while the fixed-height `StyleSheet.absoluteFill`
+The Identifiers tab icon and the Show on Buttons horizontal mode cards reflect the same
+content mode as the preview, while the fixed-height non-scrollable `StyleSheet.absoluteFill`
 tool slot preserves identical preview and Export PNGs bounds across tabs,
 content modes (`Both`, `Icon`, `None`), and fixed (`1 × 1` single-cell or
 multi-row corner) vs. adjustable layouts. Both static (`ButtonIdentifierVisuals`)

@@ -250,14 +250,15 @@ how zooming creates room to pan. Neither opening nor closing it changes the edit
 
 The Image tab starts at 60% on a new Button target and saves the final
 slider value on release. Controls only has no tabs or intensity control.
-The Identifiers tab uses the 2.0 **Show on Buttons** flush connected bar (`Both`,
-`Icon`, `None`) with synchronized tab symbols, edge-to-edge active fills with
-`1 px` dividers,
-side-by-side two-line **Position** and **Appearance** tiles when Position is
-adjustable (or a full-width **Appearance** row above a compact fixed-layout
-single-cell or corner note when Position is fixed), and `None` photo-only
-feedback while keeping preview bounds, image placement, and **Export PNGs**
-fixed without scrolling at standard heights. Static and animated
+The Identifiers tab uses a fixed-height, non-scrollable Studio Dock below the
+tabs: a quiet **Show on Buttons** label above three detached horizontal mode
+cards (`Both`, `Icon`, `None`) with synchronized tab symbols, followed by a
+connected `70 dp` dual-readout **Position** and **Appearance** dock (`SurfaceElevated`
+with a centered hairline divider and value-first hierarchy) when Position is
+adjustable (or a full-width `48 dp` **Appearance** bar above a single-line
+centered fixed-layout single-cell or corner note when Position is fixed), and
+`None` photo-only feedback centered in the same fixed slot while keeping preview
+bounds, image placement, and **Export PNGs** fixed across tabs and states. Static and animated
 identifier artwork renders shadow-free without OS font-scale
 distortion. **Position** opens the transactional 2.0 Position sheet
 (`B2`–`B7`, `C1`–`C3`, `C6`, `G7`) with equal-width `Cancel` and `Confirm`

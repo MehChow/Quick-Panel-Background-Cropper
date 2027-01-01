@@ -60,6 +60,33 @@ and `.agents/skills/verify-qpbc/SKILL.md` for each reported issue:
 
 Record affected frames, reproduction steps, fix, checks, and remaining gaps with each finding. Keep [release acceptance](../docs/production-manual-test-checklist.md) tied to the exact candidate.
 
+### Identifiers Studio Dock (compact fixed-height config area)
+
+The previous Identifiers config area (`B1`, `A7`, `C4`, `C5`, `C7`, `E7`, `G1`, `G5`)
+stacked a standalone bordered segmented bar above two heavy-stroked `ConfigurationRow`
+tiles inside a `ScrollView`, reading like disconnected wireframe boxes.
+
+Replaced the Identifiers config area with a fixed-height, non-scrollable Studio Dock
+(`150 dp` content height inside the locked `162 / 172 dp` tool slot; `ScrollView`
+removed):
+- Quiet `12 dp` `colors.muted` **Show on Buttons** label above three detached `48 dp`
+  horizontal mode cards (`Both`, `Icon`, `None`, `8 dp` gaps, `16 dp` radius; active
+  card uses `colors.surfaceActive` + subtle highlight accent stroke, inactive cards
+  use `colors.surface` + `colors.border`).
+- Connected `70 dp` dual-readout dock (`colors.surfaceElevated`, `colors.border`,
+  `18 dp` radius) split by a `40 dp` centered hairline (`colors.border`) into equal
+  **Position** and **Appearance** slots with value-first typography (`12 dp` muted
+  label + icon above `15 dp` semibold summary or `19 dp` live swatches and centered
+  muted chevrons). Fixed-position layouts (`C5` single-cell, `C7` corner) reuse the
+  exact `70 dp` slot height with a full-width `48 dp` `colors.surfaceElevated`
+  **Appearance** bar above a single-line centered note; `None` (`C4`) centers the
+  photo-only note in the same `70 dp` slot.
+
+Updated `Show on Buttons`, `Position tile`, and `Position example` in
+`Components · Dark` and `Components · Light` plus `B1`, `A7`, `C4`, `C5`, `C7`,
+`E7`, `G1`, and `G5` across both `Dark theme` and `Light theme` in
+`qpbc-ui-revamp.fig`, inspected the exported frames, and verified host checks.
+
 ### Show on Buttons flush connected bar
 
 In `IdentifierContentSelector` (`Show on Buttons`), the previous padded
