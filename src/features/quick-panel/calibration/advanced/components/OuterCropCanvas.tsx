@@ -9,6 +9,10 @@ import type { PanelRect, PickedImage } from "../../../model/types";
 import type { HandlePosition } from "../../shared/calibration-rect";
 import { cropHandle, dragCrop } from "../outer-gesture";
 
+const outerStroke = 2;
+const handleSize = 14;
+const handleOffset = -(handleSize / 2 + outerStroke / 2);
+
 interface Props {
   screenshot: PickedImage;
   rect: PanelRect;
@@ -59,13 +63,34 @@ export function OuterCropCanvas({ screenshot, rect, busy, onBegin, onCommit }: P
           <View style={{ width: screenshot.width * scale, height: screenshot.height * scale }}>
             <Image source={{ uri: screenshot.uri }} contentFit="fill" style={{ flex: 1, borderRadius: 18 }} />
             <Animated.View pointerEvents="none" style={[{ position: "absolute" }, bounds]}>
-              <View style={{ flex: 1, borderColor: outer, borderWidth: 2 }} />
-              {[{ left: -7, top: -7 }, { right: -7, top: -7 }, { left: -7, bottom: -7 }, { right: -7, bottom: -7 }]
-                .map((corner, index) => (
-                  <View key={index} style={{
-                    ...corner, position: "absolute", backgroundColor: outer, width: 14, height: 14, borderRadius: 7,
-                  }} />
-                ))}
+              <View
+                style={{
+                  position: "absolute",
+                  inset: -outerStroke,
+                  borderColor: outer,
+                  borderWidth: outerStroke,
+                }}
+                testID="outer-crop-frame"
+              />
+              {[
+                { left: handleOffset, top: handleOffset },
+                { right: handleOffset, top: handleOffset },
+                { left: handleOffset, bottom: handleOffset },
+                { right: handleOffset, bottom: handleOffset },
+              ].map((corner, index) => (
+                <View
+                  key={index}
+                  style={{
+                    ...corner,
+                    position: "absolute",
+                    backgroundColor: outer,
+                    width: handleSize,
+                    height: handleSize,
+                    borderRadius: handleSize / 2,
+                  }}
+                  testID={`outer-crop-handle-${index}`}
+                />
+              ))}
             </Animated.View>
           </View>
         </GestureDetector>

@@ -137,6 +137,12 @@ describe("Step 6 alignment and Step 7 review validation", () => {
 
     expect(screen.getAllByTestId(/^snap-grid-dot-/)).toHaveLength(21);
     expect(screen.getByTestId("panel-handle-topLeft")).toBeTruthy();
+    expect(screen.getByTestId("advanced-outer-frame").props.style).toMatchObject({
+      borderRadius: 12,
+      borderWidth: 2,
+      inset: -2,
+      position: "absolute",
+    });
 
     await view.rerender(
       <GestureHandlerRootView>
@@ -162,6 +168,12 @@ describe("Step 6 alignment and Step 7 review validation", () => {
 
     expect(screen.getAllByTestId(/^snap-grid-dot-/)).toHaveLength(21);
     expect(screen.queryByTestId("panel-handle-topLeft")).toBeNull();
+    expect(screen.getByTestId("advanced-outer-frame").props.style).toMatchObject({
+      borderRadius: 12,
+      borderWidth: 2,
+      inset: -2,
+      position: "absolute",
+    });
   });
 
   it("walks all 9 Combined panels in guided order, blocks R3 overlap, and repairs R6 via named Fix without losing draft", async () => {

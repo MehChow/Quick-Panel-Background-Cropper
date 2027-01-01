@@ -140,11 +140,15 @@ import, crop commits and route exit, active/review validation and the panel
 commit gate (`useAdvancedPanelCommitGate`). Abandoning a saved layout rebuilds
 its previous preset in memory. The save path still runs only on review confirmation.
 
-`OuterCropCanvas` fits the full working screenshot to its measured stage.
-A pan captures its starting rectangle once, converts total translation by
-the display scale and updates the draft on the UI thread. Finalization commits
-one matching token, including on cancellation. The store validates finite,
-positive bounds against the screenshot before advancing and again on save.
+`OuterCropCanvas` fits the full working screenshot to its measured stage and
+draws its `2 dp` green crop stroke outside the crop bounds (`inset: -2`, with
+`14 dp` corner dots centered on the stroke centerline at `-8 dp`) so the inner
+edge of the green frame matches the exact stored `outerRect` without hiding
+screenshot pixels under the border. A pan captures its starting rectangle once,
+converts total translation by the display scale and updates the draft on the UI
+thread. Finalization commits one matching token, including on cancellation. The
+store validates finite, positive bounds against the screenshot before advancing
+and again on save.
 
 S6 changes only the draft's enabled Control IDs. `setPanel` rejects panel
 updates for disabled Controls across both Controls-only and Combined drafts.
@@ -174,7 +178,10 @@ controls inside `48 dp` hit targets, and the five-dot divider over the exact
 confirmed crop (`RadiusSmall` clip with outside `2 px` green stroke).
 `getSnapGridPoints` renders interior intersections only (`21` dots at `4 × 8`,
 `0` at `1 × 1`, `7` at `1 × 8` and `8 × 1`, `49` at `8 × 8`) while
-`createSnapAxis` keeps outer snap edges coincident with the confirmed crop.
+`createSnapAxis` models `N` equal-sized cells separated by `N − 1` proportional
+interior gutters (`gridGapRatio = 0.12` of cell pitch, with no outer gutters)
+so outer snap edges remain coincident with the confirmed crop and every interior
+dot sits centered between adjacent panels.
 Header **Help** opens Q7 inside `AppBottomSheet` with two cropped tutorial cards
 (4 centered orange column guides, 8 centered blue row guides) without changing
 grid counts on dismissal. Returning from alignment restores the draft, and each
@@ -186,7 +193,8 @@ R1–R7 (`AdvancedPanelCanvas`, `AdvancedPanelBox`, `AdvancedPanelResizeHandle`,
 Step 7 layout review on the confirmed outer crop with all interior grid dots
 visible across both steps, zero AniUI dependencies, and zero `@gorhom/bottom-sheet`
 dependencies (retiring `PanelAlignmentTips`). Only the cropped screenshot and grid
-dots sit inside the rounded clip mask; the bright green guide and panel boxes render
+dots sit inside the rounded clip mask; the bright green guide (drawn outside
+the clip at `inset: -2`, matching S4, S7 and Q6) and panel boxes render
 above it so corner handles (`12 px` dots with `#14141A` borders) and R6
 out-of-bounds panels are never clipped. `getActivePanelIssue` blocks progression
 across all three targets when the committed active box extends out of bounds or
