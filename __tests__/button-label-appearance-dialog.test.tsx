@@ -712,4 +712,85 @@ describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
       addSpy.mockRestore();
     }
   });
+
+  it("seeds BrightnessReadout from initialPickerValue without reading brightnessValue during render", async () => {
+    const reanimated = jest.requireMock<
+      typeof import("react-native-reanimated")
+    >("react-native-reanimated");
+    const colorPicker = jest.requireMock<
+      typeof import("reanimated-color-picker")
+    >("reanimated-color-picker");
+    const { brightnessValue } = colorPicker.useColorPickerContext();
+
+    let insideAnimatedProps = false;
+    let readsOutsideAnimatedProps = 0;
+    let currentBrightness = 66;
+    const originalDescriptor = Object.getOwnPropertyDescriptor(
+      brightnessValue,
+      "value",
+    );
+    const animatedPropsSpy = jest
+      .spyOn(reanimated, "useAnimatedProps")
+      .mockImplementation((updater: () => object) => {
+        insideAnimatedProps = true;
+        try {
+          return updater();
+        } finally {
+          insideAnimatedProps = false;
+        }
+      });
+
+    Object.defineProperty(brightnessValue, "value", {
+      configurable: true,
+      get() {
+        if (!insideAnimatedProps) readsOutsideAnimatedProps += 1;
+        return currentBrightness;
+      },
+      set(next: number) {
+        currentBrightness = next;
+      },
+    });
+
+    try {
+      const screen = await render(
+        <ButtonAppearanceSheet
+          {...baseProps}
+          appearance={{
+            circle: { color: "#666666", opacity: 70 },
+            icon: { color: "#804020", opacity: 70 },
+            label: { color: "#666666", opacity: 70 },
+          }}
+        />,
+      );
+
+      expect(
+        screen.getByTestId("appearance-brightness-value").props.defaultValue,
+      ).toBe("50%");
+
+      const pickerRegion = screen.getByTestId("button-label-picker-gesture-region");
+      const picker = screen.getByTestId("mock-color-picker");
+      await fireEvent(pickerRegion, "touchStart");
+      currentBrightness = 25;
+      await act(() => {
+        picker.props.onCompleteJS({
+          hsv: "hsv(185, 85%, 25%)",
+          rgba: "#103F40FF",
+        });
+      });
+      await fireEvent(pickerRegion, "touchEnd");
+
+      expect(readsOutsideAnimatedProps).toBe(0);
+      expect(
+        screen.getByTestId("appearance-brightness-value").props.defaultValue,
+      ).toBe("50%");
+      expect(
+        screen.getByTestId("appearance-brightness-value").props.animatedProps,
+      ).toEqual({ defaultValue: "25%", text: "25%" });
+    } finally {
+      animatedPropsSpy.mockRestore();
+      if (originalDescriptor) {
+        Object.defineProperty(brightnessValue, "value", originalDescriptor);
+      }
+    }
+  });
 });
