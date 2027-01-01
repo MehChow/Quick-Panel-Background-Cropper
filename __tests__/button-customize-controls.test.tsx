@@ -187,7 +187,7 @@ describe("ButtonCustomizeControls", () => {
   it.each([
     ["dark", darkTheme],
     ["light", lightTheme],
-  ] as const)("applies theme highlight outline and configuration row tokens in %s mode", async (scheme, theme) => {
+  ] as const)("applies flush connected bar tokens, dividers, and configuration row tokens in %s mode", async (scheme, theme) => {
     const schemeSpy = jest.spyOn(Appearance, "getColorScheme").mockReturnValue(scheme);
     try {
       const screen = await render(
@@ -198,13 +198,58 @@ describe("ButtonCustomizeControls", () => {
         />,
       );
 
+      const contentRowStyle = StyleSheet.flatten(
+        screen.getByTestId("button-identifier-content-row").props.style,
+      );
+      expect(contentRowStyle).toMatchObject({
+        backgroundColor: theme.colors.surface,
+        borderColor: theme.colors.configurationBorder,
+        borderRadius: theme.radii.action,
+        borderWidth: 1,
+        overflow: "hidden",
+      });
       const iconOptionStyle = StyleSheet.flatten(
         screen.getByTestId("button-content-icon").props.style,
       );
       expect(iconOptionStyle).toMatchObject({
         backgroundColor: theme.colors.surfaceActive,
-        borderColor: theme.colors.highlight,
       });
+      expect(iconOptionStyle.borderWidth).toBeUndefined();
+      expect(iconOptionStyle.borderRadius).toBeUndefined();
+      expect(
+        StyleSheet.flatten(screen.getByTestId("button-content-both").props.style).backgroundColor,
+      ).toBe("transparent");
+      expect(
+        StyleSheet.flatten(screen.getByTestId("button-content-divider-1").props.style),
+      ).toMatchObject({
+        backgroundColor: theme.colors.borderStrong,
+        width: 1,
+      });
+      expect(
+        StyleSheet.flatten(screen.getByTestId("button-content-divider-2").props.style),
+      ).toMatchObject({
+        backgroundColor: theme.colors.borderStrong,
+        width: 1,
+      });
+
+      await screen.rerender(
+        <GestureHandlerRootView>
+          <ButtonCustomizeControls
+            {...baseProps}
+            buttonControls={createButtonControls({ buttonIdentifierContentMode: "both" })}
+            identifiers
+          />
+        </GestureHandlerRootView>,
+      );
+      expect(
+        StyleSheet.flatten(screen.getByTestId("button-content-divider-1").props.style)
+          .backgroundColor,
+      ).toBe(theme.colors.borderStrong);
+      expect(
+        StyleSheet.flatten(screen.getByTestId("button-content-divider-2").props.style)
+          .backgroundColor,
+      ).toBe(theme.colors.border);
+
       const positionRowStyle = StyleSheet.flatten(
         screen.getByTestId("button-identifier-position-trigger").props.style,
       );

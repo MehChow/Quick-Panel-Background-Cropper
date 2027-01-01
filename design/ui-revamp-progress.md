@@ -60,6 +60,32 @@ and `.agents/skills/verify-qpbc/SKILL.md` for each reported issue:
 
 Record affected frames, reproduction steps, fix, checks, and remaining gaps with each finding. Keep [release acceptance](../docs/production-manual-test-checklist.md) tied to the exact candidate.
 
+### Show on Buttons flush connected bar
+
+In `IdentifierContentSelector` (`Show on Buttons`), the previous padded
+container with a stroked inner rectangle around the active option (`Both`,
+`Icon`, `None`) created nested-box clutter above the `Position` and
+`Appearance` tiles.
+
+Replaced the selector with a flush connected `16 dp` rounded bar (`colors.surface`
+background, `1 dp` `colors.configurationBorder` stroke, `overflow: "hidden"`,
+`48 dp` height). The active segment fills edge-to-edge with `colors.surfaceActive`
+and `colors.highlight` icon/label styling, separated from neighbors by `1 dp`
+vertical dividers (`colors.borderStrong` touching the active segment,
+`colors.border` between inactive segments) with no inner rectangle. Updated the
+`Show on Buttons` component sets in `Components · Dark` and `Components · Light`
+in `qpbc-ui-revamp.fig` in place so all linked Customize screens across `Dark theme`
+and `Light theme` stay synchronized, and inspected `B1`, `C4`, and `C5` exports.
+
+Host checks (`npm run verify` — 98 suites / 1,271 tests, typecheck, lint,
+markdown links, and `git diff --check` — plus `npm run screenshots:test` 26/26)
+cover Dark/Light tokens, flush active/divider styling, and narrow/standard/wide
+widths. On QPBC Dev in Dark (Galaxy S25+), captured, validated (`0` differences),
+and visually inspected 12 `en`/`zh`/`es` states (`buttons-identifiers`,
+`buttons-identifier-icon`, `buttons-identifier-none`, `buttons-single-fixed`).
+Light theme, alternate widths, reduced motion, and the other navigation mode
+remain unverified on device.
+
 ### Panel alignment overlap feedback
 
 In Controls + Buttons, confirm four Controls and reach Wi-Fi (panel 5 of 9).
