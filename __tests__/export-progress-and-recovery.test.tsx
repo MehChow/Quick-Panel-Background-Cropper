@@ -353,6 +353,8 @@ describe("export progress and recovery integration", () => {
     await act(() => screen.getByTestId("export-identifier-ready-button-1").props.onSignal());
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/result"));
     expect(withTiming).not.toHaveBeenCalled();
+    expect(screen.getByTestId("export-progress-overlay")).toBeTruthy();
+    expect(screen.getByText("2 of 2")).toBeTruthy();
   });
 
   it("keeps F5 locked until the final animation finishes even when saving is immediate", async () => {
@@ -391,7 +393,15 @@ describe("export progress and recovery integration", () => {
     expect(mockReplace).not.toHaveBeenCalled();
     await act(async () => timing.mock.calls[0][2]!(true));
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/result"));
-    assertNonCollapsable("auto");
-    expect(screen.queryByTestId("export-progress-overlay")).toBeNull();
+    // Keep F5 pinned at full count while Result replaces Customize so the editor never flashes back.
+    expect(useQuickPanelStore.getState().isExporting).toBe(false);
+    expect(screen.getByTestId("export-progress-overlay")).toBeTruthy();
+    expect(screen.getByText("2 of 2")).toBeTruthy();
+    expect(screen.getByTestId("export-progress-track").props.accessibilityValue).toEqual({
+      max: 2,
+      min: 0,
+      now: 2,
+    });
+    assertNonCollapsable("none");
   });
 });

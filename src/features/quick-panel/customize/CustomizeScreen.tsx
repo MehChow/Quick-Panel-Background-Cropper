@@ -54,7 +54,10 @@ export function CustomizeScreen() {
   const editing = image !== null && !previewImage.isPreparingPreview;
   const busy = isProcessingImage || previewImage.isPreparingPreview;
   const replacementError = image && isImageImportError(errorKey) ? errorKey : null;
-  const blocked = busy || isExporting;
+  const showingExportOverlay = Boolean(
+    isExporting || sequentialExport.isNavigatingToResult,
+  );
+  const blocked = busy || showingExportOverlay;
   // Keep the final count and its animation callback in the same render.
   const activeProgress = sequentialExport.progress ?? exportProgress ?? {
     completed: 0,
@@ -66,16 +69,16 @@ export function CustomizeScreen() {
     <View collapsable={false} style={{ flex: 1 }}>
       <View
         collapsable={false}
-        accessibilityElementsHidden={isExporting}
-        importantForAccessibility={isExporting ? "no-hide-descendants" : "auto"}
-        pointerEvents={isExporting ? "none" : "auto"}
+        accessibilityElementsHidden={showingExportOverlay}
+        importantForAccessibility={showingExportOverlay ? "no-hide-descendants" : "auto"}
+        pointerEvents={showingExportOverlay ? "none" : "auto"}
         style={{ flex: 1 }}
         testID="customize-content-shell"
       >
         <ScreenShell
           scrollable={!editing}
           contentStyle={editing ? { paddingVertical: 0 } : undefined}
-          onBackPress={() => isExporting}
+          onBackPress={() => showingExportOverlay}
           header={
             <View collapsable={false} pointerEvents={blocked ? "none" : "auto"} testID="customize-header-gate">
               <QuietToolbar testID="customize-header" prominentTitle
@@ -87,7 +90,7 @@ export function CustomizeScreen() {
           }
           footer={editing ? (
             <CustomizeActions
-              identifiers={identifiers} isExporting={isExporting} isProcessingImage={busy || isPreviewAdjusting}
+              identifiers={identifiers} isExporting={showingExportOverlay} isProcessingImage={busy || isPreviewAdjusting}
               onExport={sequentialExport.startExport} onPick={pickImage} onReset={resetFit} canReset={canReset}
             />
           ) : busy ? <View style={{ height: 56 }} /> : (
@@ -114,18 +117,18 @@ export function CustomizeScreen() {
           ) : null}
         </ScreenShell>
       </View>
-      {editing && isExporting ? (
+      {editing && showingExportOverlay ? (
         <ExportProgressOverlay
           buttonControls={buttonControls} image={image} preset={activePreset}
           onProgressFilled={sequentialExport.onProgressFilled}
           previewUri={previewImage.previewUri} progress={activeProgress} target={target} transform={transform}
         />
       ) : null}
-      {editing && !isExporting ? (
+      {editing && !showingExportOverlay ? (
         <>
           <PhotoReplacement busy={isProcessingImage} errorKey={replacementError}
             onKeep={dismissImportError} onRetry={pickImage} />
-          <ExportFailureDialog busy={isExporting} failure={exportFailure}
+          <ExportFailureDialog busy={showingExportOverlay} failure={exportFailure}
             onClose={clearExportFailure} onRetry={sequentialExport.startExport} />
         </>
       ) : null}
@@ -144,7 +147,7 @@ export function CustomizeScreen() {
           buttonIdentifierContentMode={buttonControls.buttonIdentifierContentMode}
         />
       ) : null}
-      {isHelpOpen && !isExporting ? <CustomizeImagePlacementHelpSheet image={image} preset={activePreset}
+      {isHelpOpen && !showingExportOverlay ? <CustomizeImagePlacementHelpSheet image={image} preset={activePreset}
         previewUri={previewImage.previewUri} transform={transform} onClose={() => setIsHelpOpen(false)} /> : null}
     </View>
   );
