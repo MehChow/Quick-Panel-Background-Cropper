@@ -888,6 +888,42 @@ test("appearance scenes cover D1-D7c, E1-E2, E4-E6, E5b and G2-G6 across Button 
         t,
       );
       checkScene(
+        find("keyboard"),
+        { id: flow + "-appearance-keyboard", unapplied: [], keyboard: true },
+        [
+          t("customize.appearanceCircleColor"),
+          t("customize.appearanceHexHelper"),
+          t("common.cancel"),
+          t("common.confirm"),
+        ].join(" "),
+        t,
+      );
+      checkScene(
+        find("invalid"),
+        { id: flow + "-appearance-invalid", unapplied: [], keyboard: true },
+        [
+          t("customize.appearanceCircleColor"),
+          t("customize.appearanceHexInvalid"),
+          t("common.cancel"),
+          t("common.confirm"),
+        ].join(" "),
+        t,
+      );
+      assert.throws(() =>
+        checkScene(
+          find("keyboard"),
+          { id: flow + "-appearance-keyboard", unapplied: [], keyboard: true },
+          [
+            t("customize.appearanceCircleColor"),
+            t("customize.appearanceHexHelper"),
+            t("customize.appearanceRestoreDefaults"),
+            t("common.cancel"),
+            t("common.confirm"),
+          ].join(" "),
+          t,
+        ),
+      );
+      checkScene(
         find("overall"),
         { id: flow + "-appearance-overall", unapplied: [], keyboard: false },
         [

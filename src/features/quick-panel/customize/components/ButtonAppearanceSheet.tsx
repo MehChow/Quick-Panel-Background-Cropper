@@ -1,8 +1,13 @@
 import { useKeyboardVisible } from "@/components/ui";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Keyboard } from "react-native";
 import type { ButtonIdentifierAppearance } from "../../model/button-identifier-color";
-import { ButtonAppearanceEditor } from "./ButtonAppearanceEditor";
+import {
+  ButtonAppearanceEditor,
+  partColorLabelKeys,
+} from "./ButtonAppearanceEditor";
+import { ButtonAppearanceHexEditor } from "./ButtonAppearanceHexEditor";
 import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
 import type { ButtonIdentifierPositions } from "../../model/button-identifier-layout";
 import type {
@@ -34,9 +39,11 @@ export interface ButtonAppearanceSheetProps {
 }
 
 export function ButtonAppearanceSheet(props: ButtonAppearanceSheetProps) {
+  const { t } = useTranslation();
   const [focusedIndex, setFocusedIndex] = useState(0);
   const [isOverallPreviewOpen, setIsOverallPreviewOpen] = useState(false);
   const [isPickerInteracting, setIsPickerInteracting] = useState(false);
+  const hexDismissRef = useRef<(() => void) | null>(null);
   const isKeyboardVisible = useKeyboardVisible();
   const draft = useButtonAppearanceDraft(
     props.appearance,
@@ -64,7 +71,11 @@ export function ButtonAppearanceSheet(props: ButtonAppearanceSheetProps) {
       return true;
     }
     if (draft.isHexEditing) {
-      draft.closeHexEditor();
+      if (hexDismissRef.current) {
+        hexDismissRef.current();
+      } else {
+        draft.closeHexEditor();
+      }
       return true;
     }
     if (draft.match === "pending") {
@@ -73,6 +84,20 @@ export function ButtonAppearanceSheet(props: ButtonAppearanceSheetProps) {
     }
     return false;
   };
+
+  const hexSheet = draft.isHexEditing ? (
+    <ButtonAppearanceHexEditor
+      colorLabel={t(partColorLabelKeys[draft.editedPart])}
+      dismissRef={hexDismissRef}
+      error={draft.hexError}
+      hexText={draft.hexText}
+      isKeyboardVisible={isKeyboardVisible}
+      onCancel={draft.closeHexEditor}
+      onChangeText={draft.handleHexChange}
+      onConfirm={draft.confirmHexEditor}
+      previewColor={draft.hexPreviewColor}
+    />
+  ) : undefined;
 
   const overallPreview = isOverallPreviewOpen ? (
     <ButtonAppearanceOverallPreviewOverlay
@@ -91,10 +116,9 @@ export function ButtonAppearanceSheet(props: ButtonAppearanceSheetProps) {
 
   return (
     <ButtonAppearanceSheetFrame
-      confirmDisabled={draft.confirmDisabled || focusedPanel === undefined}
+      confirmDisabled={focusedPanel === undefined}
       fullScreenContent={overallPreview}
       hideFullPreview={focusedPanel === undefined}
-      isKeyboardVisible={isKeyboardVisible}
       onCancel={props.onCancel}
       onConfirm={() => props.onConfirm(draft.readConfirmedAppearance())}
       onOpenFullPreview={() => setIsOverallPreviewOpen(true)}
@@ -102,6 +126,7 @@ export function ButtonAppearanceSheet(props: ButtonAppearanceSheetProps) {
       onRestoreDefaults={draft.handleRestoreDefaults}
       onUndoDefaults={draft.undoDefaults}
       open={props.open}
+      overlayContent={hexSheet}
       scrollEnabled={!isPickerInteracting}
     >
       <ButtonAppearancePreviewStage

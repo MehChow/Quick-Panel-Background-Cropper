@@ -360,17 +360,17 @@ describe("CustomizeScreen export surfaces", () => {
     await fireEvent.press(screen.getByTestId("appearance-tab-parts"));
     await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
     await fireEvent.changeText(screen.getByTestId("button-identifier-hex-input"), "#D5BDF7");
-    await fireEvent.press(screen.getByTestId("appearance-hex-done"));
+    await fireEvent.press(screen.getByTestId("appearance-hex-confirm"));
     await slide("appearance-opacity-slider", 82);
     await fireEvent.press(screen.getByTestId("appearance-part-icon"));
     await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
     await fireEvent.changeText(screen.getByTestId("button-identifier-hex-input"), "#2E1C45");
-    await fireEvent.press(screen.getByTestId("appearance-hex-done"));
+    await fireEvent.press(screen.getByTestId("appearance-hex-confirm"));
     await slide("appearance-opacity-slider", 100);
     await fireEvent.press(screen.getByTestId("appearance-part-label"));
     await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
     await fireEvent.changeText(screen.getByTestId("button-identifier-hex-input"), "#FFDAA8");
-    await fireEvent.press(screen.getByTestId("appearance-hex-done"));
+    await fireEvent.press(screen.getByTestId("appearance-hex-confirm"));
     await slide("appearance-opacity-slider", 95);
     await fireEvent.press(screen.getByTestId("button-appearance-confirm"));
     const confirmedAppearance = {

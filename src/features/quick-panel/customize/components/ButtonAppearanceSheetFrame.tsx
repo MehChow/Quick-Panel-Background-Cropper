@@ -3,7 +3,6 @@ import { type PropsWithChildren, type ReactNode, useEffect, useRef, useState } f
 import { useTranslation } from "react-i18next";
 import {
   AccessibilityInfo,
-  KeyboardAvoidingView,
   Modal,
   Pressable,
   useWindowDimensions,
@@ -31,7 +30,6 @@ interface ButtonAppearanceSheetFrameProps extends PropsWithChildren {
   confirmDisabled: boolean;
   fullScreenContent?: ReactNode;
   hideFullPreview?: boolean;
-  isKeyboardVisible?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
   onOpenFullPreview: () => void;
@@ -39,6 +37,7 @@ interface ButtonAppearanceSheetFrameProps extends PropsWithChildren {
   onRestoreDefaults: () => void;
   onUndoDefaults?: () => void;
   open: boolean;
+  overlayContent?: ReactNode;
   scrollEnabled: boolean;
 }
 
@@ -47,7 +46,6 @@ export function ButtonAppearanceSheetFrame({
   confirmDisabled,
   fullScreenContent,
   hideFullPreview = false,
-  isKeyboardVisible = false,
   onCancel,
   onConfirm,
   onOpenFullPreview,
@@ -55,6 +53,7 @@ export function ButtonAppearanceSheetFrame({
   onRestoreDefaults,
   onUndoDefaults,
   open,
+  overlayContent,
   scrollEnabled,
 }: ButtonAppearanceSheetFrameProps) {
   const { t } = useTranslation();
@@ -63,9 +62,7 @@ export function ButtonAppearanceSheetFrame({
   const { height } = useWindowDimensions();
   const reducedMotion = useReducedMotionEnabled();
   const reducedMotionRef = useRef(reducedMotion);
-  const bottomPadding = isKeyboardVisible
-    ? spacing.md
-    : Math.max(touch.controlHeight, insets.bottom + spacing.md);
+  const bottomPadding = Math.max(touch.controlHeight, insets.bottom + spacing.md);
   const maxSheetHeight = Math.max(360, height - Math.max(insets.top, 24) - 16);
   const fallbackSlideOffset = Math.max(360, Math.round(height * 0.78));
   const initialOffscreenOffset = Math.max(360, Math.round(height));
@@ -247,12 +244,14 @@ export function ButtonAppearanceSheetFrame({
     transform: [{ translateY: translateY.get() }],
   }));
 
+  const isBackgroundInert = Boolean(fullScreenContent || overlayContent);
+
   const normalContent = (
     <View
       collapsable={false}
-      accessibilityElementsHidden={!!fullScreenContent}
-      importantForAccessibility={fullScreenContent ? "no-hide-descendants" : "auto"}
-      pointerEvents={fullScreenContent ? "none" : "auto"}
+      accessibilityElementsHidden={isBackgroundInert}
+      importantForAccessibility={isBackgroundInert ? "no-hide-descendants" : "auto"}
+      pointerEvents={isBackgroundInert ? "none" : "auto"}
       style={fullScreenContent ? { display: "none" } : { flex: 1, justifyContent: "flex-end" }}
       testID="button-appearance-root"
     >
@@ -276,11 +275,9 @@ export function ButtonAppearanceSheetFrame({
           testID="button-appearance-backdrop"
         />
       </Animated.View>
-      <KeyboardAvoidingView
-        behavior="padding"
+      <View
         pointerEvents="box-none"
         style={{ alignItems: "center", justifyContent: "flex-end", width: "100%" }}
-        testID="button-appearance-keyboard-avoider"
       >
         <Animated.View
           onLayout={({ nativeEvent }) => {
@@ -331,7 +328,7 @@ export function ButtonAppearanceSheetFrame({
             onUndoDefaults={onUndoDefaults}
           />
         </Animated.View>
-      </KeyboardAvoidingView>
+      </View>
     </View>
   );
 
@@ -351,8 +348,9 @@ export function ButtonAppearanceSheetFrame({
     >
       <NativeOverlayContext.Provider value>
         <GestureHandlerRootView style={{ flex: 1 }} unstable_forceActive>
-          {/* Keep picker HSV and tab state alive across Full preview round trips. */}
+          {/* Keep picker HSV and tab state alive across Full preview and HEX sheet round trips. */}
           {normalContent}
+          {overlayContent}
           {fullScreenContent}
         </GestureHandlerRootView>
       </NativeOverlayContext.Provider>

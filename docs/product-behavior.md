@@ -223,13 +223,19 @@ layouts and position controls; see the shared identifier-layout model.
 In the 2.0 Appearance sheet (`D1`–`D7c`, `E1`, `E2`, `E4`–`E7`, `E5b`, `G1`–`G6`),
 Quick and Parts share one transactional draft across the fixed `96 dp` sample
 stage, cycling arrows, color wheel, brightness slider (preserving hue at zero
-brightness), pencil-marked HEX editor with six-digit validation, checkerboard
-opacity tracks, Restore defaults, and Full preview (`E6`). Setting a part to
-`0%` renders it hidden with a checkerboard swatch, `0% · Hidden` readout, dimmed
-color controls, and an inline recovery cue while keeping the other parts
-unaffected. Confirm saves across both Button targets; Cancel, backdrop
-dismissal, and Android Back discard (with Back closing Full preview, the
-keyboard, HEX editor or pending Match opacity slider before cancelling the sheet).
+brightness), pencil-marked HEX trigger (which opens a stacked transactional HEX
+bottom sheet over the dimmed Appearance sheet with six-digit validation and
+scoped `Cancel` / `Confirm` actions), checkerboard opacity tracks, Restore
+defaults, and Full preview (`E6`). Setting a part to `0%` renders it hidden
+with a checkerboard swatch, `0% · Hidden` readout, dimmed color controls, and
+an inline recovery cue while keeping the other parts unaffected. Confirming the
+HEX sheet (or pressing keyboard Done when valid) applies the color to the
+edited part and returns to Appearance without closing it; cancelling the HEX
+sheet via `Cancel`, backdrop tap, or Android Back discards the typed HEX edit
+and returns to Appearance. Outer Appearance Confirm saves across both Button
+targets; Cancel, backdrop dismissal, and Android Back discard (with Back
+closing Full preview, the keyboard, the stacked HEX sheet, or a pending Match
+opacity slider before cancelling the Appearance sheet).
 
 Button image intensity defaults to 60%. Combined persists its intensity
 separately from Buttons-only, while the identifier settings remain shared.
@@ -309,7 +315,7 @@ Buttons in E5b). Both tabs use the same wheel, brightness slider, pencil-marked
 HEX field and checkerboard-backed opacity track. Switching tabs keeps the
 field in place and updates its label to identify the color being edited.
 **Quick** offers Light and Dark neutrals, icon color (tapping the HEX field
-opens HEX entry directly) and shared opacity. When Parts sets custom circle or
+opens the stacked HEX bottom sheet above Appearance) and shared opacity. When Parts sets custom circle or
 label colors, Quick shows a **Custom in Parts** swatch cue beside Circle and
 label so both unselected presets are explained.
 In **Parts**, users edit Circle, Icon and Label independently from a swatch-badged
@@ -326,8 +332,10 @@ current page’s settings within the draft — all visible parts in Quick, or th
 selected part in Parts — without an intermediate review screen, and offers an
 inline **Undo** (`Defaults restored · Undo`) in place so accidental resets can
 be reversed without cancelling the rest of the draft.
-Both footer actions have equal width in the editor, including during HEX entry.
-Switching modes keeps the draft. Only Confirm saves across Buttons.
+Both footer actions have equal width in the Appearance sheet and in the stacked
+HEX bottom sheet (which omits Restore defaults and scopes `Cancel` / `Confirm`
+solely to the HEX entry). Switching modes keeps the draft. Only Confirm on
+Appearance saves across Buttons.
 
 All calibration and background selection use the same import pipeline. Images
 at or below a 2048-pixel long edge remain unchanged; larger inputs are decoded

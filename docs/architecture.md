@@ -385,20 +385,27 @@ and the thin `useButtonAppearanceDraft` adapter
 implement D1–D7c, E1, E2, E4–E7 (including fixed `96 dp` multi-row preview in
 E5b), and G1–G6 with zero AniUI dependencies. `appearance-draft.ts` owns all
 transactional draft transitions (Quick vs. Parts tabs, Icon-mode hidden label
-preservation, zero-brightness HSV retention, HEX normalization/validation,
-Match opacity pending/undo snapshots, and Restore defaults undo snapshots)
-without React, Reanimated, picker, or i18n runtime imports, while
-`useButtonAppearanceDraft` synchronizes that state with Reanimated
-`SharedValue`s, `pickerRef`, localized HEX error text, and capture transformer
-state seeding. One native `Modal` owns the draft
-and keeps the picker mounted (`display: "none"`, non-interactive, hidden from
-accessibility) while Full preview (`E6`) or HEX entry (`E1`–`E2`) is open so
-HSV, zero-brightness hue, active tab, and selected part survive round trips and
-live OS theme changes. Android Back dismisses Full preview, the keyboard, or
-HEX editing before cancelling the sheet. Picker and checkerboard opacity drags
-update Reanimated `SharedValue`s directly, lock outer scrolling until
-completion/cancellation, and never write persistently per frame; only Confirm
-persists across both Button targets while Cancel and dismissal discard.
+preservation, zero-brightness HSV retention, transactional HEX entry with
+live preview swatch via `getAppearanceHexPreviewColor` and commit-on-confirm
+via `confirmAppearanceHexEditor`, Match opacity pending/undo snapshots, and
+Restore defaults undo snapshots) without React, Reanimated, picker, or i18n
+runtime imports, while `useButtonAppearanceDraft` synchronizes that state with
+Reanimated `SharedValue`s, `pickerRef`, localized HEX error text, and capture
+transformer state seeding. One native `Modal` owns the draft: `Full preview`
+(`E6`) hides the underlying sheet body (`display: "none"`, non-interactive,
+hidden from accessibility) while keeping the picker mounted, whereas
+`ButtonAppearanceHexEditor` (`E1`–`E2`) renders as a stacked Reanimated
+bottom sheet (`overlayContent`) with its own dimmed scrim,
+`KeyboardAvoidingView`, and equal-width `Cancel` / `Confirm` footer on top of
+the visibly mounted, pointer- and accessibility-inert Appearance sheet so the
+underlying sheet never jumps when the keyboard opens and picker HSV,
+zero-brightness hue, active tab, and selected part survive round trips and live
+OS theme changes. Android Back dismisses Full preview, the keyboard, the
+stacked HEX sheet, or a pending Match opacity slider before cancelling the
+Appearance sheet. Picker and checkerboard opacity drags update Reanimated
+`SharedValue`s directly, lock outer scrolling until completion/cancellation,
+and never write persistently per frame; only Confirm on Appearance persists
+across both Button targets while Cancel and dismissal discard.
 
 The draft owns both Undo actions. Opening Match opacity sets a pending flag
 and reads Icon without changing the shared preview values. Releasing on the

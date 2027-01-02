@@ -128,56 +128,67 @@ function checkScene(scene, state, tree, t) {
   if (scene.interaction === "keyboard") assert.ok(state.keyboard, "Keyboard did not open");
   else assert.ok(!state.keyboard, "Unexpected keyboard");
   if (scene.inventory === "O12") {
-    visible(tree, t("customize.appearanceRowTitle"));
-    visible(tree, t("customize.appearanceAllButtons"));
-    if (scene.interaction === "restore") {
-      visible(tree, t("customize.appearanceDefaultsRestored"));
-      visible(tree, t("customize.appearanceUndo"));
-      visible(tree, "70%");
-      assert.ok(!tree.split("\n").some(line =>
-        line.includes("[button]") && contains(line, t("customize.appearanceRestoreDefaults"))));
-    } else {
-      visible(tree, t("customize.appearanceRestoreDefaults"));
-    }
-    if (scene.id.endsWith("-mixed") || ["match", "adjust-match"].includes(scene.interaction)) {
-      if (!scene.seeds?.appearanceWidth) visible(tree, t("customize.appearanceCustomInParts"));
-      if (scene.interaction === "match") {
-        visible(tree, t("customize.appearanceMatchBack"));
-        visible(tree, t("customize.appearanceSetOpacity"));
-      } else if (scene.interaction === "adjust-match") {
-        visible(tree, "70%");
-      } else {
-        visible(tree, t("customize.appearanceOpacityByPart"));
-        for (const value of ["82%", "100%", "95%"]) visible(tree, value);
-      }
-    }
     visible(tree, t("common.cancel"));
     visible(tree, t("common.confirm"));
-    if (scene.shape === "unavailable") {
-      visible(tree, t("customize.buttonAppearanceUnavailable"));
-      visible(tree, t("customize.buttonAppearanceUnavailableHint"));
-      assert.ok(!contains(tree, t("customize.appearanceFullPreview")));
-    } else {
-      visible(tree, t("customize.appearanceFullPreview"));
-    }
-    if (scene.seeds?.appearanceWidth) {
-      visible(tree, t("customize.appearanceOpacityAllParts"));
-    } else if (scene.seeds?.isHexEditing) {
+    if (scene.seeds?.isHexEditing) {
+      const partKey = scene.seeds.activeTab === "parts"
+        ? {
+            circle: "customize.appearanceCircleColor",
+            icon: "customize.appearanceIconColor",
+            label: "customize.appearanceLabelColor",
+          }[scene.seeds.selectedPart ?? "circle"]
+        : "customize.appearanceIconColor";
+      visible(tree, t(partKey));
       visible(tree, scene.seeds.hexError ? t("customize.appearanceHexInvalid") : t("customize.appearanceHexHelper"));
+      assert.ok(!contains(tree, t("customize.appearanceRestoreDefaults")));
     } else {
-      visible(tree, t("customize.appearanceTabQuick"));
-      visible(tree, t("customize.appearanceTabParts"));
-      if (scene.id.endsWith("-transparent")) {
-        visible(tree, t("customize.appearanceOpacityHidden"));
-        visible(tree, t("customize.appearanceCircleHiddenHint"));
+      visible(tree, t("customize.appearanceRowTitle"));
+      visible(tree, t("customize.appearanceAllButtons"));
+      if (scene.interaction === "restore") {
+        visible(tree, t("customize.appearanceDefaultsRestored"));
+        visible(tree, t("customize.appearanceUndo"));
+        visible(tree, "70%");
+        assert.ok(!tree.split("\n").some(line =>
+          line.includes("[button]") && contains(line, t("customize.appearanceRestoreDefaults"))));
+      } else {
+        visible(tree, t("customize.appearanceRestoreDefaults"));
       }
-      if (scene.id.endsWith("-icon-only")) {
-        visible(tree, t("customize.appearancePartCircle"));
-        visible(tree, t("customize.appearancePartIcon"));
-        const hasLabelTab = tree
-          .split("\n")
-          .some((line) => line.includes("[tab]") && contains(line, t("customize.appearancePartLabel")));
-        assert.ok(!hasLabelTab);
+      if (scene.id.endsWith("-mixed") || ["match", "adjust-match"].includes(scene.interaction)) {
+        if (!scene.seeds?.appearanceWidth) visible(tree, t("customize.appearanceCustomInParts"));
+        if (scene.interaction === "match") {
+          visible(tree, t("customize.appearanceMatchBack"));
+          visible(tree, t("customize.appearanceSetOpacity"));
+        } else if (scene.interaction === "adjust-match") {
+          visible(tree, "70%");
+        } else {
+          visible(tree, t("customize.appearanceOpacityByPart"));
+          for (const value of ["82%", "100%", "95%"]) visible(tree, value);
+        }
+      }
+      if (scene.shape === "unavailable") {
+        visible(tree, t("customize.buttonAppearanceUnavailable"));
+        visible(tree, t("customize.buttonAppearanceUnavailableHint"));
+        assert.ok(!contains(tree, t("customize.appearanceFullPreview")));
+      } else {
+        visible(tree, t("customize.appearanceFullPreview"));
+      }
+      if (scene.seeds?.appearanceWidth) {
+        visible(tree, t("customize.appearanceOpacityAllParts"));
+      } else {
+        visible(tree, t("customize.appearanceTabQuick"));
+        visible(tree, t("customize.appearanceTabParts"));
+        if (scene.id.endsWith("-transparent")) {
+          visible(tree, t("customize.appearanceOpacityHidden"));
+          visible(tree, t("customize.appearanceCircleHiddenHint"));
+        }
+        if (scene.id.endsWith("-icon-only")) {
+          visible(tree, t("customize.appearancePartCircle"));
+          visible(tree, t("customize.appearancePartIcon"));
+          const hasLabelTab = tree
+            .split("\n")
+            .some((line) => line.includes("[tab]") && contains(line, t("customize.appearancePartLabel")));
+          assert.ok(!hasLabelTab);
+        }
       }
     }
   }

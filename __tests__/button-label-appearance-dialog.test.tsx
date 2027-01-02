@@ -300,26 +300,43 @@ describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
     expect(screen.getByText("Circle color")).toBeTruthy();
     expect(screen.getByText("Circle opacity")).toBeTruthy();
 
-    // E1/E2: Open pencil HEX editor, validate invalid then valid 6-digit HEX
+    // E1/E2: Open stacked HEX bottom sheet, validate invalid then valid 6-digit HEX;
+    // Confirming HEX applies to Circle and returns to Appearance without closing Appearance.
     await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
     expect(screen.getByTestId("appearance-hex-editor")).toBeTruthy();
     expect(screen.getByText("Use six digits from 0–9 and A–F.")).toBeTruthy();
+    expect(screen.queryByTestId("appearance-hex-done")).toBeNull();
+    expect(screen.queryByTestId("appearance-restore-defaults")).toBeNull();
 
     const hexInput = screen.getByTestId("button-identifier-hex-input");
     await fireEvent.changeText(hexInput, "#D5BF");
     expect(screen.getByText("Enter six digits from 0–9 and A–F.")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("button-appearance-confirm"));
+    expect(
+      screen.getByTestId("appearance-hex-error-icon", {
+        includeHiddenElements: true,
+      }),
+    ).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("appearance-hex-confirm"));
+    expect(screen.getByTestId("appearance-hex-editor")).toBeTruthy();
     expect(onConfirm).not.toHaveBeenCalled();
 
     await fireEvent.changeText(hexInput, "#d5bdf7");
     expect(screen.getByText("Use six digits from 0–9 and A–F.")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("appearance-hex-done"));
+    expect(
+      screen.queryByTestId("appearance-hex-error-icon", {
+        includeHiddenElements: true,
+      }),
+    ).toBeNull();
+    await fireEvent.press(screen.getByTestId("appearance-hex-confirm"));
+    expect(screen.queryByTestId("appearance-hex-editor")).toBeNull();
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(screen.getByTestId("appearance-part-circle")).toBeTruthy();
 
     // Adjust Circle opacity to 82%
     await slideOpacity(screen, 82);
     expect(screen.getByText("82%")).toBeTruthy();
 
-    // D4: Edit Icon part independently
+    // D4: Edit Icon part independently via stacked HEX sheet
     await fireEvent.press(screen.getByTestId("appearance-part-icon"));
     expect(screen.getByText("Icon color")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
@@ -327,10 +344,11 @@ describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
       screen.getByTestId("button-identifier-hex-input"),
       "#2E1C45",
     );
-    await fireEvent.press(screen.getByTestId("appearance-hex-done"));
+    await fireEvent.press(screen.getByTestId("appearance-hex-confirm"));
+    expect(onConfirm).not.toHaveBeenCalled();
     await slideOpacity(screen, 100);
 
-    // D5: Edit Label part independently
+    // D5: Edit Label part independently via stacked HEX sheet
     await fireEvent.press(screen.getByTestId("appearance-part-label"));
     expect(screen.getByText("Label color")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
@@ -338,7 +356,8 @@ describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
       screen.getByTestId("button-identifier-hex-input"),
       "#FFDAA8",
     );
-    await fireEvent.press(screen.getByTestId("appearance-hex-done"));
+    await fireEvent.press(screen.getByTestId("appearance-hex-confirm"));
+    expect(onConfirm).not.toHaveBeenCalled();
     await slideOpacity(screen, 95);
 
     // Confirm commits independent per-part colors and opacities with no group fade
@@ -438,7 +457,7 @@ describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
     });
   });
 
-  it("restores only the selected part and recovers unfinished HEX and zero brightness hue on Undo", async () => {
+  it("restores only the selected part and recovers committed zero brightness hue on Undo", async () => {
     const hook = await renderHook(() => useButtonAppearanceDraft(mixedAppearance, "both"));
     const draft = () => hook.result.current;
     draft().pickerRef.current = { setColor: mockSetColor };
@@ -446,19 +465,135 @@ describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
     await act(() => draft().handlePartSelect("label"));
     await act(() => draft().openHexEditor());
     await act(() => draft().handleHexChange("#000000"));
+    await act(() => draft().confirmHexEditor());
     const black = draft().readConfirmedAppearance();
     const hsv = mockSetColor.mock.lastCall[0];
-    await act(() => draft().handleHexChange("#12"));
     await act(() => draft().handleRestoreDefaults());
     expect(draft().confirmDisabled).toBe(false);
     expect(draft().draft).toEqual({ ...mixedAppearance, label: defaultButtonIdentifierAppearance.label });
     await act(() => draft().undoDefaults?.());
     expect(draft().draft).toEqual(black);
-    expect(draft().hexText).toBe("#12");
-    expect(draft().confirmDisabled).toBe(true);
+    expect(draft().hexText).toBe("#000000");
+    expect(draft().confirmDisabled).toBe(false);
     expect(mockSetColor).toHaveBeenLastCalledWith(hsv, 0);
     expect(draft().undoDefaults).toBeUndefined();
   });
+
+  it("scopes stacked HEX sheet Cancel, backdrop, Back and keyboard submit to HEX editing without closing Appearance", async () => {
+    const onCancel = jest.fn();
+    const onConfirm = jest.fn();
+    const screen = await render(
+      <ThemeProvider>
+        <ButtonAppearanceSheet
+          {...baseProps}
+          onCancel={onCancel}
+          onConfirm={onConfirm}
+        />
+      </ThemeProvider>,
+    );
+
+    // Quick tab edits Icon color (#FFFFFF)
+    await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
+    expect(screen.getByTestId("appearance-hex-editor")).toBeTruthy();
+    expect(screen.getByText("Icon color")).toBeTruthy();
+
+    // Underlying Appearance sheet stays visibly mounted (not display:none) while inert
+    const rootStyle = StyleSheet.flatten(
+      screen.getByTestId("button-appearance-root", { includeHiddenElements: true }).props.style,
+    );
+    expect(rootStyle.display).toBeUndefined();
+    expect(
+      screen.getByTestId("button-appearance-root", { includeHiddenElements: true }).props.pointerEvents,
+    ).toBe("none");
+
+    // Valid typed HEX updates live swatch without altering Appearance draft until Confirm
+    const input = screen.getByTestId("button-identifier-hex-input");
+    await fireEvent.changeText(input, "#12AB34");
+    expect(
+      StyleSheet.flatten(screen.getByTestId("appearance-hex-swatch").props.style).backgroundColor,
+    ).toBe("#12AB34");
+
+    // Cancel closes ONLY the HEX sheet and discards #12AB34
+    await fireEvent.press(screen.getByTestId("appearance-hex-cancel"));
+    expect(screen.queryByTestId("appearance-hex-editor")).toBeNull();
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(
+      screen.getByTestId("focused-button-preview").props.appearance.icon.color,
+    ).toBe("#FFFFFF");
+
+    // Backdrop dismissal also closes ONLY the HEX sheet and discards valid input
+    await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
+    await fireEvent.changeText(
+      screen.getByTestId("button-identifier-hex-input"),
+      "#ABCDEF",
+    );
+    await fireEvent.press(screen.getByTestId("appearance-hex-backdrop"));
+    expect(screen.queryByTestId("appearance-hex-editor")).toBeNull();
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(
+      screen.getByTestId("focused-button-preview").props.appearance.icon.color,
+    ).toBe("#FFFFFF");
+
+    // Keyboard submit ignores invalid HEX, then commits valid HEX and keeps Appearance open
+    await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
+    const secondInput = screen.getByTestId("button-identifier-hex-input");
+    await fireEvent.changeText(secondInput, "#12");
+    expect(
+      StyleSheet.flatten(screen.getByTestId("appearance-hex-swatch").props.style).backgroundColor,
+    ).toBe("#FFFFFF");
+    await fireEvent(secondInput, "submitEditing");
+    expect(screen.getByTestId("appearance-hex-editor")).toBeTruthy();
+
+    await fireEvent.changeText(secondInput, "#13767F");
+    await fireEvent(secondInput, "submitEditing");
+    expect(screen.queryByTestId("appearance-hex-editor")).toBeNull();
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(
+      screen.getByTestId("focused-button-preview").props.appearance.icon.color,
+    ).toBe("#13767F");
+
+    // Confirming outer Appearance sheet now persists #13767F
+    await fireEvent.press(screen.getByTestId("button-appearance-confirm"));
+    expect(onConfirm).toHaveBeenCalledWith({
+      ...defaultButtonIdentifierAppearance,
+      icon: { color: "#13767F", opacity: 70 },
+    });
+  });
+
+  it.each([
+    { scheme: "dark" as const, width: 320, expectedSurface: "#1B1822" },
+    { scheme: "light" as const, width: 390, expectedSurface: "#FFF9EF" },
+    { scheme: "light" as const, width: 600, expectedSurface: "#FFF9EF" },
+  ])(
+    "renders the stacked HEX sheet cleanly in $scheme theme at $width dp width",
+    async ({ scheme, width, expectedSurface }) => {
+      const schemeSpy = jest
+        .spyOn(Appearance, "getColorScheme")
+        .mockReturnValue(scheme);
+      const dimsSpy = jest
+        .spyOn(require("react-native"), "useWindowDimensions")
+        .mockReturnValue({ fontScale: 1, height: 844, scale: 3, width });
+      try {
+        const screen = await render(
+          <ThemeProvider>
+            <ButtonAppearanceSheet {...baseProps} />
+          </ThemeProvider>,
+        );
+        await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
+        const sheetStyle = StyleSheet.flatten(
+          screen.getByTestId("appearance-hex-editor").props.style,
+        );
+        expect(sheetStyle.backgroundColor).toBe(expectedSurface);
+        expect(sheetStyle.maxWidth).toBe(520);
+        expect(screen.getByTestId("appearance-hex-cancel")).toBeTruthy();
+        expect(screen.getByTestId("appearance-hex-confirm")).toBeTruthy();
+      } finally {
+        dimsSpy.mockRestore();
+        schemeSpy.mockRestore();
+      }
+    },
+  );
 
   it.each(["cancel", "back", "backdrop"])("discards reset and match on %s", async exit => {
     const screen = await render(<ButtonAppearanceSheet {...baseProps} appearance={mixedAppearance} />);

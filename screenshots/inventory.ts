@@ -219,7 +219,7 @@ for (const flow of flows) {
       icon: { color: "#98F0D3", opacity: 100 },
       label: { color: "#FFDAA8", opacity: 95 },
     }}}, "customize.appearanceOpacityHidden");
-    appearance("keyboard", {interaction:"keyboard",seeds:{activeTab:"parts",selectedPart:"circle",isHexEditing:true},settings:{buttonIdentifierAppearance:customPartsAppearance}});
+    appearance("keyboard", {interaction:"keyboard",seeds:{activeTab:"parts",selectedPart:"circle",isHexEditing:true},settings:{buttonIdentifierAppearance:customPartsAppearance}}, "customize.appearanceHexHelper");
     appearance("invalid", {interaction:"keyboard",seeds:{activeTab:"parts",selectedPart:"circle",isHexEditing:true,hexText:"#D5BF",hexError:"invalid"},settings:{buttonIdentifierAppearance:customPartsAppearance}}, "customize.appearanceHexInvalid");
     appearance("icon-only", {seeds:{activeTab:"parts",selectedPart:"icon"},settings:{buttonIdentifierContentMode:"icon",buttonIdentifierAppearance:customPartsAppearance}});
     appearance("multirow", {shape:"corner-only",settings:{buttonIdentifierAppearance:{

@@ -138,7 +138,9 @@ edit color and opacity separately for Circle, Icon and Label. Both modes share t
 In both themes, the **Color wheel** sets hue and saturation. **Brightness**
 controls the value of that color. The wheel edits the icon in Quick and
 the selected part in Parts. Both tabs use the same **HEX field**, identified
-by a color sample, six-digit value and pencil icon.
+by a color sample, six-digit value and pencil icon; tapping it opens a stacked
+transactional HEX bottom sheet over the dimmed Appearance sheet with scoped
+**Cancel** and **Confirm** actions.
 
 **Restore defaults** directly restores the original colors and opacity in the
 draft for the current page — all visible parts in Quick, or the selected part

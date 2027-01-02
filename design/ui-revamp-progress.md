@@ -60,6 +60,43 @@ and `.agents/skills/verify-qpbc/SKILL.md` for each reported issue:
 
 Record affected frames, reproduction steps, fix, checks, and remaining gaps with each finding. Keep [release acceptance](../docs/production-manual-test-checklist.md) tied to the exact candidate.
 
+### Appearance stacked HEX bottom sheet
+
+Previously, tapping the HEX field in `ButtonAppearanceSheet` (`E1`, `E2`)
+replaced the editor body inline while leaving the outer Appearance sheet's
+`Restore defaults`, `Cancel`, and `Confirm` footer in place. Pressing
+`Confirm` after typing a HEX color closed and committed the entire Appearance
+sheet (and `Cancel` discarded the whole Appearance draft) instead of applying
+or discarding only the HEX entry.
+
+Moved HEX entry (`ButtonAppearanceHexEditor`) into a dedicated stacked
+Reanimated bottom sheet (`overlayContent`) sitting above the dimmed,
+visibly mounted (pointer- and accessibility-inert) Appearance sheet inside
+`ButtonAppearanceSheetFrame`'s single `Modal`, moving `KeyboardAvoidingView`
+exclusively onto the HEX overlay so the underlying Appearance sheet stays
+stationary when the keyboard opens. `appearance-draft.ts` keeps
+`updateAppearanceHexText` transactional (`getAppearanceHexPreviewColor` drives
+the live swatch, keeping the last valid swatch when invalid) and applies the
+normalized `#RRGGBB` color (preserving zero-brightness hue/saturation) only on
+`confirmAppearanceHexEditor`; `Cancel`, backdrop tap, and Android Back (after
+dismissing the keyboard) close only the HEX sheet and discard unconfirmed
+edits, while `Confirm` or keyboard Done applies the color to the Appearance
+draft, syncs the color wheel/brightness slider/preview, and returns to
+Appearance without closing it. Removed the redundant inline checkmark icon and
+omitted `Restore defaults` from the HEX sheet. Updated `E1 · Valid HEX`,
+`E2 · Incomplete HEX`, and their captions across both `Dark theme` and
+`Light theme` in `qpbc-ui-revamp.fig`, saved, refreshed, and visually verified
+all four exported PNGs.
+
+Host checks (`npm run verify` — 98 suites / 1,276 tests, typecheck, lint,
+markdown links, and `git diff --check` — plus `npm run screenshots:test` 26/26)
+cover transactional draft transitions, live swatch preview, invalid blocking,
+`Cancel`/backdrop/Back/keyboard-submit isolation, Dark/Light tokens, and
+`320`/`390`/`600 dp` widths. On-device captures (`buttons-appearance-keyboard`,
+`buttons-appearance-invalid`) and interactive keyboard/transition checks on
+QPBC Dev (Dark/Light, `en`/`zh-TW`/`es`, reduced motion, and both navigation
+modes) remain pending because the paired phone was on `NotificationShade`.
+
 ### Image intensity vertical centering
 
 On the Customize `Image` tab (`A1`, `A3`–`A6`, and dimmed behind `A8`, `F3`,

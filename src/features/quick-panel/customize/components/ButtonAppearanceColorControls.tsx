@@ -64,7 +64,6 @@ interface ButtonAppearanceColorControlsProps {
   activeColor: string;
   colorLabel: string;
   editedPart: ButtonIdentifierPart;
-  hidden?: boolean;
   initialPickerValue: string;
   isHiddenPart: boolean;
   onChange: (colors: ColorFormatsObject) => void;
@@ -85,7 +84,6 @@ export function ButtonAppearanceColorControls({
   activeColor,
   colorLabel,
   editedPart,
-  hidden = false,
   initialPickerValue,
   isHiddenPart,
   onChange,
@@ -106,13 +104,7 @@ export function ButtonAppearanceColorControls({
   };
 
   return (
-    <View
-      collapsable={false}
-      accessibilityElementsHidden={hidden}
-      importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}
-      pointerEvents={hidden ? "none" : "auto"}
-      style={hidden ? { display: "none" } : { gap: 10, width: "100%" }}
-    >
+    <View style={{ gap: 10, width: "100%" }}>
       {isHiddenPart ? (
         <View
           style={{
