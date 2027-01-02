@@ -5,6 +5,7 @@ import {
   saveCombinedButtonImageIntensity,
 } from "@/features/quick-panel/store/preferences-storage";
 import { ButtonAppearanceSheet } from "@/features/quick-panel/customize/components/ButtonAppearanceSheet";
+import { CheckerboardOpacitySlider } from "@/features/quick-panel/customize/components/CheckerboardOpacitySlider";
 import { useButtonAppearanceDraft } from "@/features/quick-panel/customize/hooks/useButtonAppearanceDraft";
 import {
   defaultButtonIdentifierAppearance,
@@ -14,6 +15,11 @@ import type { QuickPanelPreset } from "@/features/quick-panel/model/types";
 import { ThemeProvider } from "@/theme";
 import { act, fireEvent, render, renderHook } from "@testing-library/react-native";
 import { Appearance, Keyboard, StyleSheet } from "react-native";
+import { GestureHandlerRootView, State } from "react-native-gesture-handler";
+import {
+  fireGestureHandler,
+  getByGestureTestId,
+} from "react-native-gesture-handler/jest-utils";
 
 const mockSetColor = jest.fn();
 
@@ -255,9 +261,14 @@ async function slideOpacity(
 ) {
   const slider = screen.getByTestId("appearance-opacity-slider");
   await act(() => slider.props.onLayout({ nativeEvent: { layout: { width: 124 } } }));
-  const event = { nativeEvent: { locationX: percent + 12 } };
-  await fireEvent(slider, "responderGrant", event);
-  await fireEvent(slider, "responderRelease", event);
+  const x = percent + 12;
+  await act(async () => {
+    fireGestureHandler(getByGestureTestId("appearance-opacity-slider-gesture"), [
+      { state: State.BEGAN, x },
+      { state: State.ACTIVE, x },
+      { state: State.END, x },
+    ]);
+  });
 }
 
 describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
@@ -355,12 +366,41 @@ describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
     await slideOpacity(screen, 100);
     expect(screen.queryByText("Undo")).toBeNull();
     expect(preview().animatedAppearance.circleOpacity.value).toBe(0.82);
-    const slider = screen.getByTestId("appearance-opacity-slider");
     const live = preview().animatedAppearance;
-    await fireEvent(slider, "responderGrant", { nativeEvent: { locationX: 82 } });
-    expect(live.labelOpacity.value).toBe(0.7);
-    await fireEvent(slider, "responderTerminate");
+    const gesture = getByGestureTestId("appearance-opacity-slider-gesture");
+    const observedLive: number[] = [];
+    const originalSetter = Object.getOwnPropertyDescriptor(
+      Object.getPrototypeOf(live.labelOpacity),
+      "value",
+    );
+    let currentLabelOpacity = live.labelOpacity.value;
+    Object.defineProperty(live.labelOpacity, "value", {
+      configurable: true,
+      get: () => currentLabelOpacity,
+      set: (next: number) => {
+        currentLabelOpacity = next;
+        observedLive.push(next);
+      },
+    });
+    try {
+      await act(async () => {
+        fireGestureHandler(gesture, [
+          { state: State.BEGAN, x: 82 },
+          { state: State.ACTIVE, x: 82 },
+          { state: State.CANCELLED, x: 82 },
+        ]);
+      });
+    } finally {
+      if (originalSetter) {
+        Object.defineProperty(live.labelOpacity, "value", originalSetter);
+      } else {
+        delete (live.labelOpacity as { value?: number }).value;
+        live.labelOpacity.value = currentLabelOpacity;
+      }
+    }
+    expect(observedLive).toContain(0.7);
     expect(preview().animatedAppearance.labelOpacity.value).toBe(0.95);
+    expect(screen.getByTestId("button-appearance-scroll").props.scrollEnabled).toBe(true);
     await fireEvent.press(screen.getByText("Back"));
     await fireEvent.press(screen.getByText("Match opacity"));
     await back();
@@ -688,6 +728,28 @@ describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
       await fireEvent(pickerRegion, "touchEnd");
       expect(screen.getByTestId("button-appearance-scroll").props.scrollEnabled).toBe(true);
 
+      // Opacity slider uses RNGH Pan (not legacy View Responder) so vertical thumb drift
+      // outside the 48 dp strip stays in the slider's coordinate space.
+      const opacitySlider = screen.getByTestId("appearance-opacity-slider");
+      expect(opacitySlider.props.onResponderMove).toBeUndefined();
+      await act(() => opacitySlider.props.onLayout({ nativeEvent: { layout: { width: 124 } } }));
+      const opacityGesture = getByGestureTestId("appearance-opacity-slider-gesture");
+      const animated = screen.getByTestId("focused-button-preview").props.animatedAppearance;
+      await act(async () => {
+        fireGestureHandler(opacityGesture, [
+          { state: State.BEGAN, x: 52, y: 24 },
+          { state: State.ACTIVE, x: 52, y: 24 },
+          { state: State.ACTIVE, x: 64, y: -60 },
+          { state: State.ACTIVE, x: 88, y: 90 },
+          { state: State.END, x: 88, y: 90 },
+        ]);
+      });
+      expect(screen.getByTestId("button-appearance-scroll").props.scrollEnabled).toBe(true);
+      expect(screen.getByText("76%")).toBeTruthy();
+      expect(animated.circleOpacity.value).toBeCloseTo(0.76, 5);
+      expect(animated.iconOpacity.value).toBeCloseTo(0.76, 5);
+      expect(animated.labelOpacity.value).toBeCloseTo(0.76, 5);
+
       // Edit Parts -> Circle opacity 45%, then flip OS theme Dark -> Light mid-draft
       await fireEvent.press(screen.getByTestId("appearance-tab-parts"));
       await slideOpacity(screen, 45);
@@ -704,8 +766,8 @@ describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
       await fireEvent.press(screen.getByTestId("button-appearance-confirm"));
       expect(onConfirm).toHaveBeenCalledWith({
         circle: { color: "#666666", opacity: 45 },
-        icon: { color: "#FFFFFF", opacity: 70 },
-        label: { color: "#666666", opacity: 70 },
+        icon: { color: "#FFFFFF", opacity: 76 },
+        label: { color: "#666666", opacity: 76 },
       });
     } finally {
       getSpy.mockRestore();
@@ -792,5 +854,85 @@ describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
         Object.defineProperty(brightnessValue, "value", originalDescriptor);
       }
     }
+  });
+
+  it("CheckerboardOpacitySlider locks scroll during vertical-drift drags and cancels cleanly on interruption", async () => {
+    const onInteractionStart = jest.fn();
+    const onInteractionEnd = jest.fn();
+    const onLiveChange = jest.fn();
+    const onComplete = jest.fn();
+    const onCancel = jest.fn();
+
+    const screen = await render(
+      <GestureHandlerRootView>
+        <ThemeProvider>
+          <CheckerboardOpacitySlider
+            label="Opacity for all parts"
+            onCancel={onCancel}
+            onComplete={onComplete}
+            onInteractionEnd={onInteractionEnd}
+            onInteractionStart={onInteractionStart}
+            onLiveChange={onLiveChange}
+            testID="opacity-regression"
+            value={70}
+          />
+        </ThemeProvider>
+      </GestureHandlerRootView>,
+    );
+
+    const slider = screen.getByTestId("opacity-regression");
+    expect(slider.props.onResponderMove).toBeUndefined();
+    await act(() => slider.props.onLayout({ nativeEvent: { layout: { width: 124 } } }));
+    const gesture = getByGestureTestId("opacity-regression-gesture");
+
+    // Drag horizontally with large upward and downward thumb drift: monotonic live updates + single commit
+    await act(async () => {
+      fireGestureHandler(gesture, [
+        { state: State.BEGAN, x: 52, y: 24 },
+        { state: State.ACTIVE, x: 64, y: -48 },
+        { state: State.ACTIVE, x: 88, y: 72 },
+        { state: State.END, x: 88, y: 72 },
+      ]);
+    });
+    expect(onInteractionStart).toHaveBeenCalledTimes(1);
+    expect(onInteractionEnd).toHaveBeenCalledTimes(1);
+    expect(onLiveChange.mock.calls.map(([v]) => v)).toEqual([40, 52, 76, 76]);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith(76);
+    expect(onCancel).not.toHaveBeenCalled();
+
+    // Cancelled gesture reverts via onCancel and still releases scroll lock
+    onInteractionStart.mockClear();
+    onInteractionEnd.mockClear();
+    onLiveChange.mockClear();
+    onComplete.mockClear();
+    await act(async () => {
+      fireGestureHandler(gesture, [
+        { state: State.BEGAN, x: 32, y: 24 },
+        { state: State.ACTIVE, x: 42, y: -30 },
+        { state: State.CANCELLED, x: 42, y: -30 },
+      ]);
+    });
+    expect(onInteractionStart).toHaveBeenCalledTimes(1);
+    expect(onInteractionEnd).toHaveBeenCalledTimes(1);
+    expect(onLiveChange.mock.calls.map(([v]) => v)).toEqual([20, 30]);
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(onCancel).toHaveBeenCalledTimes(1);
+
+    // Quick tap that releases before pan activation still commits via the exclusive Tap fallback
+    onLiveChange.mockClear();
+    onComplete.mockClear();
+    onCancel.mockClear();
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId("opacity-regression-tap"), [
+        { state: State.BEGAN, x: 72, y: 24 },
+        { state: State.ACTIVE, x: 72, y: 24 },
+        { state: State.END, x: 72, y: 24 },
+      ]);
+    });
+    expect(onLiveChange).toHaveBeenCalledWith(60);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith(60);
+    expect(onCancel).not.toHaveBeenCalled();
   });
 });
