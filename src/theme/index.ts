@@ -36,6 +36,7 @@ export type {
   ThemeCalibrationPalette,
   ThemeColors,
   ThemeGradient,
+  ThemeMultiStopGradient,
   ThemeIllustrationColors,
   ThemeNativeHostConfig,
   ThemePreference,

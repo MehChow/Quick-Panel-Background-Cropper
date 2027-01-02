@@ -1,5 +1,9 @@
 import { ReleaseAnnouncementHost } from "@/features/quick-panel/release/ReleaseAnnouncementHost";
-import { activeReleaseAnnouncement, activeReleaseAnnouncementId } from "@/features/quick-panel/release/ReleaseAnnouncementContent";
+import {
+  activeReleaseAnnouncement,
+  activeReleaseAnnouncementId,
+  parseReleaseAnnouncementSections,
+} from "@/features/quick-panel/release/ReleaseAnnouncementContent";
 import {
   acknowledgeReleaseAnnouncement,
   loadAcknowledgedReleaseAnnouncement,
@@ -41,7 +45,7 @@ jest.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) =>
       key === "releaseAnnouncement.v2_0.body"
-        ? "• First update note\n• Second update note"
+        ? "New\n• First update note\n• Second update note\n\nRemoved\n• Old mode"
         : key,
   }),
 }));
@@ -109,8 +113,35 @@ describe("release announcement", () => {
 
     expect(screen.getByText("releaseAnnouncement.v2_0.title")).toBeTruthy();
     expect(screen.getByText("v2.0.0")).toBeTruthy();
+    expect(screen.getByText("New")).toBeTruthy();
     expect(screen.getByText("First update note")).toBeTruthy();
     expect(screen.getByText("Second update note")).toBeTruthy();
+    expect(screen.getByText("Removed")).toBeTruthy();
+    expect(screen.getByText("Old mode")).toBeTruthy();
+    expect(screen.getByTestId("release-upgrade-note-card")).toBeTruthy();
+    expect(screen.getByTestId("release-upgrade-note-title")).toHaveTextContent(
+      "resetUpgrade.noteTitle",
+    );
+    expect(screen.getByTestId("release-upgrade-note")).toHaveTextContent(
+      "resetUpgrade.note",
+    );
+  });
+
+  it("parses sectioned, flat-bullet, and plain-paragraph release notes cleanly", () => {
+    expect(
+      parseReleaseAnnouncementSections(
+        "New\n• Item A\n• Item B\n\nRemoved\n• Item C",
+      ),
+    ).toEqual([
+      { heading: "New", items: ["Item A", "Item B"] },
+      { heading: "Removed", items: ["Item C"] },
+    ]);
+    expect(parseReleaseAnnouncementSections("• Only A\n• Only B")).toEqual([
+      { items: ["Only A", "Only B"] },
+    ]);
+    expect(parseReleaseAnnouncementSections("Single paragraph")).toEqual([
+      { heading: "Single paragraph", items: [] },
+    ]);
   });
 
   it("shows an unacknowledged announcement on @/components/ui and dismisses it", async () => {

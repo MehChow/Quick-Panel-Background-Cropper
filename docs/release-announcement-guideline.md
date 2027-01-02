@@ -5,9 +5,11 @@ Use this guide when a future app update needs to explain important changes to us
 ## What this feature does
 
 The app has a reusable startup announcement dialog built on `@/components/ui`
-(`AppDialog` with `tone="highlight"`, an unframed `sparkles` icon, runtime version pill
-badge, bounded scrollable bulleted changelog list, and one full-width compact
-primary `ActionButton`) adapting automatically to both Dark and Light themes:
+(`AppDialog` with `tone="highlight"`, an unframed `sparkles` icon, frameless
+bold diagonal-gradient runtime version label via `DialogVersionBadge`, bounded
+scrollable sectioned changelog list with recessed `1.x upgrade notes` card, and
+one full-width compact primary `ActionButton`) adapting automatically to both
+Dark and Light themes:
 
 - surface, border, and highlight tokens from `@/theme`;
 - a title between the sparkles icon and version badge, with bulleted notes below;
@@ -203,12 +205,16 @@ For a release candidate, also test manually with a clean app data state and an u
 ## Current reference
 
 The current announcement ID is
-`v2.0-guided-revamp-announcement`. It summarizes the 2.0 theme following,
-direct three-target guided setup (`Controls only`, `Buttons only`,
-`Controls + Buttons`), and new Button editing tools. A localized paragraph below the highlights explains that 1.x layouts, custom Buttons and settings do not carry over. It appears once for every user who has
-not acknowledged this ID (after `StartupResetGate` completes), suppresses
-`Update complete` while consuming any verified completed-update flag, has no
-supporting media, and uses a localized acknowledgement CTA with no navigation.
+`v2.0-guided-revamp-announcement`. It groups 2.0 highlights under **New**,
+**Removed**, and **Enhancements** (redesigned Light/Dark UI, Settings, together
+or apart Button icon & label placement, per-part Button appearance, Default
+mode removal, faster calibration & preview rendering, smoother motion, and
+live export progress). A recessed **1.x upgrade notes** card below the sections
+explains in plain prose that saved 1.x layouts, custom Buttons, and settings do
+not carry over. It appears once for every user who has not acknowledged this ID
+(after `StartupResetGate` completes), suppresses `Update complete` while
+consuming any verified completed-update flag, has no supporting media, and uses
+a localized acknowledgement CTA with no navigation.
 Its acknowledgement is stored independently in the 2.x MMKV instance (`quick-panel-v2`).
 `docs/release-notes/play-en-US.txt` carries the matching upfront 2.0.0 Play Store
 note (under 500 characters including `Build version: <versionCode>`). It explains that

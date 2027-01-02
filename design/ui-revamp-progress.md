@@ -60,6 +60,32 @@ and `.agents/skills/verify-qpbc/SKILL.md` for each reported issue:
 
 Record affected frames, reproduction steps, fix, checks, and remaining gaps with each finding. Keep [release acceptance](../docs/production-manual-test-checklist.md) tied to the exact candidate.
 
+### What’s new (L2) gradient version label and sectioned 2.0.0 release notes
+
+Replaced the bordered `Version pill` in `Surface / Dialog` (`DialogCardContent`
+via `DialogVersionBadge`) with a frameless `16 dp` bold version label rendered
+with a theme-specific diagonal SVG linear gradient (`#F7F0AC → #ACF7F0 → #F0ACF7`
+in Dark and Spiced Sunset `#C96414 → #C93B6B → #6D3FA8` in Light, `versionBadgeGradient`
+tokens in `src/theme/tokens.ts`).
+
+Reorganized the 2.0.0 release notes (`ReleaseAnnouncementDialog` +
+`parseReleaseAnnouncementSections` + `en`/`zh-TW`/`es` locales +
+`docs/release-notes/play-en-US.txt`) into four scannable sections: **New**,
+**Removed**, **Enhancements** (ultra-short plain single-line bullets), and a
+recessed **1.x upgrade notes** card (`surfaceElevated` + `border`, plain
+sentence without bullets, keeping ADR-0002 separation for future 2.x releases).
+Updated `Surface / Dialog` across all 4 `Tone` variants in `Components · Dark`
+and `Components · Light` plus both Dark and Light `L2` frames in
+`qpbc-ui-revamp.fig`, saved, refreshed, and visually verified the exported PNGs.
+
+Host checks (`npm run verify` — 99 suites / 1,285 tests, typecheck, lint,
+markdown links, and `git diff --check` — plus `npm run screenshots:test` 26/26)
+cover Dark/Light `versionBadgeGradient` tokens, frameless SVG gradient badge
+layout, sectioned release-note parsing, recessed `1.x upgrade notes` isolation,
+`en`/`zh-TW`/`es` parity, Play Store 500-character limit, and `320`/`390`/`430`/`600 dp`
+widths. On-device `home-announcement` captures across Dark/Light and
+`en`/`zh-TW`/`es` remain pending (`QPBC_SERIAL` was unset in this session).
+
 ### Settings screen and animated theme switching
 
 Added a full **Settings** screen (`/settings`, `L7`) reachable from a quiet

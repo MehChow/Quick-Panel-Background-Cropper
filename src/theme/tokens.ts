@@ -370,6 +370,11 @@ export const darkTheme: QpbcTheme = {
     start: { x: 0.5, y: 0 },
     end: { x: 0.5, y: 1 },
   },
+  versionBadgeGradient: {
+    colors: ["#F7F0AC", "#ACF7F0", "#F0ACF7"],
+    start: { x: -0.1, y: 0.3 },
+    end: { x: 1.1, y: 0.7 },
+  },
   colors: darkColors,
   states: createStateRoles(darkColors),
   illustration: darkIllustration,
@@ -402,6 +407,11 @@ export const lightTheme: QpbcTheme = {
     colors: [lightColors.canvas, lightColors.canvasEnd],
     start: { x: 0.5, y: 0 },
     end: { x: 0.5, y: 1 },
+  },
+  versionBadgeGradient: {
+    colors: ["#C96414", "#C93B6B", "#6D3FA8"],
+    start: { x: -0.1, y: 0.3 },
+    end: { x: 1.1, y: 0.7 },
   },
   colors: lightColors,
   states: createStateRoles(lightColors),

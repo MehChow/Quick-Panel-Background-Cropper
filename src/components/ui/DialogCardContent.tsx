@@ -3,6 +3,7 @@ import { Lucide, type LucideIconName } from "@react-native-vector-icons/lucide";
 import type { ReactNode } from "react";
 import { ScrollView, useWindowDimensions, View } from "react-native";
 import { AppText } from "./AppText";
+import { DialogVersionBadge } from "./DialogVersionBadge";
 import { resolveDialogWidth } from "./layout-metrics";
 
 export type DialogTone = "neutral" | "highlight" | "error" | "success";
@@ -65,22 +66,10 @@ export function DialogCardContent({
             {title}
           </AppText>
           {badge ? (
-            <View
-              style={{
-                alignItems: "center",
-                backgroundColor: colors.surfaceElevated,
-                borderColor: colors.border,
-                borderRadius: radii.full,
-                borderWidth: 1,
-                height: 26,
-                justifyContent: "center",
-                paddingHorizontal: 10,
-              }}
-            >
-              <AppText tabularNums tone="highlight" variant="micro">
-                {badge}
-              </AppText>
-            </View>
+            <DialogVersionBadge
+              label={badge}
+              testID={testID ? `${testID}-badge` : undefined}
+            />
           ) : null}
         </View>
         {body ? (
@@ -94,9 +83,9 @@ export function DialogCardContent({
         <ScrollView
           nestedScrollEnabled
           showsVerticalScrollIndicator={false}
-          style={{ maxHeight: Math.max(120, Math.round(height * 0.42)) }}
+          style={{ maxHeight: Math.max(120, Math.round(height * 0.52)) }}
         >
-          <View style={{ gap: 10 }}>{children}</View>
+          <View style={{ gap: 12 }}>{children}</View>
         </ScrollView>
       ) : null}
 

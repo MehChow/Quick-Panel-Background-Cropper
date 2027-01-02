@@ -15,12 +15,27 @@ const es: Translations = {
     releaseAnnouncement: {
       v2_0: {
         title: "Novedades",
-        body: "• Sigue automáticamente el tema claro y oscuro de tu dispositivo.\n• La configuración guiada te permite elegir directamente Solo Controles, Solo Botones o Controles + Botones.\n• Nuevas herramientas de edición de Botones para posición, aspecto por partes y progreso de exportación.",
+        body: [
+          "Nuevo",
+          "• Interfaz rediseñada con tema claro y oscuro",
+          "• Ajustes de tema e idioma",
+          "• Icono y etiqueta juntos o separados",
+          "• Color y opacidad por partes en Botones",
+          "",
+          "Eliminado",
+          "• Modo predeterminado (usa calibración guiada)",
+          "",
+          "Mejoras",
+          "• Renderizado más rápido al calibrar y previsualizar",
+          "• Hojas, deslizamientos y transiciones más fluidos",
+          "• Progreso de exportación y recuperación segura",
+        ].join("\n"),
         gotIt: "Entendido",
       },
     },
     resetUpgrade: {
-      note: "Si vienes de la versión 1.x, tus diseños guardados, botones personalizados y ajustes no se transfieren. Gracias por tu comprensión.",
+      noteTitle: "Notas de actualización 1.x",
+      note: "Los diseños guardados, los Botones personalizados y los ajustes de 1.x no se transfieren.",
       exitAction: "Salir",
       errorTitle: "No se pudo acceder al almacenamiento",
       unreadableBody:

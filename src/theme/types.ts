@@ -199,6 +199,12 @@ export interface ThemeGradient {
   end: { x: number; y: number };
 }
 
+export interface ThemeMultiStopGradient {
+  colors: readonly [string, string, string];
+  start: { x: number; y: number };
+  end: { x: number; y: number };
+}
+
 export interface NativeHostMaterialColorOverrides {
   primary: string;
   onPrimary: string;
@@ -245,6 +251,7 @@ export interface QpbcTheme {
   statusBarStyle: SystemBarStyle;
   navigationBarStyle: SystemBarStyle;
   gradient: ThemeGradient;
+  versionBadgeGradient: ThemeMultiStopGradient;
   colors: ThemeColors;
   states: ThemeStateRoles;
   illustration: ThemeIllustrationColors;

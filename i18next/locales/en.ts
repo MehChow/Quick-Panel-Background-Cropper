@@ -13,12 +13,27 @@ const en = {
     releaseAnnouncement: {
       v2_0: {
         title: "What's new",
-        body: "• Follows your device's Light and Dark theme automatically.\n• Guided setup lets you choose Controls only, Buttons only, or Controls + Buttons directly.\n• New Button editing tools for identifier layout, per-part appearance, and export progress.",
+        body: [
+          "New",
+          "• Redesigned UI with Light & Dark themes",
+          "• Settings for theme and language",
+          "• Button icon & label together or apart",
+          "• Per-part Button color & opacity controls",
+          "",
+          "Removed",
+          "• Default mode (use guided calibration)",
+          "",
+          "Enhancements",
+          "• Faster calibration & preview rendering",
+          "• Smoother sheets, slides & transitions",
+          "• Live export progress & safer recovery",
+        ].join("\n"),
         gotIt: "Got it",
       },
     },
     resetUpgrade: {
-      note: "If you’re upgrading from 1.x, your saved layouts, custom Buttons and settings don’t carry over. Thanks for understanding.",
+      noteTitle: "1.x upgrade notes",
+      note: "Saved layouts, custom Buttons, and settings from 1.x don’t carry over.",
       exitAction: "Exit",
       errorTitle: "Couldn't access app storage",
       unreadableBody:

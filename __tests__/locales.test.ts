@@ -1,6 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { activeReleaseAnnouncement } from "../src/features/quick-panel/release/ReleaseAnnouncementContent";
+import {
+  activeReleaseAnnouncement,
+  parseReleaseAnnouncementSections,
+} from "../src/features/quick-panel/release/ReleaseAnnouncementContent";
 import { buttonLabelCatalog } from "../src/features/quick-panel/model/button-labels";
 import * as localeResources from "../i18next/resources";
 
@@ -124,9 +127,19 @@ describe("release announcement locale strings", () => {
   it("separates the 1.x note from the highlights and storage recovery actions", () => {
     for (const locale of [enLocale, zhLocale, esLocale]) {
       const { resetUpgrade, releaseAnnouncement } = locale.translation;
+      expect(resetUpgrade.noteTitle).toContain("1.x");
       expect(resetUpgrade.note).toContain("1.x");
       expect(resetUpgrade.note).not.toContain(resetUpgrade.exitAction);
       expect(releaseAnnouncement.v2_0.body).not.toContain("1.x");
+
+      const sections = parseReleaseAnnouncementSections(
+        releaseAnnouncement.v2_0.body,
+      );
+      expect(sections).toHaveLength(3);
+      expect(sections.map((section) => section.items.length)).toEqual([4, 1, 3]);
+      for (const section of sections) {
+        expect(section.heading?.trim()).toBeTruthy();
+      }
     }
   });
 

@@ -50,6 +50,16 @@ describe("theme foundation tokens", () => {
     expect(darkTheme.gradient.end).toEqual({ x: 0.5, y: 1 });
     expect(lightTheme.gradient.start).toEqual({ x: 0.5, y: 0 });
     expect(lightTheme.gradient.end).toEqual({ x: 0.5, y: 1 });
+    expect(darkTheme.versionBadgeGradient.colors).toEqual([
+      "#F7F0AC",
+      "#ACF7F0",
+      "#F0ACF7",
+    ]);
+    expect(lightTheme.versionBadgeGradient.colors).toEqual([
+      "#C96414",
+      "#C93B6B",
+      "#6D3FA8",
+    ]);
 
     expect(darkTheme.colors.ink).toBe("#F6F0FC");
     expect(darkTheme.colors.action).toBe("#F7F4F0");

@@ -71,13 +71,17 @@ Shared primitives have zero workflow, store, storage, or router dependencies
   controls Help sheet timing; Reanimated drives header-draggable sheets and
   snaps under reduced motion).
 - **Dialog headers** center the icon, flexible title and optional trailing
-  badge vertically in one row with `8 dp` gaps. The `20 dp` icon sits
-  directly on the dialog surface without a background or border. Long titles
-  wrap beside the icon. Body copy spans the full width below the row.
-- **What’s new (L2)** uses a highlight dialog with a version badge, a
-  scrollable list of changes and one full-width **Got it** button. The
-  1.x note uses secondary body text below the bullets. Reserve the error
-  treatment and paired actions for storage recovery (O16).
+  version label (`DialogVersionBadge`, frameless `16 dp` bold text with a
+  theme-specific diagonal gradient: `#F7F0AC → #ACF7F0 → #F0ACF7` in Dark and
+  `#C96414 → #C93B6B → #6D3FA8` in Light) vertically in one row with `8 dp`
+  gaps. The `20 dp` icon sits directly on the dialog surface without a
+  background or border. Long titles wrap beside the icon. Body copy spans the
+  full width below the row.
+- **What’s new (L2)** uses a highlight dialog with the frameless gradient
+  version label, a scrollable sectioned list (`New`, `Removed`, `Enhancements`),
+  a recessed `1.x upgrade notes` card (plain paragraph, no bullets), and one
+  full-width **Got it** button. Reserve the error treatment and paired actions
+  for storage recovery (O16).
 - **Controls:** `AppText`, `ActionButton` (Compose on Android for standard
   actions; RN fallback for custom slots/states/native-overlay hosting),
   `PairedActionFooter` (50/50 split; Compose for single-line pairs, RN flex
