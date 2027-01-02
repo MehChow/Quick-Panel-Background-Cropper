@@ -1,2 +1,5 @@
-• Large images now resize to a maximum of 2048 pixels on the longest edge to reduce memory use.
-• Added 4 custom button icons: Dark mode, Sound, Vibrate, and Mute.
+Upgrading from 1.x? First launch automatically removes old layouts, custom Buttons, and settings—you'll recalibrate once. Your photos and exported PNGs stay in Gallery.
+
+New: Redesigned UI with Light & Dark themes, Settings, together/apart Button icon & label placement, and per-part Button appearance.
+Removed: Default mode (use guided calibration).
+Enhancements: Faster calibration & preview rendering, smoother transitions, and live export progress.

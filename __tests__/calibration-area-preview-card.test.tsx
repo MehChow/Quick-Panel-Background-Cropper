@@ -2,7 +2,7 @@ import { CalibrationAreaPreviewCard } from "@/features/quick-panel/calibration/a
 import { render } from "@testing-library/react-native";
 import type { ComponentProps } from "react";
 import { createRef } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, type ViewInstance } from "react-native";
 
 jest.mock("expo-image", () => {
   const { View: MockImage } = jest.requireActual("react-native");
@@ -13,10 +13,10 @@ jest.mock("expo-image", () => {
 });
 
 describe("CalibrationAreaPreviewCard", () => {
-  it("clips the full preview size without letting its frame change geometry", () => {
-    const screen = render(
+  it("clips the full preview size without letting its frame change geometry", async () => {
+    const screen = await render(
       <CalibrationAreaPreviewCard
-        cardRef={createRef<View>()}
+        cardRef={createRef<ViewInstance>()}
         crop={{
           height: 220,
           radius: 0,
@@ -48,14 +48,14 @@ describe("CalibrationAreaPreviewCard", () => {
       height: 61.6,
       width: 280,
     });
-    expect(StyleSheet.flatten(clippingSurface.props.style)).toEqual({
+    expect(StyleSheet.flatten(clippingSurface.props.style)).toMatchObject({
+      overflow: "hidden", borderRadius: 10,
       height: 61.6,
       width: 280,
     });
     expect(
       StyleSheet.flatten(clippingSurface.props.style).borderWidth,
     ).toBeUndefined();
-    expect(clippingSurface.props.className).toContain("overflow-hidden");
 
     const imageStyle = StyleSheet.flatten(image.props.style);
     expect(imageStyle.height).toBeCloseTo(655.2);
@@ -63,9 +63,9 @@ describe("CalibrationAreaPreviewCard", () => {
     expect(imageStyle.top).toBeCloseTo(-84);
     expect(imageStyle.width).toBeCloseTo(302.4);
 
-    expect(frame.props.className).toContain("absolute inset-0");
-    expect(frame.props.className).toContain("border-2");
-    expect(frame.props.className).toContain("border-emerald-300");
+    expect(frame.props.style).toMatchObject({
+      position: "absolute", inset: -2.5, borderWidth: 2.5, borderColor: "#6EE7A8",
+    });
     expect(frame.props.pointerEvents).toBe("none");
   });
 });

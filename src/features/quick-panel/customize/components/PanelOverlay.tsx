@@ -1,53 +1,19 @@
 import { Lucide } from "@react-native-vector-icons/lucide";
 import { View } from "react-native";
-import type { CustomizationMode, PanelId } from "../../model/types";
+import type { PanelId } from "../../model/types";
 
 interface PanelOverlayProps {
   height: number;
-  mode: CustomizationMode;
   panelId: PanelId;
   width: number;
 }
 
 export function PanelOverlay({
   height,
-  mode,
   panelId,
   width,
 }: PanelOverlayProps) {
-  if (panelId.startsWith("button-")) {
-    return null;
-  }
-
-  if (panelId === "buttonBox") {
-    if (mode !== "default") {
-      return null;
-    }
-
-    const iconSize = Math.max(
-      18,
-      Math.min(42, width / 9.2, height / 3.6),
-    );
-
-    return (
-      <View
-        className="absolute inset-0 justify-evenly"
-        style={{ paddingHorizontal: Math.max(12, width * 0.08) }}
-      >
-        {Array.from({ length: 2 }, (_, row) => (
-          <View key={row} className="flex-row justify-between">
-            {Array.from({ length: 4 }, (_, column) => (
-              <View
-                key={column}
-                className="rounded-full bg-black/30"
-                style={{ height: iconSize, width: iconSize }}
-              />
-            ))}
-          </View>
-        ))}
-      </View>
-    );
-  }
+  if (panelId.startsWith("button-") || panelId === "buttonBox") return null;
 
   if (panelId === "mediaPlayer") {
     const iconSize = Math.max(18, Math.min(28, height * 0.44));
@@ -73,7 +39,7 @@ export function PanelOverlay({
   const iconSize = Math.max(18, Math.min(28, height * 0.42));
   const iconContainerSize = Math.max(28, Math.min(44, height * 0.72));
   const horizontalPadding = Math.max(12, width * 0.07);
-  const isVerticalControl = mode === "advanced" && height > width;
+  const isVerticalControl = height > width;
   const availableBarWidth = width - horizontalPadding * 2 -
     iconContainerSize - 12;
   const verticalPadding = Math.max(12, height * 0.07);

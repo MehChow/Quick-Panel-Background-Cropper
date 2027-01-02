@@ -2,13 +2,13 @@
   "expo": {
     "name": "Quick Panel Background Cropper",
     "slug": "quick-panel-background-cropper",
-    "version": "1.7.4",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/appicon.png",
     "scheme": "quickpanelbackgroundcropper",
     "userInterfaceStyle": "automatic",
     "android": {
-      "versionCode": 30000038,
+      "versionCode": 30000056,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/appicon.png",
         "backgroundColor": "#FFFFFF",
@@ -45,10 +45,61 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#09090b",
+          "backgroundColor": "#FFFCF5",
+          "dark": {
+            "backgroundColor": "#14141A"
+          },
           "android": {
             "image": "./assets/images/appicon.png",
-            "imageWidth": 76
+            "imageWidth": 76,
+            "backgroundColor": "#FFFCF5",
+            "dark": {
+              "backgroundColor": "#14141A"
+            }
+          }
+        }
+      ],
+      [
+        "expo-navigation-bar",
+        {
+          "enforceContrast": false
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              {
+                "fontFamily": "Inter",
+                "fontDefinitions": [
+                  {
+                    "path": "./node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf",
+                    "weight": 400
+                  },
+                  {
+                    "path": "./node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf",
+                    "weight": 500
+                  },
+                  {
+                    "path": "./node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf",
+                    "weight": 600
+                  },
+                  {
+                    "path": "./node_modules/@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf",
+                    "weight": 700
+                  }
+                ]
+              }
+            ]
+          },
+          "ios": {
+            "fonts": [
+              "./node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf",
+              "./node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf",
+              "./node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf",
+              "./node_modules/@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf"
+            ]
           }
         }
       ],
@@ -60,7 +111,7 @@
           "android": {
             "minSdkVersion": 36,
             "targetSdkVersion": 36,
-            "compileSdkVersion": 36,
+            "compileSdkVersion": 37,
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true
           }

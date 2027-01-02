@@ -11,6 +11,7 @@ export type HandlePosition =
   | "left";
 
 export function clampRect(rect: PanelRect, screenshot: PickedImage): PanelRect {
+  "worklet";
   const minSize = Math.min(screenshot.width, screenshot.height) * 0.1;
   const width = Math.max(minSize, Math.min(screenshot.width, rect.width));
   const height = Math.max(minSize, Math.min(screenshot.height, rect.height));
@@ -29,6 +30,7 @@ export function clampResizedRect(
   screenshot: PickedImage,
   position: HandlePosition,
 ): PanelRect {
+  "worklet";
   const minSize = Math.min(screenshot.width, screenshot.height) * 0.1;
   let left = rect.x;
   let top = rect.y;

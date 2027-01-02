@@ -1,1 +1,5 @@
-export { CalibrationScreen as default } from "@/features/quick-panel/calibration/default/CalibrationScreen";
+import { Redirect } from "expo-router";
+
+export default function RetiredCalibrationRoute() {
+  return <Redirect href="/select-mode" />;
+}

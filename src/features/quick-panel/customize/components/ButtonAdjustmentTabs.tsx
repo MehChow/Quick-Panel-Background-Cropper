@@ -1,109 +1,150 @@
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ani-ui/tabs";
+import { AppText } from "@/components/ui";
+import { useAppTheme } from "@/theme";
+import { Lucide } from "@react-native-vector-icons/lucide";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
 import {
-  ButtonAdjustmentSlider,
-  type ButtonAdjustment,
-} from "./ButtonAdjustmentSlider";
+  type LayoutChangeEvent,
+  Pressable,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import Animated, { LinearTransition } from "react-native-reanimated";
+import type { ButtonIdentifierContentMode } from "../../model/button-identifier-content";
+import { useReducedMotionEnabled } from "../../shared/useReducedMotionEnabled";
+import { IdentifierModeSymbol } from "./IdentifierModeSymbol";
+import { getInlineIconLabelStyle } from "./inline-icon-label-alignment";
 
 interface ButtonAdjustmentTabsProps {
-  buttonPanelOpacity: number;
-  hasHorizontalButtons: boolean;
-  hasVerticalButtons: boolean;
-  horizontalIdentifierPosition: number;
-  onButtonPanelOpacityChange: (value: number) => void;
-  onButtonPanelOpacityCommit: (value: number) => void;
-  onHorizontalIdentifierPositionChange: (value: number) => void;
-  onHorizontalIdentifierPositionCommit: (value: number) => void;
-  onVerticalIdentifierPositionChange: (value: number) => void;
-  onVerticalIdentifierPositionCommit: (value: number) => void;
-  buttonIdentifierContentMode: ButtonIdentifierContentMode;
-  verticalIdentifierPosition: number;
+  identifiers: boolean;
+  mode: ButtonIdentifierContentMode;
+  onChange: (identifiers: boolean) => void;
 }
 
-export function ButtonAdjustmentTabs(props: ButtonAdjustmentTabsProps) {
-  const { t } = useTranslation();
-  const identifierDisabled = props.buttonIdentifierContentMode === "none";
-  const adjustments: ButtonAdjustment[] = [
-    {
-      accessibilityLabel: t("customize.buttonPanelOpacity"),
-      disabled: false,
-      label: t("customize.buttonPanelOpacity"),
-      onSlidingComplete: props.onButtonPanelOpacityCommit,
-      onValueChange: props.onButtonPanelOpacityChange,
-      sliderTestID: "button-panel-opacity-slider",
-      tabLabel: t("customize.buttonAdjustmentImageTab"),
-      tabTestID: "button-adjustment-image-tab",
-      value: props.buttonPanelOpacity,
-      valueKey: "image",
-    },
-  ];
+interface TabFrame {
+  width: number;
+  x: number;
+}
 
-  if (props.hasHorizontalButtons) {
-    adjustments.push({
-      accessibilityLabel: t("customize.horizontalIdentifierPosition"),
-      disabled: identifierDisabled,
-      label: t("customize.horizontalIdentifierPosition"),
-      onSlidingComplete: props.onHorizontalIdentifierPositionCommit,
-      onValueChange: props.onHorizontalIdentifierPositionChange,
-      sliderTestID: "horizontal-identifier-position-slider",
-      tabLabel: t("customize.buttonAdjustmentHorizontalTab"),
-      tabTestID: "button-adjustment-horizontal-tab",
-      value: props.horizontalIdentifierPosition,
-      valueKey: "horizontal",
-    });
-  }
-  if (props.hasVerticalButtons) {
-    adjustments.push({
-      accessibilityLabel: t("customize.verticalIdentifierPosition"),
-      disabled: identifierDisabled,
-      label: t("customize.verticalIdentifierPosition"),
-      onSlidingComplete: props.onVerticalIdentifierPositionCommit,
-      onValueChange: props.onVerticalIdentifierPositionChange,
-      sliderTestID: "vertical-identifier-position-slider",
-      tabLabel: t("customize.buttonAdjustmentVerticalTab"),
-      tabTestID: "button-adjustment-vertical-tab",
-      value: props.verticalIdentifierPosition,
-      valueKey: "vertical",
-    });
-  }
+const slide = LinearTransition.duration(200);
+
+export function ButtonAdjustmentTabs({
+  identifiers,
+  mode,
+  onChange,
+}: ButtonAdjustmentTabsProps) {
+  const { t } = useTranslation();
+  const { colors } = useAppTheme();
+  const { width } = useWindowDimensions();
+  const isReducedMotion = useReducedMotionEnabled();
+  const [frames, setFrames] = useState<Partial<Record<"image" | "identifiers", TabFrame>>>({});
+  const isNarrow = width < 360;
+  const modeSuffix = mode === "both" ? "Both" : mode === "icon" ? "Icon" : "None";
+  const modeLabel = t(`customize.buttonIdentifierContent${modeSuffix}`);
+  const activeFrame = frames[identifiers ? "identifiers" : "image"];
+
+  const recordTabLayout = (key: "image" | "identifiers") => (event: LayoutChangeEvent) => {
+    const { x, width: tabWidth } = event.nativeEvent.layout;
+    setFrames((current) =>
+      current[key]?.x === x && current[key]?.width === tabWidth
+        ? current
+        : { ...current, [key]: { x, width: tabWidth } },
+    );
+  };
 
   return (
-    <Tabs
-      defaultValue="image"
-      key={identifierDisabled ? "identifiers-off" : "identifiers-on"}
-      size="sm"
+    <View
+      accessibilityRole="tablist"
+      style={{ flexDirection: "row", gap: 2, height: 48 }}
     >
-      <TabsList className="w-full border border-white/15 bg-zinc-800/95">
-        {adjustments.map((adjustment) => (
-          <TabsTrigger
-            accessibilityLabel={adjustment.accessibilityLabel}
-            activeClassName="bg-black"
-            activeTextClassName="text-white"
-            disabled={adjustment.disabled}
-            key={adjustment.valueKey}
-            testID={adjustment.tabTestID}
-            textClassName="text-white"
-            value={adjustment.valueKey}
+      {([false, true] as const).map((isIdentifiers) => {
+        const selected = identifiers === isIdentifiers;
+        const color = selected ? colors.highlight : colors.secondary;
+        const label = t(
+          isIdentifiers
+            ? "customize.identifiersTab"
+            : "customize.buttonAdjustmentImageTab",
+        );
+        const key = isIdentifiers ? "identifiers" : "image";
+        return (
+          <Pressable
+            key={key}
+            accessibilityLabel={label}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            accessibilityValue={isIdentifiers ? { text: modeLabel } : undefined}
+            onLayout={recordTabLayout(key)}
+            onPress={() => onChange(isIdentifiers)}
+            testID={
+              isIdentifiers
+                ? "button-adjustment-identifier-tab"
+                : "button-adjustment-image-tab"
+            }
+            style={{
+              alignItems: "center",
+              borderBottomColor: colors.borderStrong,
+              borderBottomWidth: 1,
+              flex: isNarrow ? undefined : 1,
+              flexDirection: "row",
+              flexGrow: isNarrow ? (isIdentifiers ? 1.35 : 1) : 1,
+              gap: 6,
+              justifyContent: "center",
+              paddingBottom: 5,
+              paddingHorizontal: 4,
+            }}
           >
-            {adjustment.tabLabel}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-      {adjustments.map((adjustment) => (
-        <TabsContent
-          className="mt-3"
-          key={adjustment.valueKey}
-          value={adjustment.valueKey}
-        >
-          <ButtonAdjustmentSlider adjustment={adjustment} />
-        </TabsContent>
-      ))}
-    </Tabs>
+            {isIdentifiers ? (
+              <IdentifierModeSymbol
+                color={color}
+                mode={mode}
+                testID={`button-adjustment-identifier-symbol-${mode}`}
+              />
+            ) : (
+              <View
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                style={{
+                  alignItems: "center",
+                  height: 18,
+                  justifyContent: "center",
+                  width: 22,
+                }}
+              >
+                <Lucide color={color} name="image" size={18} />
+              </View>
+            )}
+            <AppText
+              align="center"
+              numberOfLines={1}
+              tone={selected ? "highlight" : "secondary"}
+              variant="body"
+              style={[
+                {
+                  flexShrink: 1,
+                  fontWeight: selected ? "700" : "500",
+                },
+                getInlineIconLabelStyle(label),
+              ]}
+            >
+              {label}
+            </AppText>
+          </Pressable>
+        );
+      })}
+      <Animated.View
+        layout={isReducedMotion ? undefined : slide}
+        pointerEvents="none"
+        testID="button-adjustment-tab-indicator"
+        style={{
+          backgroundColor: colors.highlight,
+          borderRadius: 1,
+          bottom: 0,
+          height: 3,
+          left: activeFrame ? activeFrame.x : identifiers ? "50%" : 0,
+          position: "absolute",
+          width: activeFrame ? activeFrame.width : "50%",
+        }}
+      />
+    </View>
   );
 }

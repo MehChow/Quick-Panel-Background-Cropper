@@ -1,34 +1,33 @@
-# Project instructions
+# Quick Panel Background Cropper
 
-Read the exact [Expo SDK 57 documentation](https://docs.expo.dev/versions/v57.0.0/)
-before writing code. Do not use a web browser for this Expo project; read docs
-through a documentation tool or HTTP client. Subagents may use GPT-6 Luna High
-or below only.
+QPBC is a released Samsung Good Lock QuickStar background cropper. Users calibrate
+a Quick Panel layout or reuse a saved calibration, then adjust one image locally.
+The app exports ordered PNGs that form a continuous background across the selected
+Controls and Buttons. Release metadata lives in `app.json`.
 
-## Current sources of truth
+## Development workflow
 
-QPBC is a released Samsung Good Lock QuickStar background cropper. Current
-release: 1.7.3 (authoritative release metadata: app.json). Keep all existing
-features during the upcoming UI revamp.
-
-- [Documentation index](docs/README.md)
-- [Product behavior](docs/product-behavior.md): four customization paths and user-facing contracts.
-- [Architecture](docs/architecture.md): geometry, image composition and persistence compatibility.
-- [Current styling](docs/styling.md): baseline until explicitly superseded by the revamp.
-- [Testing](docs/testing.md) and [manual acceptance](docs/production-manual-test-checklist.md).
-- [Release workflow](docs/dev-release-flow.md) and [announcements](docs/release-announcement-guideline.md).
-
-Historical plans and handoffs in Git history are not current instructions.
-Deferred ideas under docs/backlog are not approved implementation scope.
-Current screenshots are under flow/default, flow/advanced/controls-only,
-flow/advanced/buttons-only, flow/advanced/combined and flow/bottom-sheet-tutorial.
+- Start with [choose checks for the change](docs/testing.md#choose-checks-for-the-change)
+  and the [branch and release flow](docs/dev-release-flow.md). Use feature
+  branches from `dev` and keep unrelated work intact. Leave production and
+  release branches alone.
+- The user's paired Samsung phone is authorized for QPBC development and
+  testing. Use the isolated QPBC Dev package, project fixtures and an
+  explicitly selected ADB device. Preserve personal data, other apps,
+  production installs and existing connections. See [device setup](docs/agent-device.md).
+- Test both system themes, regular text size, responsive widths, keyboards
+  and all three languages. Dedicated accessibility work and checks such as
+  TalkBack and large text are outside scope.
 
 ## Non-negotiable behavior
 
-- Preserve Default and all three independent Advanced targets: Controls only,
-  Buttons only, Controls + Buttons. Combined requires at least one of each family.
-- Preserve local data across updates. Keep storage keys and compatibility
-  parsers; warn the user before any newly necessary reset.
+- Preserve all three independent targets: Controls only (default preselection),
+  Buttons only and Controls + Buttons (unified naming; requires at least one
+  Control and one Button). Retire legacy Default in 2.0. Use six consecutive
+  steps for a single family and seven for Controls + Buttons.
+- Preserve data on ordinary updates. Only the first 1.x to 2.x upgrade may
+  [automatically clear legacy QPBC MMKV](docs/adr/0002-qpbc-2-upgrade-notice.md).
+  Explain this in the current What’s new. Never erase 2.x data or Gallery files.
 - Keep English, Traditional Chinese and Spanish copy synchronized.
 - All Advanced grids are required; retain bounds, overlap validation, snapping,
   haptics and atomic gesture commits before phase advance.
@@ -40,30 +39,52 @@ flow/advanced/buttons-only, flow/advanced/combined and flow/bottom-sheet-tutoria
 
 ## Stack and code style
 
-- Expo 57, TypeScript, Zustand, Uniwind (Tailwind v4), currently AniUI.
-- Use interfaces for props/state; avoid any.
-- Keep code concise, typed and organized by feature. Extract business logic
-  into hooks and keep component files under 150 lines when making changes.
+- Keep Expo SDK 58, TypeScript, Zustand and Uniwind (Tailwind v4).
+- Use interfaces for props/state. Keep code concise, typed and organized by
+  feature, extracting business logic into hooks.
 - Use camelCase variables/functions, PascalCase components and lowercase
   hyphenated directories.
-- React Compiler handles memoization. Do not add useMemo, useCallback or
-  React.memo outside src/components/ani-ui.
-- Use expo-image for raster images. Reuse current AniUI primitives for routine
-  maintenance; the explicitly requested UI-library revamp may replace them.
-- Use consistent padding and responsive layouts; consult docs/styling.md.
+- For 2.0, build shared components with Expo UI first in `src/components/ui`,
+  keeping specialized gesture and artwork rendering where needed.
+- Use consistent padding and responsive layouts aligned with each theme’s Foundation and Components pages
+  and the responsive bounds in docs/styling.md.
 
-## Commands
+## Task references
 
-- npm test -- --runInBand
-- npx tsc --noEmit
-- npm run lint
-- npm run android: clean native prebuild and development installation.
-- npm run build-apk: local APK variant.
-- npm run build-release: interactive signed Play build/upload workflow;
-  follow the release guide and preserve its upload confirmation.
+Current user instructions and project contracts take priority over general skill
+guidance. Use the [documentation index](docs/README.md) as needed. Historical
+plans, handoffs and `docs/backlog` proposals are outside approved scope.
 
-## Agent-device
+- Use the [glossary](GLOSSARY.md) for product terms and the [task map](docs/task-map.md)
+  to locate implementation owners and tests.
+- Check [product behavior](docs/product-behavior.md) for user flows and
+  [architecture](docs/architecture.md) for geometry, image composition and persistence.
+- For UI design, implementation or review, follow the [OpenPencil MCP workflow](docs/ui-revamp-workflow.md).
+  `design/openpencil/qpbc-ui-revamp.fig` is the living UI source of truth
+  (keep `Legacy UI · Screenshots & flows` read-only). Inspect both themes and
+  their libraries via OpenPencil MCP before changing UI. When a UI change alters
+  visual layout, tokens, components, or mockup copy, get explicit user
+  confirmation first, then update both `Dark theme` and `Light theme` (and their
+  `Foundation` / `Components` pages when applicable) in `qpbc-ui-revamp.fig` so
+  app code and design stay aligned.
+- Whenever a screen, overlay, flow, or component is added, renamed, removed, or
+  changed in `qpbc-ui-revamp.fig` or app code, update every Markdown file that
+  references it in the same task (such as `docs/product-behavior.md`,
+  `docs/task-map.md`, `docs/ui-revamp-workflow.md`, `docs/styling.md`,
+  `PRODUCT.md`, and `GLOSSARY.md`).
+- For Expo API, dependency, native configuration or version-sensitive changes, consult
+  [SDK 57](https://docs.expo.dev/versions/v57.0.0/) for the baseline and
+  [SDK 58](https://docs.expo.dev/versions/v58.0.0/) for the upgrade via a documentation tool or HTTP client.
+  Do not use a web browser for this project. Subagents may use GPT-6 Luna High or below only.
+- For device automation, follow [agent-device](docs/agent-device.md) and preserve privacy,
+  session isolation and CLI version safeguards. For captures, use the [screenshot runbook](docs/screenshot-reference.md).
 
-Use agent-device only for app/device automation tasks. For a normal app-driving task, start immediately. Do not probe first with `--help`, `--version`, `devices`, `appstate`, `snapshot`, or `screenshot`; open the requested app in the foreground and continue from its initial interactive snapshot. For TV, Fire TV, or Vega OS tasks, read `agent-device help tv`. For exploratory QA, read `agent-device help dogfood`. For logs, network, audio, traces, or runtime failures, read `agent-device help debugging`. For React Native component trees, props/state/hooks, slow renders, or rerenders, read `agent-device help react-devtools`. For React Native JavaScript heap growth, heap snapshots, allocation hotspots, or retained-object leaks, read `agent-device help cdp`. For React Native apps, overlays, Metro/Fast Refresh blockers, and routing to React DevTools or debugging evidence, read `agent-device help react-native`.
+## Verification and release
 
-Use MCP tools or the CLI in the integrated terminal. If `agent-device` is not on PATH but the user installed it globally in another shell, resolve the command the same way the user would from a normal terminal session and run that absolute path instead. This may require inspecting shell startup behavior or package-manager/global bin locations; do not assume the agent process `PATH` is the user's `PATH`. Do not silently fall back to `npx -y agent-device@latest`; ask or use an exact version. MCP exposes structured tools backed by the agent-device client; it does not expose generic shell execution. Prefer `open -> snapshot -i -> act -> re-snapshot -> verify -> close` where the target supports capture and selectors; otherwise follow target-specific help. Use current refs such as `@e3` for exploration and selectors for durable replay. Keep mutating commands against one session serial. Capture screenshots, logs, network, audio, perf, traces, recordings, and `.ad` replay scripts only when they add evidence.
+- Follow [testing guidance](docs/testing.md) and the [manual checklist](docs/production-manual-test-checklist.md).
+  Use focused tests for isolated changes and `npm run verify` for shared rendering,
+  persistence, localization, broad cleanup or release-sensitive changes. Report any gaps.
+- See [package scripts](package.json) for commands. `npm run android` performs a clean native prebuild.
+- Follow the [release workflow](docs/dev-release-flow.md) for signed builds and preserve
+  explicit Play upload confirmation. Use the [announcement guide](docs/release-announcement-guideline.md)
+  for localized release notices.

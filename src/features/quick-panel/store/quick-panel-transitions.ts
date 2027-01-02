@@ -1,210 +1,144 @@
-import { createAdvancedPreset } from "../calibration/advanced/advanced-geometry";
-import { createButtonsPreset } from "../calibration/advanced/buttons-geometry";
-import { createCombinedPreset } from "../calibration/advanced/combined/combined-preset";
-import { getCalibratedPreset } from "../calibration/shared/calibration-preset";
+import {
+  createAdvancedPreset,
+  createButtonsPreset,
+  createCombinedPreset,
+} from "../model/calibration-presets";
+import { s25PlusOneUi85Preset } from "../model/preset";
 import { clampTransform, getFitTransform } from "../model/image-placement";
-import { translate } from "../model/i18n";
+import type { ExportFailure, ExportProgress } from "../model/export-status";
 import type {
-  AdvancedCalibration,
-  AdvancedButtonsCalibration,
-  AdvancedCombinedCalibration,
   AdvancedTarget,
-  CustomizationMode,
-  DefaultCalibration,
   GeneratedExport,
   ImageTransform,
-  PanelRect,
   PickedImage,
   QuickPanelPreset,
 } from "../model/types";
-import { panelIds } from "../model/panel-ids";
+import {
+  createInitialCalibrationDraft,
+  type SavedTargetCalibrations,
+  type SerializedCalibration,
+} from "./calibration-draft";
 import {
   createResetWorkState,
-  getPresetForMode,
   type QuickPanelStateData,
 } from "./quick-panel-defaults";
 
 type QuickPanelStatePatch = Partial<QuickPanelStateData>;
 
 export function getLandingState(): QuickPanelStatePatch {
-  return { step: "landing", selectedMode: null, selectedAdvancedTarget: null, screenshot: null, advancedDraft: null, advancedButtonsDraft: null, advancedCombinedDraft: null, ...createResetWorkState(), error: null };
+  return {
+    step: "landing",
+    selectedAdvancedTarget: null,
+    calibrationDraft: null,
+    ...createResetWorkState(),
+    error: null,
+  };
 }
 
 export function getModeSelectionState(): QuickPanelStatePatch {
-  return { step: "selectMode", selectedMode: null, selectedAdvancedTarget: null, screenshot: null, advancedDraft: null, advancedButtonsDraft: null, advancedCombinedDraft: null, ...createResetWorkState(), error: null };
-}
-
-export function getModeState(
-  mode: CustomizationMode,
-  defaultCalibration: DefaultCalibration | null,
-  advancedCalibration: AdvancedCalibration | null,
-  advancedButtonsCalibration: AdvancedButtonsCalibration | null,
-  advancedCombinedCalibration: AdvancedCombinedCalibration | null,
-  advancedTarget: AdvancedTarget | null,
-): QuickPanelStatePatch {
-  const hasCalibration = mode === "default"
-    ? Boolean(defaultCalibration)
-    : advancedTarget === "buttons"
-      ? Boolean(advancedButtonsCalibration)
-      : advancedTarget === "combined"
-        ? Boolean(advancedCombinedCalibration)
-        : Boolean(advancedCalibration);
   return {
-    selectedMode: mode,
-    selectedAdvancedTarget: mode === "advanced" ? advancedTarget : null,
-    activePreset: getPresetForMode(mode, defaultCalibration, advancedCalibration, advancedButtonsCalibration, advancedCombinedCalibration, advancedTarget),
-    step: mode === "advanced" && !advancedTarget
-      ? "advancedTargetSelection"
-      : hasCalibration ? "imageSelection" : mode === "default" ? "calibration" : "advancedCalibration",
-    screenshot: null,
-    calibrationRect: mode === "default" ? defaultCalibration?.rect ?? null : null,
-    advancedDraft: null,
-    advancedButtonsDraft: null,
-    advancedCombinedDraft: null,
+    step: "selectMode",
+    selectedAdvancedTarget: null,
+    calibrationDraft: null,
     ...createResetWorkState(),
     error: null,
   };
 }
 
-export function getDefaultCalibrationState(
-  defaultCalibration: DefaultCalibration | null,
+export function getTargetState(
+  target: AdvancedTarget,
+  state: QuickPanelStateData,
 ): QuickPanelStatePatch {
+  const {
+    advancedCalibration,
+    advancedButtonsCalibration,
+    advancedCombinedCalibration,
+  } = state;
+  const preset =
+    target === "controls" && advancedCalibration
+      ? createAdvancedPreset(advancedCalibration)
+      : target === "buttons" && advancedButtonsCalibration
+        ? createButtonsPreset(advancedButtonsCalibration)
+        : target === "combined" && advancedCombinedCalibration
+          ? createCombinedPreset(advancedCombinedCalibration)
+          : null;
   return {
-    selectedMode: "default",
-    step: "calibration",
-    screenshot: null,
-    calibrationRect: defaultCalibration?.rect ?? null,
+    selectedAdvancedTarget: target,
+    activePreset: preset ?? s25PlusOneUi85Preset,
+    step: preset ? "imageSelection" : "advancedCalibration",
+    calibrationDraft: null,
     ...createResetWorkState(),
     error: null,
   };
 }
 
-export function getAdvancedCalibrationState(
-  advancedCalibration: AdvancedCalibration | null,
-  advancedTarget: AdvancedTarget = "controls",
+export function getCalibrationStartState(
+  target: AdvancedTarget,
+  saved: SavedTargetCalibrations,
 ): QuickPanelStatePatch {
   return {
-    selectedMode: "advanced",
-    selectedAdvancedTarget: advancedTarget,
+    selectedAdvancedTarget: target,
     step: "advancedCalibration",
-    advancedDraft: {
-      screenshot: null,
-      outerRect: advancedCalibration?.outerRect ?? null,
-      enabledPanels: advancedCalibration?.enabledPanels ?? panelIds,
-      panels: advancedCalibration?.panels ?? null,
-    },
-    advancedButtonsDraft: null,
-    advancedCombinedDraft: null,
+    calibrationDraft: createInitialCalibrationDraft(target, saved),
     ...createResetWorkState(),
     error: null,
   };
 }
 
-export function getAdvancedButtonsCalibrationState(
-  advancedButtonsCalibration: AdvancedButtonsCalibration | null,
+export function getAcceptCalibrationResult(
+  result: SerializedCalibration,
 ): QuickPanelStatePatch {
-  return {
-    selectedMode: "advanced",
-    selectedAdvancedTarget: "buttons",
-    step: "advancedCalibration",
-    advancedDraft: null,
-    advancedCombinedDraft: null,
-    advancedButtonsDraft: {
-      screenshot: null,
-      outerRect: advancedButtonsCalibration?.outerRect ?? null,
-      buttons: advancedButtonsCalibration?.buttons ?? [],
-    },
-    ...createResetWorkState(),
-    error: null,
-  };
-}
-
-export function getAdvancedCombinedCalibrationState(
-  calibration: AdvancedCombinedCalibration | null,
-): QuickPanelStatePatch {
-  return {
-    selectedMode: "advanced",
-    selectedAdvancedTarget: "combined",
-    step: "advancedCalibration",
-    advancedDraft: null,
-    advancedButtonsDraft: null,
-    advancedCombinedDraft: {
-      screenshot: null,
-      outerRect: calibration?.outerRect ?? null,
-      enabledControls: calibration?.enabledControls ?? [...panelIds],
-      controlPanels: calibration?.controlPanels ?? null,
-      buttons: calibration?.buttons ?? [],
-    },
-    ...createResetWorkState(),
-    error: null,
-  };
-}
-
-export function getAcceptCalibrationResult(rect: PanelRect | null) {
-  if (!rect) {
-    return { didAccept: false, state: { error: translate("errors.importScreenshotFirst") } satisfies QuickPanelStatePatch };
-  }
-  const defaultCalibration = { rect };
-  return {
-    didAccept: true,
-    defaultCalibration,
-    state: {
-      defaultCalibration,
-      activePreset: getCalibratedPreset(rect),
+  if (result.target === "controls") {
+    return {
+      activePreset: createAdvancedPreset(result.calibration),
+      advancedCalibration: result.calibration,
+      calibrationDraft: null,
       step: "imageSelection",
-      screenshot: null,
-      calibrationRect: rect,
       ...createResetWorkState(),
       error: null,
-    } satisfies QuickPanelStatePatch,
+    };
+  }
+  if (result.target === "buttons") {
+    return {
+      activePreset: createButtonsPreset(result.calibration),
+      advancedButtonsCalibration: result.calibration,
+      calibrationDraft: null,
+      step: "imageSelection",
+      ...createResetWorkState(),
+      error: null,
+    };
+  }
+  return {
+    activePreset: createCombinedPreset(result.calibration),
+    advancedCombinedCalibration: result.calibration,
+    calibrationDraft: null,
+    step: "imageSelection",
+    ...createResetWorkState(),
+    error: null,
   };
 }
 
-export function getAcceptAdvancedCalibrationResult(calibration: AdvancedCalibration) {
+export function getImageState(
+  image: PickedImage,
+  activePreset: QuickPanelPreset,
+): QuickPanelStatePatch {
   return {
-    activePreset: createAdvancedPreset(calibration),
-    advancedCalibration: calibration,
-    advancedDraft: null,
-    step: "imageSelection",
-    ...createResetWorkState(),
+    image,
+    transform: getFitTransform(image, activePreset),
+    exports: [],
+    exportFailure: null,
+    step: "adjustBackground",
     error: null,
-  } satisfies QuickPanelStatePatch;
-}
-
-export function getAcceptAdvancedButtonsCalibrationResult(calibration: AdvancedButtonsCalibration) {
-  return {
-    activePreset: createButtonsPreset(calibration),
-    advancedButtonsCalibration: calibration,
-    advancedButtonsDraft: null,
-    step: "imageSelection",
-    ...createResetWorkState(),
-    error: null,
-  } satisfies QuickPanelStatePatch;
-}
-
-export function getAcceptAdvancedCombinedCalibrationResult(calibration: AdvancedCombinedCalibration) {
-  return {
-    activePreset: createCombinedPreset(calibration),
-    advancedCombinedCalibration: calibration,
-    advancedCombinedDraft: null,
-    step: "imageSelection",
-    ...createResetWorkState(),
-    error: null,
-  } satisfies QuickPanelStatePatch;
-}
-
-export function getStartCustomizingResult(isCalibrated: boolean) {
-  return isCalibrated
-    ? { didStart: true, state: { step: "imageSelection", ...createResetWorkState(), error: null } satisfies QuickPanelStatePatch }
-    : { didStart: false, state: { step: "calibration", error: translate("errors.mustCalibrate") } satisfies QuickPanelStatePatch };
-}
-
-export function getImageState(image: PickedImage, activePreset: QuickPanelPreset): QuickPanelStatePatch {
-  return { image, transform: getFitTransform(image, activePreset), exports: [], step: "adjustBackground", error: null };
+  };
 }
 
 export function getStartImageProcessingState(): QuickPanelStatePatch {
-  return { error: null, errorKey: null, isProcessingImage: true };
+  return {
+    error: null,
+    errorKey: null,
+    exportFailure: null,
+    isProcessingImage: true,
+  };
 }
 
 export function getFinishImageProcessingState(
@@ -225,22 +159,83 @@ export function getFailImageProcessingState(
   return { error: message, errorKey, isProcessingImage: false };
 }
 
-export function getTransformState(transform: ImageTransform, image: PickedImage | null, activePreset: QuickPanelPreset): QuickPanelStatePatch {
-  return { transform: image ? clampTransform(transform, image, activePreset) : transform };
+export function getCancelImageProcessingState(): QuickPanelStatePatch {
+  return { isProcessingImage: false };
 }
 
-export function getResetFitState(image: PickedImage | null, activePreset: QuickPanelPreset): QuickPanelStatePatch | null {
-  return image ? { transform: getFitTransform(image, activePreset), error: null } : null;
+export function getTransformState(
+  transform: ImageTransform,
+  image: PickedImage | null,
+  activePreset: QuickPanelPreset,
+): QuickPanelStatePatch {
+  return {
+    transform: image ? clampTransform(transform, image, activePreset) : transform,
+  };
 }
 
-export function getStartExportState(): QuickPanelStatePatch {
-  return { isExporting: true, error: null, exports: [] };
+export function getResetFitState(
+  image: PickedImage | null,
+  activePreset: QuickPanelPreset,
+): QuickPanelStatePatch | null {
+  return image
+    ? {
+        transform: getFitTransform(image, activePreset),
+        error: null,
+        exportFailure: null,
+      }
+    : null;
 }
 
-export function getFinishExportState(exports: GeneratedExport[]): QuickPanelStatePatch {
-  return { isExporting: false, exports, step: "exported" };
+export function getStartExportState(
+  progress: ExportProgress | null = null,
+): QuickPanelStatePatch {
+  return {
+    isExporting: true,
+    exportProgress: progress,
+    exportFailure: null,
+    error: null,
+    exports: [],
+  };
 }
 
-export function getFailExportState(message: string): QuickPanelStatePatch {
-  return { isExporting: false, error: message };
+export function getExportProgressState(
+  progress: ExportProgress | null,
+): QuickPanelStatePatch {
+  return { exportProgress: progress };
+}
+
+export function getFinishExportState(
+  exports: GeneratedExport[],
+): QuickPanelStatePatch {
+  return {
+    isExporting: false,
+    exportProgress: null,
+    exportFailure: null,
+    exports,
+    step: "exported",
+  };
+}
+
+export function getFailExportState(
+  message: string,
+  failure: ExportFailure | null = null,
+): QuickPanelStatePatch {
+  return {
+    isExporting: false,
+    exportProgress: null,
+    exportFailure: failure,
+    error: message,
+  };
+}
+
+export function getCancelExportState(): QuickPanelStatePatch {
+  return { isExporting: false, exportProgress: null };
+}
+
+export function getClearExportFailureState(): QuickPanelStatePatch {
+  return { exportFailure: null, error: null };
+}
+
+export function getClearImportErrorState(): QuickPanelStatePatch {
+  return { errorKey: null };
 }

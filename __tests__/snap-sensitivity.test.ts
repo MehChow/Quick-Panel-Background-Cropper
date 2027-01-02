@@ -28,6 +28,18 @@ describe("snap sensitivity", () => {
     expect(getSnapSensitivityMultiplier("strong")).toBe(1.5);
   });
 
+  it("compiles UI-thread helpers as worklets", () => {
+    const workletHelpers = [
+      getSnapSensitivityMultiplier,
+      getSnapSensitivityFromSliderValue,
+    ] as unknown as { __workletHash?: unknown; __initData?: { code?: unknown } }[];
+
+    for (const helper of workletHelpers) {
+      expect(typeof helper.__workletHash).toBe("number");
+      expect(typeof helper.__initData?.code).toBe("string");
+    }
+  });
+
   it.each([undefined, null, "", "off", 1, {}])(
     "normalizes invalid value %p to Balanced",
     (value) => {

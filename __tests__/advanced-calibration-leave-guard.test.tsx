@@ -1,19 +1,20 @@
 import { act, render } from "@testing-library/react-native";
 import { useAdvancedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/hooks/useAdvancedCalibrationScreen";
-import { pickImageFromLibrary } from "@/features/quick-panel/shared/pick-image-from-library";
+import { pickImageFromLibrary } from "@/features/quick-panel/image-import/pick-image-from-library";
 import { createInitialQuickPanelStateData } from "@/features/quick-panel/store/quick-panel-defaults";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
 import { BackHandler } from "react-native";
 
 const mockBack = jest.fn();
+const mockDismissTo = jest.fn();
 const mockTrack = jest.fn();
 const mockRelease = jest.fn();
 
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: mockBack, dismissTo: jest.fn() }),
+  useRouter: () => ({ back: mockBack, dismissTo: mockDismissTo }),
 }));
 
-jest.mock("@/features/quick-panel/shared/pick-image-from-library", () => ({
+jest.mock("@/features/quick-panel/image-import/pick-image-from-library", () => ({
   pickImageFromLibrary: jest.fn(),
 }));
 
@@ -47,6 +48,7 @@ describe("advanced calibration leave guard", () => {
   beforeEach(() => {
     useQuickPanelStore.setState(createInitialQuickPanelStateData());
     mockBack.mockClear();
+    mockDismissTo.mockClear();
     mockTrack.mockClear();
     mockRelease.mockClear();
     (pickImageFromLibrary as jest.Mock).mockResolvedValue(screenshot);
@@ -57,26 +59,29 @@ describe("advanced calibration leave guard", () => {
   });
 
   it("leaves on the outer step, then opens the dialog after the green rect is confirmed", async () => {
-    render(<HookProbe />);
+    const firstVisit = await render(<HookProbe />);
 
     await act(async () => {
       await getHook().importScreenshot();
     });
 
-    act(() => {
+    await act(() => {
       getHook().requestLeaveCalibration();
     });
 
     expect(mockBack).toHaveBeenCalledTimes(1);
     expect(mockTrack).toHaveBeenCalledWith(screenshot);
     expect(getHook().isLeaveDialogOpen).toBe(false);
+    await firstVisit.unmount();
     mockBack.mockClear();
+    await render(<HookProbe />);
+    await act(async () => getHook().importScreenshot());
 
-    act(() => {
+    await act(() => {
       getHook().goForward();
     });
 
-    act(() => {
+    await act(() => {
       getHook().requestLeaveCalibration();
     });
 
@@ -89,12 +94,12 @@ describe("advanced calibration leave guard", () => {
     const addEventListener = jest
       .spyOn(BackHandler, "addEventListener")
       .mockReturnValue({ remove });
-    const screen = render(<HookProbe />);
+    const screen = await render(<HookProbe />);
 
     await act(async () => {
       await getHook().importScreenshot();
     });
-    act(() => {
+    await act(() => {
       getHook().goForward();
       getHook().setRows(4);
       getHook().setColumns(3);
@@ -103,21 +108,21 @@ describe("advanced calibration leave guard", () => {
     expect(addEventListener).toHaveBeenCalledTimes(1);
     expect(remove).not.toHaveBeenCalled();
 
-    screen.unmount();
+    await screen.unmount();
     expect(remove).toHaveBeenCalledTimes(1);
     addEventListener.mockRestore();
   });
 
-  it("reads and persists the shared snap sensitivity preference", () => {
+  it("reads and persists the shared snap sensitivity preference", async () => {
     (globalThis as HookWindow).__mmkvStore?.set(
       "quick-panel.snap-sensitivity",
       "low",
     );
 
-    render(<HookProbe />);
+    await render(<HookProbe />);
 
     expect(getHook().snapSensitivity).toBe("low");
-    act(() => getHook().setSnapSensitivity("strong"));
+    await act(() => getHook().setSnapSensitivity("strong"));
 
     expect(getHook().snapSensitivity).toBe("strong");
     expect(
@@ -126,23 +131,25 @@ describe("advanced calibration leave guard", () => {
   });
 
   it("keeps Controls-only Next blocked until the active panel commits", async () => {
-    render(<HookProbe />);
+    await render(<HookProbe />);
     await act(async () => getHook().importScreenshot());
 
-    act(() => getHook().goForward());
-    act(() => getHook().setAdvancedEnabledPanels(["buttonBox"]));
-    act(() => getHook().goForward());
-    act(() => getHook().goForward());
+    await act(() => getHook().goForward());
+    await act(() => getHook().setEnabledControls(["buttonBox"]));
+    await act(() => getHook().goForward());
+    await act(() => getHook().goForward());
     expect(getHook().phase).toBe("buttonBox");
 
-    const finalRect = { x: 10, y: 20, width: 80, height: 80, radius: 0 };
-    act(() => getHook().beginPanelGesture("buttonBox", 1));
-    act(() => getHook().goForward());
+    const outer = useQuickPanelStore.getState().calibrationDraft!.outerRect!;
+    const finalRect = { x: outer.x + 10, y: outer.y + 20, width: 80, height: 80, radius: 0 };
+    await act(() => getHook().beginPanelGesture("buttonBox", 1));
+    await act(() => getHook().goForward());
     expect(getHook().phase).toBe("buttonBox");
 
-    act(() => getHook().commitPanelGesture("buttonBox", 1, finalRect));
-    expect(useQuickPanelStore.getState().advancedDraft?.panels?.buttonBox).toEqual(finalRect);
-    act(() => getHook().goForward());
+    await act(() => getHook().commitPanelGesture("buttonBox", 1, finalRect));
+    const draft = useQuickPanelStore.getState().calibrationDraft;
+    expect(draft?.target === "controls" ? draft.controlPanels?.buttonBox : null).toEqual(finalRect);
+    await act(() => getHook().goForward());
     expect(getHook().phase).toBe("confirm");
   });
 
@@ -151,31 +158,90 @@ describe("advanced calibration leave guard", () => {
       ...createInitialQuickPanelStateData(),
       selectedAdvancedTarget: "buttons",
     });
-    render(<HookProbe />);
+    await render(<HookProbe />);
     await act(async () => getHook().importScreenshot());
 
-    act(() => getHook().goForward());
-    act(() => getHook().setAdvancedButtons([{
+    const outer = useQuickPanelStore.getState().calibrationDraft!.outerRect!;
+    await act(() => getHook().goForward());
+    await act(() => getHook().setButtons([{
       id: "button-1",
       label: "Wi-Fi",
       customIconId: null,
-      rect: { x: 10, y: 20, width: 80, height: 80, radius: 0 },
+      rect: { x: outer.x + 10, y: outer.y + 20, width: 80, height: 80, radius: 0 },
     }]));
-    act(() => getHook().goForward());
-    act(() => getHook().goForward());
+    await act(() => getHook().goForward());
+    await act(() => getHook().goForward());
     expect(getHook().phase).toBe("button-1");
 
-    act(() => getHook().beginPanelGesture("button-1", 1));
-    act(() => getHook().goForward());
+    await act(() => getHook().beginPanelGesture("button-1", 1));
+    await act(() => getHook().goForward());
     expect(getHook().phase).toBe("button-1");
-    act(() => getHook().commitPanelGesture("button-1", 1, {
-      x: 20,
-      y: 30,
+    await act(() => getHook().commitPanelGesture("button-1", 1, {
+      x: outer.x + 20,
+      y: outer.y + 30,
       width: 80,
       height: 80,
       radius: 0,
     }));
-    act(() => getHook().goForward());
+    await act(() => getHook().goForward());
     expect(getHook().phase).toBe("confirm");
   });
+
+  it.each(["controls", "buttons", "combined"] as const)(
+    "keeps leavingDraft and leavingPhase stable after saving %s",
+    async (target) => {
+      useQuickPanelStore.setState({
+        ...createInitialQuickPanelStateData(),
+        selectedAdvancedTarget: target,
+      });
+      await render(<HookProbe />);
+      await act(async () => getHook().importScreenshot());
+      const outer = useQuickPanelStore.getState().calibrationDraft!.outerRect!;
+
+      await act(() => getHook().goForward());
+      if (target !== "buttons") {
+        await act(() => getHook().setEnabledControls(["buttonBox"]));
+        await act(() => getHook().goForward());
+      }
+      if (target !== "controls") {
+        await act(() =>
+          getHook().setButtons([
+            {
+              id: "button-1",
+              label: "Wi-Fi",
+              customIconId: null,
+              rect: { x: outer.x + 10, y: outer.y + 10, width: 80, height: 80, radius: 0 },
+            },
+          ]),
+        );
+        await act(() => getHook().goForward());
+      }
+      // Grid -> alignment panel(s) -> confirm
+      await act(() => getHook().goForward());
+      if (target !== "buttons") {
+        await act(() =>
+          useQuickPanelStore.getState().setPanel("buttonBox", {
+            x: outer.x + 10,
+            y: outer.y + 120,
+            width: 80,
+            height: 80,
+            radius: 0,
+          }),
+        );
+        await act(() => getHook().goForward());
+      }
+      if (target !== "controls") {
+        await act(() => getHook().goForward());
+      }
+      expect(getHook().phase).toBe("confirm");
+
+      const draftBeforeSave = getHook().advancedDraft;
+      await act(() => getHook().saveCalibration());
+
+      expect(mockDismissTo).toHaveBeenCalledWith("/customize");
+      expect(useQuickPanelStore.getState().calibrationDraft).toBeNull();
+      expect(getHook().phase).toBe("confirm");
+      expect(getHook().advancedDraft).toEqual(draftBeforeSave);
+    },
+  );
 });

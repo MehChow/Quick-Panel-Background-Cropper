@@ -1,223 +1,119 @@
-# Current UI styling baseline
+# QPBC 2.0 styling
 
-This describes the existing UI, not a constraint against the approved UI revamp.
-Replace this baseline when the new design system is implemented; preserve the
-behavior in [product behavior](product-behavior.md) and [architecture](architecture.md).
+Use [shared QPBC controls](../src/components/ui) for interface elements and
+preserve [product behavior](product-behavior.md) and
+[geometry and artwork](architecture.md).
 
-This app should feel like a focused Samsung Quick Panel workbench: dark,
-phone-first, preview-heavy, and calm until the user is adjusting calibration
-geometry. Use this file when adding or restyling app components.
+## Approved design authority and handoff
 
-This guide is based on the current screens in `src/features/quick-panel`, the
-AniUI primitives in `src/components/ani-ui`, and the current flow screenshots under
-`flow/`.
+Inspect `Foundation · Dark`, `Foundation · Light`, `Components · Dark`, and
+`Components · Light` in [qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig)
+via OpenPencil MCP ([lookup and sync guide](ui-revamp-workflow.md)) for exact
+colors, typography, radii, spacing, and component states.
 
-## Core direction
+The T1–T3 carousel keeps its glow, shadow and footer fixed while the cards
+move. Tap areas follow the moving cards and leave the gaps inactive.
+At design width, each card grows from 104 × 208 dp on the side to
+140 × 248 dp in the center. Scale the artwork uniformly to keep its crop
+and rounded panels aligned throughout the slide.
 
-- Keep the UI phone-first. The S25+ flow screenshots are the normal layout
-  baseline.
-- Keep the background dark aubergine/black. The user-selected image and Quick
-  Panel preview should carry the visual energy, not the chrome.
-- Use white text, zinc supporting text, and low-opacity borders for structure.
-- Use color only for meaning: white/black actions, green confirmation, amber
-  help/selection/examples, red errors, emerald success, orange advanced panel
-  boxes, green calibration rectangles, red/blue grid examples.
-- Favor dense, stable workflow screens over decorative layouts. Most screens
-  should be a centered phone column with a persistent footer action area.
+## 2.0 Foundation tokens and system appearance (`src/theme`)
+
+- `src/theme/tokens.ts` and `global.css` map both 2.0 palettes (`QPBC Revamp`
+  Dark and `QPBC · Caramel cream` Light) into one typed semantic contract
+  (colors, states, spacing, radii, `48 dp` touch targets, `430`/`460`/`520` max
+  widths, Inter `400`–`700` with system CJK fallback, and theme-invariant
+  artwork constants `#FFFFFF` / `#666666`).
+- `actionSecondary` / `actionSecondaryBorder` stay distinct from
+  `configurationRow` / `configurationBorder`. Light's `Quick Panel / Track` and
+  `Quick Panel / IdleStroke` map explicitly to `CanvasEnd` and `Border` in Dark.
+- `ThemeProvider` defaults to `"system"` (following system appearance at launch,
+  runtime updates, and foreground resume with `"light"` fallback when unset) and
+  supports persisted `"system" | "light" | "dark"` overrides wired from
+  `AppPreferencesProvider`, syncing `AppGradientBackground` (280 ms ease-out
+  crossfade driven by `themeProgress`, snapping immediately under reduced
+  motion), `expo-system-ui`, `expo-splash-screen`, `expo-status-bar`,
+  `expo-navigation-bar`, and `NativeSurfaceHost`.
+- Use `/theme-reference`, `/expo-ui-probe` and `/component-gallery` in QPBC Dev
+  to inspect tokens, Android controls and shared components. Keep examples in
+  [`src/dev`](../src/dev) alongside the reset and update inspectors. ESLint
+  prevents features, shared UI and theme foundations from importing them.
+- **Android Expo UI adoption choices:**
+  Jetpack Compose `Button`, `Switch`, `ModalBottomSheet`, and `BasicAlertDialog`
+  behind typed QPBC interfaces; universal `TextInput` and `List.ForEach` where
+  native lists fit; React Native fallbacks for custom sliders, Lucide-heavy
+  icon/catalog grids with scroll fades, IME-pinned Appearance sheet (`D1`–`E7`),
+  and all gesture/export capture surfaces.
+
+## Shared 2.0 UI library (`src/components/ui`) and component gallery
+
+Shared primitives have zero workflow, store, storage, or router dependencies
+(enforced by `eslint.config.js`):
+
+- **Shell & overlays:** `ScreenShell` (anchored header/footer, centered content
+  with scroll fallback, `48 dp` bottom clearance + navigation insets collapsing
+  to `16 dp` above IME, Android Back ownership), `QuietToolbar`, `AppDialog`
+  (Compose `BasicAlertDialog`, supports dismissible / non-dismissible /
+  Back-only exit), `AppBottomSheet` (Compose `ModalBottomSheet` for Help sheets,
+  or `dragDismissZone="header"` via `HeaderDraggableBottomSheet` for interactive
+  sheets like Q5 and Position so only the top drag handle and title/subtitle
+  header drag to dismiss while lists and sliders never trigger sheet movement;
+  bounded scroll or `scrollable={false}` for inner viewports).
+- **ProgressFill** animates the highlighted width over 250 ms with quadratic
+  ease-out in both directions. Calibration uses a 4 dp track and F5 uses an
+  8 dp track with a rounded fill. Reduced motion skips the transition.
+- **Sheet actions** use `primaryAction` and an optional `secondaryAction`
+  for a full-width button or a large pair. The footer moves down with the
+  sheet as the backdrop fades before invoking the action callback (Compose
+  controls Help sheet timing; Reanimated drives header-draggable sheets and
+  snaps under reduced motion).
+- **Dialog headers** center the icon, flexible title and optional trailing
+  version label (`DialogVersionBadge`, frameless `16 dp` bold text with a
+  theme-specific diagonal gradient: `#F7F0AC → #ACF7F0 → #F0ACF7` in Dark and
+  `#C96414 → #C93B6B → #6D3FA8` in Light) vertically in one row with `8 dp`
+  gaps. The `20 dp` icon sits directly on the dialog surface without a
+  background or border. Long titles wrap beside the icon. Body copy spans the
+  full width below the row.
+- **What’s new (L2)** uses a highlight dialog with the frameless gradient
+  version label, a scrollable sectioned list (`New`, `Removed`, `Enhancements`),
+  a recessed `1.x upgrade notes` card (plain paragraph, no bullets), and one
+  full-width **Got it** button. Reserve the error treatment and paired actions
+  for storage recovery (O16).
+- **Controls:** `AppText`, `ActionButton` (Compose on Android for standard
+  actions; RN fallback for custom slots/states/native-overlay hosting),
+  `PairedActionFooter` (50/50 split; Compose for single-line pairs, RN flex
+  stretch when wrapped), `IconAction`, `ToggleRow`, `CompactStepper`,
+  `SearchInput`, `SegmentedControl`, `PercentageSlider`, `InlineNotice`,
+  `ScrollFadeOverlay` (`useScrollFade`, reduced-motion cross-fade).
+- **Adding a shared variant:**
+  1. Keep single-screen layouts and specialized artwork inside the owning feature.
+  2. Inspect `Components · Dark` and `Components · Light` in OpenPencil MCP first.
+  3. Add a typed prop/primitive under `src/components/ui` only when reused or
+     implementing a shared OpenPencil component (and sync `Components · Dark`
+     and `Components · Light` in `.fig` once the user confirms the change).
+  4. Exercise it in `/component-gallery` across Dark/Light, `en`/`zh-TW`/`es`,
+     and `320`/`390`/short/wide viewports, then verify with
+     `__tests__/ui-components.test.tsx` and `npm run verify`.
 
 ## Shared layout
 
-Use `QuickPanelScreenShell` for normal app screens.
-
-- Outer screen: `SafeAreaView` with `style={{ flex: 1 }}`.
-- Horizontal padding: `px-5`.
-- Header top padding: `pt-8`.
-- Main column: `phoneColumnClassName`.
-- Footer column: `phoneFooterClassName`.
-- Default max widths:
-  - normal: `max-w-[430px]`
-  - `min-[480px]`: `max-w-[460px]`
-  - `min-[600px]`: `max-w-[520px]`
-- Footer separator: `border-t border-white/10`.
-- Keep primary actions in the footer for calibration, mode selection,
-  customize-with-image, and result screens.
-- Use scrolling only when content can overflow on short phones. Do not add a
-  scroll view just for wide screens.
-
-Only use local `useWindowDimensions` or measured layout state for real fitting
-problems: calibration canvases, image previews, export result grids, help-sheet
-media, and landing example height.
-
-## Backgrounds and surfaces
-
-App background:
-
-- Use `AppGradientBackground`: `#261E1E` to `#341F3A`.
-- Avoid new decorative gradients, blobs, or image overlays behind app chrome.
-
-Dark surfaces:
-
-- Standard panel/card: `rounded-2xl border border-zinc-800 bg-zinc-900`.
-- Glass panel: `rounded-2xl border border-white/10 bg-zinc-900/80` or
-  `bg-zinc-900/90`.
-- Preview frames: `rounded-2xl` to `rounded-[28px]`, black or near-black fill.
-- Footer/screen dividers: `border-white/10`.
-- Avoid heavy shadows. Depth should come from dark fill, subtle borders, and
-  opacity.
-
-Bottom sheets:
-
-- Background: `#18181b`.
-- Border: `#27272a`.
-- Radius: `32`.
-- Handle: `#52525b`, `48 x 6`.
-- Backdrop opacity: `0.6`.
-- Content padding: `px-5`, `pt-8` or the shared insets helper.
-- Sheet titles: white `text-lg font-semibold`.
-- Sheet body: `text-sm leading-6 text-zinc-300`.
-
-## Radius scale
-
-- Buttons, inputs, alerts, inline labels: `rounded-md`.
-- Small chips and footer control panels: `rounded-xl`.
-- Product cards, previews, helper buttons, success panels: `rounded-2xl`.
-- Bottom sheets and large tutorial cards: `rounded-3xl` or `borderRadius: 32`.
-- Full circular controls and resize handles: `rounded-full`.
-
-Keep nested radii concentric. If a child sits inside a padded rounded parent,
-its radius should be smaller than the parent.
-
-## Typography
-
-Use `Text` from `src/components/ani-ui/text.tsx` unless a React Native primitive
-is required.
-
-- App title / landing title: `text-2xl` to `text-4xl`, `font-semibold` or
-  `font-extrabold`, white.
-- Subpage title: `text-2xl font-semibold leading-7 text-white`.
-- Card title: `text-lg font-semibold text-white`.
-- Body copy: `text-sm leading-5` or `leading-6`.
-- Secondary copy: `text-zinc-400`.
-- Sheet body copy: `text-zinc-300`.
-- Labels and helper headings: `font-semibold`.
-- Grid/control metadata: `text-xs` or `text-[10px]`, uppercase when it improves
-  scanning.
-
-Do not make routine screen headings larger than the screenshot baseline. The
-main object is usually the phone preview or calibration canvas, not the title.
-
-## Buttons and actions
-
-Start with `Button` from `src/components/ani-ui/button.tsx`.
-
-Main actions:
-
-- Primary start/import/back/re-import: `bg-white`, text `font-semibold
-  text-black` or `text-zinc-900`.
-- Secondary dark action: `bg-black`, text `font-semibold text-white`.
-- Confirm/next/export: `bg-green-200/90`, text `font-semibold text-green-900`.
-- Destructive/error actions should use the existing AniUI destructive variant
-  unless the screen already has a stronger local pattern.
-- Disabled/loading: rely on `Button` opacity and loading state first.
-
-Sizing:
-
-- Default button minimum hit area is `min-h-12 min-w-12`.
-- Full-width footer button: `w-full`.
-- Two-up footer buttons: parent `flex-row gap-3 py-4`, each button `flex-1`.
-- When equal-width labels need stable layout, use `px-0` on the button and
-  `w-full` on text.
-
-Avoid one-off colors for actions. If a new action color is needed, it should
-represent a new semantic state used in more than one place.
-
-## Icons and helper actions
-
-- Use `@react-native-vector-icons/lucide` for header/action icons.
-- Header icon hit area: `h-11 w-11`.
-- Default header action: `rounded-full bg-white`, black icon.
-- Helper action: amber-accent dark surface:
-  - `rounded-2xl border border-[#f3c992]/35 bg-[#2c2328]`
-  - icon `#f5d6aa`
-  - pressed: `scale-95 border-[#f3c992]/55 bg-[#34282f]`
-- First-time helper attention uses soft amber pulse rings. Respect reduced
-  motion through the existing hook.
-
-## Cards and previews
-
-Use cards for actual content containers, not for whole page sections.
-
-- Mode cards: dark image frame, `rounded-2xl border border-white/15
-  bg-zinc-900/80`, unselected `opacity-55`.
-- Image picker card: `rounded-2xl border border-zinc-800 bg-zinc-900 px-6 py-8`.
-- Calibration empty card: `rounded-2xl border-zinc-800 bg-zinc-900`, responsive
-  max width from the existing classes.
-- Result success card: emerald-tinted only because it confirms completion:
-  `border-emerald-400/30 bg-emerald-800/10`.
-- Preview images should use `expo-image`.
-- Preview frames should preserve aspect ratio with explicit `aspectRatio`,
-  measured width, or the existing geometry helpers.
-
-## Calibration and geometry colors
-
-These colors are functional, not decorative.
-
-- Default outer rectangle: emerald/green line and handles.
-- Active Controls: purple. Active Buttons: blue. Completed panels: orange.
-- Advanced outer/grid confirmation: green outline.
-- Snap/grid dots: low-opacity white.
-- Grid tutorial examples: red for columns, blue for rows.
-- Supported panel overlays should stay translucent so the screenshot/image is
-  still readable.
-
-Do not reuse calibration colors for generic app decoration. They teach the user
-what can be moved, resized, or confirmed.
-
-## Notices and errors
-
-- Success/notice inline message: `rounded-md bg-green-500/15 p-3 text-sm
-  text-green-100`.
-- Error inline message: `rounded-md bg-red-500/15 p-3 text-sm text-red-100`.
-- Completion/success panels may use emerald if the whole screen is a success
-  state.
-- Keep messages close to the action area or the preview they describe.
-
-## Responsive rules
-
-- Preserve the normal phone layout first.
-- Use shared class constants for structural width limits.
-- Keep bottom actions outside scroll content when the workflow depends on a
-  stable action area.
-- For Fold/tablet widths, prefer a centered phone-like column. Add a new wide
-  layout only when the current centered layout wastes the task-critical content.
-- For short screens, shrink media/previews with measured available height
-  before shrinking text or hiding actions.
-
-## Reuse checklist
-
-Before adding a component or style:
-
-1. Can an existing screen shell, AniUI component, help sheet, header, button, or
-   card pattern do it?
-2. Is the color semantic and already present here?
-3. Is the radius from the scale above?
-4. Does it fit inside the centered phone column and footer pattern?
-5. Does it keep a 44-ish point touch target for controls?
-6. Does it use `expo-image` for raster images?
-7. Does it avoid `useMemo`, `useCallback`, and `React.memo` outside AniUI?
-
-If the same class string appears in two real places, extract a small shared
-component or constant. If it appears once, keep it local.
-
-## Token guidance
-
-Current reusable theme values live in `global.css` and AniUI variants. Prefer
-semantic classes such as `bg-primary`, `bg-secondary`, `text-muted-foreground`,
-and `border-border` inside base components. Feature screens may use the
-established product colors above when they are part of the current flow language.
-
-If a repeated raw color becomes app-wide, promote it to `global.css` and verify
-that Uniwind generates the intended utility classes before replacing call sites.
-
-Skipped: a full token migration. Add it only when repeated raw colors start
-causing real drift.
+- **Vertical centering:** Center each content group vertically within available
+  space after safe areas, keyboard, fixed headers, and footers. Keep internal
+  spacing intact; when content overflows, align to top and scroll so first and
+  last items stay reachable. Opening an overlay must not shift underlying layout.
+- **Responsive rules:** Preserve normal phone layout first (`ScreenShell`
+  centered column). Keep bottom actions outside scroll content when workflow
+  depends on a stable footer. On Fold/tablet widths, prefer a centered column
+  unless wide layout adds task value. On short screens, shrink previews with
+  measured height before shrinking text or hiding actions. Interactive and static
+  Customize previews use [the same sizing hook](../src/features/quick-panel/customize/components/useQuickPanelPreviewLayout.ts)
+  to fit the container and height limit. The default limit is 46% of window height.
+- **Functional calibration colors (not decorative):** Outer crop = green;
+  active Controls = purple; active Buttons = blue; completed panels = orange;
+  reported overlap and out-of-bounds errors use red paired with a `2 px` dashed outline and
+  alert icon. In alignment the error replaces the instruction below the title.
+  Reserve the same height for either message (20 dp, or 40 dp below 360 dp)
+  so the preview stays fixed. Never reuse calibration geometry colors for generic chrome, and
+  keep exported artwork/identifier settings independent of the app palette.
+- **Token guidance:** Maintain typed roles in `src/theme` and `qpbc-` utilities
+  in `global.css`. Check both palettes and Uniwind output when adding a role.

@@ -1,18 +1,11 @@
 import { useState } from "react";
-import {
-  type LayoutChangeEvent,
-  useWindowDimensions,
-  View,
-} from "react-native";
-import { getCustomizePreviewDisplayFrame } from "../preview-geometry";
-import type { QuickPanelPreviewProps } from "./QuickPanelPreview";
+import { type LayoutChangeEvent, View } from "react-native";
+import { type QuickPanelPreviewProps, useQuickPanelPreviewLayout } from "./useQuickPanelPreviewLayout";
 import { QuickPanelPreviewStage } from "./QuickPanelPreviewStage";
 
 export function StaticQuickPanelPreview({
   animatedButtonIdentifierAppearance,
-  buttonIdentifierBackgroundTheme,
-  buttonIdentifierColor,
-  buttonIdentifierOpacity,
+  buttonIdentifierAppearance,
   buttonPanelOpacity,
   identifierPositions,
   image,
@@ -23,15 +16,9 @@ export function StaticQuickPanelPreview({
   buttonIdentifierContentMode,
   transform,
 }: Omit<QuickPanelPreviewProps, "interactive">) {
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const [containerWidth, setContainerWidth] = useState(0);
+  const { onContainerLayout, previewFrame, previewRatio, previewWidth } =
+    useQuickPanelPreviewLayout(preset, maxHeight);
   const [layoutScale, setLayoutScale] = useState<number | null>(null);
-  const previewFrame = getCustomizePreviewDisplayFrame(preset);
-  const previewRatio = previewFrame.width / previewFrame.height;
-  const previewWidth = Math.min(
-    containerWidth || windowWidth,
-    (maxHeight ?? windowHeight * 0.46) * previewRatio,
-  );
   const handleLayout = (event: LayoutChangeEvent) => {
     const nextScale = event.nativeEvent.layout.width / previewFrame.width;
     if (nextScale > 0) {
@@ -42,14 +29,12 @@ export function StaticQuickPanelPreview({
   return (
     <View
       className="w-full items-center"
-      onLayout={(event) => setContainerWidth(event.nativeEvent.layout.width)}
+      onLayout={onContainerLayout}
     >
       <View style={{ width: previewWidth }}>
         <QuickPanelPreviewStage
           animatedButtonIdentifierAppearance={animatedButtonIdentifierAppearance}
-          buttonIdentifierBackgroundTheme={buttonIdentifierBackgroundTheme}
-          buttonIdentifierColor={buttonIdentifierColor}
-          buttonIdentifierOpacity={buttonIdentifierOpacity}
+          buttonIdentifierAppearance={buttonIdentifierAppearance}
           buttonPanelOpacity={buttonPanelOpacity}
           handleLayout={handleLayout}
           identifierPositions={identifierPositions}

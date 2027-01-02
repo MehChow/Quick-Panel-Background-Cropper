@@ -1,5 +1,10 @@
 import { PanelSlice } from "@/features/quick-panel/customize/components/PanelSlice";
 import { ExportSurface } from "@/features/quick-panel/customize/components/ExportSurface";
+import {
+  getPreviewImageLayoutBox,
+  PreviewPanelImage,
+} from "@/features/quick-panel/customize/components/PreviewPanelImage";
+import { getPanelImageTransform } from "@/features/quick-panel/customize/panel-image-transform";
 import type {
   ImageTransform,
   PanelDefinition,
@@ -58,20 +63,18 @@ function createPanel(family: PanelDefinition["family"]): PanelDefinition {
 }
 
 describe("panel image intensity", () => {
-  it.each([false, true])("preserves source coordinates and subscribes only for interactive images: %s", (interactive) => {
+  it.each([false, true])("preserves source coordinates and subscribes only for interactive images: %s", async (interactive) => {
     const animation = jest.spyOn(Reanimated, "useAnimatedStyle");
     const placement = { x: -30, y: 40, scale: 2 };
     const inputTransform = interactive
       ? { get: () => placement } as SharedValue<ImageTransform>
       : placement;
     try {
-      const screen = render(<PanelSlice
-        buttonIdentifierOpacity={0.7}
+      const screen = await render(<PanelSlice
         buttonPanelOpacity={0.63}
         image={image}
         identifierPositions={{ horizontal: 0.5, vertical: 0.5 }}
         layoutScale={0.5}
-        mode="advanced"
         originX={0}
         originY={0}
         panel={createPanel("button")}
@@ -96,15 +99,13 @@ describe("panel image intensity", () => {
     }
   });
 
-  it("previews Controls at 50% image opacity without a black overlay", () => {
-    const screen = render(
+  it("previews Controls at 50% image opacity without a black overlay", async () => {
+    const screen = await render(
       <PanelSlice
-        buttonIdentifierOpacity={0.7}
         buttonPanelOpacity={0.78}
         image={image}
         identifierPositions={{ horizontal: 0.5, vertical: 0.5 }}
         layoutScale={1}
-        mode="default"
         originX={0}
         originY={0}
         panel={createPanel("control")}
@@ -120,19 +121,19 @@ describe("panel image intensity", () => {
       opacity: 0.5,
     });
     expect(
-      screen.UNSAFE_queryByProps({ className: "absolute inset-0 bg-black/10" }),
-    ).toBeNull();
+      screen.container.queryAll(
+        (node) => node.props.className === "absolute inset-0 bg-black/10",
+      ),
+    ).toHaveLength(0);
   });
 
-  it("keeps Button preview opacity driven by the slider value", () => {
-    const screen = render(
+  it("keeps Button preview opacity driven by the slider value", async () => {
+    const screen = await render(
       <PanelSlice
-        buttonIdentifierOpacity={0.7}
         buttonPanelOpacity={0.63}
         image={image}
         identifierPositions={{ horizontal: 0.5, vertical: 0.5 }}
         layoutScale={1}
-        mode="advanced"
         originX={0}
         originY={0}
         panel={createPanel("button")}
@@ -152,15 +153,13 @@ describe("panel image intensity", () => {
     expect(previewImage.props.cachePolicy).toBe("memory-disk");
   });
 
-  it("keeps image coordinates independent from the decorative panel border", () => {
-    const screen = render(
+  it("keeps image coordinates independent from the decorative panel border", async () => {
+    const screen = await render(
       <PanelSlice
-        buttonIdentifierOpacity={0.7}
         buttonPanelOpacity={0.63}
         image={image}
         identifierPositions={{ horizontal: 0.5, vertical: 0.5 }}
         layoutScale={1}
-        mode="default"
         originX={0}
         originY={0}
         panel={createPanel("control")}
@@ -184,10 +183,9 @@ describe("panel image intensity", () => {
     });
   });
 
-  it("keeps Controls exports fully opaque", () => {
-    const screen = render(
+  it("keeps Controls exports fully opaque", async () => {
+    const screen = await render(
       <ExportSurface
-        buttonIdentifierOpacity={0.7}
         buttonPanelOpacity={0.63}
         image={image}
         identifierPositions={{ horizontal: 0.5, vertical: 0.5 }}
@@ -207,10 +205,9 @@ describe("panel image intensity", () => {
     expect(exportImage.props.cachePolicy).toBe("memory-disk");
   });
 
-  it("applies the slider value to Button exports", () => {
-    const screen = render(
+  it("applies the slider value to Button exports", async () => {
+    const screen = await render(
       <ExportSurface
-        buttonIdentifierOpacity={0.7}
         buttonPanelOpacity={0.63}
         image={image}
         identifierPositions={{ horizontal: 0.5, vertical: 0.5 }}
@@ -228,7 +225,7 @@ describe("panel image intensity", () => {
     });
   });
 
-  it("scales the shared identifier reference through the export square", () => {
+  it("scales the shared identifier reference through the export square", async () => {
     const panel: PanelDefinition = {
       ...createPanel("button"),
       rect: { height: 300, radius: 0, width: 300, x: 0, y: 0 },
@@ -239,9 +236,8 @@ describe("panel image intensity", () => {
         rowSpan: 3,
       },
     };
-    const screen = render(
+    const screen = await render(
       <ExportSurface
-        buttonIdentifierOpacity={0.7}
         buttonPanelOpacity={0.63}
         image={image}
         identifierPositions={{ horizontal: 0.5, vertical: 0.5 }}
@@ -255,8 +251,63 @@ describe("panel image intensity", () => {
     );
 
     expect(StyleSheet.flatten(
-      screen.getByTestId("button-identifier-icon-background").props.style,
+      screen.getByTestId("button-identifier-icon-container").props.style,
     )).toMatchObject({ height: 101.547, width: 101.547 });
+  });
+
+  it("caps high-resolution preview image layout boxes while keeping working-image transform exact", async () => {
+    expect(getPreviewImageLayoutBox(240, 320)).toEqual({
+      height: 320,
+      scaleFactor: 1,
+      width: 240,
+    });
+
+    const portraitBox = getPreviewImageLayoutBox(1152, 2048);
+    expect(portraitBox.height).toBe(360);
+    expect(portraitBox.width).toBeCloseTo(202.5, 4);
+    expect(portraitBox.scaleFactor).toBeCloseTo(360 / 2048, 6);
+
+    const hiResImage = { height: 2048, uri: "file:///working.jpg", width: 1152 };
+    const panelTransform = { scale: 0.42, x: -35, y: 18 };
+    const previewScale = 0.55;
+    const expected = getPanelImageTransform({
+      panelX: 24,
+      panelY: 80,
+      previewScale,
+      transform: panelTransform,
+    });
+
+    const screen = await render(
+      <PreviewPanelImage
+        image={hiResImage}
+        opacity={0.6}
+        panelX={24}
+        panelY={80}
+        previewScale={previewScale}
+        previewUri="file:///preview.png"
+        transform={panelTransform}
+      />,
+    );
+
+    const previewImage = screen.getByTestId("expo-image");
+    const imgStyle = StyleSheet.flatten(previewImage.props.style);
+    const wrapperStyle = StyleSheet.flatten(previewImage.parent?.props.style);
+    const transforms = wrapperStyle.transform as Record<string, number>[];
+    const appliedScale = transforms.find((t) => "scale" in t)?.scale ?? 0;
+    const appliedX = transforms.find((t) => "translateX" in t)?.translateX ?? 0;
+    const appliedY = transforms.find((t) => "translateY" in t)?.translateY ?? 0;
+
+    expect(Math.max(imgStyle.width as number, imgStyle.height as number)).toBeLessThanOrEqual(360);
+    expect(appliedX).toBeCloseTo(expected.translateX, 6);
+    expect(appliedY).toBeCloseTo(expected.translateY, 6);
+    expect((imgStyle.width as number) * appliedScale).toBeCloseTo(
+      hiResImage.width * expected.scale,
+      5,
+    );
+    expect((imgStyle.height as number) * appliedScale).toBeCloseTo(
+      hiResImage.height * expected.scale,
+      5,
+    );
   });
 
   it("describes the slider as Button image intensity in both locales", () => {

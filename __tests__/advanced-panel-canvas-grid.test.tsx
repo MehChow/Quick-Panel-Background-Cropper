@@ -46,8 +46,8 @@ describe("AdvancedPanelCanvas snapping grid", () => {
     mockAdvancedSnapGridOverlay.mockClear();
   });
 
-  it("always shows the overlay and gives panel boxes the grid", () => {
-    render(<AdvancedPanelCanvas {...props} />);
+  it("always shows the overlay and gives panel boxes the grid", async () => {
+    await render(<AdvancedPanelCanvas {...props} />);
 
     expect(mockAdvancedSnapGridOverlay).toHaveBeenCalledTimes(1);
     expect(mockAdvancedPanelBox).toHaveBeenCalledWith(
@@ -61,14 +61,14 @@ describe("AdvancedPanelCanvas snapping grid", () => {
     );
   });
 
-  it("hides the overlay only during confirmation", () => {
-    render(<AdvancedPanelCanvas {...props} phase="confirm" />);
+  it("keeps the snapping grid overlay visible during confirmation", async () => {
+    await render(<AdvancedPanelCanvas {...props} phase="confirm" />);
 
-    expect(mockAdvancedSnapGridOverlay).not.toHaveBeenCalled();
+    expect(mockAdvancedSnapGridOverlay).toHaveBeenCalledTimes(1);
   });
 
-  it("forwards only the committed panel identity and local rectangle", () => {
-    render(<AdvancedPanelCanvas {...props} />);
+  it("forwards only the committed panel identity and local rectangle", async () => {
+    await render(<AdvancedPanelCanvas {...props} />);
 
     const boxProps = mockAdvancedPanelBox.mock.calls[0][0] as {
       onGestureCommit: (id: string, token: number, rect: typeof outerRect) => void;

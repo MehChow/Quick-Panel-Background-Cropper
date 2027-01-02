@@ -1,6 +1,7 @@
 import { QuickPanelPreview } from "@/features/quick-panel/customize/components/QuickPanelPreview";
 import type { QuickPanelPreset } from "@/features/quick-panel/model/types";
 import { act, fireEvent, render } from "@testing-library/react-native";
+import { Dimensions } from "react-native";
 
 let mockGestureState: Record<string, unknown> | null = null;
 const mockUseQuickPanelPreviewGestures = jest.fn(() => {
@@ -51,12 +52,28 @@ const preset: QuickPanelPreset = {
   height: 100,
   id: "read-only-preview",
   label: "Read-only preview",
-  mode: "advanced",
   panels: {},
   visualOrder: [],
   width: 100,
 };
 const transform = { scale: 0.5, x: -20, y: -30 };
+
+const props = {
+  buttonIdentifierAppearance: {
+    circle: { color: "#666666", opacity: 70 },
+    icon: { color: "#FFFFFF", opacity: 70 },
+    label: { color: "#666666", opacity: 70 },
+  },
+  buttonPanelOpacity: 0.78,
+  identifierPositions: { horizontal: 0.5, vertical: 0.5 },
+  image: { height: 1000, uri: "file:///image.png", width: 1000 },
+  onAdjustingChange: jest.fn(),
+  onTransformChange: jest.fn(),
+  preset,
+  previewUri: "file:///preview.png",
+  buttonIdentifierContentMode: "both" as const,
+  transform,
+};
 
 describe("QuickPanelPreview layout state", () => {
   beforeEach(() => {
@@ -64,29 +81,33 @@ describe("QuickPanelPreview layout state", () => {
     mockUseQuickPanelPreviewGestures.mockClear();
   });
 
-  it("uses its measured layout directly without initializing gesture state", () => {
-    const screen = render(
-      <QuickPanelPreview
-        buttonIdentifierBackgroundTheme="dark"
-        buttonIdentifierColor="#FFFFFF"
-        buttonIdentifierOpacity={0.7}
-        buttonPanelOpacity={0.78}
-        identifierPositions={{ horizontal: 0.5, vertical: 0.5 }}
-        image={{ height: 1000, uri: "file:///image.png", width: 1000 }}
-        interactive={false}
-        maxHeight={200}
-        onAdjustingChange={jest.fn()}
-        onTransformChange={jest.fn()}
-        preset={preset}
-        previewUri="file:///preview.png"
-        buttonIdentifierContentMode="both"
-        transform={transform}
-      />,
+  it.each([true, false])("fits the window, container and height cap (interactive=%s)", async (interactive) => {
+    if (interactive) mockGestureState = { gesture: {}, sharedTransform: { value: transform } };
+    const wide = { ...preset, customizationArea: { ...preset.customizationArea, width: 200 } };
+    const preview = (maxHeight?: number) => (
+      <QuickPanelPreview {...props} preset={wide} interactive={interactive} maxHeight={maxHeight} />
+    );
+    const screen = await render(preview());
+    const stage = () => screen.getByTestId("mock-preview-stage").props;
+    const { width, height } = Dimensions.get("window");
+    expect(stage().previewRatio).toBe(2);
+    expect(stage().previewWidth).toBe(Math.min(width, height * 0.46 * 2));
+    await screen.rerender(preview(180));
+    for (const [available, expected] of [[320, 320], [390, 360], [600, 360]]) {
+      await fireEvent(screen.root!, "layout", { nativeEvent: { layout: { width: available } } });
+      expect(stage().previewWidth).toBe(expected);
+      expect(stage().previewUri).toBe(props.previewUri);
+    }
+  });
+
+  it("uses its measured layout directly without initializing gesture state", async () => {
+    const screen = await render(
+      <QuickPanelPreview {...props} interactive={false} maxHeight={200} />,
     );
 
     const stage = screen.getByTestId("mock-preview-stage");
-    act(() => {
-      fireEvent(stage, "layout", {
+    await act(async () => {
+      await fireEvent(stage, "layout", {
         nativeEvent: { layout: { height: 200, width: 200, x: 0, y: 0 } },
       });
     });
@@ -99,7 +120,7 @@ describe("QuickPanelPreview layout state", () => {
     expect(mockUseQuickPanelPreviewGestures).not.toHaveBeenCalled();
   });
 
-  it("uses the measured layout scale instead of the gesture synchronization value", () => {
+  it("uses the measured layout scale instead of the gesture synchronization value", async () => {
     mockGestureState = {
       gesture: {},
       handleLayout: jest.fn(),
@@ -111,22 +132,8 @@ describe("QuickPanelPreview layout state", () => {
       },
     };
 
-    const screen = render(
-      <QuickPanelPreview
-        buttonIdentifierBackgroundTheme="dark"
-        buttonIdentifierColor="#FFFFFF"
-        buttonIdentifierOpacity={0.7}
-        buttonPanelOpacity={0.78}
-        identifierPositions={{ horizontal: 0.5, vertical: 0.5 }}
-        image={{ height: 1000, uri: "file:///image.png", width: 1000 }}
-        maxHeight={200}
-        onAdjustingChange={jest.fn()}
-        onTransformChange={jest.fn()}
-        preset={preset}
-        previewUri="file:///preview.png"
-        buttonIdentifierContentMode="both"
-        transform={transform}
-      />,
+    const screen = await render(
+      <QuickPanelPreview {...props} maxHeight={200} />,
     );
 
     expect(screen.getByTestId("mock-preview-stage").props.previewScale).toBe(2);

@@ -24,6 +24,7 @@ export function getSnapSensitivitySliderValue(value: SnapSensitivity): number {
 }
 
 export function getSnapSensitivityFromSliderValue(value: number): SnapSensitivity {
+  "worklet";
   const index = Math.max(0, Math.min(2, Math.round(value)));
   if (index === 0) return "low";
   if (index === 2) return "strong";

@@ -5,6 +5,8 @@ node_modules/
 
 # Expo
 .expo/
+.screenshot-results/
+screenshots/fixtures/
 dist/
 web-build/
 expo-env.d.ts
@@ -22,6 +24,7 @@ expo-env.d.ts
 .metro-health-check*
 
 # debug
+/debug.log
 npm-debug.*
 yarn-debug.*
 yarn-error.*
@@ -40,6 +43,7 @@ coverage/
 # generated native folders
 /ios
 /android
+/modules/*/android/build/
 
 # Identity & Keystores
 *.jks
@@ -63,5 +67,7 @@ credentials/
 # Local IDE/workflow state and generated Fastlane output
 .idea/
 .superpowers/
+.impeccable/
+*.saving
 fastlane/report.xml
 fastlane/README.md

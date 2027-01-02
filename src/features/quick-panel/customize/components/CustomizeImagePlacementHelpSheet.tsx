@@ -1,72 +1,48 @@
-import { Text } from "@/components/ani-ui/text";
-import BottomSheet, {
-  BottomSheetBackdrop,
-  BottomSheetScrollView,
-} from "@gorhom/bottom-sheet";
+import { AppBottomSheet, AppText } from "@/components/ui";
+import { useAppTheme } from "@/theme";
 import { useTranslation } from "react-i18next";
-import { useWindowDimensions, View } from "react-native";
-import { useBottomSheetInsets } from "../../shared/useBottomSheetInsets";
+import { View } from "react-native";
+import { getExportSquareRect } from "../../model/panel-geometry";
+import type { ImageTransform, PickedImage, QuickPanelPreset } from "../../model/types";
+import { PreviewPanelImage } from "./PreviewPanelImage";
 
-interface CustomizeImagePlacementHelpSheetProps {
+interface Props {
+  image?: PickedImage | null;
+  preset?: QuickPanelPreset;
+  previewUri?: string;
+  transform?: ImageTransform;
   onClose: () => void;
 }
 
-export function CustomizeImagePlacementHelpSheet({
-  onClose,
-}: CustomizeImagePlacementHelpSheetProps) {
+export function CustomizeImagePlacementHelpSheet({ image, preset, previewUri, transform, onClose }: Props) {
   const { t } = useTranslation();
-  const { height } = useWindowDimensions();
-  const { bottomInset, contentPaddingBottom } = useBottomSheetInsets();
+  const { colors } = useAppTheme();
+  const panel = preset?.visualOrder.map((id) => preset.panels[id])
+    .find(({ rect }) => rect.width > rect.height) ?? preset?.panels[preset.visualOrder[0]];
+  const square = panel && getExportSquareRect(panel);
   return (
-    <BottomSheet
-      backdropComponent={(props) => (
-        <BottomSheetBackdrop
-          {...props}
-          appearsOnIndex={0}
-          disappearsOnIndex={-1}
-          opacity={0.6}
-          pressBehavior="close"
-        />
-      )}
-      backgroundStyle={{
-        backgroundColor: "#18181b",
-        borderColor: "#27272a",
-        borderRadius: 32,
-        borderWidth: 1,
-      }}
-      bottomInset={bottomInset}
-      enableDynamicSizing
-      enablePanDownToClose
-      handleIndicatorStyle={{
-        backgroundColor: "#52525b",
-        height: 6,
-        width: 48,
-      }}
-      index={0}
-      maxDynamicContentSize={height * 0.85}
-      onClose={onClose}
-    >
-      <BottomSheetScrollView
-        contentContainerStyle={{
-          paddingBottom: contentPaddingBottom,
-          paddingHorizontal: 20,
-          paddingTop: 8,
-        }}
-      >
-        <View className="gap-2">
-          <Text className="text-lg font-semibold text-white">
-            {t("customize.imagePlacementHelpTitle")}
-          </Text>
-          <View className="gap-3">
-            <Text className="text-sm leading-6 text-zinc-300">
-              {t("customize.imagePlacementHelpBody")}
-            </Text>
-            <Text className="text-sm leading-6 text-zinc-300">
-              {t("customize.imagePlacementBoundaryHelp")}
-            </Text>
+    <AppBottomSheet visible onDismiss={onClose}
+      title={t("customize.imagePlacementHelpTitle")} body={t("customize.imagePlacementHelpBody")}
+      primaryAction={{ label: t("mode.gotIt"), onPress: onClose }}>
+      <View style={{ padding: 16, alignItems: "center", gap: 12, borderRadius: 24,
+        backgroundColor: colors.surfaceElevated, borderWidth: 1, borderColor: colors.border }}>
+        <AppText variant="micro" tone="highlight" align="center">{t("customize.squareExport")}</AppText>
+        <View style={{ width: 188, height: 188, overflow: "hidden", padding: 11, borderRadius: 16,
+          borderWidth: 1, borderColor: colors.highlight, backgroundColor: colors.canvas,
+          justifyContent: "space-between", alignItems: "stretch" }}>
+          {image && previewUri && transform && square && (
+            <PreviewPanelImage image={image} previewUri={previewUri} transform={transform}
+              previewScale={186 / square.width} panelX={square.x} panelY={square.y} opacity={0.18} />
+          )}
+          <AppText variant="micro" align="center" tone="secondary">{t("customize.hiddenTop")}</AppText>
+          <View style={{ minHeight: 48, borderRadius: 24, backgroundColor: colors.surfaceActive,
+            borderColor: colors.highlight, borderWidth: 1, justifyContent: "center" }}>
+            <AppText variant="caption" align="center">{t("customize.visibleSlice")}</AppText>
           </View>
+          <AppText variant="micro" align="center" tone="secondary">{t("customize.hiddenBottom")}</AppText>
         </View>
-      </BottomSheetScrollView>
-    </BottomSheet>
+        <AppText align="center" tone="secondary" variant="caption">{t("customize.imagePlacementBoundaryHelp")}</AppText>
+      </View>
+    </AppBottomSheet>
   );
 }

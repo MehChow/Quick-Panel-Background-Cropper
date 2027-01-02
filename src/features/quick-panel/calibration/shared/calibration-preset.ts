@@ -1,13 +1,6 @@
 import { s25PlusOneUi85Preset } from "../../model/preset";
-import {
-  getPanelUnion,
-  scalePresetToUnion,
-} from "../../model/panel-geometry";
-import type {
-  PanelRect,
-  PickedImage,
-  QuickPanelPreset,
-} from "../../model/types";
+import { getPanelUnion } from "../../model/panel-geometry";
+import type { PanelRect, PickedImage } from "../../model/types";
 
 const defaultHorizontalMarginRatio = 0.045;
 const defaultVerticalMarginRatio = 0.045;
@@ -35,8 +28,4 @@ export function getSuggestedCalibrationRect(
     height,
     radius: 0,
   };
-}
-
-export function getCalibratedPreset(rect: PanelRect): QuickPanelPreset {
-  return scalePresetToUnion(s25PlusOneUi85Preset, rect);
 }

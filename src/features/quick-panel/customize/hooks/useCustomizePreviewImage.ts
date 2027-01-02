@@ -14,7 +14,7 @@ export interface CustomizePreviewImageState {
 }
 
 interface PreparedPreviewState extends CustomizePreviewImageState {
-  sourceKey: string;
+  source: PickedImage;
 }
 
 export function useCustomizePreviewImage(
@@ -28,7 +28,6 @@ export function useCustomizePreviewImage(
     if (!image) {
       return;
     }
-    const sourceKey = getSourceKey(image);
 
     void createCustomizePreviewImage(image)
       .then((preview) => {
@@ -40,7 +39,7 @@ export function useCustomizePreviewImage(
         setPrepared({
           isPreparingPreview: false,
           previewUri: preview.uri,
-          sourceKey,
+          source: image,
         });
       })
       .catch((error) => {
@@ -53,7 +52,7 @@ export function useCustomizePreviewImage(
         setPrepared({
           isPreparingPreview: false,
           previewUri: image.uri,
-          sourceKey,
+          source: image,
         });
       });
 
@@ -66,17 +65,13 @@ export function useCustomizePreviewImage(
   if (!image) {
     return { isPreparingPreview: false, previewUri: "" };
   }
-  if (prepared?.sourceKey === getSourceKey(image)) {
+  if (prepared?.source === image) {
     return prepared;
   }
   return {
     isPreparingPreview: getCustomizePreviewResize(image.width, image.height) !== null,
     previewUri: image.uri,
   };
-}
-
-function getSourceKey(image: PickedImage) {
-  return `${image.uri}:${image.width}:${image.height}`;
 }
 
 function deleteOwnedPreview(preview: CustomizePreviewImage | null) {

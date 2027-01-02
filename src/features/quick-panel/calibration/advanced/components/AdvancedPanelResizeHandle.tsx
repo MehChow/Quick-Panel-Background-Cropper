@@ -1,3 +1,4 @@
+import { darkTheme } from "@/theme";
 import { View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import type { SharedValue } from "react-native-reanimated";
@@ -29,11 +30,18 @@ export function AdvancedPanelResizeHandle(props: Props) {
       <View
         className="absolute items-center justify-center"
         style={{ ...getStyle(props.position), zIndex: 3 }}
+        testID={isCorner(props.position) ? `panel-handle-${props.position}` : undefined}
       >
         {isCorner(props.position) ? (
           <View
-            className="h-5 w-5 rounded-full border-2 border-white"
-            style={{ backgroundColor: props.color ?? "#f97316" }}
+            style={{
+              backgroundColor: props.color ?? darkTheme.calibration.overlay.control,
+              borderColor: darkTheme.colors.canvas,
+              borderRadius: 6,
+              borderWidth: 2,
+              height: 12,
+              width: 12,
+            }}
           />
         ) : null}
       </View>
@@ -42,7 +50,7 @@ export function AdvancedPanelResizeHandle(props: Props) {
 }
 
 function getStyle(position: HandlePosition) {
-  const offset = -14;
+  const offset = -15;
   const size = 28;
   if (position === "topLeft") return { height: size, left: offset, top: offset, width: size };
   if (position === "topRight") return { height: size, right: offset, top: offset, width: size };

@@ -6,11 +6,14 @@ import type {
   QuickPanelPreset,
 } from "../../model/types";
 import type { ButtonCustomizeControlState } from "../hooks/useButtonCustomizeControls";
+import { ButtonAppearanceSheet } from "./ButtonAppearanceSheet";
 import { ButtonCustomizeControls } from "./ButtonCustomizeControls";
-import { ButtonLabelAppearanceDialog } from "./ButtonLabelAppearanceDialog";
+import { ButtonPositionSheet } from "./ButtonPositionSheet";
 import { QuickPanelPreview } from "./QuickPanelPreview";
 
 interface CustomizePreviewSectionProps {
+  identifiers?: boolean;
+  onTabChange?: (value: boolean) => void;
   buttonControls: ButtonCustomizeControlState;
   image: PickedImage;
   onAdjustingChange: (value: boolean) => void;
@@ -21,6 +24,8 @@ interface CustomizePreviewSectionProps {
 }
 
 export function CustomizePreviewSection({
+  identifiers,
+  onTabChange,
   buttonControls,
   image,
   onAdjustingChange,
@@ -31,9 +36,12 @@ export function CustomizePreviewSection({
 }: CustomizePreviewSectionProps) {
   const [previewSlotHeight, setPreviewSlotHeight] = useState(0);
   const [isAppearanceDialogOpen, setAppearanceDialogOpen] = useState(false);
+  const [isPositionSheetOpen, setPositionSheetOpen] = useState(false);
   const hasButtonPanels = preset.visualOrder.some(
     (id) => preset.panels[id]?.family === "button",
   );
+  const canAdjustPosition = buttonControls.buttonIdentifierContentMode !== "none"
+    && (buttonControls.layout.hasHorizontalButtons || buttonControls.layout.hasVerticalButtons);
 
   return (
     <View
@@ -43,56 +51,55 @@ export function CustomizePreviewSection({
     >
       <View
         className="w-full flex-1 items-center justify-center"
+        style={{ paddingTop: 16, paddingBottom: hasButtonPanels ? 0 : 16 }}
         onLayout={(event) => setPreviewSlotHeight(event.nativeEvent.layout.height)}
       >
-        {isAppearanceDialogOpen ? null : (
-          <QuickPanelPreview
-            buttonIdentifierBackgroundTheme={buttonControls.buttonIdentifierBackgroundTheme}
-            buttonIdentifierColor={buttonControls.buttonIdentifierColor}
-            buttonIdentifierOpacity={buttonControls.buttonIdentifierOpacity / 100}
-            buttonPanelOpacity={buttonControls.buttonPanelOpacity / 100}
-            identifierPositions={buttonControls.identifierPositions}
-            image={image}
-            onAdjustingChange={onAdjustingChange}
-            onTransformChange={onTransformChange}
-            preset={preset}
-            previewUri={previewUri}
-            maxHeight={previewSlotHeight || undefined}
-            buttonIdentifierContentMode={buttonControls.buttonIdentifierContentMode}
-            transform={transform}
-          />
-        )}
+        <QuickPanelPreview
+          buttonIdentifierAppearance={buttonControls.buttonIdentifierAppearance}
+          buttonPanelOpacity={buttonControls.buttonPanelOpacity / 100}
+          identifierPositions={buttonControls.identifierPositions}
+          image={image}
+          onAdjustingChange={onAdjustingChange}
+          onTransformChange={onTransformChange}
+          preset={preset}
+          previewUri={previewUri}
+          maxHeight={previewSlotHeight ? Math.max(1, previewSlotHeight - (hasButtonPanels ? 16 : 32)) : undefined}
+          buttonIdentifierContentMode={buttonControls.buttonIdentifierContentMode}
+          transform={transform}
+        />
       </View>
       {hasButtonPanels ? (
         <ButtonCustomizeControls
-          buttonIdentifierBackgroundTheme={buttonControls.buttonIdentifierBackgroundTheme}
-          buttonIdentifierColor={buttonControls.buttonIdentifierColor}
-          buttonPanelOpacity={buttonControls.buttonPanelOpacity}
-          hasHorizontalButtons={buttonControls.hasHorizontalButtons}
-          hasVerticalButtons={buttonControls.hasVerticalButtons}
-          horizontalIdentifierPosition={buttonControls.horizontalIdentifierPosition}
-          onButtonPanelOpacityChange={buttonControls.setButtonPanelOpacity}
-          onButtonPanelOpacityCommit={buttonControls.commitButtonPanelOpacity}
-          onHorizontalIdentifierPositionChange={buttonControls.setHorizontalIdentifierPosition}
-          onHorizontalIdentifierPositionCommit={
-            buttonControls.commitHorizontalIdentifierPosition
-          }
+          buttonControls={buttonControls}
+          identifiers={identifiers}
           onOpenButtonIdentifierAppearance={() => setAppearanceDialogOpen(true)}
-          onButtonIdentifierContentModeChange={
-            buttonControls.setButtonIdentifierContentMode
-          }
-          onVerticalIdentifierPositionChange={buttonControls.setVerticalIdentifierPosition}
-          onVerticalIdentifierPositionCommit={
-            buttonControls.commitVerticalIdentifierPosition
-          }
+          onOpenButtonIdentifierPosition={() => setPositionSheetOpen(true)}
+          onTabChange={onTabChange}
+        />
+      ) : null}
+      {hasButtonPanels && canAdjustPosition && isPositionSheetOpen ? (
+        <ButtonPositionSheet
+          buttonIdentifierAppearance={buttonControls.buttonIdentifierAppearance}
           buttonIdentifierContentMode={buttonControls.buttonIdentifierContentMode}
-          verticalIdentifierPosition={buttonControls.verticalIdentifierPosition}
+          buttonPanelOpacity={buttonControls.buttonPanelOpacity / 100}
+          image={image}
+          layout={buttonControls.layout}
+          onCancel={() => setPositionSheetOpen(false)}
+          onConfirm={(placement) => {
+            buttonControls.setButtonIdentifierPlacement(placement);
+            setPositionSheetOpen(false);
+          }}
+          open
+          placement={buttonControls.placement}
+          preset={preset}
+          previewUri={previewUri}
+          transform={transform}
         />
       ) : null}
       {hasButtonPanels && isAppearanceDialogOpen ? (
-        <ButtonLabelAppearanceDialog
-          backgroundTheme={buttonControls.buttonIdentifierBackgroundTheme}
-          color={buttonControls.buttonIdentifierColor}
+        <ButtonAppearanceSheet
+          appearance={buttonControls.buttonIdentifierAppearance}
+          buttonIdentifierContentMode={buttonControls.buttonIdentifierContentMode}
           identifierPositions={buttonControls.identifierPositions}
           image={image}
           imageOpacity={buttonControls.buttonPanelOpacity / 100}
@@ -101,11 +108,9 @@ export function CustomizePreviewSection({
             buttonControls.setButtonIdentifierAppearance(appearance);
             setAppearanceDialogOpen(false);
           }}
-          opacity={buttonControls.buttonIdentifierOpacity}
           open
           preset={preset}
           previewUri={previewUri}
-          buttonIdentifierContentMode={buttonControls.buttonIdentifierContentMode}
           transform={transform}
         />
       ) : null}

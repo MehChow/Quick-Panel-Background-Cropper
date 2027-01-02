@@ -14,45 +14,75 @@ interface PreviewPanelImageProps {
   transform: SharedValue<ImageTransform> | ImageTransform;
 }
 
+const MAX_PREVIEW_LAYOUT_EDGE = 360;
+
+export function getPreviewImageLayoutBox(width: number, height: number) {
+  const longEdge = Math.max(width, height);
+  const scaleFactor = longEdge > MAX_PREVIEW_LAYOUT_EDGE
+    ? MAX_PREVIEW_LAYOUT_EDGE / longEdge
+    : 1;
+  return {
+    height: height * scaleFactor,
+    scaleFactor,
+    width: width * scaleFactor,
+  };
+}
+
 function imageTransformStyle(
   panelX: number,
   panelY: number,
   previewScale: number,
   transform: ImageTransform,
+  layoutScaleFactor: number,
 ) {
   "worklet";
   const placement = getPanelImageTransform({ panelX, panelY, previewScale, transform });
   return { transform: [
     { translateX: placement.translateX },
     { translateY: placement.translateY },
-    { scale: placement.scale },
+    { scale: placement.scale / layoutScaleFactor },
   ] };
 }
 
 // Keep image work independent of identifier appearance and position updates.
+// Cap the native layout box to MAX_PREVIEW_LAYOUT_EDGE dp so high-resolution
+// photos do not allocate multi-thousand-pixel offscreen render targets per panel.
 export function PreviewPanelImage(props: PreviewPanelImageProps) {
+  const layoutBox = getPreviewImageLayoutBox(props.image.width, props.image.height);
   const content = <Image
     cachePolicy="memory-disk"
     contentFit="fill"
     source={{ uri: props.previewUri }}
-    style={{ height: props.image.height, opacity: props.opacity, width: props.image.width }}
+    style={{ height: layoutBox.height, opacity: props.opacity, width: layoutBox.width }}
   />;
   if (typeof props.previewScale === "number" && !("get" in props.transform)) {
     return <View style={[styles.image, imageTransformStyle(
-      props.panelX, props.panelY, props.previewScale, props.transform,
+      props.panelX, props.panelY, props.previewScale, props.transform, layoutBox.scaleFactor,
     )]}>{content}</View>;
   }
-  return <AnimatedPreviewImageFrame {...props}>{content}</AnimatedPreviewImageFrame>;
+  return (
+    <AnimatedPreviewImageFrame
+      {...props}
+      layoutScaleFactor={layoutBox.scaleFactor}
+    >
+      {content}
+    </AnimatedPreviewImageFrame>
+  );
+}
+
+interface AnimatedPreviewImageFrameProps extends PreviewPanelImageProps {
+  layoutScaleFactor: number;
 }
 
 function AnimatedPreviewImageFrame({
-  children, panelX, panelY, previewScale, transform,
-}: React.PropsWithChildren<PreviewPanelImageProps>) {
+  children, layoutScaleFactor, panelX, panelY, previewScale, transform,
+}: React.PropsWithChildren<AnimatedPreviewImageFrameProps>) {
   const imageStyle = useAnimatedStyle(() => imageTransformStyle(
     panelX,
     panelY,
     typeof previewScale === "number" ? previewScale : previewScale.get(),
     "get" in transform ? transform.get() : transform,
+    layoutScaleFactor,
   ));
   return <Animated.View style={[styles.image, imageStyle]}>{children}</Animated.View>;
 }

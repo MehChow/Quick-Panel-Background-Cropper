@@ -12,8 +12,8 @@ describe("useOwnedImageCache", () => {
     mockDeleteOwnedCacheUris.mockReset();
   });
 
-  it("releases a tracked image once", () => {
-    const hook = renderHook(() => useOwnedImageCache());
+  it("releases a tracked image once", async () => {
+    const hook = await renderHook(() => useOwnedImageCache());
     const image = {
       height: 100,
       ownedCacheUris: ["file:///cache/ImagePicker/source.jpg"],
@@ -21,9 +21,9 @@ describe("useOwnedImageCache", () => {
       width: 100,
     };
 
-    act(() => hook.result.current.track(image));
-    act(() => hook.result.current.release(image));
-    hook.unmount();
+    await act(() => hook.result.current.track(image));
+    await act(() => hook.result.current.release(image));
+    await hook.unmount();
 
     expect(mockDeleteOwnedCacheUris).toHaveBeenCalledTimes(1);
     expect(mockDeleteOwnedCacheUris).toHaveBeenCalledWith(
@@ -32,8 +32,8 @@ describe("useOwnedImageCache", () => {
     );
   });
 
-  it("releases every still-tracked URI on unmount", () => {
-    const hook = renderHook(() => useOwnedImageCache());
+  it("releases every still-tracked URI on unmount", async () => {
+    const hook = await renderHook(() => useOwnedImageCache());
     const optimizedImage = {
       height: 100,
       ownedCacheUris: [
@@ -44,8 +44,8 @@ describe("useOwnedImageCache", () => {
       width: 100,
     };
 
-    act(() => hook.result.current.track(optimizedImage));
-    hook.unmount();
+    await act(() => hook.result.current.track(optimizedImage));
+    await hook.unmount();
 
     expect(mockDeleteOwnedCacheUris).toHaveBeenCalledWith(
       optimizedImage.ownedCacheUris,

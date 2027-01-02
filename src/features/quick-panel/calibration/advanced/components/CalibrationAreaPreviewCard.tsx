@@ -1,11 +1,12 @@
+import { useAppTheme } from "@/theme";
 import { Image } from "expo-image";
 import type { RefObject } from "react";
-import { View } from "react-native";
+import { View, type ViewInstance } from "react-native";
 import type { PanelRect, PickedImage } from "../../../model/types";
-import type { CalibrationAreaLayout } from "../calibration-area-geometry";
+import { previewStroke, type CalibrationAreaLayout } from "../calibration-area-geometry";
 
 interface CalibrationAreaPreviewCardProps {
-  cardRef: RefObject<View | null>;
+  cardRef: RefObject<ViewInstance | null>;
   crop: PanelRect;
   previewSize: CalibrationAreaLayout;
   screenshot: PickedImage;
@@ -17,6 +18,7 @@ export function CalibrationAreaPreviewCard({
   previewSize,
   screenshot,
 }: CalibrationAreaPreviewCardProps) {
+  const { calibration, radii } = useAppTheme();
   const dimensions = {
     height: previewSize.height,
     width: previewSize.width,
@@ -30,8 +32,7 @@ export function CalibrationAreaPreviewCard({
       testID="calibration-area-preview-card"
     >
       <View
-        className="absolute inset-0 overflow-hidden rounded-2xl bg-black"
-        style={dimensions}
+        style={{ ...dimensions, overflow: "hidden", borderRadius: radii.small }}
         testID="calibration-area-preview-clip"
       >
         <Image
@@ -49,7 +50,13 @@ export function CalibrationAreaPreviewCard({
         />
       </View>
       <View
-        className="absolute inset-0 rounded-2xl border-2 border-emerald-300"
+        style={{
+          position: "absolute",
+          inset: -previewStroke,
+          borderRadius: radii.small + previewStroke,
+          borderWidth: previewStroke,
+          borderColor: calibration.overlay.outer,
+        }}
         pointerEvents="none"
         testID="calibration-area-preview-frame"
       />

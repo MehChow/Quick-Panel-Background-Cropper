@@ -1,48 +1,27 @@
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ani-ui/alert-dialog";
+import { AppDialog, PairedActionFooter } from "@/components/ui";
 import { useTranslation } from "react-i18next";
 
-interface AdvancedCalibrationLeaveDialogProps {
+interface Props {
   onClose: () => void;
   onLeave: () => void;
   open: boolean;
 }
 
-export function AdvancedCalibrationLeaveDialog({
-  onClose,
-  onLeave,
-  open,
-}: AdvancedCalibrationLeaveDialogProps) {
+export function AdvancedCalibrationLeaveDialog({ onClose, onLeave, open }: Props) {
   const { t } = useTranslation();
-
   return (
-    <AlertDialog open={open} onOpenChange={onClose}>
-      <AlertDialogContent className="border border-slate-700 bg-slate-950">
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {t("advancedCalibration.leaveTitle")}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            {t("advancedCalibration.leaveBody")}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel onPress={onClose} className="border-0">
-            {t("common.cancel")}
-          </AlertDialogCancel>
-          <AlertDialogAction onPress={onLeave}>
-            {t("advancedCalibration.leaveConfirm")}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <AppDialog
+      visible={open}
+      onDismiss={onClose}
+      tone="error"
+      title={t("advancedCalibration.leaveTitle")}
+      body={t("advancedCalibration.leaveBody")}
+      actions={
+        <PairedActionFooter
+          secondaryAction={{ label: t("setup.stay"), onPress: onClose }}
+          primaryAction={{ label: t("advancedCalibration.leaveConfirm"), variant: "destructive", onPress: onLeave }}
+        />
+      }
+    />
   );
 }

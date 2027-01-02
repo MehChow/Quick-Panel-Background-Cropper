@@ -7,7 +7,6 @@ import type { QuickPanelPreset } from "@/features/quick-panel/model/types";
 const preset = {
   id: "mixed",
   label: "Mixed",
-  mode: "advanced",
   width: 300,
   height: 600,
   customizationArea: { x: 0, y: 0, width: 300, height: 600, radius: 0 },

@@ -4,7 +4,7 @@ import { cleanupStaleAppOwnedCache } from "./cache-files";
 import {
   loadLastImageDiskCacheClearAt,
   saveLastImageDiskCacheClearAt,
-} from "../store/storage";
+} from "../store/preferences-storage";
 
 export const imageDiskCacheMaxAgeMs = 7 * 24 * 60 * 60 * 1000;
 

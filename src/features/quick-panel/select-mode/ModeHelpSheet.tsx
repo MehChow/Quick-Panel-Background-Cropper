@@ -1,100 +1,74 @@
-import { Text } from "@/components/ani-ui/text";
-import BottomSheet, {
-  BottomSheetBackdrop,
-  BottomSheetScrollView,
-} from "@gorhom/bottom-sheet";
+import { AppBottomSheet, AppText } from "@/components/ui";
+import { useAppTheme } from "@/theme";
+import { useTranslation } from "react-i18next";
 import { useWindowDimensions, View } from "react-native";
-import { useBottomSheetInsets } from "../shared/useBottomSheetInsets";
+import { QuickPanelCard } from "./QuickPanelCard";
+import { helpOrder } from "./targets";
 
 interface ModeHelpSheetProps {
-  advancedDescription: string;
-  advancedLabel: string;
-  defaultDescription: string;
-  defaultLabel: string;
   onClose: () => void;
-  subtitle: string;
-  title: string;
 }
 
-export function ModeHelpSheet({
-  advancedDescription,
-  advancedLabel,
-  defaultDescription,
-  defaultLabel,
-  onClose,
-  subtitle,
-  title,
-}: ModeHelpSheetProps) {
-  const { height } = useWindowDimensions();
-  const { bottomInset, contentPaddingBottom } = useBottomSheetInsets();
+export function ModeHelpSheet({ onClose }: ModeHelpSheetProps) {
+  const { t } = useTranslation();
+  const { colors, radii, spacing } = useAppTheme();
+  const { width } = useWindowDimensions();
+  const compact = width < 380;
 
   return (
-    <BottomSheet
-      backdropComponent={(props) => (
-        <BottomSheetBackdrop
-          {...props}
-          appearsOnIndex={0}
-          disappearsOnIndex={-1}
-          opacity={0.6}
-          pressBehavior="close"
-        />
-      )}
-      backgroundStyle={{
-        backgroundColor: "#18181b",
-        borderWidth: 1,
-        borderColor: "#27272a",
-        borderRadius: 32,
-      }}
-      enableDynamicSizing
-      enablePanDownToClose
-      handleIndicatorStyle={{
-        backgroundColor: "#52525b",
-        height: 6,
-        width: 48,
-      }}
-      index={0}
-      bottomInset={bottomInset}
-      maxDynamicContentSize={height * 0.85}
-      onClose={onClose}
+    <AppBottomSheet
+      visible
+      title={t("mode.helpTitle")}
+      body={t("mode.helpSubtitle")}
+      testID="target-help"
+      onDismiss={onClose}
+      primaryAction={{ label: t("mode.gotIt"), onPress: onClose }}
     >
-      <BottomSheetScrollView
-        contentContainerStyle={{
-          paddingBottom: contentPaddingBottom,
-          paddingHorizontal: 20,
-          paddingTop: 8,
-        }}
-      >
-        <View className="gap-6">
-          <View className="gap-2">
-            <Text className="text-lg font-semibold text-white">{title}</Text>
-            <Text className="text-sm leading-6 text-zinc-300">{subtitle}</Text>
+      <View style={{
+        backgroundColor: colors.surfaceElevated, borderColor: colors.border,
+        borderWidth: 1, borderRadius: radii.action, overflow: "hidden",
+      }}>
+        {helpOrder.map((target, index) => (
+          <View
+            key={target}
+            style={{
+              flexDirection: "row", alignItems: "center", gap: compact ? 8 : 14,
+              paddingHorizontal: compact ? spacing.sm : spacing.md,
+              paddingVertical: spacing.compact,
+              borderTopColor: colors.border, borderTopWidth: index ? 1 : 0,
+            }}
+          >
+            <QuickPanelCard size="mini" target={target} />
+            <View style={{ flex: 1, gap: spacing.xs }}>
+              <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm }}>
+                <AppText variant="bodyStrong">{t(`mode.${target}`)}</AppText>
+                {target === "controls" && (
+                  <AppText
+                    variant="micro"
+                    tone="highlight"
+                    style={{
+                      backgroundColor: colors.surfaceActive, borderRadius: radii.small,
+                      paddingHorizontal: spacing.sm, paddingVertical: 2,
+                    }}
+                  >
+                    {t("mode.recommended")}
+                  </AppText>
+                )}
+              </View>
+              <AppText
+                adjustsFontSizeToFit
+                numberOfLines={1}
+                tone="secondary"
+                variant="caption"
+                style={{ fontWeight: "400" }}
+              >
+                {t(`mode.summary.${target}`)}
+              </AppText>
+            </View>
           </View>
-          <ModeExplanation
-            description={defaultDescription}
-            label={defaultLabel}
-          />
-          <ModeExplanation
-            description={advancedDescription}
-            label={advancedLabel}
-          />
-        </View>
-      </BottomSheetScrollView>
-    </BottomSheet>
-  );
-}
-
-interface ModeExplanationProps {
-  description: string;
-  label: string;
-}
-
-function ModeExplanation({ description, label }: ModeExplanationProps) {
-  return (
-    <View className="rounded-3xl border border-zinc-800 bg-zinc-800 p-5">
-      <Text className="text-base font-semibold text-orange-200">{label}</Text>
-      <Text className="mt-2 text-sm leading-6 text-zinc-300">
-        {description}
-      </Text>
-    </View>
+        ))}
+      </View>
+      <AppText variant="caption" tone="muted">{t("mode.note")}</AppText>
+    </AppBottomSheet>
   );
 }

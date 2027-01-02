@@ -32,6 +32,8 @@ export interface SnapAxisOptions {
   sensitivity: SnapSensitivity;
 }
 
+export const gridGapRatio = 0.095;
+
 const defaultSnapAxisOptions: SnapAxisOptions = {
   scale: 1,
   sensitivity: defaultSnapSensitivity,
@@ -116,7 +118,8 @@ export function createSnapAxis(
   options: SnapAxisOptions = defaultSnapAxisOptions,
 ): SnapAxis {
   "worklet";
-  const step = length / segments;
+  const count = Math.max(1, segments);
+  const step = length / count;
   const scale = options.scale > 0 ? options.scale : 1;
   const displayedStep = step * scale;
   const multiplier = getSnapSensitivityMultiplier(options.sensitivity);
@@ -128,12 +131,20 @@ export function createSnapAxis(
     3,
     Math.min(7, displayedStep * 0.08),
   ) * multiplier;
-  const gap = Math.max(4, Math.min(12, step * 0.12));
+  // Tight outer crop has `count` equal cells and `count - 1` interior gaps (no outer gutters):
+  // count * cell + (count - 1) * gap = length, with gap = gridGapRatio * (cell + gap).
+  const pitch = count > 1 ? length / (count - gridGapRatio) : length;
+  const gap = count > 1 ? pitch * gridGapRatio : 0;
   const gapOffset = gap / 2;
-  const lines = Array.from(
-    { length: segments + 1 },
-    (_, index) => start + step * index,
-  );
+  const lines = Array.from({ length: count + 1 }, (_, index) => {
+    if (index === 0) {
+      return start;
+    }
+    if (index === count) {
+      return start + length;
+    }
+    return start + pitch * index - gapOffset;
+  });
   const candidates = lines.flatMap((line, index) => {
     if (index === 0 || index === lines.length - 1) {
       return [line];

@@ -1,11 +1,10 @@
-import { Text } from "@/components/ani-ui/text";
+import { AppText, ToggleRow } from "@/components/ui";
+import { useAppTheme } from "@/theme";
+import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
-import type {
-  ControlPanelId,
-  PanelRect,
-  PickedImage,
-} from "../../../model/types";
+import { View } from "react-native";
+import { controlPanelIcons } from "../../../model/control-icons";
+import type { ControlPanelId, PanelRect, PickedImage } from "../../../model/types";
 import { advancedPanelPhases } from "../advanced-steps";
 import { CalibrationAreaPreview } from "./CalibrationAreaPreview";
 
@@ -23,65 +22,39 @@ export function AdvancedPanelSelection({
   onEnabledPanelsChange,
 }: Props) {
   const { t } = useTranslation();
-
-  const togglePanel = (panelId: ControlPanelId) => {
-    const isEnabled = enabledPanels.includes(panelId);
-    const nextPanels = isEnabled
-      ? enabledPanels.filter((id) => id !== panelId)
-      : advancedPanelPhases.filter(
-          (id) => id === panelId || enabledPanels.includes(id),
-        );
-    onEnabledPanelsChange(nextPanels);
-  };
+  const { colors, radii, spacing } = useAppTheme();
 
   return (
     <CalibrationAreaPreview outerRect={outerRect} screenshot={screenshot}>
-      {(previewTrigger) => (
-        <View className="flex-1 justify-center">
-          <View className="gap-3 rounded-2xl border border-white/10 bg-zinc-900/80 p-4">
-            <View className="flex-row items-start gap-3">
-              <View className="flex-1 gap-1">
-                <Text className="text-base font-semibold text-white">
-                  {t("advancedCalibration.panelSelectionTitle")}
-                </Text>
-                <Text className="text-sm leading-5 text-zinc-400">
-                  {t("advancedCalibration.panelSelectionBody")}
-                </Text>
-              </View>
-              {previewTrigger}
-            </View>
-            <View className="gap-2">
-              {advancedPanelPhases.map((panelId) => {
-                const isEnabled = enabledPanels.includes(panelId);
-                return (
-                  <Pressable
-                    key={panelId}
-                    accessibilityRole="switch"
-                    accessibilityState={{ checked: isEnabled }}
-                    className={`flex-row items-center justify-between rounded-xl border px-3 py-3 ${
-                      isEnabled
-                        ? "border-emerald-300/40 bg-emerald-300/10"
-                        : "border-white/10 bg-zinc-800/70"
-                    }`}
-                    onPress={() => togglePanel(panelId)}
-                  >
-                    <Text className="font-semibold text-white">
-                      {t(`panels.${panelId}`)}
-                    </Text>
-                    <Text
-                      className={`text-xs font-semibold uppercase ${
-                        isEnabled ? "text-emerald-200" : "text-zinc-500"
-                      }`}
-                    >
-                      {isEnabled
-                        ? t("advancedCalibration.panelEnabled")
-                        : t("advancedCalibration.panelDisabled")}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+      {(peek) => (
+        <View style={{ gap: spacing.compact }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+            <AppText variant="micro" tone="muted" style={{ flex: 1, letterSpacing: 0.5 }}>
+              {t("setup.controlsSection")}
+            </AppText>
+            {peek}
           </View>
+          <View style={{ borderRadius: radii.action, overflow: "hidden", backgroundColor: colors.border }}>
+            {advancedPanelPhases.map((id, index) => (
+              <Fragment key={id}>
+                {index > 0 && <View style={{ height: 1 }} />}
+                <ToggleRow
+                  icon={controlPanelIcons[id]}
+                  label={t(`panels.${id}`)}
+                  value={enabledPanels.includes(id)}
+                  onValueChange={(checked) => onEnabledPanelsChange(
+                    advancedPanelPhases.filter((panel) => panel === id ? checked : enabledPanels.includes(panel)),
+                  )}
+                />
+              </Fragment>
+            ))}
+            <View pointerEvents="none" style={{
+              position: "absolute", inset: 0, borderRadius: radii.action, borderWidth: 1, borderColor: colors.border,
+            }} />
+          </View>
+          <AppText variant="caption" tone={enabledPanels.length ? "muted" : "error"} style={{ fontWeight: "400" }}>
+            {t("errors.selectControl")}
+          </AppText>
         </View>
       )}
     </CalibrationAreaPreview>

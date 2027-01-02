@@ -1,68 +1,84 @@
-import { Card } from "@/components/ani-ui/card";
-import { Text } from "@/components/ani-ui/text";
-import { images } from "@/data/images";
-import { Image } from "expo-image";
-import { useState } from "react";
+import { AppText } from "@/components/ui";
+import { useAppTheme } from "@/theme";
 import { useTranslation } from "react-i18next";
-import type { LayoutChangeEvent } from "react-native";
 import { View } from "react-native";
-
-const previewAspectRatio = 9 / 19.5;
-const cardPadding = 48;
-const labelHeight = 24;
-const labelGap = 12;
-const frameCornerRadius = 34;
-const frameMaxHeightRatio = 0.94;
-const frameMaxWidthRatio = 0.9;
+import Svg, { Defs, Ellipse, RadialGradient, Stop } from "react-native-svg";
+import {
+  LANDING_ARTWORK_BASE_HEIGHT,
+  LANDING_ARTWORK_BASE_WIDTH,
+  LandingQuickPanelArtwork,
+} from "./LandingQuickPanelArtwork";
 
 interface LandingExampleCardProps {
-  maxHeight: number;
+  artworkWidth: number;
 }
 
-export function LandingExampleCard({ maxHeight }: LandingExampleCardProps) {
+export function LandingExampleCard({ artworkWidth }: LandingExampleCardProps) {
+  const { isDark, spacing } = useAppTheme();
   const { t } = useTranslation();
-  const [cardWidth, setCardWidth] = useState(0);
-  const contentWidth = Math.max(0, cardWidth - cardPadding);
-  const contentHeight = Math.max(
-    0,
-    maxHeight - cardPadding - labelHeight - labelGap,
+  const artworkHeight = Math.round(
+    artworkWidth * (LANDING_ARTWORK_BASE_HEIGHT / LANDING_ARTWORK_BASE_WIDTH),
   );
-  const frameWidth = Math.min(
-    contentWidth * frameMaxWidthRatio,
-    contentHeight * previewAspectRatio * frameMaxHeightRatio,
-  );
-  const frameHeight = frameWidth / previewAspectRatio;
-
-  const handleLayout = (event: LayoutChangeEvent) => {
-    setCardWidth(event.nativeEvent.layout.width);
-  };
+  const glowWidth = Math.round(artworkWidth * 1.52);
+  const glowHeight = Math.round(artworkHeight * 1.48);
 
   return (
-    <Card
-      className="w-full items-center rounded-2xl border-none border-0 bg-transparent px-6 py-6"
-      onLayout={handleLayout}
-      style={maxHeight ? { height: maxHeight } : undefined}
+    <View
+      style={{
+        alignItems: "center",
+        gap: spacing.comfortable,
+        justifyContent: "center",
+        position: "relative",
+        width: "100%",
+      }}
+      testID="landing-example-card"
     >
-      <Text className="text-center font-semibold text-orange-400">
-        {t("landing.example")}
-      </Text>
-
-      <View className="flex-1 items-center justify-center self-stretch">
-        <View
-          className="relative overflow-hidden"
-          style={{
-            borderRadius: frameCornerRadius,
-            height: frameHeight,
-            width: frameWidth,
-          }}
-        >
-          <Image
-            source={images.exampleResult}
-            style={{ height: "100%", width: "100%" }}
-            contentFit="cover"
-          />
-        </View>
+      <View
+        pointerEvents="none"
+        style={{
+          alignItems: "center",
+          bottom: -Math.round(artworkHeight * 0.24),
+          justifyContent: "center",
+          left: 0,
+          position: "absolute",
+          right: 0,
+          top: -Math.round(artworkHeight * 0.24),
+        }}
+      >
+        <Svg height={glowHeight} viewBox="0 0 378 544" width={glowWidth}>
+          <Defs>
+            <RadialGradient cx="50%" cy="50%" id="landingGlow" r="50%">
+              <Stop
+                offset="0%"
+                stopColor={isDark ? "#503469" : "#F9AD48"}
+                stopOpacity={isDark ? 0.47 : 0.22}
+              />
+              <Stop
+                offset="59%"
+                stopColor={isDark ? "#3D2754" : "#FFB553"}
+                stopOpacity={isDark ? 0.23 : 0.11}
+              />
+              <Stop
+                offset="100%"
+                stopColor={isDark ? "#21172D" : "#FFC77A"}
+                stopOpacity={0}
+              />
+            </RadialGradient>
+          </Defs>
+          <Ellipse cx="189" cy="272" fill="url(#landingGlow)" rx="189" ry="272" />
+        </Svg>
       </View>
-    </Card>
+
+      <LandingQuickPanelArtwork width={artworkWidth} />
+
+      <AppText
+        align="center"
+        testID="landing-preview-caption"
+        tone="highlight"
+        variant="caption"
+      >
+        {t("landing.previewCaption")}
+      </AppText>
+    </View>
   );
 }

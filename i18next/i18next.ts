@@ -3,8 +3,9 @@ import { createInstance } from "i18next";
 import { initReactI18next } from "react-i18next";
 import {
   isSupportedLanguage,
+  type LanguagePreference,
   type SupportedLanguage,
-} from "../src/features/quick-panel/store/storage";
+} from "./languages";
 import { enLocale, esLocale, zhLocale } from "./resources";
 
 export function resolveLanguage(
@@ -19,7 +20,26 @@ export function resolveLanguage(
   return "en";
 }
 
-export const lng = resolveLanguage(getLocales()[0]?.languageCode);
+export function getSystemLanguage(): SupportedLanguage {
+  return resolveLanguage(getLocales()[0]?.languageCode);
+}
+
+export function resolvePreferredLanguage(
+  preference: LanguagePreference,
+  systemLanguageCode?: string | null,
+): SupportedLanguage {
+  if (preference !== "system") {
+    return preference;
+  }
+
+  if (systemLanguageCode !== undefined) {
+    return resolveLanguage(systemLanguageCode);
+  }
+
+  return getSystemLanguage();
+}
+
+export const lng = getSystemLanguage();
 
 const i18n = createInstance();
 

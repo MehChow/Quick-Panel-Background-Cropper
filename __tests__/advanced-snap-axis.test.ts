@@ -1,7 +1,14 @@
 import {
   createSnapAxis,
+  gridGapRatio,
   maybeSnap,
 } from "@/features/quick-panel/calibration/advanced/advanced-snap-axis";
+
+const pitchFor400 = 400 / (4 - gridGapRatio);
+const gapFor400 = pitchFor400 * gridGapRatio;
+const firstCellEnd = pitchFor400 - gapFor400;
+const secondCellStart = pitchFor400;
+const firstGapCenter = pitchFor400 - gapFor400 / 2;
 
 describe("advanced snap axis sensitivity", () => {
   it("increases capture and release thresholds from Low to Strong", () => {
@@ -56,24 +63,59 @@ describe("advanced snap axis sensitivity", () => {
     expect(low.candidates).toEqual(strong.candidates);
   });
 
+  it("produces equal cells and equal interior gaps with no outer gutters at any resolution", () => {
+    expect(gridGapRatio).toBe(0.095);
+    const axis = createSnapAxis(342, 1828, 8, {
+      scale: 0.35,
+      sensitivity: "balanced",
+    });
+
+    expect(axis.lines[0]).toBe(342);
+    expect(axis.lines[8]).toBe(342 + 1828);
+    expect(axis.lines[4]).toBeCloseTo(342 + 1828 / 2, 6);
+
+    const cellSizes = Array.from(
+      { length: 8 },
+      (_, index) => axis.beforeCandidates[index + 1] - axis.afterCandidates[index],
+    );
+    const gapSizes = Array.from(
+      { length: 7 },
+      (_, index) => axis.afterCandidates[index + 1] - axis.beforeCandidates[index + 1],
+    );
+
+    for (const size of cellSizes) {
+      expect(size).toBeCloseTo(cellSizes[0], 6);
+    }
+    for (const gap of gapSizes) {
+      expect(gap).toBeCloseTo(gapSizes[0], 6);
+    }
+    // Every interior dot sits dead-center in its gutter, closer to outer edges than naive L*k/N
+    expect(axis.lines[1]).toBeCloseTo(
+      (axis.beforeCandidates[1] + axis.afterCandidates[1]) / 2,
+      6,
+    );
+    expect(axis.lines[1]).toBeLessThan(342 + 1828 / 8);
+    expect(axis.lines[7]).toBeGreaterThan(342 + (1828 * 7) / 8);
+  });
+
   it.each([
-    ["bottom", 99, 94],
-    ["bottom", 101, 94],
-    ["top", 99, 106],
-    ["top", 101, 106],
-    ["right", 99, 94],
-    ["right", 101, 94],
-    ["left", 99, 106],
-    ["left", 101, 106],
+    ["bottom", firstGapCenter - 1, firstCellEnd],
+    ["bottom", firstGapCenter + 1, firstCellEnd],
+    ["top", firstGapCenter - 1, secondCellStart],
+    ["top", firstGapCenter + 1, secondCellStart],
+    ["right", firstGapCenter - 1, firstCellEnd],
+    ["right", firstGapCenter + 1, firstCellEnd],
+    ["left", firstGapCenter - 1, secondCellStart],
+    ["left", firstGapCenter + 1, secondCellStart],
   ] as const)(
-    "keeps the %s edge on its owned side when dragged to %i",
+    "keeps the %s edge on its owned side when dragged to %d",
     (edge, value, expected) => {
       const axis = createSnapAxis(0, 400, 4, {
         scale: 1,
         sensitivity: "balanced",
       });
 
-      expect(maybeSnap(value, 50, axis, edge).value).toBe(expected);
+      expect(maybeSnap(value, 50, axis, edge).value).toBeCloseTo(expected, 6);
     },
   );
 
@@ -82,10 +124,10 @@ describe("advanced snap axis sensitivity", () => {
     (sensitivity) => {
       const axis = createSnapAxis(0, 400, 4, { scale: 1, sensitivity });
 
-      expect(maybeSnap(100, 50, axis, "bottom").value).toBe(94);
-      expect(maybeSnap(100, 50, axis, "top").value).toBe(106);
-      expect(maybeSnap(100, 50, axis, "right").value).toBe(94);
-      expect(maybeSnap(100, 50, axis, "left").value).toBe(106);
+      expect(maybeSnap(firstGapCenter, 50, axis, "bottom").value).toBeCloseTo(firstCellEnd, 6);
+      expect(maybeSnap(firstGapCenter, 50, axis, "top").value).toBeCloseTo(secondCellStart, 6);
+      expect(maybeSnap(firstGapCenter, 50, axis, "right").value).toBeCloseTo(firstCellEnd, 6);
+      expect(maybeSnap(firstGapCenter, 50, axis, "left").value).toBeCloseTo(secondCellStart, 6);
     },
   );
 

@@ -2,9 +2,17 @@ import {
   getAdvancedPanelMoveResult,
   getAdvancedPanelResizeResult,
 } from "@/features/quick-panel/calibration/advanced/advanced-panel-gesture";
+import { gridGapRatio } from "@/features/quick-panel/calibration/advanced/advanced-snap-axis";
 
 const outerRect = { x: 0, y: 0, width: 300, height: 400, radius: 0 };
 const startRect = { x: 50, y: 60, width: 80, height: 100, radius: 0 };
+const pitchX = outerRect.width / (3 - gridGapRatio);
+const gapX = pitchX * gridGapRatio;
+const col2Start = pitchX;
+const col2End = 2 * pitchX - gapX;
+const pitchY = outerRect.height / (4 - gridGapRatio);
+const gapY = pitchY * gridGapRatio;
+const row2End = 2 * pitchY - gapY;
 
 describe("advanced panel gesture geometry", () => {
   it("converts screen movement to calibration coordinates", () => {
@@ -71,8 +79,8 @@ describe("advanced panel gesture geometry", () => {
       startRect,
     });
 
-    expect(snapped.rect.x).toBe(106);
-    expect(snapped.snapKey).toContain("left:x:106.00");
+    expect(snapped.rect.x).toBeCloseTo(col2Start, 6);
+    expect(snapped.snapKey).toContain(`left:x:${col2Start.toFixed(2)}`);
     expect(clamped.rect).toMatchObject({ x: 220, y: 300 });
   });
 
@@ -87,8 +95,8 @@ describe("advanced panel gesture geometry", () => {
       startRect,
     });
 
-    expect(result.rect.x).toBe(106);
-    expect(result.snapKey).toContain("left:x:106.00");
+    expect(result.rect.x).toBeCloseTo(col2Start, 6);
+    expect(result.snapKey).toContain(`left:x:${col2Start.toFixed(2)}`);
   });
 
   it("changes movement capture distance without changing the target", () => {
@@ -111,7 +119,7 @@ describe("advanced panel gesture geometry", () => {
 
     expect(low.rect.x).not.toBe(balanced.rect.x);
     expect(low.snapKey).toBeNull();
-    expect(balanced.snapKey).toContain("left:x:106.00");
+    expect(balanced.snapKey).toContain(`left:x:${col2Start.toFixed(2)}`);
   });
 
   it("uses the same sensitivity for resizing", () => {
@@ -135,8 +143,8 @@ describe("advanced panel gesture geometry", () => {
 
     expect(low.rect.width).toBe(129);
     expect(low.snapKey).toBeNull();
-    expect(balanced.rect.width).toBe(144);
-    expect(balanced.snapKey).toContain("right:x:194.00");
+    expect(balanced.rect.width).toBeCloseTo(col2End - startRect.x, 6);
+    expect(balanced.snapKey).toContain(`right:x:${col2End.toFixed(2)}`);
   });
 
   it.each([39, 41])(
@@ -153,13 +161,13 @@ describe("advanced panel gesture geometry", () => {
         startRect,
       });
 
-      expect(result.rect.y + result.rect.height).toBe(194);
-      expect(result.rect.height).toBe(134);
-      expect(result.snapKey).toContain("bottom:y:194.00");
+      expect(result.rect.y + result.rect.height).toBeCloseTo(row2End, 6);
+      expect(result.rect.height).toBeCloseTo(row2End - startRect.y, 6);
+      expect(result.snapKey).toContain(`bottom:y:${row2End.toFixed(2)}`);
     },
   );
 
-  it.each([69, 71])(
+  it.each([71, 73])(
     "keeps the right edge left of the column when raw right crosses it with dx %i",
     (dx) => {
       const result = getAdvancedPanelResizeResult({
@@ -173,9 +181,9 @@ describe("advanced panel gesture geometry", () => {
         startRect,
       });
 
-      expect(result.rect.x + result.rect.width).toBe(194);
-      expect(result.rect.width).toBe(144);
-      expect(result.snapKey).toContain("right:x:194.00");
+      expect(result.rect.x + result.rect.width).toBeCloseTo(col2End, 6);
+      expect(result.rect.width).toBeCloseTo(col2End - startRect.x, 6);
+      expect(result.snapKey).toContain(`right:x:${col2End.toFixed(2)}`);
     },
   );
 });

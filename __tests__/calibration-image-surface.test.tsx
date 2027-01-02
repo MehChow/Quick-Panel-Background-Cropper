@@ -1,80 +1,49 @@
-import { CalibrationImageSurface } from "@/features/quick-panel/calibration/shared/CalibrationImageSurface";
-import { render, within } from "@testing-library/react-native";
-import type { ComponentProps } from "react";
-import { StyleSheet, View } from "react-native";
+import { OuterCropCanvas } from "@/features/quick-panel/calibration/advanced/components/OuterCropCanvas";
+import { ThemeProvider } from "@/theme";
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { StyleSheet } from "react-native";
 
 jest.mock("expo-image", () => {
-  const { View: MockImage } = jest.requireActual("react-native");
-
-  return {
-    Image: (props: ComponentProps<typeof View>) => <MockImage {...props} />,
-  };
+  const React = jest.requireActual("react");
+  const { View } = jest.requireActual("react-native");
+  return { Image: (props: object) => React.createElement(View, { ...props, testID: "screenshot" }) };
 });
 
-describe("CalibrationImageSurface", () => {
-  it("keeps image coordinates independent from decorative frames", () => {
-    const renderOverlay = jest.fn(() => (
-      <View testID="calibration-selection-overlay" />
-    ));
-    const screen = render(
-      <CalibrationImageSurface
-        canvasHeight={780}
-        canvasWidth={360}
-        renderOverlay={renderOverlay}
-        scale={1 / 3}
-        screenshot={{
-          height: 2340,
-          uri: "file:///quick-panel.png",
-          width: 1080,
-        }}
-      />,
-    );
+it("shares border-free screenshot coordinates with the scaled crop and ignores decorative touches", async () => {
+  await render(
+    <GestureHandlerRootView><ThemeProvider>
+      <OuterCropCanvas
+        busy={false}
+        onBegin={jest.fn()}
+        onCommit={jest.fn()}
+        rect={{ x: 30, y: 60, width: 900, height: 1200, radius: 0 }}
+        screenshot={{ height: 2340, width: 1080, uri: "file:///quick-panel.png" }}
+      />
+    </ThemeProvider></GestureHandlerRootView>,
+  );
+  await fireEvent(screen.getByTestId("outer-stage"), "layout", {
+    nativeEvent: { layout: { width: 380, height: 800 } },
+  });
 
-    const wrapper = screen.getByTestId("calibration-image-wrapper");
-    const coordinateSurface = screen.getByTestId(
-      "calibration-coordinate-surface",
-    );
-    const image = screen.getByTestId("calibration-screenshot-image");
-    const outerFrame = screen.getByTestId("calibration-outer-frame");
-    const innerFrame = screen.getByTestId("calibration-inner-frame");
-
-    expect(StyleSheet.flatten(wrapper.props.style)).toMatchObject({
-      height: 780,
-      width: 360,
-    });
-    expect(wrapper.props.className).toContain("rounded-[28px]");
-    expect(wrapper.props.className).toContain("bg-black");
-    expect(StyleSheet.flatten(wrapper.props.style).borderWidth).toBeUndefined();
-    expect(StyleSheet.flatten(coordinateSurface.props.style)).toMatchObject({
-      height: 780,
-      width: 360,
-    });
-    expect(
-      StyleSheet.flatten(coordinateSurface.props.style).borderWidth,
-    ).toBeUndefined();
-    expect(StyleSheet.flatten(image.props.style)).toEqual({
-      height: "100%",
-      width: "100%",
-    });
-    expect(renderOverlay).toHaveBeenCalledWith(1 / 3);
-    expect(
-      within(coordinateSurface).getByTestId("calibration-screenshot-image"),
-    ).toBeTruthy();
-    expect(
-      within(coordinateSurface).getByTestId("calibration-selection-overlay"),
-    ).toBeTruthy();
-
-    expect(outerFrame.props.pointerEvents).toBe("none");
-    expect(innerFrame.props.pointerEvents).toBe("none");
-    expect(outerFrame.props.className).toContain("absolute inset-0");
-    expect(innerFrame.props.className).toContain("absolute");
-    expect(StyleSheet.flatten(outerFrame.props.style).borderWidth).toBe(1.5);
-    expect(StyleSheet.flatten(innerFrame.props.style)).toMatchObject({
-      borderWidth: 1,
-      bottom: 1.5,
-      left: 1.5,
-      right: 1.5,
-      top: 1.5,
-    });
+  const image = screen.getByTestId("screenshot");
+  expect(image.props.contentFit).toBe("fill");
+  expect(image.props.style.flex).toBe(1);
+  const surface = image.parent!;
+  expect(StyleSheet.flatten(surface.props.style)).toEqual({ width: 360, height: 780 });
+  const overlay = surface.children[1];
+  if (typeof overlay === "string") throw new Error("Missing crop overlay");
+  expect(overlay.props.pointerEvents).toBe("none");
+  expect(StyleSheet.flatten(overlay.props.style)).toMatchObject({
+    position: "absolute", left: 10, top: 20, width: 300, height: 400,
+  });
+  expect(StyleSheet.flatten(screen.getByTestId("outer-crop-frame").props.style)).toMatchObject({
+    position: "absolute", inset: -2, borderWidth: 2,
+  });
+  expect(StyleSheet.flatten(screen.getByTestId("outer-crop-handle-0").props.style)).toMatchObject({
+    position: "absolute", left: -8, top: -8, width: 14, height: 14, borderRadius: 7,
+  });
+  expect(StyleSheet.flatten(screen.getByTestId("outer-crop-handle-3").props.style)).toMatchObject({
+    position: "absolute", right: -8, bottom: -8, width: 14, height: 14, borderRadius: 7,
   });
 });

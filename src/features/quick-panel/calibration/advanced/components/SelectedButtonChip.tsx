@@ -1,6 +1,7 @@
+import { AppText } from "@/components/ui";
+import { useAppTheme } from "@/theme";
 import { Lucide } from "@react-native-vector-icons/lucide";
-import { Pressable } from "react-native";
-import { Text } from "@/components/ani-ui/text";
+import { Pressable, View } from "react-native";
 import { getButtonIconName } from "../../../model/button-labels";
 import type { ButtonCalibrationItem } from "../../../model/types";
 
@@ -17,37 +18,60 @@ export function SelectedButtonChip({
   removeLabel,
   onRemove,
 }: Props) {
+  const { colors, radii } = useAppTheme();
   const isCustom = Boolean(button.customIconId);
+  const surfaceColor = isCustom
+    ? colors.chipCustomSurface
+    : colors.chipBuiltInSurface;
+  const pressedColor = isCustom
+    ? colors.chipCustomPressed
+    : colors.chipBuiltInPressed;
+  const borderColor = isCustom
+    ? colors.chipCustomBorder
+    : colors.chipBuiltInBorder;
+  const accentColor = isCustom
+    ? colors.chipCustomAccent
+    : colors.chipBuiltInAccent;
 
   return (
     <Pressable
       accessibilityLabel={`${removeLabel} ${displayLabel}`}
       accessibilityRole="button"
-      className={`flex-row items-center gap-1.5 rounded-full border px-3 py-1.5 ${
-        isCustom
-          ? "border-amber-300/50 bg-amber-300/10"
-          : "border-emerald-300/40 bg-emerald-300/10"
-      }`}
+      hitSlop={{ bottom: 4, left: 4, right: 4, top: 4 }}
       onPress={onRemove}
+      testID={`selected-button-chip-${button.id}`}
     >
-      <Lucide
-        accessible={false}
-        color={isCustom ? "#fde68a" : "#d1fae5"}
-        name={getButtonIconName(button.label, button.customIconId)}
-        size={13}
-      />
-      <Text
-        className={`text-xs font-semibold ${
-          isCustom ? "text-amber-100" : "text-emerald-100"
-        }`}
-      >
-        {displayLabel}
-      </Text>
-      <Lucide
-        color={isCustom ? "#fef3c7" : "#d1fae5"}
-        name="x"
-        size={12}
-      />
+      {({ pressed }) => (
+        <View
+          style={{
+            alignItems: "center",
+            backgroundColor: pressed ? pressedColor : surfaceColor,
+            borderColor,
+            borderRadius: radii.full,
+            borderWidth: 1,
+            flexDirection: "row",
+            gap: 5,
+            height: 32,
+            paddingHorizontal: 8,
+          }}
+        >
+          <Lucide
+            accessible={false}
+            color={accentColor}
+            name={getButtonIconName(button.label, button.customIconId)}
+            size={16}
+          />
+          <AppText
+            numberOfLines={1}
+            style={{ lineHeight: 18 }}
+            tone="ink"
+            variant="micro"
+          >
+            {displayLabel}
+          </AppText>
+          <Lucide accessible={false} color={accentColor} name="x" size={13} />
+        </View>
+      )}
     </Pressable>
   );
 }

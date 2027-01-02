@@ -1,13 +1,13 @@
 import { act, renderHook } from "@testing-library/react-native";
-import { useCustomizeActions } from "@/features/quick-panel/customize/hooks/useCustomizeActions";
-import { pickImageFromLibrary } from "@/features/quick-panel/shared/pick-image-from-library";
+import { useCustomizeScreen } from "@/features/quick-panel/customize/hooks/useCustomizeScreen";
+import { pickImageFromLibrary } from "@/features/quick-panel/image-import/pick-image-from-library";
 import { createInitialQuickPanelStateData } from "@/features/quick-panel/store/quick-panel-defaults";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
 
 const mockTrack = jest.fn();
 const mockRelease = jest.fn();
 
-jest.mock("@/features/quick-panel/shared/pick-image-from-library", () => ({
+jest.mock("@/features/quick-panel/image-import/pick-image-from-library", () => ({
   pickImageFromLibrary: jest.fn(),
 }));
 
@@ -49,18 +49,18 @@ describe("Customize image cache ownership", () => {
     };
     useQuickPanelStore.getState().setImage(previousImage);
     (pickImageFromLibrary as jest.Mock).mockResolvedValue(normalizedImage);
-    const hook = renderHook(() => useCustomizeActions());
+    const hook = await renderHook(() => useCustomizeScreen());
 
     await act(async () => hook.result.current.pickImage());
 
     expect(mockTrack).toHaveBeenCalledTimes(1);
     expect(mockTrack).toHaveBeenCalledWith(normalizedImage);
-    expect(mockRelease).toHaveBeenCalledWith(previousImage);
+    expect(mockRelease).toHaveBeenCalledWith(previousImage, normalizedImage);
   });
 
   it("does not release the current source when import fails", async () => {
     (pickImageFromLibrary as jest.Mock).mockRejectedValue(new Error("errors.unableToProcessImage"));
-    const hook = renderHook(() => useCustomizeActions());
+    const hook = await renderHook(() => useCustomizeScreen());
 
     await act(async () => hook.result.current.pickImage());
 

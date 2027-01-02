@@ -1,6 +1,11 @@
 import { render, screen } from "@testing-library/react-native";
 import { AdvancedCalibrationScreen } from "@/features/quick-panel/calibration/advanced/AdvancedCalibrationScreen";
 
+jest.mock("@/data/images", () => ({ images: { tutorialCorrect: "guide" } }));
+jest.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 34, bottom: 24, left: 0, right: 0 }),
+}));
+
 const mockUseAdvancedCalibrationScreen = jest.fn();
 const mockAdvancedCalibrationControls = jest.fn((_props: unknown) => null);
 const mockAdvancedPanelCanvas = jest.fn((_props: unknown) => null);
@@ -10,23 +15,6 @@ jest.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => key,
   }),
-}));
-
-jest.mock("@/features/quick-panel/shared/SubPageHeader", () => ({
-  SubPageHeader: ({ title, subtitle }: { title: string; subtitle: string }) => {
-    const React = jest.requireActual("react");
-    const { Text } = jest.requireActual("react-native");
-    return React.createElement(
-      React.Fragment,
-      null,
-      React.createElement(Text, null, title),
-      React.createElement(Text, null, subtitle),
-    );
-  },
-}));
-
-jest.mock("@/features/quick-panel/shared/CalibrationHelpSheet", () => ({
-  CalibrationHelpSheet: () => null,
 }));
 
 jest.mock("@/features/quick-panel/shared/PanelAlignmentHelpSheet", () => ({
@@ -62,63 +50,56 @@ jest.mock("@/features/quick-panel/calibration/advanced/AdvancedCalibrationContro
     mockAdvancedCalibrationControls(props),
 }));
 
-jest.mock("@/features/quick-panel/calibration/shared/CalibrationCanvas", () => ({
-  CalibrationCanvas: ({
-    showImportButton,
-  }: {
-    showImportButton?: boolean;
-  }) => {
-    const React = jest.requireActual("react");
-    const { Text } = jest.requireActual("react-native");
-    return React.createElement(
-      React.Fragment,
-      null,
-      React.createElement(Text, null, `import:${String(showImportButton)}`),
-    );
-  },
-}));
-
 jest.mock("@/features/quick-panel/calibration/advanced/hooks/useAdvancedCalibrationScreen", () => ({
   useAdvancedCalibrationScreen: () => mockUseAdvancedCalibrationScreen(),
 }));
 
 function createScreenState() {
   return {
+    activePanelFamily: null,
     activePanelId: null,
+    activePanelIssue: null,
     advancedDraft: null,
+    beginCrop: jest.fn(),
     beginPanelGesture: jest.fn(),
     buttons: [],
     canGoBack: false,
     closeLeaveDialog: jest.fn(),
+    commitCrop: jest.fn(),
     commitPanelGesture: jest.fn(),
+    confirmCrop: jest.fn(),
     controlEnabledPanels: [],
     enabledPanels: [],
     error: null,
     errorKey: null,
+    focusPanel: jest.fn(),
     goBack: jest.fn(),
     goForward: jest.fn(),
     grid: { columns: 4, rows: 5 },
     importScreenshot: jest.fn(),
+    isButtonSelectionPhase: false,
     isConfirmPhase: false,
+    isControlSelectionPhase: false,
+    isCropping: false,
     isGridPhase: false,
+    isImporting: false,
     isLeaveDialogOpen: false,
     isOuterPhase: true,
-    isPanelSelectionPhase: false,
+    isPanelGesturePending: false,
     leaveCalibration: jest.fn(),
     panelItems: [],
     panels: null,
     phase: "outer",
     requestLeaveCalibration: jest.fn(),
+    reviewIssue: null,
     saveCalibration: jest.fn(),
-    setAdvancedEnabledPanels: jest.fn(),
-    setAdvancedButtons: jest.fn(),
-    setAdvancedOuterRect: jest.fn(),
-    isPanelGesturePending: false,
+    setButtons: jest.fn(),
     setColumns: jest.fn(),
+    setEnabledControls: jest.fn(),
     setRows: jest.fn(),
     setSnapSensitivity: jest.fn(),
     snapSensitivity: "balanced" as const,
-    selectedAdvancedTarget: "controls",
+    target: "controls" as const,
   };
 }
 
@@ -128,15 +109,15 @@ describe("AdvancedCalibrationScreen empty state", () => {
     mockUseAdvancedCalibrationScreen.mockReturnValue(createScreenState());
   });
 
-  it("renders the import footer without showing the canvas import button", () => {
-    render(<AdvancedCalibrationScreen />);
+  it("renders the import footer without showing the canvas import button", async () => {
+    await render(<AdvancedCalibrationScreen />);
 
-    expect(screen.getByText("import:false")).toBeTruthy();
+    expect(screen.getByText("setup.guide")).toBeTruthy();
     expect(screen.getByTestId("advanced-calibration-footer")).toBeTruthy();
     expect(screen.getByText("calibration.chooseFromAlbum")).toBeTruthy();
   });
 
-  it("uses Buttons-specific guidance during Button selection", () => {
+  it("uses Buttons-specific guidance during Button selection", async () => {
     mockUseAdvancedCalibrationScreen.mockReturnValue({
       ...createScreenState(),
       advancedDraft: {
@@ -147,20 +128,20 @@ describe("AdvancedCalibrationScreen empty state", () => {
           width: 1080,
         },
       },
+      isButtonSelectionPhase: true,
       isOuterPhase: false,
-      isPanelSelectionPhase: true,
       phase: "panelSelection",
-      selectedAdvancedTarget: "buttons",
+      target: "buttons",
     });
 
-    render(<AdvancedCalibrationScreen />);
+    await render(<AdvancedCalibrationScreen />);
 
     expect(
       screen.getByText("advancedCalibration.buttonSelectionSubtitle"),
     ).toBeTruthy();
   });
 
-  it("passes the configured grid to the panel canvas", () => {
+  it("passes the configured grid to the panel canvas", async () => {
     mockUseAdvancedCalibrationScreen.mockReturnValue({
       ...createScreenState(),
       advancedDraft: {
@@ -181,7 +162,7 @@ describe("AdvancedCalibrationScreen empty state", () => {
       phase: "buttonBox",
     });
 
-    render(<AdvancedCalibrationScreen />);
+    await render(<AdvancedCalibrationScreen />);
 
     expect(mockAdvancedPanelCanvas.mock.calls[0][0]).toEqual(
       expect.objectContaining({
@@ -194,7 +175,7 @@ describe("AdvancedCalibrationScreen empty state", () => {
     );
   });
 
-  it("passes the configured grid to grid controls without a toggle handler", () => {
+  it("passes the configured grid to grid controls without a toggle handler", async () => {
     const screenState = {
       ...createScreenState(),
       advancedDraft: {
@@ -213,7 +194,7 @@ describe("AdvancedCalibrationScreen empty state", () => {
     };
     mockUseAdvancedCalibrationScreen.mockReturnValue(screenState);
 
-    render(<AdvancedCalibrationScreen />);
+    await render(<AdvancedCalibrationScreen />);
 
     expect(mockAdvancedCalibrationControls.mock.calls[0][0]).toEqual(
       expect.objectContaining({
@@ -227,7 +208,7 @@ describe("AdvancedCalibrationScreen empty state", () => {
       .not.toHaveProperty("onGridEnabledChange");
   });
 
-  it("passes snap sensitivity to Controls and Buttons panel phases", () => {
+  it("passes snap sensitivity to Controls and Buttons panel phases", async () => {
     const panelState = {
       ...createScreenState(),
       advancedDraft: {
@@ -249,7 +230,7 @@ describe("AdvancedCalibrationScreen empty state", () => {
     };
     mockUseAdvancedCalibrationScreen.mockReturnValue(panelState);
 
-    const view = render(<AdvancedCalibrationScreen />);
+    const view = await render(<AdvancedCalibrationScreen />);
 
     expect(mockAdvancedCalibrationControls.mock.calls[0][0]).toEqual(
       expect.objectContaining({
@@ -262,7 +243,7 @@ describe("AdvancedCalibrationScreen empty state", () => {
       expect.objectContaining({ snapSensitivity: "balanced" }),
     );
 
-    view.unmount();
+    await view.unmount();
     mockAdvancedCalibrationControls.mockClear();
     mockAdvancedPanelCanvas.mockClear();
     mockUseAdvancedCalibrationScreen.mockReturnValue({
@@ -281,10 +262,10 @@ describe("AdvancedCalibrationScreen empty state", () => {
       panels: {
         "button-1": { height: 100, radius: 0, width: 100, x: 10, y: 20 },
       },
-      selectedAdvancedTarget: "buttons" as const,
+      target: "buttons" as const,
     });
 
-    render(<AdvancedCalibrationScreen />);
+    await render(<AdvancedCalibrationScreen />);
 
     expect(mockAdvancedCalibrationControls.mock.calls[0][0]).toEqual(
       expect.objectContaining({

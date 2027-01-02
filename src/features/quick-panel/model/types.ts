@@ -5,7 +5,6 @@ export type ControlPanelId = "buttonBox" | "brightness" | "volume" | "mediaPlaye
 export type ButtonPanelId = `button-${number}`;
 export type PanelId = ControlPanelId | ButtonPanelId;
 export type PanelFamily = "control" | "button";
-export type CustomizationMode = "default" | "advanced";
 export type AdvancedTarget = "controls" | "buttons" | "combined";
 
 export interface PanelRect {
@@ -35,7 +34,6 @@ export interface ButtonIdentifierDefinition {
 export interface QuickPanelPreset {
   id: string;
   label: string;
-  mode: CustomizationMode;
   width: number;
   height: number;
   customizationArea: PanelRect;
@@ -46,10 +44,6 @@ export interface QuickPanelPreset {
 
 export type ControlPanelRects = Record<ControlPanelId, PanelRect>;
 export type PanelRects = Record<string, PanelRect>;
-
-export interface DefaultCalibration {
-  rect: PanelRect;
-}
 
 export interface AdvancedSnapGrid {
   columns: number;
@@ -65,13 +59,6 @@ export interface AdvancedCalibration {
   panels: ControlPanelRects;
 }
 
-export interface AdvancedCalibrationDraft {
-  screenshot: PickedImage | null;
-  outerRect: PanelRect | null;
-  enabledPanels: ControlPanelId[];
-  panels: ControlPanelRects | null;
-}
-
 export interface ButtonCalibrationItem {
   id: ButtonPanelId;
   label: string;
@@ -83,6 +70,7 @@ export interface EditablePanelItem {
   id: PanelId;
   label: string;
   family: PanelFamily;
+  iconName?: LucideIconName;
 }
 
 export interface AdvancedButtonsCalibration {
@@ -90,12 +78,6 @@ export interface AdvancedButtonsCalibration {
   screenshotHeight: number;
   grid: AdvancedSnapGrid;
   outerRect: PanelRect;
-  buttons: ButtonCalibrationItem[];
-}
-
-export interface AdvancedButtonsDraft {
-  screenshot: PickedImage | null;
-  outerRect: PanelRect | null;
   buttons: ButtonCalibrationItem[];
 }
 
@@ -109,13 +91,41 @@ export interface AdvancedCombinedCalibration {
   buttons: ButtonCalibrationItem[];
 }
 
-export interface AdvancedCombinedDraft {
-  screenshot: PickedImage | null;
-  outerRect: PanelRect | null;
-  enabledControls: ControlPanelId[];
-  controlPanels: ControlPanelRects | null;
-  buttons: ButtonCalibrationItem[];
-}
+export type ActiveCalibrationDraft =
+  | {
+      target: "controls";
+      screenshot: PickedImage | null;
+      outerRect: PanelRect | null;
+      enabledControls: ControlPanelId[];
+      controlPanels: ControlPanelRects | null;
+    }
+  | {
+      target: "buttons";
+      screenshot: PickedImage | null;
+      outerRect: PanelRect | null;
+      buttons: ButtonCalibrationItem[];
+    }
+  | {
+      target: "combined";
+      screenshot: PickedImage | null;
+      outerRect: PanelRect | null;
+      enabledControls: ControlPanelId[];
+      controlPanels: ControlPanelRects | null;
+      buttons: ButtonCalibrationItem[];
+    };
+
+export type ControlsCalibrationDraft = Extract<
+  ActiveCalibrationDraft,
+  { target: "controls" }
+>;
+export type ButtonsCalibrationDraft = Extract<
+  ActiveCalibrationDraft,
+  { target: "buttons" }
+>;
+export type CombinedCalibrationDraft = Extract<
+  ActiveCalibrationDraft,
+  { target: "combined" }
+>;
 
 export interface PickedImage {
   mimeType?: string;
@@ -147,8 +157,6 @@ export interface GeneratedExport {
 export type QuickPanelStep =
   | "landing"
   | "selectMode"
-  | "advancedTargetSelection"
-  | "calibration"
   | "advancedCalibration"
   | "imageSelection"
   | "adjustBackground"

@@ -6,7 +6,9 @@ const rootDir = path.resolve(__dirname, "..");
 const androidDir = path.join(rootDir, "android");
 const npxCommand = process.platform === "win32" ? "npx.cmd" : "npx";
 const gradleCommand =
-  process.platform === "win32" ? "gradlew.bat" : "./gradlew";
+  process.platform === "win32"
+    ? path.join(androidDir, "gradlew.bat")
+    : "./gradlew";
 
 const tasks = {
   dev: [

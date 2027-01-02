@@ -3,7 +3,7 @@ import type { ExportSurfaceToken } from "@/features/quick-panel/customize/hooks/
 import type { PanelDefinition } from "@/features/quick-panel/model/types";
 import { act, render } from "@testing-library/react-native";
 import { createRef } from "react";
-import type { View } from "react-native";
+import type { ViewInstance } from "react-native";
 
 let mockSurfaceProps: Record<string, unknown> | null = null;
 
@@ -52,16 +52,15 @@ describe("ExportSurfaceHost readiness", () => {
     mockSurfaceProps = null;
   });
 
-  it("renders one active panel and echoes its token from ready callbacks", () => {
+  it("renders one active panel and echoes its token from ready callbacks", async () => {
     const markIdentifierReady = jest.fn();
     const markImageReady = jest.fn();
-    const screen = render(
+    const screen = await render(
       <ExportSurfaceHost
         activePanel={panel}
         activeToken={token}
-        buttonIdentifierOpacity={0.7}
         buttonPanelOpacity={0.78}
-        exportRef={createRef<View>()}
+        exportRef={createRef<ViewInstance>()}
         identifierPositions={{ horizontal: 0.2, vertical: 0.8 }}
         image={{ height: 200, uri: "file:///original.png", width: 100 }}
         markIdentifierReady={markIdentifierReady}
@@ -77,8 +76,8 @@ describe("ExportSurfaceHost readiness", () => {
       panel,
       buttonIdentifierContentMode: "both",
     });
-    act(() => screen.getByTestId("current-image-ready").props.onSignal());
-    act(() => screen.getByTestId("current-identifier-ready").props.onSignal());
+    await act(() => screen.getByTestId("current-image-ready").props.onSignal());
+    await act(() => screen.getByTestId("current-identifier-ready").props.onSignal());
     expect(markImageReady).toHaveBeenCalledWith(token);
     expect(markIdentifierReady).toHaveBeenCalledWith(token);
   });

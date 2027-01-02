@@ -2,49 +2,113 @@
 @import "uniwind";
 
 @theme {
-  --radius: 0.5rem;
+  --radius-qpbc-small: 10px;
+  --radius-qpbc-action: 16px;
+  --radius-qpbc-large: 24px;
+  --radius-qpbc-sheet: 28px;
+  --radius-qpbc-full: 999px;
+  --spacing-qpbc-xs: 4px;
+  --spacing-qpbc-sm: 8px;
+  --spacing-qpbc-compact: 12px;
+  --spacing-qpbc-md: 16px;
+  --spacing-qpbc-comfortable: 20px;
+  --spacing-qpbc-page: 24px;
+  --spacing-qpbc-section: 32px;
+  --font-qpbc-sans: "Inter";
 }
 
 @layer theme {
   :root {
     @variant light {
-      --color-background: hsl(0 0% 100%);
-      --color-foreground: hsl(240 10% 3.9%);
-      --color-card: hsl(0 0% 100%);
-      --color-card-foreground: hsl(240 10% 3.9%);
-      --color-primary: hsl(240 5.9% 10%);
-      --color-primary-foreground: hsl(0 0% 98%);
-      --color-secondary: hsl(240 4.8% 95.9%);
-      --color-secondary-foreground: hsl(240 5.9% 10%);
-      --color-muted: hsl(240 4.8% 95.9%);
-      --color-muted-foreground: hsl(240 3.8% 46.1%);
-      --color-accent: hsl(240 4.8% 95.9%);
-      --color-accent-foreground: hsl(240 5.9% 10%);
-      --color-destructive: hsl(0 84.2% 60.2%);
-      --color-destructive-foreground: hsl(0 0% 98%);
-      --color-border: hsl(240 5.9% 90%);
-      --color-input: hsl(240 5.9% 90%);
-      --color-ring: hsl(240 5.9% 10%);
+      /* QPBC 2.0 Foundation · Caramel cream (Light) */
+      --color-qpbc-canvas: #FFFCF5;
+      --color-qpbc-canvas-end: #FBEEDC;
+      --color-qpbc-ink: #352219;
+      --color-qpbc-secondary: #624939;
+      --color-qpbc-muted: #765D4A;
+      --color-qpbc-highlight: #904A17;
+      --color-qpbc-action: #733A1A;
+      --color-qpbc-on-action: #FFFBF2;
+      --color-qpbc-action-pressed: #552709;
+      --color-qpbc-action-secondary: #FFFAF0;
+      --color-qpbc-action-secondary-border: #D6B38F;
+      --color-qpbc-configuration-row: #FFFAF0;
+      --color-qpbc-configuration-border: #D6B38F;
+      --color-qpbc-surface: #FFF9EF;
+      --color-qpbc-surface-elevated: #FFFEFB;
+      --color-qpbc-surface-active: #F9E3C8;
+      --color-qpbc-surface-pressed: #F1D3B6;
+      --color-qpbc-border: #ECD5BA;
+      --color-qpbc-border-strong: #E1C19B;
+      --color-qpbc-scrim: #251605;
+      --color-qpbc-focus: #904A17;
+      --color-qpbc-success: #206448;
+      --color-qpbc-success-surface: #DFF3E7;
+      --color-qpbc-warning: #7E4709;
+      --color-qpbc-warning-surface: #FFEAC2;
+      --color-qpbc-error: #A52D3A;
+      --color-qpbc-error-surface: #FFE5E4;
+      --color-qpbc-error-surface-pressed: #FBCBCD;
+      --color-qpbc-chip-builtin-surface: #E7F2FC;
+      --color-qpbc-chip-builtin-pressed: #D4E7FA;
+      --color-qpbc-chip-builtin-border: #7AAEDB;
+      --color-qpbc-chip-builtin-accent: #16649D;
+      --color-qpbc-chip-custom-surface: #FDEFD2;
+      --color-qpbc-chip-custom-pressed: #F8DFA8;
+      --color-qpbc-chip-custom-border: #CF9442;
+      --color-qpbc-chip-custom-accent: #7E4709;
+      --color-qpbc-appearance-mixed-opacity: #A64700;
+      --color-qpbc-calibration-control: #7442BE;
+      --color-qpbc-calibration-button: #16649D;
+      --color-qpbc-calibration-completed: #A64700;
+      --color-qpbc-calibration-outer: #087553;
+      --color-qpbc-calibration-overlap: #A52D3A;
     }
 
     @variant dark {
-      --color-background: hsl(240 10% 3.9%);
-      --color-foreground: hsl(0 0% 98%);
-      --color-card: hsl(240 10% 3.9%);
-      --color-card-foreground: hsl(0 0% 98%);
-      --color-primary: hsl(0 0% 98%);
-      --color-primary-foreground: hsl(240 5.9% 10%);
-      --color-secondary: hsl(240 3.7% 15.9%);
-      --color-secondary-foreground: hsl(0 0% 98%);
-      --color-muted: hsl(240 3.7% 15.9%);
-      --color-muted-foreground: hsl(240 5% 64.9%);
-      --color-accent: hsl(240 3.7% 15.9%);
-      --color-accent-foreground: hsl(0 0% 98%);
-      --color-destructive: hsl(0 62.8% 30.6%);
-      --color-destructive-foreground: hsl(0 0% 98%);
-      --color-border: hsl(240 3.7% 15.9%);
-      --color-input: hsl(240 3.7% 15.9%);
-      --color-ring: hsl(240 4.9% 83.9%);
+      /* QPBC 2.0 Foundation · Charcoal & Plum (Dark) */
+      --color-qpbc-canvas: #14141A;
+      --color-qpbc-canvas-end: #251A31;
+      --color-qpbc-ink: #F6F0FC;
+      --color-qpbc-secondary: #CFCAD2;
+      --color-qpbc-muted: #A59DAF;
+      --color-qpbc-highlight: #D5BDF7;
+      --color-qpbc-action: #F7F4F0;
+      --color-qpbc-on-action: #2E1C45;
+      --color-qpbc-action-pressed: #E4DCEC;
+      --color-qpbc-action-secondary: #332C40;
+      --color-qpbc-action-secondary-border: #534861;
+      --color-qpbc-configuration-row: #332C40;
+      --color-qpbc-configuration-border: #534861;
+      --color-qpbc-surface: #1B1822;
+      --color-qpbc-surface-elevated: #252030;
+      --color-qpbc-surface-active: #332B45;
+      --color-qpbc-surface-pressed: #2C2539;
+      --color-qpbc-border: #342C44;
+      --color-qpbc-border-strong: #51446A;
+      --color-qpbc-scrim: #0A0810;
+      --color-qpbc-focus: #D5BDF7;
+      --color-qpbc-success: #7AD4A8;
+      --color-qpbc-success-surface: #172E25;
+      --color-qpbc-warning: #F0C37A;
+      --color-qpbc-warning-surface: #302619;
+      --color-qpbc-error: #F28B9A;
+      --color-qpbc-error-surface: #381C26;
+      --color-qpbc-error-surface-pressed: #45212E;
+      --color-qpbc-chip-builtin-surface: #18293D;
+      --color-qpbc-chip-builtin-pressed: #213752;
+      --color-qpbc-chip-builtin-border: #3A6496;
+      --color-qpbc-chip-builtin-accent: #7CC0FF;
+      --color-qpbc-chip-custom-surface: #302518;
+      --color-qpbc-chip-custom-pressed: #3F301F;
+      --color-qpbc-chip-custom-border: #755730;
+      --color-qpbc-chip-custom-accent: #F0C37A;
+      --color-qpbc-appearance-mixed-opacity: #FFDAA8;
+      --color-qpbc-calibration-control: #A879FF;
+      --color-qpbc-calibration-button: #6EB5FF;
+      --color-qpbc-calibration-completed: #F59E56;
+      --color-qpbc-calibration-outer: #6EE7A8;
+      --color-qpbc-calibration-overlap: #F28B9A;
     }
   }
 }
