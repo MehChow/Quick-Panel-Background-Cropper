@@ -36,6 +36,19 @@ const en = {
       previewMediaOutput: "Media output",
       buildLabel: "Build: {{version}} ({{build}})",
     },
+    settings: {
+      title: "Settings",
+      openAccessibilityLabel: "Open settings",
+      back: "Back",
+      themeSection: "Theme",
+      themeSystem: "System",
+      themeLight: "Light",
+      themeDark: "Dark",
+      languageSection: "Language",
+      languageSystem: "System",
+      aboutSection: "About",
+      versionLabel: "Version",
+    },
     playUpdate: {
       title: "Update available",
       description:

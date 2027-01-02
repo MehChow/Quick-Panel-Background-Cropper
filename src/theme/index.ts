@@ -1,5 +1,14 @@
 export { NativeSurfaceHost, type NativeSurfaceHostProps } from "./NativeSurfaceHost";
-export { ThemeProvider, useAppColorScheme, useAppTheme } from "./ThemeProvider";
+export {
+  THEME_TRANSITION_DURATION_MS,
+  ThemeProvider,
+  type ThemePreferenceContextValue,
+  type ThemeProviderProps,
+  useAppColorScheme,
+  useAppTheme,
+  useThemePreference,
+  useThemeTransitionProgress,
+} from "./ThemeProvider";
 export {
   artworkNeutralColors,
   calibrationOverlayPalette,
@@ -7,7 +16,9 @@ export {
   DEFAULT_COLOR_SCHEME,
   getTheme,
   lightTheme,
+  normalizeThemePreference,
   resolveAppColorScheme,
+  resolveThemeColorScheme,
   themeRadii,
   themes,
   themeSpacing,
@@ -27,6 +38,7 @@ export type {
   ThemeGradient,
   ThemeIllustrationColors,
   ThemeNativeHostConfig,
+  ThemePreference,
   ThemeRadii,
   ThemeSpacing,
   ThemeStateRoles,

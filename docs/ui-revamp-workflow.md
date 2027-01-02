@@ -18,7 +18,7 @@ local stdio bridge through Node to use the locked version. Keep app-side inspect
 
 | Page | Structure & use |
 | --- | --- |
-| `Dark theme` / `Light theme` | 89 mirrored 390 × 844 English screens under `Normal Flow` (`1. Launch and updates`, `2. Choose target`, `3. Calibration` Steps 1–7, `4. Customization` Shared + Modes 1–3, `5. Export & Result`) and `Error UIs` (`1`, `3`, `4`, `5` error groups). Each screen pairs a caption node (e.g., `T1 · Caption`) with its frame. |
+| `Dark theme` / `Light theme` | 90 mirrored 390 × 844 English screens under `Normal Flow` (`1. Launch and updates`, `2. Choose target`, `3. Calibration` Steps 1–7, `4. Customization` Shared + Modes 1–3, `5. Export & Result`) and `Error UIs` (`1`, `3`, `4`, `5` error groups). Each screen pairs a caption node (e.g., `T1 · Caption`) with its frame. |
 | `Foundation · Dark` / `Foundation · Light` | Palette, typography, surfaces/semantic roles, layout/sizing, usage. |
 | `Components · Dark` / `Components · Light` | Reusable controls grouped by domain (`Actions and feedback`, `Navigation and help`, `Quick Panel card and target examples`, `Dialogs and icon assets`, `Workflow controls`, `Sheets and extended scale`, `Calibration, customize and export primitives`, `Arrangement`, `Identifier mode`, `Appearance · *`). |
 | `Legacy UI · Screenshots & flows` | Read-only 1.x reference: `00` rules/finder, `01` entry/mode, `03`–`05` active targets (`02 · Default` retired), `06` compare paths, `07` transitions. |

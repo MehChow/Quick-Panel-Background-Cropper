@@ -60,6 +60,34 @@ and `.agents/skills/verify-qpbc/SKILL.md` for each reported issue:
 
 Record affected frames, reproduction steps, fix, checks, and remaining gaps with each finding. Keep [release acceptance](../docs/production-manual-test-checklist.md) tied to the exact candidate.
 
+### Settings screen and animated theme switching
+
+Added a full **Settings** screen (`/settings`, `L7`) reachable from a quiet
+top-right Settings gear button on Home (`L1`), and moved the app version display
+off the Home footer into Settings' **About** row (`Version` · `2.0.0 (30000054)`,
+always visible including development builds).
+
+Theme (`System`, `Light`, `Dark`) and language (`System`, `English`, `繁體中文`,
+`Español`) start on `System` on first launch (matching phone settings without
+touching MMKV prior to `StartupResetGate` readiness) and persist immediately in
+`quick-panel-v2` MMKV (`quick-panel.theme-preference` and
+`quick-panel.language-preference`) via `AppPreferencesProvider` and
+`preferences-storage.ts`. While `System` is selected, both settings track
+runtime/resume OS changes without dynamic helper subtitles so layout stays
+completely stationary across switches; explicit selections persist across
+launches and apply live without restarting.
+
+Theme transitions animate on the UI thread via Reanimated `themeProgress`
+(`280 ms` cubic-bezier ease-out, snapping immediately under reduced motion):
+`AppGradientBackground` crossfades the Dark and Light gradient layers
+continuously (preserving continuity across rapid interruptions), while
+`SettingsScreen`, `ThemeOptionCard`, and `LanguageOptionRow` interpolate surface,
+border, divider, and typography colors alongside `180 ms` selection state
+transitions and selection haptics. Integrated `L1` (top-right Settings gear,
+footer build version removed) and `L7 · Settings` across both `Dark theme` and
+`Light theme` in `qpbc-ui-revamp.fig`, saved, refreshed, and visually verified
+the exported section PNGs.
+
 ### Appearance stacked HEX bottom sheet
 
 Previously, tapping the HEX field in `ButtonAppearanceSheet` (`E1`, `E2`)

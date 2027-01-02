@@ -1,4 +1,12 @@
+import {
+  normalizeThemePreference,
+  type ThemePreference,
+} from "@/theme";
 import { useMMKVString } from "react-native-mmkv";
+import {
+  normalizeLanguagePreference,
+  type LanguagePreference,
+} from "../../../../i18next/languages";
 import {
   defaultCombinedButtonImageIntensity,
   type ButtonCustomizeSettings,
@@ -11,13 +19,19 @@ import {
   parseButtonCustomizeSettings,
   parsePercentage,
 } from "./persistence/customize-settings-codec";
+import { parseBoundaryRecord } from "./persistence/startup-reset-boundary";
 import {
   buttonCustomizeSettingsKey,
   combinedButtonImageIntensityKey,
   getV2Storage,
+  hasStorageInstance,
+  languagePreferenceKey,
   lastImageDiskCacheClearAtKey,
   seenHelpKey,
   snapSensitivityKey,
+  STORAGE_V2_ID,
+  storageBoundaryKey,
+  themePreferenceKey,
 } from "./persistence/storage-instance";
 
 export type { ButtonCustomizeSettings };
@@ -81,6 +95,48 @@ export function useSnapSensitivityPreference(): SnapSensitivityPreference {
   };
 
   return { snapSensitivity, setSnapSensitivity };
+}
+
+function readV2StringIfReady(key: string): string | undefined {
+  try {
+    if (!hasStorageInstance(STORAGE_V2_ID)) {
+      return undefined;
+    }
+    const v2 = getV2Storage();
+    const boundary = parseBoundaryRecord(v2.getString(storageBoundaryKey));
+    if (!boundary.ok || boundary.record?.state !== "ready") {
+      return undefined;
+    }
+    return v2.getString(key);
+  } catch {
+    return undefined;
+  }
+}
+
+export function loadThemePreference(): ThemePreference {
+  return normalizeThemePreference(getV2Storage().getString(themePreferenceKey));
+}
+
+export function loadThemePreferenceIfReady(): ThemePreference {
+  return normalizeThemePreference(readV2StringIfReady(themePreferenceKey));
+}
+
+export function saveThemePreference(value: ThemePreference) {
+  getV2Storage().set(themePreferenceKey, value);
+}
+
+export function loadLanguagePreference(): LanguagePreference {
+  return normalizeLanguagePreference(
+    getV2Storage().getString(languagePreferenceKey),
+  );
+}
+
+export function loadLanguagePreferenceIfReady(): LanguagePreference {
+  return normalizeLanguagePreference(readV2StringIfReady(languagePreferenceKey));
+}
+
+export function saveLanguagePreference(value: LanguagePreference) {
+  getV2Storage().set(languagePreferenceKey, value);
 }
 
 export function loadLastImageDiskCacheClearAt(): number | null {

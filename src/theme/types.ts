@@ -2,6 +2,8 @@ import type { ColorSchemeName, TextStyle } from "react-native";
 
 export type AppColorScheme = "light" | "dark";
 
+export type ThemePreference = "system" | AppColorScheme;
+
 export type SystemColorSchemeInput =
   | ColorSchemeName
   | "unspecified"

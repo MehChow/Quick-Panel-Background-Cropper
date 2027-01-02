@@ -145,8 +145,14 @@ describe("Landing (L1) and Launch Dialogs (L2-L6)", () => {
       expect(screen.getByTestId("landing-preview-image").props.source).toBe(
         "mock-example-src",
       );
-      expect(screen.getByTestId("landing-build-version")).toHaveTextContent(/1\.7\.5/);
-      expect(screen.getByTestId("landing-build-version")).toHaveTextContent(/30000051/);
+      expect(screen.queryByTestId("landing-build-version")).toBeNull();
+      expect(screen.getByTestId("landing-settings-button")).toHaveProp(
+        "accessibilityLabel",
+        copy.settings.openAccessibilityLabel,
+      );
+
+      await fireEvent.press(screen.getByTestId("landing-settings-button"));
+      expect(mockRouterPush).toHaveBeenCalledWith("/settings");
 
       await fireEvent.press(screen.getByTestId("landing-start-cta"));
       expect(mockRouterPush).toHaveBeenCalledWith("/select-mode");
@@ -154,7 +160,7 @@ describe("Landing (L1) and Launch Dialogs (L2-L6)", () => {
     },
   );
 
-  it("respects build flags and hides BuildVersion in __DEV__ or when shouldShowBuildVersion is false", async () => {
+  it("keeps app version off Home in both dev and production builds", async () => {
     devGlobal.__DEV__ = true;
     const devView = await render(
       <ThemeProvider>
@@ -162,16 +168,18 @@ describe("Landing (L1) and Launch Dialogs (L2-L6)", () => {
       </ThemeProvider>,
     );
     expect(screen.queryByTestId("landing-build-version")).toBeNull();
+    expect(screen.getByTestId("landing-settings-button")).toBeTruthy();
     await devView.unmount();
 
     devGlobal.__DEV__ = false;
-    mockShouldShowBuildVersion = false;
+    mockShouldShowBuildVersion = true;
     await render(
       <ThemeProvider>
         <LandingScreen />
       </ThemeProvider>,
     );
     expect(screen.queryByTestId("landing-build-version")).toBeNull();
+    expect(screen.getByTestId("landing-settings-button")).toBeTruthy();
   });
 
   it("scales artwork on short and narrow phones while keeping Start customizing anchored and reachable", async () => {

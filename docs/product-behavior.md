@@ -6,15 +6,21 @@ the Galaxy S25+ layout as its base preset. DeX, external displays, automatic
 enumeration of device Quick Settings, and multiple saved layout profiles are
 outside the current feature set.
 
-The app supports English, Traditional Chinese, and Spanish. Language resolves
-from the device locale with English fallback; there is no active in-app language
-switcher. User-facing changes must stay synchronized across all three locales.
+The app supports English, Traditional Chinese, and Spanish. On first launch,
+both language and theme default to **System** (following the device locale with
+English fallback and device Light/Dark appearance). Users can open **Settings**
+(`L7`) from the top-right gear button on Home (`L1`) to choose **System**,
+**Light**, or **Dark** theme and **System**, **English**, **繁體中文**, or
+**Español** language; selections apply immediately, animate theme transitions,
+and persist in `quick-panel-v2` MMKV. User-facing changes must stay synchronized
+across all three locales.
 
 ## Workflow
 
 The [2.0.0 specification](../.scratch/qpbc-2-0-0/spec.md)
 retires Default and adds a [one-time automatic upgrade](adr/0002-qpbc-2-upgrade-notice.md).
-The 2.0 interface follows device appearance independently of identifier colors.
+The 2.0 interface defaults to device appearance and supports persisted in-app
+theme overrides in **Settings** (`L7`), independently of identifier colors.
 
 On Android, **Got it** slides help sheets down. **Add** in the custom icon
 picker and **Confirm** or **Cancel** in Position use the same transition.
@@ -30,9 +36,13 @@ and settings start fresh. Photos, Gallery exports, other stores and initialized
 failure blocks editing and offers **Try again** and **Exit** (O16).
 
 Once `StartupResetGate` reaches ready state, the app opens on the redesigned 2.0
-Landing screen (`L1`, vertically centered hero copy, continuous four-panel
-preview artwork using the bundled sunset photo, anchored **Start customizing**
-CTA, and production-only build metadata) and mounts `UpdateDialogCoordinator`:
+Landing screen (`L1`, top-right Settings gear button, vertically centered hero copy,
+continuous four-panel preview artwork using the bundled sunset photo, and
+anchored **Start customizing** CTA) and mounts `UpdateDialogCoordinator`.
+Tapping the Settings icon opens **Settings** (`L7`), which provides three
+detached **Theme** cards (`System`, `Light`, `Dark`), a grouped native-script
+**Language** list (`System`, `English`, `繁體中文`, `Español`), and an **About**
+row displaying the app version and build number (`2.0.0 (30000054)`):
 
 - If a release announcement (`L2`, **What's new**) is queued, it is shown once
   with the title between the icon and installed version badge. It suppresses **Update complete** (`L6`) and

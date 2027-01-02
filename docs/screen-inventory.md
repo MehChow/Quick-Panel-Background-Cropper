@@ -2,14 +2,15 @@
 
 The first column is the **1.7.5 capture group** used by the [screenshot audit](../screenshots/runner/inventory.cjs). The last column identifies the closest state in each [frozen gallery](../design/ui-revamp-progress.md). For example, legacy A01 is screenshot import, while A1 in the new gallery is the combined image editor. Preserve these separate namespaces when updating the [scenario inventory](../screenshots/inventory.ts).
 
-The legacy gallery contains 243 captures including repeated paths. The 89 frames per theme group many of these cases together. A shared visual does not remove the other targets or the need to test loading, exit, recovery and hardware Back. Keep all captures read-only.
+The legacy gallery contains 243 captures including repeated paths. The 90 frames per theme group many of these cases together. A shared visual does not remove the other targets or the need to test loading, exit, recovery and hardware Back. Keep all captures read-only.
 
 | Legacy ID | Released screen or overlay | 2.0 reference and behavior to check |
 | --- | --- | --- |
-| S01 | Home | L1 · Start customizing with real build metadata |
+| S01 | Home | L1 · Start customizing with top-right Settings button |
 | S02 | Mode selection | T1–T3 · Fresh cards and the settled state after a looping swipe (target-loop). Check side card taps and reversals interactively. |
 | S03 | Advanced target selection | T1–T3 · Saved variants of the same carousel, with direct Continue to P1 |
 | S04 | Developer update preview | L3–L6 · Keep test controls outside the public flow |
+| S05 | Settings | L7 · Theme (System / Light / Dark), native-script Language list, and App Version |
 | D01 | Default screenshot import | Historical only. Shared picker errors still apply to S1–S3 |
 | D02 | Default preset rectangle | Historical only. No automatic conversion to Controls only |
 | A01 | Screenshot import | S1–S3 · Choose from album, prepare, retry |

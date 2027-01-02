@@ -7,6 +7,7 @@ import type {
   ThemeCalibrationPalette,
   ThemeColors,
   ThemeIllustrationColors,
+  ThemePreference,
   ThemeRadii,
   ThemeSpacing,
   ThemeStateRoles,
@@ -444,6 +445,27 @@ export function resolveAppColorScheme(
   }
 
   return DEFAULT_COLOR_SCHEME;
+}
+
+export function normalizeThemePreference(
+  value: string | null | undefined,
+): ThemePreference {
+  if (value === "light" || value === "dark" || value === "system") {
+    return value;
+  }
+
+  return "system";
+}
+
+export function resolveThemeColorScheme(
+  preference: ThemePreference,
+  systemScheme: SystemColorSchemeInput,
+): AppColorScheme {
+  if (preference === "light" || preference === "dark") {
+    return preference;
+  }
+
+  return resolveAppColorScheme(systemScheme);
 }
 
 export function getTheme(scheme: SystemColorSchemeInput): QpbcTheme {

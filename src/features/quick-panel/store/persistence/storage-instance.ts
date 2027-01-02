@@ -22,6 +22,8 @@ export const pendingPlayUpdateKey = "quick-panel.pending-play-update";
 export const combinedButtonImageIntensityKey =
   "quick-panel.combined-button-image-intensity";
 export const snapSensitivityKey = "quick-panel.snap-sensitivity";
+export const themePreferenceKey = "quick-panel.theme-preference";
+export const languagePreferenceKey = "quick-panel.language-preference";
 export const lastImageDiskCacheClearAtKey =
   "quick-panel.last-image-disk-cache-clear-at";
 

@@ -35,6 +35,19 @@ const zh = {
       previewMediaOutput: "媒體輸出",
       buildLabel: "版本：{{version}} ({{build}})",
     },
+    settings: {
+      title: "設定",
+      openAccessibilityLabel: "開啟設定",
+      back: "返回",
+      themeSection: "主題",
+      themeSystem: "系統",
+      themeLight: "淺色",
+      themeDark: "深色",
+      languageSection: "語言",
+      languageSystem: "系統",
+      aboutSection: "關於",
+      versionLabel: "版本",
+    },
     playUpdate: {
       title: "有可用更新",
       description:

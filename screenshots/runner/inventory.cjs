@@ -15,6 +15,7 @@ const devOwners = {
 // Only the update preview has an automated scene (S04).
 const owners = {
   "/": feature + "/home/LandingScreen",
+  "/settings": feature + "/settings/SettingsScreen",
   "/select-mode": feature + "/select-mode/SelectModeScreen",
   "/advanced-calibration": feature + "/calibration/advanced/AdvancedCalibrationScreen",
   "/customize": feature + "/customize/CustomizeScreen",

@@ -29,11 +29,13 @@ and rounded panels aligned throughout the slide.
 - `actionSecondary` / `actionSecondaryBorder` stay distinct from
   `configurationRow` / `configurationBorder`. Light's `Quick Panel / Track` and
   `Quick Panel / IdleStroke` map explicitly to `CanvasEnd` and `Border` in Dark.
-- `ThemeProvider` follows system appearance at launch, runtime updates, and
-  foreground resume (defaulting to `"light"` when unset), syncing
-  `AppGradientBackground`, `expo-system-ui`, `expo-splash-screen`,
-  `expo-status-bar`, `expo-navigation-bar`, and `NativeSurfaceHost` with no
-  stored theme switcher.
+- `ThemeProvider` defaults to `"system"` (following system appearance at launch,
+  runtime updates, and foreground resume with `"light"` fallback when unset) and
+  supports persisted `"system" | "light" | "dark"` overrides wired from
+  `AppPreferencesProvider`, syncing `AppGradientBackground` (280 ms ease-out
+  crossfade driven by `themeProgress`, snapping immediately under reduced
+  motion), `expo-system-ui`, `expo-splash-screen`, `expo-status-bar`,
+  `expo-navigation-bar`, and `NativeSurfaceHost`.
 - Use `/theme-reference`, `/expo-ui-probe` and `/component-gallery` in QPBC Dev
   to inspect tokens, Android controls and shared components. Keep examples in
   [`src/dev`](../src/dev) alongside the reset and update inspectors. ESLint

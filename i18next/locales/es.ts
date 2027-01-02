@@ -38,6 +38,19 @@ const es: Translations = {
       previewMediaOutput: "Salida",
       buildLabel: "Compilación: {{version}} ({{build}})",
     },
+    settings: {
+      title: "Ajustes",
+      openAccessibilityLabel: "Abrir ajustes",
+      back: "Atrás",
+      themeSection: "Tema",
+      themeSystem: "Sistema",
+      themeLight: "Claro",
+      themeDark: "Oscuro",
+      languageSection: "Idioma",
+      languageSystem: "Sistema",
+      aboutSection: "Información",
+      versionLabel: "Versión",
+    },
     playUpdate: {
       title: "Actualización disponible",
       description:
