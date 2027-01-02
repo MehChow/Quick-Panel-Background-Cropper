@@ -28,16 +28,33 @@ export function ImagePickerCard({ stage, onRecalibrate }: Props) {
           <AppText tone="secondary" align="center">{t(`customize.${stage}Body`)}</AppText>
         </View>
       ) : (
-        <View style={{ gap: 12, paddingTop: 36 }}>
+        <View style={{ alignItems: "center", gap: 12, paddingTop: 36, width: "100%" }}>
           <AppText align="center" variant="subhead">{t("customize.pickerTitle")}</AppText>
           <Pressable accessibilityRole="link" accessibilityLabel={t("customize.recalibrate")}
             style={{ minHeight: 48, justifyContent: "center" }} onPress={onRecalibrate}>
-            <AppText align="center" tone="muted">
-              {t("customize.advancedCalibrated")}{" "}
-              <AppText tone="highlight" style={{ textDecorationLine: "underline" }}>
-                {t("customize.recalibrate")}
+            <View style={{
+              alignItems: "flex-start",
+              columnGap: 4,
+              flexDirection: "row",
+              flexWrap: "wrap",
+              justifyContent: "center",
+              rowGap: 4,
+            }}>
+              <AppText align="center" tone="muted">
+                {t("customize.advancedCalibrated")}
               </AppText>
-            </AppText>
+              <View
+                testID="recalibrate-link-underline"
+                style={{
+                  borderBottomColor: colors.highlight,
+                  borderBottomWidth: 1,
+                }}
+              >
+                <AppText align="center" tone="highlight">
+                  {t("customize.recalibrate")}
+                </AppText>
+              </View>
+            </View>
           </Pressable>
         </View>
       )}

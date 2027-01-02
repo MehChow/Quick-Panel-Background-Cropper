@@ -123,7 +123,16 @@ describe("CustomizeScreen", () => {
     expect(screen.getByText("mode." + selectedAdvancedTarget)).toBeTruthy();
     await fireEvent.press(screen.getByText("customize.chooseImage"));
     expect(mockScreenState.pickImage).toHaveBeenCalledTimes(1);
-    await fireEvent.press(screen.getByRole("link"));
+    const recalibrateLink = screen.getByRole("link");
+    const underline = screen.getByTestId("recalibrate-link-underline");
+    const recalibrateText = screen.getByText("customize.recalibrate");
+    expect(underline.props.style).toEqual(
+      expect.objectContaining({ borderBottomWidth: 1, borderBottomColor: expect.any(String) }),
+    );
+    expect(recalibrateText.props.style).not.toEqual(
+      expect.arrayContaining([expect.objectContaining({ textDecorationLine: "underline" })]),
+    );
+    await fireEvent.press(recalibrateLink);
     expect(mockScreenState.goToAdvancedCalibration).toHaveBeenCalledTimes(1);
   });
 
