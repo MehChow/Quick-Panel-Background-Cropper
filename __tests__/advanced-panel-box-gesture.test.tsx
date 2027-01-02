@@ -221,4 +221,81 @@ describe("AdvancedPanelBox gestures", () => {
     expect(balancedMove).toBeDefined();
     expect(strongMove).toBeDefined();
   });
+
+  it("rounds only box corners aligned with the outer frame across completed, review, and active states", async () => {
+    const view = await render(
+      <AdvancedPanelBox
+        {...baseProps}
+        isActive={false}
+        rect={{ x: 0, y: 0, width: 140, height: 400, radius: 0 }}
+      />,
+    );
+    expect(view.getByTestId("panel-box-button-1")).toHaveStyle({
+      borderTopLeftRadius: 10,
+      borderTopRightRadius: 0,
+      borderBottomLeftRadius: 10,
+      borderBottomRightRadius: 0,
+    });
+
+    await view.rerender(
+      <AdvancedPanelBox
+        {...baseProps}
+        isActive={false}
+        isReview
+        rect={{ x: 160, y: 210, width: 140, height: 190, radius: 0 }}
+      />,
+    );
+    expect(view.getByTestId("panel-box-button-1")).toHaveStyle({
+      borderTopLeftRadius: 0,
+      borderTopRightRadius: 0,
+      borderBottomLeftRadius: 0,
+      borderBottomRightRadius: 10,
+    });
+
+    await view.rerender(
+      <AdvancedPanelBox
+        {...baseProps}
+        isActive
+        rect={{ x: 160, y: 0, width: 140, height: 190, radius: 0 }}
+      />,
+    );
+    expect(view.getByTestId("panel-box-button-1")).toHaveStyle({
+      borderTopLeftRadius: 0,
+      borderTopRightRadius: 10,
+      borderBottomLeftRadius: 0,
+      borderBottomRightRadius: 0,
+    });
+
+    // Out-of-bounds panel sticking past the right edge keeps sharp corners there
+    await view.rerender(
+      <AdvancedPanelBox
+        {...baseProps}
+        invalidReason="outOfBounds"
+        isActive={false}
+        isReview
+        rect={{ x: 180, y: 0, width: 140, height: 190, radius: 0 }}
+      />,
+    );
+    expect(view.getByTestId("panel-box-button-1")).toHaveStyle({
+      borderTopLeftRadius: 0,
+      borderTopRightRadius: 0,
+      borderBottomLeftRadius: 0,
+      borderBottomRightRadius: 0,
+    });
+
+    // Tiny panel clamps corner radius to half its smallest rendered side
+    await view.rerender(
+      <AdvancedPanelBox
+        {...baseProps}
+        isActive={false}
+        rect={{ x: 0, y: 0, width: 12, height: 12, radius: 0 }}
+      />,
+    );
+    expect(view.getByTestId("panel-box-button-1")).toHaveStyle({
+      borderTopLeftRadius: 6,
+      borderTopRightRadius: 0,
+      borderBottomLeftRadius: 0,
+      borderBottomRightRadius: 0,
+    });
+  });
 });

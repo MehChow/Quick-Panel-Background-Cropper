@@ -64,6 +64,7 @@ describe("advanced snap axis sensitivity", () => {
   });
 
   it("produces equal cells and equal interior gaps with no outer gutters at any resolution", () => {
+    expect(gridGapRatio).toBe(0.095);
     const axis = createSnapAxis(342, 1828, 8, {
       scale: 0.35,
       sensitivity: "balanced",
