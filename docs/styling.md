@@ -9,9 +9,7 @@ preserve [product behavior](product-behavior.md) and
 Inspect `Foundation · Dark`, `Foundation · Light`, `Components · Dark`, and
 `Components · Light` in [qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig)
 via OpenPencil MCP ([lookup and sync guide](ui-revamp-workflow.md)) for exact
-colors, typography, radii, spacing, and component states. Check
-[ui-revamp-progress.md](../design/ui-revamp-progress.md) for locked UX
-decisions and Phase 6 status.
+colors, typography, radii, spacing, and component states.
 
 The T1–T3 carousel keeps its glow, shadow and footer fixed while the cards
 move. Tap areas follow the moving cards and leave the gaps inactive.
@@ -40,8 +38,7 @@ and rounded panels aligned throughout the slide.
   to inspect tokens, Android controls and shared components. Keep examples in
   [`src/dev`](../src/dev) alongside the reset and update inspectors. ESLint
   prevents features, shared UI and theme foundations from importing them.
-- **Android Expo UI adoption choices** (from
-  [Ticket 04 findings](../.scratch/qpbc-2-0-0/expo-ui-probe-findings.md)):
+- **Android Expo UI adoption choices:**
   Jetpack Compose `Button`, `Switch`, `ModalBottomSheet`, and `BasicAlertDialog`
   behind typed QPBC interfaces; universal `TextInput` and `List.ForEach` where
   native lists fit; React Native fallbacks for custom sliders, Lucide-heavy

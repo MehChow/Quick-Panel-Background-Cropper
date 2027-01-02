@@ -20,7 +20,7 @@ which checks ran on the host and which ran on the phone.
 | Shared rendering, persistence, localization, broad cleanup or release-sensitive change | Run `npm run verify` and cover affected consumers and paths. Run `npm run screenshots:test` for screenshot coverage and harness changes. Rebuild for native changes. |
 | Release candidate or explicit full regression | Follow the [acceptance checklist](production-manual-test-checklist.md) and ticket scope. Keep full frame coverage, all target journeys and real Play, Gallery and QuickStar checks separate from fixture results. |
 
-Combine rows when a change crosses boundaries. Explicit ticket checks still apply. A full set of six journeys in all 12 combinations took [about 102 minutes](../.scratch/qpbc-2-0-0/testing-retro.md) on one phone. Keep that run for changes that need all paths. Use a [checkpoint](screenshot-reference.md#recover-a-run) after interruption only when inputs and device configuration still match.
+Combine rows when a change crosses boundaries. Explicit ticket checks still apply. A full set of six journeys in all 12 combinations takes about 102 minutes on one phone. Keep that run for changes that need all paths. Use a [checkpoint](screenshot-reference.md#recover-a-run) after interruption only when inputs and device configuration still match.
 
 ## Routine checks
 

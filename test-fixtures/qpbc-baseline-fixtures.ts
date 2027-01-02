@@ -18,7 +18,7 @@ export const baselineScreenshotSize = {
 } as const;
 
 export const highContrastAlignmentPhotoFixture = {
-  relativePath: ".scratch/qpbc-2-0-0/baseline/high-contrast-alignment-photo.png",
+  relativePath: "test-fixtures/high-contrast-alignment-photo.png",
   width: 2048,
   height: 2048,
   sha256: "6F6301F0B4F8059F75B0EE4A178B04CB8EC93AADCEB93DCA27D9B7E3FBED3319",

@@ -4,7 +4,7 @@ status: accepted
 
 # Start 2.x automatically and explain the change in What’s new
 
-This decision supersedes [ADR-0001](0001-qpbc-2-reset.md). Exiting kept 1.x
+This decision supersedes the earlier consent-gated reset design. Exiting kept 1.x
 records on the device, but users could never use those layouts in 2.x.
 On the first upgrade from 1.x, clear the old QPBC store automatically and
 explain the change in the installed release’s **What’s new** dialog.
@@ -29,6 +29,7 @@ explain the change in the installed release’s **What’s new** dialog.
   Resume interrupted cleanup safely. A storage failure still warrants
   **Try again** and **Exit** before editing can begin.
 
-See the [first-launch specification](../../.scratch/qpbc-2-0-0/spec.md#first-launch-and-updates)
+See [product behavior](../product-behavior.md) and the
+[release announcement guideline](../release-announcement-guideline.md)
 for copy and acceptance cases. The previous [Play Internal results](../dev-release-flow.md#play-internal-verification)
 cover the old consent flow only.

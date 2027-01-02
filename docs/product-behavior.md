@@ -17,8 +17,7 @@ across all three locales.
 
 ## Workflow
 
-The [2.0.0 specification](../.scratch/qpbc-2-0-0/spec.md)
-retires Default and adds a [one-time automatic upgrade](adr/0002-qpbc-2-upgrade-notice.md).
+QPBC 2.0 retires Default and adds a [one-time automatic upgrade](adr/0002-qpbc-2-upgrade-notice.md).
 The 2.0 interface defaults to device appearance and supports persisted in-app
 theme overrides in **Settings** (`L7`), independently of identifier colors.
 
@@ -95,13 +94,13 @@ geometry but do not participate in validation or export. Combined requires at
 least one Control and one Button. Each of the three targets stores calibration
 independently.
 
-The [shared calibration header](../design/ui-revamp-progress.md#calibration-target)
+The shared calibration header
 shows the selected target above the step count throughout calibration.
 The bar starts at the current step and moves in either direction when the
 number changes. Moving between panels within Alignment leaves it in place.
 The target stays the same while selecting Controls or Buttons, aligning
 individual panels, reviewing the layout and recalibrating.
-The [Back arrow](../design/ui-revamp-progress.md#calibration-navigation)
+The Back arrow
 stays at the top left from import through layout review.
 
 **Re-import** keeps the existing screenshot and outer area until a new
@@ -123,7 +122,7 @@ With all four off, the note turns red and Next is disabled. Enabling one
 restores Next. Controls only proceeds to Grid and Controls + Buttons proceeds
 to Select Buttons. Buttons only skips S6.
 
-**Peek** opens the [outer area preview](../design/ui-revamp-progress.md#outer-area-preview).
+**Peek** opens the outer area preview (S7).
 The centered Controls section stays in place behind the dimming layer,
 including the heading, Peek button, switches and explanatory note.
 The preview shows only the green rectangle drawn in S4 and the screenshot
@@ -137,20 +136,20 @@ the disabled **Choose from album** label in S2. If import fails, the right colum
 the error and suggests another screenshot from Gallery. **Choose from album**
 becomes available again.
 
-The [S5 tutorial](../design/ui-revamp-progress.md#outer-area-tutorial)
+The S5 tutorial (**Get the best crop**)
 shows how to fit the crop box to the outermost panel edges without
 leaving gaps or clipping panels.
 
 Advanced grids are required, with independent per-target row/column counts
 between 1 and 8. Grid counts are edited in the dedicated grid step.
-The [Q6 design](../design/ui-revamp-progress.md#snapping-grid) exposes
+The Q6 snapping grid step exposes
 both counts together. The grid covers the same crop as Peek.
 In the 4 × 8 example only Rows + is disabled.
 Help opens Q7 over the same grid. It uses small Buttons to count spaces
 across and down (1 - 8 each). The two examples show how Wi-Fi spans two
 columns and the Button box spans two rows.
 
-In [Step 6](../design/ui-revamp-progress.md#panel-alignment), Back and
+In Step 6 (panel alignment), Back and
 Next move through the selected panels one at a time. Show the active box on
 the confirmed crop and the panel count below it. Keep earlier panels visible
 as fixed, labeled orange rectangles. Only the active panel can move or resize.
@@ -184,7 +183,7 @@ icon IDs are defined in `src/features/quick-panel/model/button-labels.ts`.
 Selection order determines calibration and export order; at least one Button
 is required for either Button-containing target.
 
-In [Q1–Q5](../design/ui-revamp-progress.md#button-selection) (including
+In Q1–Q5 (including
 `Q1b`), **Peek** stays pinned beside search (including when the keyboard is
 open) and opens the confirmed outer area preview. Search filters the full
 32-item catalog across both localized and canonical English names. Select a
@@ -212,7 +211,7 @@ Android Back keeps the keyboard closed; dismissing preserves the search query
 and existing selections. In the gallery,
 Q1b shows Wi-Fi, Bluetooth, custom Shazam (Music icon), Quick Share and Mobile
 Data. Together with the four S6 Controls, they give nine panels for alignment
-and [review](../design/ui-revamp-progress.md#layout-review). R5 keeps the R2
+and review (Step 7). R5 keeps the R2
 crop and shows all nine panels in orange once Mobile Data is confirmed.
 R7 Help shows how to check that grid dots are fully visible and centered
 between orange panel boxes. It illustrates how to correct a box that sits too high.
@@ -223,7 +222,7 @@ horizontal and vertical position, and independent per-part Circle, Icon, and
 Label colors and opacities (`#666666` dark neutral circle and label, `#FFFFFF`
 icon, and `70%` opacity per part by default, without multiplying by any retired
 group fade). This setting is independent of the
-[app theme](../design/ui-revamp-progress.md#light-theme).
+app theme (Light or Dark).
 None removes identifiers and disables
 their appearance and position controls. Icon hides Label controls while
 preserving saved hidden label color and opacity, and preserves safe dynamic
@@ -300,7 +299,7 @@ edits. Restore defaults swaps immediately to **Defaults restored · Undo**
 any earlier match action. Neither operation changes Position, image
 intensity or framing.
 
-The [Customize 3 mockups](../design/ui-revamp-progress.md#customize-3) in both themes
+The Customize screens in both themes
 keep the preview, tabs and export action in place when switching between
 Image and Identifiers. The Identifiers tab repeats the symbol of the
 selected option under Show on Buttons. Tap that tab to see the three
@@ -402,9 +401,9 @@ Panel Exports`, `相簿 → Quick Panel 匯出`, or `Galería → Exportaciones 
 rápido`). **Back home** releases only Result-owned temporary captures on unmount
 while Gallery copies and the last-success target preselection survive.
 
-## UI revamp boundary
+## Design and panel illustrations
 
-The [OpenPencil panel grid](../design/ui-revamp-progress.md#panel-grid)
+The OpenPencil panel grid in [qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig)
 uses a 4×2 Button box and three 4×1 Controls for default illustrations.
 Both galleries show panel labels without text shadows.
 The Mode selection cards scale the corners with each cell so the eight

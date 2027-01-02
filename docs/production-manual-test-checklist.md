@@ -14,7 +14,7 @@ for the exact APK/AAB and package tested. Do not treat blank items as passes.
 
 ## Upgrade and startup
 
-- [ ] On the [first 1.x to 2.x upgrade](../.scratch/qpbc-2-0-0/spec.md#first-launch-and-updates),
+- [ ] On the [first 1.x to 2.x upgrade](adr/0002-qpbc-2-upgrade-notice.md),
   verify automatic cleanup before the single **What’s new** dialog. Interrupt
   cleanup and relaunch. Check that Gallery files survive. Close before
   dismissal and confirm only the notice repeats. Acknowledge and relaunch.
@@ -53,7 +53,7 @@ for Controls + Buttons. Repeat entry with a saved layout for each target.
 - [ ] Controls: disable missing panels; edit only enabled panels in guided order.
 - [ ] Buttons: search localized/canonical labels, choose built-in and custom
   labels, use both preset and generic icon tabs, and preserve selection order.
-- [ ] In [Q1–Q5](../design/ui-revamp-progress.md#button-selection), open
+- [ ] In Q1–Q5 (Button selection), open
   Peek beside search. Check that only selected rows have checkmarks and
   that removing a chip preserves the order of the remaining Buttons.
   Check the empty, duplicate and custom Button paths with the keyboard open.
@@ -67,7 +67,7 @@ for Controls + Buttons. Repeat entry with a saved layout for each target.
   using footer Back and check the exact bounds. Close S5 with Android Back.
   From selection, try header and Android Back, Stay, then Leave calibration.
   Reopen each saved target and verify all three layouts are unchanged.
-- [ ] In [both themes](../design/ui-revamp-progress.md#calibration-target),
+- [ ] In both themes,
   follow each target from mode selection through review and recalibration.
   Verify the name above the counter, including during panel alignment.
   Check forward and backward motion, rapid reversals and reduced motion.
@@ -91,20 +91,20 @@ for Controls + Buttons. Repeat entry with a saved layout for each target.
 
 ## Calibration and gestures
 
-- [ ] In [Get the best crop](../design/ui-revamp-progress.md#outer-area-tutorial)
+- [ ] In **Get the best crop**
   (S5), verify the green box fits exactly and the dashed red box clips the panels.
 
 - [ ] In both themes, check the [title gap](styling.md#shared-layout)
   at each step. Verify that keyboard and overlap states leave actions reachable.
 
 - [ ] Grid axes accept 1 through 8, including single-row/column layouts.
-      For the [Q6 design](../design/ui-revamp-progress.md#snapping-grid),
+      For Q6 (Set snapping grid),
       match the crop to S7 and check that Q6 and Q7 both show `1 - 8`.
       Check Q7’s numbered guides against Wi-Fi in columns 1 and 2 and
       the Button box in rows 2 and 3.
       Check that each circular control responds across its full 48 × 48 dp target
       and that only Rows + is disabled at 4 columns and 8 rows.
-- [ ] In [Step 6](../design/ui-revamp-progress.md#panel-alignment), select
+- [ ] In Step 6 (panel alignment), select
       the four S6 Controls and five Q1b Buttons, including custom Shazam.
       Verify zero, one and eight confirmed
       orange boxes at panels 1, 2 and 9. Check that outer handle centers
@@ -113,7 +113,7 @@ for Controls + Buttons. Repeat entry with a saved layout for each target.
       the instruction without moving the preview, count or slider. Resize into a
       smaller overlap, verify the warning clears, tap Next again, then fix it. Earlier
       boxes must stay visible. Check the slider thumb and label at all three stops.
-- [ ] Advance to [R5](../design/ui-revamp-progress.md#layout-review).
+- [ ] Advance to R5 (layout review).
       Check that the same crop shows nine orange boxes with no handles or
       green status card.
 - [ ] Open Step 7 Help. Check that Aligned shows two centered rows of dots
@@ -130,7 +130,7 @@ for Controls + Buttons. Repeat entry with a saved layout for each target.
 
 ## Images and appearance
 
-- [ ] Check the [panel illustrations](../design/ui-revamp-progress.md#panel-grid)
+- [ ] Check the panel illustrations
   at compact and large sizes. Compare the three 4×1 pills and count eight
   evenly spaced circles in the double-height box. On all three targets,
   check that the outer circles have even clearance as each card moves
@@ -142,7 +142,7 @@ for Controls + Buttons. Repeat entry with a saved layout for each target.
 - [ ] Reposition a high-contrast photo. Open A8 and dismiss it. Cancel a
   replacement, fail the next one, choose Keep current and inspect the crop.
   Repeat with Try another and confirm that only success resets the fit.
-- [ ] For [Customize 3](../design/ui-revamp-progress.md#customize-3),
+- [ ] For Customize,
   repeat these checks in Dark theme and Light theme.
   Check Controls only skips Button tools. Adjust image intensity
   and verify that icons and labels stay in place. Check that B6’s longest

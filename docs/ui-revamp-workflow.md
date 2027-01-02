@@ -1,9 +1,8 @@
-# QPBC UI revamp workflow
+# QPBC UI design workflow
 
-All 2.0 UI designs live in [qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig).
+All UI designs live in [qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig).
 Use OpenPencil MCP as the living visual source of truth instead of relying on
-prose descriptions (keep `Legacy UI · Screenshots & flows` read-only). Track
-active refinement in [Phase 6](../design/ui-revamp-progress.md#phase-6--layout-and-motion).
+prose descriptions (keep `Legacy UI · Screenshots & flows` read-only).
 
 ## Stateless OpenPencil lookup
 
@@ -26,15 +25,15 @@ local stdio bridge through Node to use the locked version. Keep app-side inspect
 ## Refining the app
 
 For T1–T3, compare the resting cards with both galleries. Compare a side card
-tap, swipe and arrow press for [carousel motion](../design/ui-revamp-progress.md#mode-selection-motion).
+tap, swipe and arrow press for carousel motion.
 Tap the outgoing card to check reversal and try a short drag on a side card.
 The `target-loop` capture shows the settled state only.
 
-For [progress motion](../design/ui-revamp-progress.md#progress-bars), reverse
+For progress motion, reverse
 a calibration step mid-transition and switch panels within Alignment. Compare
 F5 during capture and saving. The count and fill should never reset on success.
 
-For [panel alignment](../design/ui-revamp-progress.md#panel-alignment),
+For panel alignment,
 compare `combined-wifi-default` with R2 and the three `*-overlap` captures
 with R3. Compare `combined-adjust-bluetooth` and `combined-overlap` for a
 stationary preview, count and slider. A partial adjustment restores the
@@ -51,7 +50,7 @@ beside the icon. See [dialog header sizing](styling.md).
 1. Reproduce the issue on the affected path. Inspect the matching screen in both `Dark theme` and `Light theme` plus `Components` via OpenPencil MCP, and locate the code owner and focused tests in [task-map.md](task-map.md).
 2. For layout, compare the same content and input state before and after across Dark/Light, `en`/`zh-TW`/`es`, narrow (`320 dp`) and wide widths, keeping pinned actions reachable when text wraps or the keyboard opens (see [styling.md](styling.md#shared-layout)).
 3. For motion/transitions, verify what starts it, what moves, and what stays fixed. Exercise the real action, reverse it or press Back mid-transition, repeat rapidly, and test reduced motion. State changes, drafts, and capture readiness must stay valid if interrupted.
-4. [Verify the affected states](testing.md#choose-checks-for-the-change) using `.agents/skills/verify-qpbc/SKILL.md` (host tests + targeted device captures or journeys), and record results or gaps in [Phase 6](../design/ui-revamp-progress.md#phase-6--layout-and-motion) or the linked issue.
+4. [Verify the affected states](testing.md#choose-checks-for-the-change) using `.agents/skills/verify-qpbc/SKILL.md` (host tests + targeted device captures or journeys).
 
 ## Syncing UI changes to OpenPencil
 
@@ -64,4 +63,4 @@ beside the icon. See [dialog header sizing](styling.md).
 - Always inspect both `Dark theme` and `Light theme` in OpenPencil MCP before changing shared or screen UI; keep photos, crops, and identifier settings theme-independent.
 - For preview and handoff comparisons, capture `combined-positioned`, `combined-horizontal`, `combined-result` and `controls-good-lock-unavailable` with the [fixture runner](screenshot-reference.md#select-states-and-languages). The last two exercise Result with external actions isolated.
 - OpenPencil mockups are English at 390 × 844; implementation must still verify responsive widths and synchronized English, Traditional Chinese, and Spanish copy.
-- When screens, overlays, flows, or components change in app code or `qpbc-ui-revamp.fig`, update any affected maintained docs (`docs/`, `design/ui-revamp-progress.md`, `PRODUCT.md`, `GLOSSARY.md`) and run `npm run verify`.
+- When screens, overlays, flows, or components change in app code or `qpbc-ui-revamp.fig`, update any affected maintained docs (`docs/`, `PRODUCT.md`, `GLOSSARY.md`) and run `npm run verify`.

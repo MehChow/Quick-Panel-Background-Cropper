@@ -23,7 +23,7 @@ individual route. When an announcement is queued at launch,
 complete** (`L6`), and consumes any verified completed-update flag so users never
 see two sequential launch gates. **Update complete** appears only as a fallback
 for a verified Play update completion when no announcement is queued.
-The OpenPencil example shows the announcement over the dimmed [Landing preview](../design/ui-revamp-progress.md#panel-grid).
+The OpenPencil example shows the announcement over the dimmed Landing preview.
 
 Acknowledgement is stored separately from calibration and preferences. Showing an announcement must never clear MMKV or modify calibration data.
 
@@ -58,7 +58,7 @@ Do not use it for every small bug fix or patch release. If the update requires d
 
 ### Direct upgrades from 1.x
 
-Follow the [upgrade decision](adr/0002-qpbc-2-upgrade-notice.md). Keep the [localized 1.x note](../.scratch/qpbc-2-0-0/spec.md#first-launch-and-updates)
+Follow the [upgrade decision](adr/0002-qpbc-2-upgrade-notice.md). Keep the localized 1.x note
 separate from the release highlights. Include it once for everyone seeing the
 2.0 announcement. When replacing that announcement, include it only for
 users with a pending 1.x upgrade note.

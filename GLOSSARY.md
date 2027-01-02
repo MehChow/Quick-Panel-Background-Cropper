@@ -18,7 +18,7 @@ _Avoid_: Button when referring to this family.
 label and icon.
 _Avoid_: Control when referring to this family.
 
-**Selected Button chip**: A [selected Button](design/ui-revamp-progress.md#button-selection)
+**Selected Button chip**: A selected Button
 shown with its icon, label and ×. Chips appear in selection order. Q1b shows four built-in Buttons
 and one custom Button, Shazam, outside the Button box.
 
@@ -41,12 +41,12 @@ expanded Quick Panel screenshot.
 **Outer area**: The screenshot rectangle enclosing the panels being calibrated.
 Confirm outer area (S4) records its bounds in full working screenshot coordinates.
 Re-import replaces the screenshot only on success.
-In S6, **Peek** shows the [outer area preview](design/ui-revamp-progress.md#outer-area-preview)
+In S6, **Peek** shows the outer area preview
 over the dimmed Select Controls screen. The preview contains only the
-selected area and its green outline. [Step 6](design/ui-revamp-progress.md#panel-alignment)
-uses the same crop for panel alignment and [R5](design/ui-revamp-progress.md#layout-review)
+selected area and its green outline. Step 6
+uses the same crop for panel alignment and R5
 retains it for review. The green boundary marks the outermost snap positions. For a close fit, see
-[Get the best crop](design/ui-revamp-progress.md#outer-area-tutorial).
+**Get the best crop** (S5).
 
 **Default**: The legacy 1.x path that derives Control geometry from a preset
 and one calibrated outer area. It is retired in 2.0. The historical rectangle
@@ -55,14 +55,14 @@ never counts as a saved layout. Old `/calibration` links open the target carouse
 **Target**: The panel families chosen for calibration and export. The three
 targets are Controls only, Buttons only and Controls + Buttons. In 1.x the
 same choice is called **Advanced target**. In 2.0, choose it directly in the
-[carousel](design/ui-revamp-progress.md#panel-grid) by tapping a side card,
+carousel by tapping a side card,
 swiping or using the arrows.
 
 **Saved layout**: A confirmed calibration for one target. **Needs setup**
 means the target has no saved layout. Continue opens Choose background
 for a saved layout or Import screenshot for a new one.
 
-The [shared calibration header](design/ui-revamp-progress.md#calibration-target)
+The shared calibration header
 repeats the selected target name beside the Back arrow. In 2.0, each
 single-family target has six steps and Controls + Buttons has seven.
 The bar tracks the step number, including when navigating back.
@@ -71,21 +71,21 @@ The bar tracks the step number, including when navigating back.
 _Avoid_: Combined mode.
 
 **Grid**: The rows and columns dividing an Advanced outer area into alignment
-cells. [Q6](design/ui-revamp-progress.md#snapping-grid) labels the two
+cells. Q6 labels the two
 counts **Columns** and **Rows** and shows their range as `1 - 8`.
 Q7 counts columns across and rows down using a small Button as a guide.
 The 4 × 8 example divides the same crop as Peek
 into 32 cells with 21 interior intersections.
 
 **Panel span** means width × height in cells. In the
-[design examples](design/ui-revamp-progress.md#panel-grid), a 4×1 Control
+design examples, a 4×1 Control
 is four cells wide and one high. The 4×2 Button box is twice as tall.
 In the target carousel, its corner radius is 0.45 of one cell’s width.
 In both themes, the card shows the sunset across the whole Button box when Controls
 are included.
 
 **Snap strength**: The Low, Balanced or Strong interaction preference for
-alignment attraction during panel adjustment. The [Step 6 slider](design/ui-revamp-progress.md#panel-alignment)
+alignment attraction during panel adjustment. The Step 6 slider
 shows the current setting with a ring thumb and bold label.
 
 ## Image composition
@@ -112,7 +112,7 @@ edit intact. **Try another** opens the photo picker again.
 **Icon color**: The glyph's hue, saturation and brightness, also editable as
 HEX. Quick and Parts share one appearance draft.
 
-In [Customize 3](design/ui-revamp-progress.md#customize-3), **Show on Buttons**
+In Customize, **Show on Buttons**
 offers **Both** (icon and label), **Icon** (icon only) and **None** (photo
 only) as three detached horizontal mode cards. The active card uses the active
 surface fill, a subtle highlight accent border, and theme highlight typography
@@ -127,7 +127,7 @@ The glyph, circle and label scale with one grid cell in either arrangement.
 
 **App theme** refers to the interface colors selected automatically from the
 device's light or dark appearance in 2.0. The
-[Caramel cream palette](design/ui-revamp-progress.md#light-theme) keeps these
+Caramel cream palette keeps these
 separate from the Light and Dark identifier colors in Appearance.
 The two identifier presets use shadow-free labels in both galleries.
 
@@ -163,7 +163,7 @@ the complete identifier overlay. **Image intensity** adjusts the photo.
 appearance editor.
 
 **Export**: A square PNG background prepared for one panel and later applied
-with QuickStar. In [Customize 3](design/ui-revamp-progress.md#customize-3),
+with QuickStar. In Customize,
 **Export PNGs** is the primary action below the secondary actions
 **Change photo** and **Reset fit** in the image editor. Export reports real
 completed/total counts for **Creating images** (F5), holding the full count

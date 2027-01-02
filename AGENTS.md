@@ -5,30 +5,19 @@ a Quick Panel layout or reuse a saved calibration, then adjust one image locally
 The app exports ordered PNGs that form a continuous background across the selected
 Controls and Buttons. Release metadata lives in `app.json`.
 
-## QPBC 2.0.0 work
+## Development workflow
 
-- Start with [layout and motion refinement](design/ui-revamp-progress.md#phase-6--layout-and-motion)
-  and [choose checks for the change](docs/testing.md#choose-checks-for-the-change).
-  Both `ui/revamp` (the [original 23 tickets](.scratch/qpbc-2-0-0/README.md#ticket-sequence))
-  and `arch/revamp` (the [8 architecture cleanup tickets](.scratch/architecture-cleanup/README.md#ticket-sequence))
-  are complete and merged to `dev`.
-  The [2.0.0 specification](.scratch/qpbc-2-0-0/spec.md) takes precedence over 1.x notes.
-- Use `uiux/refine` as the base/integration branch for Phase 6 refinement. For
-  each ticket, check its GitHub blockers and create a separate `ticket/NN-slug`
-  branch from the current integrated `uiux/refine`. Target `uiux/refine` for
-  integration. Keep unrelated work intact. Leave production and release
-  branches alone.
-- Implement and verify the ticket's acceptance criteria. Record the result
-  and close the corresponding GitHub issue as completed only after both
-  are done. Keep blocked or unverified issues open and tell the user which
-  action or manual test is needed. Keep private device details out of GitHub.
+- Start with [choose checks for the change](docs/testing.md#choose-checks-for-the-change)
+  and the [branch and release flow](docs/dev-release-flow.md). Use feature
+  branches from `dev` and keep unrelated work intact. Leave production and
+  release branches alone.
 - The user's paired Samsung phone is authorized for QPBC development and
   testing. Use the isolated QPBC Dev package, project fixtures and an
   explicitly selected ADB device. Preserve personal data, other apps,
   production installs and existing connections. See [device setup](docs/agent-device.md).
 - Test both system themes, regular text size, responsive widths, keyboards
   and all three languages. Dedicated accessibility work and checks such as
-  TalkBack and large text are outside this upgrade's scope.
+  TalkBack and large text are outside scope.
 
 ## Non-negotiable behavior
 
@@ -70,9 +59,8 @@ plans, handoffs and `docs/backlog` proposals are outside approved scope.
   to locate implementation owners and tests.
 - Check [product behavior](docs/product-behavior.md) for user flows and
   [architecture](docs/architecture.md) for geometry, image composition and persistence.
-- For UI revamp design, implementation or review, follow the [OpenPencil MCP workflow](docs/ui-revamp-workflow.md)
-  and [locked UX decisions](design/ui-revamp-progress.md).
-  `design/openpencil/qpbc-ui-revamp.fig` is the living 2.0 UI source of truth
+- For UI design, implementation or review, follow the [OpenPencil MCP workflow](docs/ui-revamp-workflow.md).
+  `design/openpencil/qpbc-ui-revamp.fig` is the living UI source of truth
   (keep `Legacy UI · Screenshots & flows` read-only). Inspect both themes and
   their libraries via OpenPencil MCP before changing UI. When a UI change alters
   visual layout, tokens, components, or mockup copy, get explicit user
@@ -81,9 +69,9 @@ plans, handoffs and `docs/backlog` proposals are outside approved scope.
   app code and design stay aligned.
 - Whenever a screen, overlay, flow, or component is added, renamed, removed, or
   changed in `qpbc-ui-revamp.fig` or app code, update every Markdown file that
-  references it in the same task (such as `design/ui-revamp-progress.md`,
-  `docs/product-behavior.md`, `docs/task-map.md`, `docs/ui-revamp-workflow.md`,
-  `docs/styling.md`, `PRODUCT.md`, and `GLOSSARY.md`).
+  references it in the same task (such as `docs/product-behavior.md`,
+  `docs/task-map.md`, `docs/ui-revamp-workflow.md`, `docs/styling.md`,
+  `PRODUCT.md`, and `GLOSSARY.md`).
 - For Expo API, dependency, native configuration or version-sensitive changes, consult
   [SDK 57](https://docs.expo.dev/versions/v57.0.0/) for the baseline and
   [SDK 58](https://docs.expo.dev/versions/v58.0.0/) for the upgrade via a documentation tool or HTTP client.

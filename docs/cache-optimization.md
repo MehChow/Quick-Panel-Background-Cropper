@@ -25,7 +25,7 @@ QPBC follows an ownership-based cleanup policy:
   the same path and dimensions.
 - Preview proxies remain temporary and are deleted when Customize changes
   source or unmounts.
-- In [Customize 3](../design/ui-revamp-progress.md#customize-3), switching
+- In Customize, switching
   tabs or previewing Position or Appearance keeps the source in use.
   Both Cancel and Confirm return to the editor with the same photo proxy.
   In Appearance, Quick and Parts reuse that proxy for color, opacity and

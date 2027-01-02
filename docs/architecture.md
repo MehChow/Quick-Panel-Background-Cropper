@@ -213,14 +213,14 @@ with explicit width sizing inside `AppBottomSheet`.
 Only its active child owns a worklet draft, move detector and resize handles.
 Completed panels and review read committed rectangles directly, using the same
 scale and offsets as the active draft. An invalid review panel retains its Fix
-press target. See the [calibration profile](../.scratch/qpbc-2-0-0/calibration-profile.md).
+press target.
 
 Persist panel rectangles in full screenshot coordinates, even when Advanced
 editing displays a viewport cropped to the outer rectangle. Convert between
 local display and stored coordinates at the canvas boundary. Borders and
 decorative insets must not change the stored coordinate surface.
 
-The [mockup grid](../design/ui-revamp-progress.md#panel-grid) describes
+The mockup grid in [qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig) describes
 illustrations, including the scaled corners in Mode selection. Each theme’s
 carousel shares one card design and one fixed photo crop across targets.
 `QuickPanelCard` uses the 304 × 550 example coordinate space and clips the
@@ -279,7 +279,7 @@ the shared transform. Identifier metrics use the shared calibrated grid-cell
 reference and fit within visible Button bounds. Horizontal content measurements
 must match the current content mode before the overlay/capture becomes ready.
 
-In [Customize 3](../design/ui-revamp-progress.md#customize-3), Export PNGs
+In Customize, Export PNGs
 uses the same export flow from either tab. Change photo and Reset fit
 are separate editing actions that share the [secondary button style](styling.md#shared-layout).
 `ButtonAdjustmentTabs`, `IdentifierModeSymbol`, `IdentifierContentSelector`,

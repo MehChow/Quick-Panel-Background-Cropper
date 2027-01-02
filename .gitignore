@@ -67,5 +67,7 @@ credentials/
 # Local IDE/workflow state and generated Fastlane output
 .idea/
 .superpowers/
+.impeccable/
+*.saving
 fastlane/report.xml
 fastlane/README.md

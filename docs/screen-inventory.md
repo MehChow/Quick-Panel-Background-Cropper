@@ -1,6 +1,6 @@
 # Screen inventory and 2.0 comparison
 
-The first column is the **1.7.5 capture group** used by the [screenshot audit](../screenshots/runner/inventory.cjs). The last column identifies the closest state in each [frozen gallery](../design/ui-revamp-progress.md). For example, legacy A01 is screenshot import, while A1 in the new gallery is the combined image editor. Preserve these separate namespaces when updating the [scenario inventory](../screenshots/inventory.ts).
+The first column is the **1.7.5 capture group** used by the [screenshot audit](../screenshots/runner/inventory.cjs). The last column identifies the closest state in [qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig). For example, legacy A01 is screenshot import, while A1 in the new gallery is the combined image editor. Preserve these separate namespaces when updating the [scenario inventory](../screenshots/inventory.ts).
 
 The legacy gallery contains 243 captures including repeated paths. The 90 frames per theme group many of these cases together. A shared visual does not remove the other targets or the need to test loading, exit, recovery and hardware Back. Keep all captures read-only.
 
