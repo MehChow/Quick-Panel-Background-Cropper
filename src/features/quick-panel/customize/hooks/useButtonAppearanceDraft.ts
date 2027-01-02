@@ -18,8 +18,10 @@ import {
   closeAppearanceHexEditor,
   commitAppearanceOpacity,
   commitAppearancePickerColor,
+  confirmAppearanceHexEditor,
   createAppearanceDraft,
   getAppearanceEditedPart,
+  getAppearanceHexPreviewColor,
   getAppearancePickerValue,
   getConfirmedAppearance,
   getLiveAppearanceOpacities,
@@ -47,6 +49,7 @@ export interface ButtonAppearanceDraftState {
   draft: ButtonIdentifierAppearance;
   editedPart: ButtonIdentifierPart;
   hexError: string | null;
+  hexPreviewColor: string;
   hexText: string;
   initialPickerValue: string;
   isHexEditing: boolean;
@@ -58,6 +61,7 @@ export interface ButtonAppearanceDraftState {
   pickerRef: React.RefObject<ColorPickerRef | null>;
   selectedPart: ButtonIdentifierPart;
   closeHexEditor: () => void;
+  confirmHexEditor: () => void;
   handleHexChange: (text: string) => void;
   handleOpacityCancel: () => void;
   handleOpacityCommit: (value: number) => void;
@@ -189,13 +193,15 @@ export function useButtonAppearanceDraft(
   };
 
   const handleHexChange = (text: string) => {
-    const next = updateAppearanceHexText(latestStateRef.current, text);
-    applyState(next);
-    if (!next.hexInvalid) {
-      const part = getAppearanceEditedPart(next);
-      setColorShared(part, next.appearance[part].color);
-      pickerRef.current?.setColor(getAppearancePickerValue(next), 0);
-    }
+    applyState(updateAppearanceHexText(latestStateRef.current, text));
+  };
+
+  const confirmHexEditor = () => {
+    const next = confirmAppearanceHexEditor(latestStateRef.current);
+    if (!applyState(next)) return;
+    const part = getAppearanceEditedPart(next);
+    setColorShared(part, next.appearance[part].color);
+    pickerRef.current?.setColor(getAppearancePickerValue(next), 0);
   };
 
   const handleOpacityLiveChange = (value: number) => {
@@ -249,6 +255,7 @@ export function useButtonAppearanceDraft(
     draft: draftState.appearance,
     editedPart: getAppearanceEditedPart(draftState),
     hexError: draftState.hexInvalid ? t("customize.appearanceHexInvalid") : null,
+    hexPreviewColor: getAppearanceHexPreviewColor(draftState),
     hexText: draftState.hexText,
     initialPickerValue,
     isHexEditing: draftState.isHexEditing,
@@ -263,6 +270,7 @@ export function useButtonAppearanceDraft(
     selectedPart: draftState.selectedPart,
     closeHexEditor: () =>
       applyState(closeAppearanceHexEditor(latestStateRef.current)),
+    confirmHexEditor,
     handleHexChange,
     handleOpacityCancel,
     handleOpacityCommit,

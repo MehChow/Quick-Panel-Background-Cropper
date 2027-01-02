@@ -15,14 +15,27 @@ const es: Translations = {
     releaseAnnouncement: {
       v2_0: {
         title: "Novedades",
-        body: "• Sigue automáticamente el tema claro y oscuro de tu dispositivo.\n• La configuración guiada te permite elegir directamente Solo Controles, Solo Botones o Controles + Botones.\n• Nuevas herramientas de edición de Botones para posición, aspecto por partes y progreso de exportación.",
+        body: [
+          "Nuevo",
+          "• Interfaz rediseñada con tema claro y oscuro",
+          "• Ajustes de tema e idioma",
+          "• Icono y etiqueta juntos o separados",
+          "• Color y opacidad por partes en Botones",
+          "",
+          "Eliminado",
+          "• Modo predeterminado (usa calibración guiada)",
+          "",
+          "Mejoras",
+          "• Renderizado más rápido al calibrar y previsualizar",
+          "• Hojas, deslizamientos y transiciones más fluidos",
+          "• Progreso de exportación y recuperación segura",
+        ].join("\n"),
         gotIt: "Entendido",
       },
     },
     resetUpgrade: {
-      title: "¿Volver a configurar los diseños?",
-      body: "Si continúas, se borrarán para siempre los diseños guardados, los botones personalizados y los ajustes de la aplicación. Tendrás que volver a calibrar. Tus fotos y los PNG exportados seguirán en la Galería. Sal para conservar tus datos por ahora.",
-      continueAction: "Continuar",
+      noteTitle: "Notas de actualización 1.x",
+      note: "Los diseños guardados, los Botones personalizados y los ajustes de 1.x no se transfieren.",
       exitAction: "Salir",
       errorTitle: "No se pudo acceder al almacenamiento",
       unreadableBody:
@@ -39,6 +52,19 @@ const es: Translations = {
       previewPlayLastSong: "Última canción",
       previewMediaOutput: "Salida",
       buildLabel: "Compilación: {{version}} ({{build}})",
+    },
+    settings: {
+      title: "Ajustes",
+      openAccessibilityLabel: "Abrir ajustes",
+      back: "Atrás",
+      themeSection: "Tema",
+      themeSystem: "Sistema",
+      themeLight: "Claro",
+      themeDark: "Oscuro",
+      languageSection: "Idioma",
+      languageSystem: "Sistema",
+      aboutSection: "Información",
+      versionLabel: "Versión",
     },
     playUpdate: {
       title: "Actualización disponible",
@@ -140,7 +166,7 @@ const es: Translations = {
       resetSidePadding: "Restablecer margen lateral",
       resetVerticalPosition: "Restablecer posición vertical",
       buttonsPhotoOnlyNote: "Los Botones solo mostrarán la foto.",
-      fixedSingleCellPlacementNote: "Los iconos permanecen centrados en celdas individuales.",
+      fixedSingleCellPlacementNote: "Los iconos quedan centrados en cada celda.",
       fixedCornerPlacementNote: "Este diseño usa posiciones fijas en las esquinas.",
       horizontalIdentifierPosition: "Posición horizontal",
       verticalIdentifierPosition: "Posición vertical",
@@ -259,10 +285,8 @@ const es: Translations = {
         "Comprueba que cada cuadro naranja encaje bien en los bordes de su panel.",
       overlapPill: "Superpuesto",
       outOfBoundsPill: "Fuera de límites",
-      panelOverlapNotice:
-        "{{panel}} se superpone con {{other}}. Muévelo lejos de los cuadros completados.",
-      panelOutOfBoundsNotice:
-        "{{panel}} sobresale del área exterior. Muévelo o ajústalo dentro del marco verde.",
+      panelOverlapNotice: "Se superpone a {{other}}. Ajusta el cuadro.",
+      panelOutOfBoundsNotice: "Ajusta el cuadro dentro del marco verde.",
       reviewOutOfBoundsNotice:
         "{{panel}} sobresale del área exterior. Toca Corregir {{panel}} o el cuadro rojo para realinearlo.",
       reviewOverlapNotice:
@@ -356,7 +380,6 @@ const es: Translations = {
     export: {
       progressTitle: "Exportando PNG",
       creatingImages: "Creando imágenes",
-      savingToGallery: "Guardando en la Galería",
       progressCount: "{{completed}} de {{total}}",
       keepAppOpen:
         "Mantén la aplicación abierta hasta que termine la exportación.",

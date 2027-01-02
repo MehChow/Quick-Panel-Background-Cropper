@@ -13,14 +13,27 @@ const en = {
     releaseAnnouncement: {
       v2_0: {
         title: "What's new",
-        body: "• Follows your device's Light and Dark theme automatically.\n• Guided setup lets you choose Controls only, Buttons only, or Controls + Buttons directly.\n• New Button editing tools for identifier layout, per-part appearance, and export progress.",
+        body: [
+          "New",
+          "• Redesigned UI with Light & Dark themes",
+          "• Settings for theme and language",
+          "• Button icon & label together or apart",
+          "• Per-part Button color & opacity controls",
+          "",
+          "Removed",
+          "• Default mode (use guided calibration)",
+          "",
+          "Enhancements",
+          "• Faster calibration & preview rendering",
+          "• Smoother sheets, slides & transitions",
+          "• Live export progress & safer recovery",
+        ].join("\n"),
         gotIt: "Got it",
       },
     },
     resetUpgrade: {
-      title: "Set up your layouts again?",
-      body: "Continuing will permanently remove all saved layouts, custom Buttons and app settings. You'll need to recalibrate. Your photos and exported PNGs will stay in Gallery. Exit to keep your data for now.",
-      continueAction: "Continue",
+      noteTitle: "1.x upgrade notes",
+      note: "Saved layouts, custom Buttons, and settings from 1.x don’t carry over.",
       exitAction: "Exit",
       errorTitle: "Couldn't access app storage",
       unreadableBody:
@@ -37,6 +50,19 @@ const en = {
       previewPlayLastSong: "Play last song",
       previewMediaOutput: "Media output",
       buildLabel: "Build: {{version}} ({{build}})",
+    },
+    settings: {
+      title: "Settings",
+      openAccessibilityLabel: "Open settings",
+      back: "Back",
+      themeSection: "Theme",
+      themeSystem: "System",
+      themeLight: "Light",
+      themeDark: "Dark",
+      languageSection: "Language",
+      languageSystem: "System",
+      aboutSection: "About",
+      versionLabel: "Version",
     },
     playUpdate: {
       title: "Update available",
@@ -253,10 +279,8 @@ const en = {
       confirmSubtitle: "Check every orange box sits cleanly on its panel edges.",
       overlapPill: "Overlap",
       outOfBoundsPill: "Out of bounds",
-      panelOverlapNotice:
-        "{{panel}} overlaps {{other}}. Move it clear of completed boxes.",
-      panelOutOfBoundsNotice:
-        "{{panel}} extends outside the outer area. Move or resize it inside the green box.",
+      panelOverlapNotice: "Overlaps {{other}}. Move or resize the box.",
+      panelOutOfBoundsNotice: "Move or resize the box inside the green frame.",
       reviewOutOfBoundsNotice:
         "{{panel}} extends outside the outer area. Tap Fix {{panel}} or the red box to realign it.",
       reviewOverlapNotice:
@@ -349,7 +373,6 @@ const en = {
     export: {
       progressTitle: "Exporting PNGs",
       creatingImages: "Creating images",
-      savingToGallery: "Saving to Gallery",
       progressCount: "{{completed}} of {{total}}",
       keepAppOpen: "Keep the app open until export finishes.",
       captureFailedTitle: "Export interrupted",

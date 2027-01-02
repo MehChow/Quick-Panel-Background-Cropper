@@ -9,6 +9,10 @@ import { IdentifiersTabContent } from "./IdentifiersTabContent";
 
 const fadeIn = FadeIn.duration(200);
 const fadeOut = FadeOut.duration(200);
+// Compensate for 12 dp of empty touch space below PercentageSlider's thumb plus
+// ScreenShell's 12 dp footer top padding so the visible slider sits centered
+// between the tab underline and the secondary actions across slot heights.
+const IMAGE_INTENSITY_OPTICAL_TOP_PADDING = 24;
 
 export interface ButtonCustomizeControlsProps {
   buttonControls: ButtonCustomizeControlState;
@@ -30,7 +34,7 @@ export function ButtonCustomizeControls({
   const isReducedMotion = useReducedMotionEnabled();
   // Keep total height below the preview identical across tabs and content modes:
   // Image tab includes the 48 dp secondary action row + 10 dp gap in CustomizeActions.
-  const toolHeight = (height < 720 ? 104 : 144) + (identifiers ? 58 : 0);
+  const toolHeight = (height < 720 ? 104 : 114) + (identifiers ? 58 : 0);
 
   return (
     <View style={{ width: "100%" }}>
@@ -47,9 +51,15 @@ export function ButtonCustomizeControls({
           key={String(identifiers)}
           entering={isReducedMotion ? undefined : fadeIn}
           exiting={isReducedMotion ? undefined : fadeOut}
+          testID="button-customize-tool-panel"
           style={[
             StyleSheet.absoluteFill,
-            identifiers ? undefined : { justifyContent: "center" },
+            identifiers
+              ? undefined
+              : {
+                  justifyContent: "center",
+                  paddingTop: IMAGE_INTENSITY_OPTICAL_TOP_PADDING,
+                },
           ]}
         >
           {identifiers ? (

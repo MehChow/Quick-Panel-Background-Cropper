@@ -24,7 +24,6 @@ export interface StorageV2BoundaryRecord {
 
 export type StartupStorageResolution =
   | { status: "ready"; origin: StorageBoundaryOrigin }
-  | { status: "legacy-consent-required"; legacyKeyCount: number }
   | { status: "cleanup-failed"; message: string }
   | { status: "unreadable"; message: string };
 
@@ -168,23 +167,7 @@ function clearAndVerifyLegacyStorage(): void {
   }
 }
 
-function executeAuthorizedLegacyReset(
-  now: number,
-): StartupStorageResolution {
-  const existing = readExistingV2Boundary();
-  if (!existing.ok) {
-    return { status: "unreadable", message: existing.message };
-  }
-  if (existing.record?.state === "ready") {
-    return { status: "ready", origin: existing.record.legacyResetOrigin };
-  }
-  if (existing.record?.state !== "reset-authorized") {
-    return {
-      status: "cleanup-failed",
-      message: "Reset authorization boundary is missing.",
-    };
-  }
-
+function finishLegacyCleanup(now: number): StartupStorageResolution {
   try {
     clearAndVerifyLegacyStorage();
     writeAndVerifyBoundaryRecord({
@@ -213,7 +196,7 @@ export function inspectAndPrepareStartupStorage(
     return { status: "ready", origin: v2State.record.legacyResetOrigin };
   }
   if (v2State.record?.state === "reset-authorized") {
-    return executeAuthorizedLegacyReset(now);
+    return finishLegacyCleanup(now);
   }
   if (v2State.record === null && v2State.keyCount > 0) {
     return {
@@ -222,6 +205,7 @@ export function inspectAndPrepareStartupStorage(
     };
   }
 
+  let needsCleanup = false;
   try {
     if (hasStorageInstance(LEGACY_STORAGE_ID)) {
       const legacyKeys = getLegacyStorage().getAllKeys();
@@ -231,18 +215,31 @@ export function inspectAndPrepareStartupStorage(
           message: "Could not read legacy storage keys.",
         };
       }
-      if (legacyKeys.length > 0) {
-        return {
-          status: "legacy-consent-required",
-          legacyKeyCount: legacyKeys.length,
-        };
-      }
+      needsCleanup = legacyKeys.length > 0;
     }
   } catch (error) {
     return {
       status: "unreadable",
       message: formatError(error, "Could not inspect legacy storage."),
     };
+  }
+
+  if (needsCleanup) {
+    try {
+      // Keep the existing on-disk marker so interrupted upgrades can resume.
+      writeAndVerifyBoundaryRecord({
+        schemaVersion: 2,
+        state: "reset-authorized",
+        legacyResetOrigin: "legacy-reset",
+        updatedAt: now,
+      });
+    } catch (error) {
+      return {
+        status: "cleanup-failed",
+        message: formatError(error, "Could not prepare legacy storage cleanup."),
+      };
+    }
+    return finishLegacyCleanup(now);
   }
 
   try {
@@ -259,42 +256,6 @@ export function inspectAndPrepareStartupStorage(
       message: formatError(error, "Could not initialize 2.x storage."),
     };
   }
-}
-
-export function confirmLegacyResetAndInitializeV2(
-  now = Date.now(),
-): StartupStorageResolution {
-  const v2State = readExistingV2Boundary();
-  if (!v2State.ok) {
-    return { status: "unreadable", message: v2State.message };
-  }
-  if (v2State.record?.state === "ready") {
-    return { status: "ready", origin: v2State.record.legacyResetOrigin };
-  }
-  if (v2State.record === null && v2State.keyCount > 0) {
-    return {
-      status: "unreadable",
-      message: "Found 2.x storage records without a valid schema boundary.",
-    };
-  }
-
-  if (v2State.record === null) {
-    try {
-      writeAndVerifyBoundaryRecord({
-        schemaVersion: 2,
-        state: "reset-authorized",
-        legacyResetOrigin: "legacy-reset",
-        updatedAt: now,
-      });
-    } catch (error) {
-      return {
-        status: "cleanup-failed",
-        message: formatError(error, "Could not record reset consent."),
-      };
-    }
-  }
-
-  return executeAuthorizedLegacyReset(now);
 }
 
 export function readStorageBoundaryRecord(): StorageV2BoundaryRecord | null {

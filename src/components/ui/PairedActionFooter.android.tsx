@@ -94,11 +94,16 @@ export function PairedActionFooter({
   }
 
   const compactPadding = shouldCompactActionPadding(width);
+  const rowHeight =
+    size === "large" ? theme.touch.actionHeight : theme.touch.controlHeight;
   const secondaryVariant = secondaryAction.variant === "primary" ? "primary" : "secondary";
   const primaryVariant = primaryAction.variant === "secondary" ? "secondary" : "primary";
 
   return (
-    <NativeSurfaceHost matchContents={{ vertical: true }} style={{ width: "100%" }}>
+    <NativeSurfaceHost
+      matchContents={{ vertical: true }}
+      style={{ minHeight: rowHeight, width: "100%" }}
+    >
       <ComposeRow
         horizontalArrangement={{ spacedBy: resolvedGap }}
         modifiers={[fillMaxWidth(), ...(testID ? [testIDModifier(testID)] : [])]}

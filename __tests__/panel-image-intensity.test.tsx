@@ -1,5 +1,10 @@
 import { PanelSlice } from "@/features/quick-panel/customize/components/PanelSlice";
 import { ExportSurface } from "@/features/quick-panel/customize/components/ExportSurface";
+import {
+  getPreviewImageLayoutBox,
+  PreviewPanelImage,
+} from "@/features/quick-panel/customize/components/PreviewPanelImage";
+import { getPanelImageTransform } from "@/features/quick-panel/customize/panel-image-transform";
 import type {
   ImageTransform,
   PanelDefinition,
@@ -248,6 +253,61 @@ describe("panel image intensity", () => {
     expect(StyleSheet.flatten(
       screen.getByTestId("button-identifier-icon-container").props.style,
     )).toMatchObject({ height: 101.547, width: 101.547 });
+  });
+
+  it("caps high-resolution preview image layout boxes while keeping working-image transform exact", async () => {
+    expect(getPreviewImageLayoutBox(240, 320)).toEqual({
+      height: 320,
+      scaleFactor: 1,
+      width: 240,
+    });
+
+    const portraitBox = getPreviewImageLayoutBox(1152, 2048);
+    expect(portraitBox.height).toBe(360);
+    expect(portraitBox.width).toBeCloseTo(202.5, 4);
+    expect(portraitBox.scaleFactor).toBeCloseTo(360 / 2048, 6);
+
+    const hiResImage = { height: 2048, uri: "file:///working.jpg", width: 1152 };
+    const panelTransform = { scale: 0.42, x: -35, y: 18 };
+    const previewScale = 0.55;
+    const expected = getPanelImageTransform({
+      panelX: 24,
+      panelY: 80,
+      previewScale,
+      transform: panelTransform,
+    });
+
+    const screen = await render(
+      <PreviewPanelImage
+        image={hiResImage}
+        opacity={0.6}
+        panelX={24}
+        panelY={80}
+        previewScale={previewScale}
+        previewUri="file:///preview.png"
+        transform={panelTransform}
+      />,
+    );
+
+    const previewImage = screen.getByTestId("expo-image");
+    const imgStyle = StyleSheet.flatten(previewImage.props.style);
+    const wrapperStyle = StyleSheet.flatten(previewImage.parent?.props.style);
+    const transforms = wrapperStyle.transform as Record<string, number>[];
+    const appliedScale = transforms.find((t) => "scale" in t)?.scale ?? 0;
+    const appliedX = transforms.find((t) => "translateX" in t)?.translateX ?? 0;
+    const appliedY = transforms.find((t) => "translateY" in t)?.translateY ?? 0;
+
+    expect(Math.max(imgStyle.width as number, imgStyle.height as number)).toBeLessThanOrEqual(360);
+    expect(appliedX).toBeCloseTo(expected.translateX, 6);
+    expect(appliedY).toBeCloseTo(expected.translateY, 6);
+    expect((imgStyle.width as number) * appliedScale).toBeCloseTo(
+      hiResImage.width * expected.scale,
+      5,
+    );
+    expect((imgStyle.height as number) * appliedScale).toBeCloseTo(
+      hiResImage.height * expected.scale,
+      5,
+    );
   });
 
   it("describes the slider as Button image intensity in both locales", () => {

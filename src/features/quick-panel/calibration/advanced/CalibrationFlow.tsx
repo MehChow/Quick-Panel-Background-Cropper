@@ -42,7 +42,7 @@ export function CalibrationFlow({ controller: c, target, emptySelection, childre
   const inlineSelectionError = (step === "controls" || step === "buttons") && emptySelection;
   const activeIssue = aligning ? c.activePanelIssue : c.isConfirmPhase ? c.reviewIssue : null;
   const issueMessage = formatAlignmentIssue(activeIssue, c.isConfirmPhase, t);
-  const footerError = issueMessage ?? (
+  const validationMessage = issueMessage ?? (
     !importing && !outer && !inlineSelectionError && !c.isGridPhase ? error : null
   );
   const fixPanelLabel = c.isConfirmPhase && c.reviewIssue
@@ -65,7 +65,7 @@ export function CalibrationFlow({ controller: c, target, emptySelection, childre
     />
   ) : (
     <AdvancedCalibrationControls
-      canGoBack={c.canGoBack} columns={c.grid.columns} errorNotice={footerError} fixPanelLabel={fixPanelLabel}
+      canGoBack={c.canGoBack} columns={c.grid.columns} errorNotice={aligning ? null : validationMessage} fixPanelLabel={fixPanelLabel}
       isConfirmPhase={c.isConfirmPhase} isGridPhase={c.isGridPhase} isPanelPhase={aligning}
       isNextDisabled={emptySelection || (aligning && (c.isPanelGesturePending || Boolean(c.activePanelIssue)))}
       onBack={c.goBack} onColumnsChange={c.setColumns} onNext={c.goForward} onRowsChange={c.setRows}
@@ -85,6 +85,7 @@ export function CalibrationFlow({ controller: c, target, emptySelection, childre
         header={
           <CalibrationHeader
             step={step} target={target} panel={panel?.label} onBack={c.requestLeaveCalibration}
+            alignmentError={aligning ? validationMessage : null}
             onHelp={c.isGridPhase ? () => setIsGridHelpOpen(true) : helpId ? openHelp : undefined}
           />
         }

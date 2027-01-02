@@ -1,13 +1,15 @@
 import { NativeSurfaceHost, useAppTheme } from "@/theme";
-import { Column, ModalBottomSheet, RNHostView } from "@expo/ui/jetpack-compose";
+import { Column, ModalBottomSheet, type ModalBottomSheetRef, RNHostView } from "@expo/ui/jetpack-compose";
 import { fillMaxWidth, imePadding } from "@expo/ui/jetpack-compose/modifiers";
+import { useRef } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { AppBottomSheetProps } from "./AppBottomSheet";
 import { BottomSheetContent } from "./BottomSheetContent";
+import { HeaderDraggableBottomSheet } from "./HeaderDraggableBottomSheet";
 import { NativeOverlayContext } from "./NativeOverlayContext";
 
-export type { AppBottomSheetProps } from "./AppBottomSheet";
+export type { AppBottomSheetProps, BottomSheetDragDismissZone } from "./AppBottomSheet";
 
 const OVERLAY_HOST_STYLE = {
   height: 1,
@@ -18,28 +20,43 @@ const OVERLAY_HOST_STYLE = {
 };
 
 export function AppBottomSheet({
-  body,
-  children,
-  dismissible = true,
-  footer,
-  maxContentHeight,
-  onDismiss,
-  scrollable = true,
-  scrollTestID,
-  sheetGesturesEnabled = true,
-  testID,
-  title,
+  dragDismissZone = "sheet",
   visible,
+  ...props
 }: AppBottomSheetProps) {
+  if (dragDismissZone === "header") {
+    return <HeaderDraggableBottomSheet {...props} visible={visible} />;
+  }
+  return visible ? <PresentedSheet {...props} /> : null;
+}
+
+function PresentedSheet({
+  dismissible = true,
+  onDismiss,
+  sheetGesturesEnabled = true,
+  ...content
+}: Omit<AppBottomSheetProps, "dragDismissZone" | "visible">) {
   const { colors, radii, spacing } = useAppTheme();
   const insets = useSafeAreaInsets();
+  const sheet = useRef<ModalBottomSheetRef>(null);
+  const closing = useRef(false);
 
-  if (!visible) {
-    return null;
-  }
+  const closeWithAction = async (action: () => void) => {
+    if (closing.current) return;
+    closing.current = true;
+    const current = sheet.current;
+    try {
+      await current?.hide();
+    } catch {
+      // Still honor the button if native dismissal fails.
+    }
+    if (sheet.current === current) action();
+  };
 
+  // Compose already animates Back, swipe and scrim dismissals.
   const handleDismiss = () => {
-    if (dismissible) {
+    if (dismissible && !closing.current) {
+      closing.current = true;
       onDismiss();
     }
   };
@@ -51,6 +68,7 @@ export function AppBottomSheet({
   return (
     <NativeSurfaceHost style={OVERLAY_HOST_STYLE}>
       <ModalBottomSheet
+        ref={sheet}
         containerColor={colors.surface}
         contentColor={colors.ink}
         onDismissRequest={handleDismiss}
@@ -92,17 +110,10 @@ export function AppBottomSheet({
           <RNHostView matchContents={{ vertical: true }} modifiers={[fillMaxWidth()]}>
             <NativeOverlayContext.Provider value>
               <BottomSheetContent
-                body={body}
+                {...content}
                 bottomPadding={bottomPadding}
-                footer={footer}
-                maxContentHeight={maxContentHeight}
-                scrollable={scrollable}
-                scrollTestID={scrollTestID}
-                testID={testID}
-                title={title}
-              >
-                {children}
-              </BottomSheetContent>
+                onAction={closeWithAction}
+              />
             </NativeOverlayContext.Provider>
           </RNHostView>
         </Column>

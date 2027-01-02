@@ -44,13 +44,13 @@
     "react-native-view-shot": "6.1.1",
     "react-native-web": "~0.21.4",
     "react-native-worklets": "0.13.3",
-    "reanimated-color-picker": "5.1.2",
+    "reanimated-color-picker": "5.3.0",
     "tailwindcss": "^4.3.0",
     "uniwind": "^1.14.1",
     "zustand": "^5.0.14"
   },
   "devDependencies": {
-    "@open-pencil/mcp": "^0.17.0",
+    "@open-pencil/mcp": "0.18.0",
     "@tailwindcss/postcss": "^4.3.0",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "30.0.0",

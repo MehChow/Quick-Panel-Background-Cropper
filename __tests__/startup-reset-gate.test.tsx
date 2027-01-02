@@ -1,6 +1,5 @@
 import ResetProbeRoute from "@/app/reset-probe";
 import { StartupResetGate } from "@/features/quick-panel/startup/StartupResetGate";
-import { useStartupResetGate } from "@/features/quick-panel/startup/useStartupResetGate";
 import { UpdateDialogCoordinator } from "@/features/quick-panel/home/play-update/UpdateDialogCoordinator";
 import { activeReleaseAnnouncementId } from "@/features/quick-panel/release/ReleaseAnnouncementContent";
 import {
@@ -8,13 +7,13 @@ import {
   saveCalibrations,
 } from "@/features/quick-panel/store/calibration-storage";
 import {
-  acknowledgeReleaseAnnouncement,
+  hasPendingUpgradeNote,
   loadAcknowledgedReleaseAnnouncement,
 } from "@/features/quick-panel/store/launch-storage";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
 import * as startupStorage from "@/features/quick-panel/store/startup-storage";
 import { ThemeProvider } from "@/theme";
-import { act, fireEvent, render, renderHook, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { useEffect } from "react";
 import { BackHandler, Text } from "react-native";
 import i18n from "../i18next/i18next";
@@ -151,20 +150,11 @@ describe("StartupResetGate", () => {
     await i18n.changeLanguage("en");
   });
 
-  it("blocks direct routes, store hydration, cache maintenance, and launch dialogs until Continue, and preserves legacy data on Exit/Back/relaunch", async () => {
+  it("cleans up before direct entry and repeats only the unacknowledged announcement", async () => {
     mockPathname = "/customize";
-    const legacyMap = seedInstance(startupStorage.LEGACY_STORAGE_ID, legacyFull1xMmkvSnapshot);
-    const legacyBefore = Object.fromEntries(legacyMap.entries());
-    const exitSpy = jest.spyOn(BackHandler, "exitApp").mockImplementation(() => {});
-    let backListener: (() => boolean) | undefined;
-    const backSpy = jest
-      .spyOn(BackHandler, "addEventListener")
-      .mockImplementation((_event, listener) => {
-        backListener = listener as () => boolean;
-        return { remove: jest.fn() };
-      });
-
-    const firstMount = await render(
+    const legacy = seedInstance(startupStorage.LEGACY_STORAGE_ID, legacyFull1xMmkvSnapshot);
+    const other = seedInstance("other-store", { keep: "yes" });
+    const launch = () => render(
       <ThemeProvider>
         <StartupResetGate>
           <ProtectedDirectRoute routeName="/customize" />
@@ -172,118 +162,40 @@ describe("StartupResetGate", () => {
         </StartupResetGate>
       </ThemeProvider>,
     );
-
-    expect(screen.getByTestId("startup-reset-gate-blocked")).toBeTruthy();
-    expect(screen.getByText(en.translation.resetUpgrade.title)).toBeTruthy();
-    expect(screen.getByText(en.translation.resetUpgrade.body)).toBeTruthy();
-    expect(screen.queryByTestId("protected-route")).toBeNull();
-    expect(mockRouteMountEffect).not.toHaveBeenCalled();
-    expect(mockRunColdStartCacheMaintenance).not.toHaveBeenCalled();
-    expect(mockPlayUpdateCheck).not.toHaveBeenCalled();
-    expect(mockSplashHide).toHaveBeenCalledTimes(1);
-    expect(useQuickPanelStore.getState().advancedCalibration).toBeNull();
-    expect(getMmkvGlobals().__mmkvExistingIds?.has(startupStorage.STORAGE_V2_ID)).toBe(false);
-
-    // Tapping scrim does not dismiss or unblock
-    await fireEvent.press(
-      screen.getByTestId("startup-reset-dialog-scrim", { includeHiddenElements: true }),
-    );
-    expect(screen.getByTestId("startup-reset-gate-blocked")).toBeTruthy();
-    expect(exitSpy).not.toHaveBeenCalled();
-
-    // Tapping Exit leaves legacy data untouched
-    await fireEvent.press(screen.getByTestId("startup-reset-exit"));
-    expect(exitSpy).toHaveBeenCalledTimes(1);
-    expect(Object.fromEntries(legacyMap.entries())).toEqual(legacyBefore);
-    expect(getMmkvGlobals().__mmkvExistingIds?.has(startupStorage.STORAGE_V2_ID)).toBe(false);
-
-    // Hardware Android Back also exits and preserves legacy data
-    await act(async () => {
-      expect(backListener?.()).toBe(true);
-    });
-    expect(exitSpy).toHaveBeenCalledTimes(2);
-    expect(Object.fromEntries(legacyMap.entries())).toEqual(legacyBefore);
-
-    // Simulating process death and relaunch re-offers the warning
-    await firstMount.unmount();
-    startupStorage.resetStorageRuntimeForTests();
-
-    await render(
-      <ThemeProvider>
-        <StartupResetGate>
-          <ProtectedDirectRoute routeName="/customize" />
-          <UpdateDialogCoordinator />
-        </StartupResetGate>
-      </ThemeProvider>,
-    );
-
-    expect(screen.getByTestId("startup-reset-gate-blocked")).toBeTruthy();
-    expect(Object.fromEntries(legacyMap.entries())).toEqual(legacyBefore);
-
-    exitSpy.mockRestore();
-    backSpy.mockRestore();
-  });
-
-  it("guards double-tap Continue, clears legacy storage, starts at Controls only, and keeps launch announcement independent", async () => {
-    const legacyMap = seedInstance(startupStorage.LEGACY_STORAGE_ID, legacyFull1xMmkvSnapshot);
-    const otherStore = seedInstance("other-store", { keep: "yes" });
-    const confirmSpy = jest.spyOn(startupStorage, "confirmLegacyResetAndInitializeV2");
-
-    // Verify synchronous double-tap on the controller executes cleanup exactly once
-    const { result } = await renderHook(() => useStartupResetGate());
-    await act(async () => {
-      result.current.handleContinue();
-      result.current.handleContinue();
-    });
-    expect(confirmSpy).toHaveBeenCalledTimes(1);
-    expect(legacyMap.size).toBe(0);
-    expect(otherStore.get("keep")).toBe("yes");
-
-    // Re-seed legacy store to also verify full StartupResetGate UI flow + independent announcement
-    confirmSpy.mockClear();
-    startupStorage.resetStorageRuntimeForTests();
-    getMmkvGlobals().__mmkvInstances?.get(startupStorage.STORAGE_V2_ID)?.clear();
-    getMmkvGlobals().__mmkvExistingIds?.delete(startupStorage.STORAGE_V2_ID);
-    const uiLegacyMap = seedInstance(startupStorage.LEGACY_STORAGE_ID, legacyFull1xMmkvSnapshot);
-
-    await render(
-      <ThemeProvider>
-        <StartupResetGate>
-          <ProtectedDirectRoute routeName="/" />
-          <UpdateDialogCoordinator />
-        </StartupResetGate>
-      </ThemeProvider>,
-    );
-
-    await fireEvent.press(screen.getByTestId("startup-reset-continue"));
-
-    expect(confirmSpy).toHaveBeenCalledTimes(1);
-    expect(uiLegacyMap.size).toBe(0);
-    expect(otherStore.get("keep")).toBe("yes");
-    expect(screen.queryByTestId("startup-reset-gate-blocked")).toBeNull();
-    expect(screen.getByTestId("protected-route")).toHaveTextContent("/:empty:controls");
+    const first = await launch();
+    expect(legacy.size).toBe(0);
+    expect(other.get("keep")).toBe("yes");
+    expect(screen.queryByTestId("startup-reset-dialog")).toBeNull();
+    expect(screen.getByTestId("protected-route")).toHaveTextContent("/customize:empty:controls");
     expect(mockRunColdStartCacheMaintenance).toHaveBeenCalledTimes(1);
-
-    // Launch release announcement opens independently after Continue (old ack & pending Play flag were cleared)
-    expect(screen.getByText(en.translation.releaseAnnouncement.v2_0.gotIt)).toBeTruthy();
+    expect(screen.getAllByText(en.translation.resetUpgrade.note)).toHaveLength(1);
     expect(screen.queryByText(en.translation.playUpdate.successTitle)).toBeNull();
+    expect(loadAcknowledgedReleaseAnnouncement()).toBeNull();
+    expect(hasPendingUpgradeNote()).toBe(true);
 
-    // Dismissing announcement writes only to 2.x
-    await fireEvent.press(
-      screen.getByText(en.translation.releaseAnnouncement.v2_0.gotIt),
-    );
-    expect(loadAcknowledgedReleaseAnnouncement()).toBe(
-      activeReleaseAnnouncementId,
-    );
+    await first.unmount();
+    startupStorage.resetStorageRuntimeForTests();
+    const restored = seedInstance(startupStorage.LEGACY_STORAGE_ID, { backup: "keep" });
+    const second = await launch();
+    expect(screen.getByText(en.translation.resetUpgrade.note)).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("release-announcement-action"));
+    expect(loadAcknowledgedReleaseAnnouncement()).toBe(activeReleaseAnnouncementId);
+    expect(hasPendingUpgradeNote()).toBe(false);
+    expect(screen.queryByTestId("release-announcement-dialog")).toBeNull();
+    await second.unmount();
 
-    confirmSpy.mockRestore();
+    await launch();
+    expect(screen.queryByTestId("release-announcement-dialog")).toBeNull();
+    expect(screen.queryByText(en.translation.playUpdate.successTitle)).toBeNull();
+    expect(restored.get("backup")).toBe("keep");
   });
 
-  it("skips warning on clean installs and preserves saved 2.x layouts across relaunch", async () => {
+  it("shares the 2.0 notice on clean installs and preserves saved 2.x layouts across relaunch", async () => {
     const first = await render(
       <ThemeProvider>
         <StartupResetGate>
           <ProtectedDirectRoute routeName="/" />
+          <UpdateDialogCoordinator />
         </StartupResetGate>
       </ThemeProvider>,
     );
@@ -293,7 +205,9 @@ describe("StartupResetGate", () => {
     expect(mockRunColdStartCacheMaintenance).toHaveBeenCalledTimes(1);
 
     saveCalibrations(reusedThreeTargetCalibrations);
-    acknowledgeReleaseAnnouncement(activeReleaseAnnouncementId);
+    expect(hasPendingUpgradeNote()).toBe(false);
+    expect(screen.getByText(en.translation.resetUpgrade.note)).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("release-announcement-action"));
     await first.unmount();
 
     startupStorage.resetStorageRuntimeForTests();
@@ -328,7 +242,14 @@ describe("StartupResetGate", () => {
       </ThemeProvider>,
     );
 
-    await fireEvent.press(screen.getByTestId("startup-reset-continue"));
+    expect(mockSplashHide).toHaveBeenCalledTimes(1);
+    expect(mockRunColdStartCacheMaintenance).not.toHaveBeenCalled();
+    expect(mockRouteMountEffect).not.toHaveBeenCalled();
+    expect(mockPlayUpdateCheck).not.toHaveBeenCalled();
+    const exitSpy = jest.spyOn(BackHandler, "exitApp").mockImplementation(() => {});
+    await fireEvent.press(screen.getByTestId("startup-reset-exit"));
+    expect(exitSpy).toHaveBeenCalledTimes(1);
+    exitSpy.mockRestore();
     expect(screen.getByText(en.translation.resetUpgrade.errorTitle)).toBeTruthy();
     expect(screen.getByText(en.translation.resetUpgrade.cleanupFailedBody)).toBeTruthy();
     expect(screen.queryByTestId("protected-route")).toBeNull();
@@ -381,7 +302,7 @@ describe("StartupResetGate", () => {
     );
   });
 
-  it("resumes an interrupted authorized reset on relaunch without re-prompting", async () => {
+  it("resumes an interrupted reset on relaunch without re-prompting", async () => {
     const legacyMap = seedInstance(startupStorage.LEGACY_STORAGE_ID, legacyFull1xMmkvSnapshot);
     seedInstance(startupStorage.STORAGE_V2_ID, {
       [startupStorage.storageBoundaryKey]: JSON.stringify({
@@ -411,7 +332,7 @@ describe("StartupResetGate", () => {
     ["zh", zh.translation.resetUpgrade],
     ["es", es.translation.resetUpgrade],
   ] as const)(
-    "presents localized Continue / Exit warning in %s",
+    "includes a single localized upgrade note in %s",
     async (locale, copy) => {
       await i18n.changeLanguage(locale);
       seedInstance(startupStorage.LEGACY_STORAGE_ID, legacyPreferencesOnly1xMmkvSnapshot);
@@ -420,18 +341,14 @@ describe("StartupResetGate", () => {
         <ThemeProvider>
           <StartupResetGate>
             <ProtectedDirectRoute routeName="/" />
+            <UpdateDialogCoordinator />
           </StartupResetGate>
         </ThemeProvider>,
       );
 
-      expect(screen.getByText(copy.title)).toBeTruthy();
-      expect(screen.getByText(copy.body)).toBeTruthy();
-      expect(screen.getByTestId("startup-reset-continue")).toHaveTextContent(
-        copy.continueAction,
-      );
-      expect(screen.getByTestId("startup-reset-exit")).toHaveTextContent(
-        copy.exitAction,
-      );
+      expect(screen.getAllByText(copy.note)).toHaveLength(1);
+      expect(screen.getAllByTestId("release-announcement-action")).toHaveLength(1);
+      expect(screen.queryByTestId("startup-reset-dialog")).toBeNull();
     },
   );
 

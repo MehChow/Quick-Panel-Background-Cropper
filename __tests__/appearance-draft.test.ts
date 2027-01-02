@@ -5,8 +5,10 @@ import {
   closeAppearanceHexEditor,
   commitAppearanceOpacity,
   commitAppearancePickerColor,
+  confirmAppearanceHexEditor,
   createAppearanceDraft,
   getAppearanceEditedPart,
+  getAppearanceHexPreviewColor,
   getAppearancePickerValue,
   getConfirmedAppearance,
   getLiveAppearanceOpacities,
@@ -164,11 +166,16 @@ describe("appearance-draft pure transitions", () => {
     draft = commitAppearancePickerColor(draft, "#000000", null);
     expect(draft.hsv.icon).toEqual({ h: 185, s: 85, v: 0 });
 
-    // Typing #000000 in HEX also preserves the part's prior hue/saturation
+    // Confirming #000000 in HEX also preserves the part's prior hue/saturation
     draft = selectAppearancePart(draft, "label");
+    draft = openAppearanceHexEditor(draft);
     draft = updateAppearanceHexText(draft, "#13767F");
+    draft = confirmAppearanceHexEditor(draft);
     const cyanHsv = { ...draft.hsv.label };
+    draft = openAppearanceHexEditor(draft);
     draft = updateAppearanceHexText(draft, "#000000");
+    expect(draft.appearance.label.color).toBe("#13767F");
+    draft = confirmAppearanceHexEditor(draft);
     expect(draft.hsv.label).toEqual({ h: cyanHsv.h, s: cyanHsv.s, v: 0 });
     expect(getAppearancePickerValue(draft)).toMatch(/^hsv\(\d+, \d+%, 0%\)$/);
 
@@ -178,35 +185,46 @@ describe("appearance-draft pure transitions", () => {
     expect(draft.hsv.label).toEqual({ h: 200, s: 50, v: 60 });
   });
 
-  it("normalizes and validates HEX input and handles open/close editor lifecycle", () => {
+  it("keeps HEX edits transactional until confirm, previews valid swatches live and discards on cancel", () => {
     let draft = createAppearanceDraft(defaultButtonIdentifierAppearance, "both");
     draft = selectAppearanceTab(draft, "parts");
     draft = openAppearanceHexEditor(draft);
     expect(draft.isHexEditing).toBe(true);
     expect(draft.hexText).toBe("#666666");
     expect(draft.hexInvalid).toBe(false);
+    expect(getAppearanceHexPreviewColor(draft)).toBe("#666666");
 
-    // Invalid input flags hexInvalid without altering appearance
+    // Invalid input flags hexInvalid, keeps last valid preview swatch, and blocks confirm
     draft = updateAppearanceHexText(draft, "#D5BF");
     expect(draft.hexInvalid).toBe(true);
     expect(draft.hexText).toBe("#D5BF");
     expect(draft.appearance.circle.color).toBe("#666666");
+    expect(getAppearanceHexPreviewColor(draft)).toBe("#666666");
+    expect(confirmAppearanceHexEditor(draft)).toBe(draft);
 
-    // Closing while invalid reverts text and clears error
+    // Valid input updates the preview swatch without mutating appearance until confirmed
+    draft = updateAppearanceHexText(draft, "  d5bdf7 ");
+    expect(draft.hexInvalid).toBe(false);
+    expect(draft.hexText).toBe("  d5bdf7 ");
+    expect(getAppearanceHexPreviewColor(draft)).toBe("#D5BDF7");
+    expect(draft.appearance.circle.color).toBe("#666666");
+
+    // Cancelling discards even a valid typed HEX color and reverts hexText
     draft = closeAppearanceHexEditor(draft);
     expect(draft.isHexEditing).toBe(false);
     expect(draft.hexInvalid).toBe(false);
     expect(draft.hexText).toBe("#666666");
+    expect(draft.appearance.circle.color).toBe("#666666");
+    expect(closeAppearanceHexEditor(draft)).toBe(draft);
 
-    // Valid lowercase/unprefixed HEX normalizes appearance color while retaining raw text
+    // Confirming normalizes lowercase/unprefixed HEX, updates appearance and closes only HEX editing
     draft = openAppearanceHexEditor(draft);
     draft = updateAppearanceHexText(draft, "  d5bdf7 ");
-    expect(draft.hexInvalid).toBe(false);
-    expect(draft.hexText).toBe("  d5bdf7 ");
-    expect(draft.appearance.circle.color).toBe("#D5BDF7");
-    draft = closeAppearanceHexEditor(draft);
+    draft = confirmAppearanceHexEditor(draft);
     expect(draft.isHexEditing).toBe(false);
-    expect(draft.hexText).toBe("  d5bdf7 ");
+    expect(draft.hexInvalid).toBe(false);
+    expect(draft.hexText).toBe("#D5BDF7");
+    expect(draft.appearance.circle.color).toBe("#D5BDF7");
   });
 
   it("enforces Match opacity pending, no-op, undo and Parts clearing invariants", () => {
@@ -293,17 +311,15 @@ describe("appearance-draft pure transitions", () => {
     expect(quick.defaultsSnapshot).toBeNull();
     expect(undoAppearanceDefaults(quick)).toBe(quick);
 
-    // 2. Parts restore resets only the selected part and undo recovers unfinished HEX + zero-brightness HSV
+    // 2. Parts restore resets only the selected part and undo recovers committed zero-brightness HSV
     let parts = createAppearanceDraft(mixedAppearance, "both");
     parts = selectAppearanceTab(parts, "parts");
     parts = selectAppearancePart(parts, "label");
     parts = openAppearanceHexEditor(parts);
     parts = updateAppearanceHexText(parts, "#000000");
+    parts = confirmAppearanceHexEditor(parts);
     const blackAppearance = getConfirmedAppearance(parts);
     const blackPickerValue = getAppearancePickerValue(parts);
-
-    parts = updateAppearanceHexText(parts, "#12");
-    expect(parts.hexInvalid).toBe(true);
 
     parts = restoreAppearanceDefaults(parts);
     expect(parts.hexInvalid).toBe(false);
@@ -313,22 +329,20 @@ describe("appearance-draft pure transitions", () => {
       label: defaultButtonIdentifierAppearance.label,
     });
 
+    // Opening and cancelling HEX editor leaves defaultsSnapshot intact; confirming a new color clears it
+    parts = openAppearanceHexEditor(parts);
+    parts = updateAppearanceHexText(parts, "#123456");
+    parts = closeAppearanceHexEditor(parts);
+    expect(parts.defaultsSnapshot).not.toBeNull();
+
     parts = undoAppearanceDefaults(parts);
     expect(parts.appearance).toEqual(blackAppearance);
-    expect(parts.hexText).toBe("#12");
-    expect(parts.hexInvalid).toBe(true);
+    expect(parts.hexText).toBe("#000000");
+    expect(parts.hexInvalid).toBe(false);
     expect(getAppearancePickerValue(parts)).toBe(blackPickerValue);
     expect(parts.defaultsSnapshot).toBeNull();
 
-    // 3. When HEX editor is closed before Undo, hexText syncs to restored color with hexInvalid false
-    parts = restoreAppearanceDefaults(parts);
-    parts = closeAppearanceHexEditor(parts);
-    parts = undoAppearanceDefaults(parts);
-    expect(parts.isHexEditing).toBe(false);
-    expect(parts.hexInvalid).toBe(false);
-    expect(parts.hexText).toBe("#000000");
-
-    // 4. Editing, tab change, or part change retires defaultsSnapshot
+    // 3. Editing, tab change, or part change retires defaultsSnapshot
     let retire = restoreAppearanceDefaults(
       selectAppearanceTab(createAppearanceDraft(mixedAppearance, "both"), "parts"),
     );

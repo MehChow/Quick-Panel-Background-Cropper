@@ -1,6 +1,7 @@
 import { AppText } from "@/components/ui";
 import { useAppTheme } from "@/theme";
 import { Lucide } from "@react-native-vector-icons/lucide";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, TextInput, useWindowDimensions, View } from "react-native";
 import Animated, { useAnimatedProps } from "react-native-reanimated";
@@ -11,18 +12,29 @@ import ColorPicker, {
   type ColorFormatsObject,
   type ColorPickerRef,
 } from "reanimated-color-picker";
-import type { ButtonIdentifierPart } from "../../model/button-identifier-color";
+import {
+  hexToHsv,
+  parseHsvString,
+  type ButtonIdentifierPart,
+} from "../../model/button-identifier-color";
 import { ButtonAppearanceSwatch } from "./ButtonAppearanceSwatch";
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
 interface BrightnessReadoutProps {
   dimmed: boolean;
+  initialColor: string;
 }
 
-function BrightnessReadout({ dimmed }: BrightnessReadoutProps) {
+function formatInitialBrightness(color: string): string {
+  const { v } = parseHsvString(color) ?? hexToHsv(color);
+  return `${Math.round(v)}%`;
+}
+
+function BrightnessReadout({ dimmed, initialColor }: BrightnessReadoutProps) {
   const { colors, typography } = useAppTheme();
   const { brightnessValue } = useColorPickerContext();
+  const [initialText] = useState(() => formatInitialBrightness(initialColor));
   const animatedProps = useAnimatedProps(() => {
     const text = `${Math.round(brightnessValue.value)}%`;
     return { defaultValue: text, text };
@@ -31,7 +43,7 @@ function BrightnessReadout({ dimmed }: BrightnessReadoutProps) {
   return (
     <AnimatedTextInput
       animatedProps={animatedProps}
-      defaultValue={`${Math.round(brightnessValue.value)}%`}
+      defaultValue={initialText}
       editable={false}
       pointerEvents="none"
       style={{
@@ -52,7 +64,6 @@ interface ButtonAppearanceColorControlsProps {
   activeColor: string;
   colorLabel: string;
   editedPart: ButtonIdentifierPart;
-  hidden?: boolean;
   initialPickerValue: string;
   isHiddenPart: boolean;
   onChange: (colors: ColorFormatsObject) => void;
@@ -73,7 +84,6 @@ export function ButtonAppearanceColorControls({
   activeColor,
   colorLabel,
   editedPart,
-  hidden = false,
   initialPickerValue,
   isHiddenPart,
   onChange,
@@ -94,13 +104,7 @@ export function ButtonAppearanceColorControls({
   };
 
   return (
-    <View
-      collapsable={false}
-      accessibilityElementsHidden={hidden}
-      importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}
-      pointerEvents={hidden ? "none" : "auto"}
-      style={hidden ? { display: "none" } : { gap: 10, width: "100%" }}
-    >
+    <View style={{ gap: 10, width: "100%" }}>
       {isHiddenPart ? (
         <View
           style={{
@@ -197,7 +201,10 @@ export function ButtonAppearanceColorControls({
                   <AppText tone="ink" variant="bodyStrong">
                     {t("customize.buttonIdentifierBrightness")}
                   </AppText>
-                  <BrightnessReadout dimmed={isHiddenPart} />
+                  <BrightnessReadout
+                    dimmed={isHiddenPart}
+                    initialColor={initialPickerValue}
+                  />
                 </View>
                 <BrightnessSlider
                   accessibilityLabel={t("customize.buttonIdentifierBrightness")}

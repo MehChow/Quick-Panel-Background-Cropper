@@ -28,19 +28,40 @@
   `AppDialog`, `AppBottomSheet`, `useKeyboardVisible`) wrapping
   verified Android Compose controls and React Native fallbacks behind typed QPBC
   interfaces, paired with the development-only `/component-gallery`
-  (`src/dev/component-gallery`).
+  (`src/dev/component-gallery`). Both `AppDialog` hosts use `DialogCardContent`
+  for the shared icon, title and badge row, body, scrollable content and actions.
+  On Android, Help `AppBottomSheet` presentations (`dragDismissZone="sheet"`,
+  the default) own their Compose ref and accept one closing action, waiting for
+  `hide()` before invoking the selected callback and letting Compose report
+  gesture, backdrop and Back dismissals. Interactive sheets
+  (`dragDismissZone="header"`, used by Q5 icon picker and Position) render
+  through `HeaderDraggableBottomSheet` in a React Native `Modal` +
+  `GestureHandlerRootView` so only the top drag handle and title/subtitle header
+  drag to dismiss (with firm distance/velocity thresholds, clamped upward drag,
+  measured-height entrance timing, animated slide-out before action callbacks,
+  and reduced-motion snapping). Android Compose `ActionButton` and
+  `PairedActionFooter` hosts reserve their expected `minHeight` synchronously so
+  async Compose `matchContents` measurement does not collapse footer rows on
+  first layout. `BottomSheetContent` also provides `BottomSheetScrollLockContext` so
+  `PercentageSlider` claims touches immediately on touch-down, locks parent
+  scrolling while scrubbing, and keeps + commits the last dragged value on
+  interruption. Removing any sheet invalidates pending callbacks.
 - `src/features/quick-panel/model`: panel definitions, geometry, shared calibration
   geometry and preset builders (`calibration-geometry.ts`, `calibration-presets.ts`),
   icons, identifier metrics, color normalization and customization setting types/defaults.
-- `select-mode` owns the T1–T3 carousel and T4 Help. Browsing stays local to
-  `useTargetSelection`. Continue calls `selectAdvancedTarget` once and uses
+- `select-mode` owns the T1–T3 carousel and T4 Help. `useTargetCarousel`
+  tracks the moving position and destination on the UI thread. Each moving
+  card handles its own taps. The hook uses the card's position in the loop
+  to animate to it through the same path as swipes and arrows. Only a
+  completed slide updates the displayed target. In `useTargetSelection`,
+  Continue calls `selectAdvancedTarget` once with the destination and uses
   the resulting step to route to setup or Customize. Only a nonempty successful
   export writes the active target to versioned storage.
 - `calibration/advanced` owns setup across all three targets (`AdvancedCalibrationScreen`,
   `useAdvancedCalibrationScreen`, `CalibrationFlow`, `advanced-steps.ts`). The
   retired `/calibration` route redirects to selection. Direct entries into setup
   and Customize require an active target, and Customize requires its layout.
-- `startup`: consent-gated 1.x → 2.x startup gate (`StartupResetGate`, `StartupResetDialog`,
+- `startup`: automatic 1.x → 2.x cleanup and storage recovery (`StartupResetGate`, `StartupResetDialog`,
   `useStartupResetGate`) running before Zustand hydration, cache maintenance, launch
   announcements, Play update checks, or route side effects.
 - `store`: Zustand transitions, unified target-parameterized calibration draft
@@ -119,11 +140,15 @@ import, crop commits and route exit, active/review validation and the panel
 commit gate (`useAdvancedPanelCommitGate`). Abandoning a saved layout rebuilds
 its previous preset in memory. The save path still runs only on review confirmation.
 
-`OuterCropCanvas` fits the full working screenshot to its measured stage.
-A pan captures its starting rectangle once, converts total translation by
-the display scale and updates the draft on the UI thread. Finalization commits
-one matching token, including on cancellation. The store validates finite,
-positive bounds against the screenshot before advancing and again on save.
+`OuterCropCanvas` fits the full working screenshot to its measured stage and
+draws its `2 dp` green crop stroke outside the crop bounds (`inset: -2`, with
+`14 dp` corner dots centered on the stroke centerline at `-8 dp`) so the inner
+edge of the green frame matches the exact stored `outerRect` without hiding
+screenshot pixels under the border. A pan captures its starting rectangle once,
+converts total translation by the display scale and updates the draft on the UI
+thread. Finalization commits one matching token, including on cancellation. The
+store validates finite, positive bounds against the screenshot before advancing
+and again on save.
 
 S6 changes only the draft's enabled Control IDs. `setPanel` rejects panel
 updates for disabled Controls across both Controls-only and Combined drafts.
@@ -153,7 +178,10 @@ controls inside `48 dp` hit targets, and the five-dot divider over the exact
 confirmed crop (`RadiusSmall` clip with outside `2 px` green stroke).
 `getSnapGridPoints` renders interior intersections only (`21` dots at `4 × 8`,
 `0` at `1 × 1`, `7` at `1 × 8` and `8 × 1`, `49` at `8 × 8`) while
-`createSnapAxis` keeps outer snap edges coincident with the confirmed crop.
+`createSnapAxis` models `N` equal-sized cells separated by `N − 1` proportional
+interior gutters (`gridGapRatio = 0.12` of cell pitch, with no outer gutters)
+so outer snap edges remain coincident with the confirmed crop and every interior
+dot sits centered between adjacent panels.
 Header **Help** opens Q7 inside `AppBottomSheet` with two cropped tutorial cards
 (4 centered orange column guides, 8 centered blue row guides) without changing
 grid counts on dismissal. Returning from alignment restores the draft, and each
@@ -165,12 +193,16 @@ R1–R7 (`AdvancedPanelCanvas`, `AdvancedPanelBox`, `AdvancedPanelResizeHandle`,
 Step 7 layout review on the confirmed outer crop with all interior grid dots
 visible across both steps, zero AniUI dependencies, and zero `@gorhom/bottom-sheet`
 dependencies (retiring `PanelAlignmentTips`). Only the cropped screenshot and grid
-dots sit inside the rounded clip mask; the bright green guide and panel boxes render
+dots sit inside the rounded clip mask; the bright green guide (drawn outside
+the clip at `inset: -2`, matching S4, S7 and Q6) and panel boxes render
 above it so corner handles (`12 px` dots with `#14141A` borders) and R6
-out-of-bounds panels are never clipped. `getActivePanelIssue` blocks progression
-across all three targets when the committed active box extends out of bounds or
-overlaps an earlier completed box, pairing a dashed `#F28B9A` outline, alert pill
-and named `InlineNotice` while keeping transient overlap allowed during movement.
+out-of-bounds panels are never clipped. `useAdvancedCalibrationScreen` uses
+`getActivePanelIssue` to guard Next for all three targets. Bounds errors appear
+immediately. Only a failed Next or explicit review repair reveals an overlap.
+The controller clears the warning on Back or a committed geometry change,
+including moves that still overlap. Stale and unchanged gestures leave it intact.
+`CalibrationFlow` routes alignment errors to the fixed instruction space in
+`CalibrationHeader`. Review keeps the footer notice and repair actions.
 `getReviewLayoutIssue` checks every enabled/selected panel (excluding disabled
 Controls) on Step 7 and drives both the named `Fix {{panel}}` CTA and tappable
 dashed red box via `focusPanel`, returning directly to the offending panel while
@@ -181,18 +213,20 @@ with explicit width sizing inside `AppBottomSheet`.
 Only its active child owns a worklet draft, move detector and resize handles.
 Completed panels and review read committed rectangles directly, using the same
 scale and offsets as the active draft. An invalid review panel retains its Fix
-press target. See the [calibration profile](../.scratch/qpbc-2-0-0/calibration-profile.md).
+press target.
 
 Persist panel rectangles in full screenshot coordinates, even when Advanced
 editing displays a viewport cropped to the outer rectangle. Convert between
 local display and stored coordinates at the canvas boundary. Borders and
 decorative insets must not change the stored coordinate surface.
 
-The [mockup grid](../design/ui-revamp-progress.md#panel-grid) describes
+The mockup grid in [qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig) describes
 illustrations, including the scaled corners in Mode selection. Each theme’s
 carousel shares one card design and one fixed photo crop across targets.
 `QuickPanelCard` uses the 304 × 550 example coordinate space and clips the
-same sunset at each active rectangle. Mini diagrams use solid fills. Real
+same sunset at each active rectangle. The carousel scales each mask and its
+photo together from a 21 dp side cell to a 26 dp center cell at design width.
+Mini diagrams use solid fills. Real
 preview and export geometry comes from calibrated rectangles, including
 any differences in aspect ratio or spacing.
 
@@ -245,17 +279,17 @@ the shared transform. Identifier metrics use the shared calibrated grid-cell
 reference and fit within visible Button bounds. Horizontal content measurements
 must match the current content mode before the overlay/capture becomes ready.
 
-In [Customize 3](../design/ui-revamp-progress.md#customize-3), Export PNGs
+In Customize, Export PNGs
 uses the same export flow from either tab. Change photo and Reset fit
 are separate editing actions that share the [secondary button style](styling.md#shared-layout).
 `ButtonAdjustmentTabs`, `IdentifierModeSymbol`, `IdentifierContentSelector`,
-`IdentifierConfigRow`, `IdentifiersTabContent`, `ButtonPositionSheet`,
+`IdentifierConfigRow`, `IdentifierConfigTile`, `IdentifiersTabContent`, `ButtonPositionSheet`,
 `ButtonPositionArrangementSelector`, `ButtonPositionControls`, and
 `ButtonPositionPreview` implement the 2.0 tabbed Customize controls and
 transactional Position sheet with zero AniUI or `@gorhom/bottom-sheet`
 dependencies (retiring `ButtonAdjustmentSlider`).
-The Identifiers tab icon and the Show on Buttons outline reflect the same
-content mode as the preview, while the fixed-height `StyleSheet.absoluteFill`
+The Identifiers tab icon and the Show on Buttons horizontal mode cards reflect the same
+content mode as the preview, while the fixed-height non-scrollable `StyleSheet.absoluteFill`
 tool slot preserves identical preview and Export PNGs bounds across tabs,
 content modes (`Both`, `Icon`, `None`), and fixed (`1 × 1` single-cell or
 multi-row corner) vs. adjustable layouts. Both static (`ButtonIdentifierVisuals`)
@@ -305,8 +339,12 @@ tokens to reject stale callbacks. Capture every panel before media saving so any
 capture failure produces zero Gallery writes. On failure or unmount interruption,
 clean only run-owned captures, keep all user edits and last-success target intact,
 and do not navigate to a partial Result. `ExportProgressOverlay` (F5) renders the
-non-interactive static preview, phase label, tabular completed/total counter, and
-proportional progress bar while locking controls and blocking Android Back;
+non-interactive preview and **Creating images** counter while locking controls
+and blocking Android Back. Saving progress stays internal. F5 keeps the full
+capture count while the final `ProgressFill` animation and Gallery writes run
+concurrently. The lifecycle waits for both before reporting success. Each run
+has its own fill callback, so an interrupted run cannot complete a retry.
+Failure handling does not wait for animation.
 `ExportFailureDialog` (F6–F7 and permission/pre-write variants) renders the matching
 shared `AppDialog` (`tone="error"`) with equal-width `Close` and `Try again` actions.
 Media writes themselves are sequential and are not a rollback transaction.
@@ -347,20 +385,27 @@ and the thin `useButtonAppearanceDraft` adapter
 implement D1–D7c, E1, E2, E4–E7 (including fixed `96 dp` multi-row preview in
 E5b), and G1–G6 with zero AniUI dependencies. `appearance-draft.ts` owns all
 transactional draft transitions (Quick vs. Parts tabs, Icon-mode hidden label
-preservation, zero-brightness HSV retention, HEX normalization/validation,
-Match opacity pending/undo snapshots, and Restore defaults undo snapshots)
-without React, Reanimated, picker, or i18n runtime imports, while
-`useButtonAppearanceDraft` synchronizes that state with Reanimated
-`SharedValue`s, `pickerRef`, localized HEX error text, and capture transformer
-state seeding. One native `Modal` owns the draft
-and keeps the picker mounted (`display: "none"`, non-interactive, hidden from
-accessibility) while Full preview (`E6`) or HEX entry (`E1`–`E2`) is open so
-HSV, zero-brightness hue, active tab, and selected part survive round trips and
-live OS theme changes. Android Back dismisses Full preview, the keyboard, or
-HEX editing before cancelling the sheet. Picker and checkerboard opacity drags
-update Reanimated `SharedValue`s directly, lock outer scrolling until
-completion/cancellation, and never write persistently per frame; only Confirm
-persists across both Button targets while Cancel and dismissal discard.
+preservation, zero-brightness HSV retention, transactional HEX entry with
+live preview swatch via `getAppearanceHexPreviewColor` and commit-on-confirm
+via `confirmAppearanceHexEditor`, Match opacity pending/undo snapshots, and
+Restore defaults undo snapshots) without React, Reanimated, picker, or i18n
+runtime imports, while `useButtonAppearanceDraft` synchronizes that state with
+Reanimated `SharedValue`s, `pickerRef`, localized HEX error text, and capture
+transformer state seeding. One native `Modal` owns the draft: `Full preview`
+(`E6`) hides the underlying sheet body (`display: "none"`, non-interactive,
+hidden from accessibility) while keeping the picker mounted, whereas
+`ButtonAppearanceHexEditor` (`E1`–`E2`) renders as a stacked Reanimated
+bottom sheet (`overlayContent`) with its own dimmed scrim,
+`KeyboardAvoidingView`, and equal-width `Cancel` / `Confirm` footer on top of
+the visibly mounted, pointer- and accessibility-inert Appearance sheet so the
+underlying sheet never jumps when the keyboard opens and picker HSV,
+zero-brightness hue, active tab, and selected part survive round trips and live
+OS theme changes. Android Back dismisses Full preview, the keyboard, the
+stacked HEX sheet, or a pending Match opacity slider before cancelling the
+Appearance sheet. Picker and checkerboard opacity drags update Reanimated
+`SharedValue`s directly, lock outer scrolling until completion/cancellation,
+and never write persistently per frame; only Confirm on Appearance persists
+across both Button targets while Cancel and dismissal discard.
 
 The draft owns both Undo actions. Opening Match opacity sets a pending flag
 and reads Icon without changing the shared preview values. Releasing on the
@@ -376,7 +421,7 @@ Neither history crosses the sheet boundary.
 
 ## Persistence contract
 
-Only the [first 1.x upgrade](adr/0001-qpbc-2-reset.md) can reset old data.
+Only the [first 1.x upgrade](adr/0002-qpbc-2-upgrade-notice.md) can reset old data.
 Use settings created by 2.x to test returning users.
 
 QPBC 2.x stores active app data in a dedicated versioned MMKV instance (`quick-panel-v2`)
@@ -387,15 +432,18 @@ hydration are strictly lazy so no legacy `"quick-panel"` reads or writes occur b
 
 - Valid initialized `quick-panel-v2` (`state: "ready"`) opens intact and never clears 2.x data,
   even if legacy `"quick-panel"` records are later restored alongside it.
-- Clean empty installs initialize `quick-panel-v2` (`legacyResetOrigin: "clean-install"`)
-  without showing the reset warning and start at Controls only.
-- Existing legacy `"quick-panel"` keys (including preference-only, retired, or unrecognized keys)
-  block routes, hydration, cache maintenance, and launch dialogs behind `StartupResetDialog`.
-  Exit, Android Back, or process death leaves every legacy value untouched.
-- Continue disables duplicate taps, records `state: "reset-authorized"` in `quick-panel-v2`,
-  permanently clears and deletes only legacy `"quick-panel"`, verifies zero remaining keys,
-  and finalizes `state: "ready"`. Interrupted or failed clears resume idempotently with
-  Retry / Exit recovery, and read/parse errors never infer a fresh install.
+- Clean installs initialize `quick-panel-v2` with the clean-install origin and start at Controls only.
+- Any old `quick-panel` record, including preferences or unknown keys, triggers
+  automatic cleanup. First write and verify the existing `reset-authorized`
+  progress marker with origin `legacy-reset`. Clear and verify only the old
+  store, then mark 2.x ready. Resume interrupted cleanup on startup.
+- Failed cleanup or unreadable storage blocks editing. `StartupResetDialog`
+  offers **Try again** and **Exit** only on failure.
+- Everyone sees the 1.x note with the 2.0 highlights. For later releases,
+  `hasPendingUpgradeNote()` checks for the legacy-reset origin and absence of
+  any 2.x announcement acknowledgement. The first acknowledgement covers
+  both the current highlights and the note in one write. Replacing the
+  announcement ID neither drops a pending note nor repeats a dismissed one.
 
 The startup gate owns the 1.x instance. Keep these keys and codecs stable in `quick-panel-v2`.
 

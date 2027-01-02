@@ -69,6 +69,7 @@ const zones = [
       `${quickPanel}/result`,
       `${quickPanel}/select-mode`,
       `${quickPanel}/home`,
+      `${quickPanel}/settings`,
       `${quickPanel}/startup`,
       `${quickPanel}/cache`,
       `${quickPanel}/shared`,
@@ -80,6 +81,7 @@ const zones = [
     from: [
       `${quickPanel}/release`,
       `${quickPanel}/home`,
+      `${quickPanel}/settings`,
       `${quickPanel}/startup`,
       `${quickPanel}/select-mode`,
       `${quickPanel}/calibration`,

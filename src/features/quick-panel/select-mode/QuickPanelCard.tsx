@@ -2,6 +2,7 @@ import { images } from "@/data/images";
 import { useAppTheme } from "@/theme";
 import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
+import Animated, { useAnimatedStyle, type DerivedValue } from "react-native-reanimated";
 import type { AdvancedTarget } from "../model/types";
 
 // Illustration only. All offsets share the 304 × 550 master and its 60.5-unit grid.
@@ -23,31 +24,40 @@ const photo = { x: -65.34, y: 6.09, width: 430, height: 645.11 };
 interface QuickPanelCardProps {
   target: AdvancedTarget;
   size: "center" | "side" | "mini";
+  placement?: DerivedValue<{ focus: number; x: number }>;
 }
 
-export function QuickPanelCard({ target, size }: QuickPanelCardProps) {
+export function QuickPanelCard({ target, size, placement }: QuickPanelCardProps) {
   const { colors, targets, illustration } = useAppTheme();
   const mini = size === "mini";
-  const center = size === "center";
-  const cell = mini ? 6.5 : center ? 26 : 21;
+  const cell = mini ? 6.5 : 26;
   const scale = cell / 60.5;
   const palette = targets[target];
+  const frame = useAnimatedStyle(() => {
+    const focus = placement?.get().focus ?? 0;
+    return {
+      width: 104 + 36 * focus,
+      height: 208 + 40 * focus,
+      borderRadius: 16 + 4 * focus,
+    };
+  });
+  // Scale the entire mask and photo together, keeping the crop fixed.
+  const artwork = useAnimatedStyle(() => ({
+    transform: [{ scale: (21 + 5 * (placement?.get().focus ?? 0)) / 26 }],
+  }));
 
   return (
-    <View
+    <Animated.View
       testID={`card-${size}-${target}`}
-      style={{
-        width: mini ? 34 : center ? 140 : 104,
-        height: mini ? 62 : center ? 248 : 208,
-        borderRadius: mini ? 5 : center ? 20 : 16,
+      style={[mini ? { width: 34, height: 62, borderRadius: 5 } : frame, {
         backgroundColor: mini ? colors.canvasEnd : colors.surfaceElevated,
         borderColor: mini ? illustration.cardFrameStroke : colors.borderStrong,
         borderWidth: mini ? 0.75 : 1.25,
         alignItems: "center",
         justifyContent: "center",
-      }}
+      }]}
     >
-      <View style={{ width: 304 * scale, height: 550 * scale }}>
+      <Animated.View testID={`artwork-${size}-${target}`} style={[{ width: 304 * scale, height: 550 * scale }, !mini && artwork]}>
         {panels.map(([id, x, y, columns, rows]) => {
           const control = columns === 4;
           const ink = control ? palette.control : palette.button;
@@ -104,7 +114,7 @@ export function QuickPanelCard({ target, size }: QuickPanelCardProps) {
             </View>
           );
         })}
-      </View>
-    </View>
+      </Animated.View>
+    </Animated.View>
   );
 }

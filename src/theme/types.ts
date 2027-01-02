@@ -2,6 +2,8 @@ import type { ColorSchemeName, TextStyle } from "react-native";
 
 export type AppColorScheme = "light" | "dark";
 
+export type ThemePreference = "system" | AppColorScheme;
+
 export type SystemColorSchemeInput =
   | ColorSchemeName
   | "unspecified"
@@ -197,6 +199,12 @@ export interface ThemeGradient {
   end: { x: number; y: number };
 }
 
+export interface ThemeMultiStopGradient {
+  colors: readonly [string, string, string];
+  start: { x: number; y: number };
+  end: { x: number; y: number };
+}
+
 export interface NativeHostMaterialColorOverrides {
   primary: string;
   onPrimary: string;
@@ -243,6 +251,7 @@ export interface QpbcTheme {
   statusBarStyle: SystemBarStyle;
   navigationBarStyle: SystemBarStyle;
   gradient: ThemeGradient;
+  versionBadgeGradient: ThemeMultiStopGradient;
   colors: ThemeColors;
   states: ThemeStateRoles;
   illustration: ThemeIllustrationColors;

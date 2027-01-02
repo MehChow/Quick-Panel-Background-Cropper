@@ -86,6 +86,8 @@ const props = {
 describe("FocusedButtonAppearancePreview", () => {
   it("fits a horizontal Button inside the fixed 96dp preview stage", async () => {
     const screen = await render(<FocusedButtonAppearancePreview {...props} />);
+    // Mounts immediately on render #1 before onLayout fires so the preview does not pop in late.
+    expect(screen.getByTestId("focused-button-preview-stage")).toBeTruthy();
     expect(StyleSheet.flatten(
       screen.getByTestId("focused-button-appearance-preview").props.style,
     )).toMatchObject({ height: APPEARANCE_PREVIEW_STAGE_HEIGHT });

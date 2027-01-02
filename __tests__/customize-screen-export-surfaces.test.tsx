@@ -1,4 +1,13 @@
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render as rtlRender, screen } from "@testing-library/react-native";
+import type { ReactElement } from "react";
+import { GestureHandlerRootView, State } from "react-native-gesture-handler";
+import {
+  fireGestureHandler,
+  getByGestureTestId,
+} from "react-native-gesture-handler/jest-utils";
+
+const render = (ui: ReactElement) =>
+  rtlRender(<GestureHandlerRootView>{ui}</GestureHandlerRootView>);
 import { CustomizeScreen } from "@/features/quick-panel/customize/CustomizeScreen";
 import type { QuickPanelPreset } from "@/features/quick-panel/model/types";
 
@@ -152,9 +161,20 @@ function createScreenState(
 async function slide(id: string, percent: number) {
   const slider = screen.getByTestId(id);
   await act(() => slider.props.onLayout({ nativeEvent: { layout: { width: 124 } } }));
-  const event = { nativeEvent: { locationX: percent + 12 } };
-  await fireEvent(slider, "responderGrant", event);
-  await fireEvent(slider, "responderRelease", event);
+  const x = percent + 12;
+  if (slider.props.onResponderGrant) {
+    const event = { nativeEvent: { locationX: x } };
+    await fireEvent(slider, "responderGrant", event);
+    await fireEvent(slider, "responderRelease", event);
+    return;
+  }
+  await act(async () => {
+    fireGestureHandler(getByGestureTestId(`${id}-gesture`), [
+      { state: State.BEGAN, x },
+      { state: State.ACTIVE, x },
+      { state: State.END, x },
+    ]);
+  });
 }
 
 describe("CustomizeScreen export surfaces", () => {
@@ -257,7 +277,7 @@ describe("CustomizeScreen export surfaces", () => {
         icon: { color: "#FFFFFF", opacity: 70 },
         label: { color: "#666666", opacity: 70 },
       },
-      buttonPanelOpacity: 0.78,
+      buttonPanelOpacity: 0.6,
       identifierPositions: {
         arrangement: "together",
         horizontal: 0.5,
@@ -272,7 +292,7 @@ describe("CustomizeScreen export surfaces", () => {
         icon: { color: "#FFFFFF", opacity: 70 },
         label: { color: "#666666", opacity: 70 },
       },
-      buttonPanelOpacity: 0.78,
+      buttonPanelOpacity: 0.6,
       identifierPositions: {
         arrangement: "together",
         horizontal: 0.5,
@@ -312,7 +332,7 @@ describe("CustomizeScreen export surfaces", () => {
         icon: { color: "#FFFFFF", opacity: 70 },
         label: { color: "#666666", opacity: 70 },
       },
-      buttonPanelOpacity: 0.78,
+      buttonPanelOpacity: 0.6,
       identifierPositions: {
         arrangement: "apart",
         horizontal: 0.35,
@@ -326,7 +346,7 @@ describe("CustomizeScreen export surfaces", () => {
         icon: { color: "#FFFFFF", opacity: 70 },
         label: { color: "#666666", opacity: 70 },
       },
-      buttonPanelOpacity: 0.78,
+      buttonPanelOpacity: 0.6,
       identifierPositions: {
         arrangement: "apart",
         horizontal: 0.35,
@@ -340,17 +360,17 @@ describe("CustomizeScreen export surfaces", () => {
     await fireEvent.press(screen.getByTestId("appearance-tab-parts"));
     await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
     await fireEvent.changeText(screen.getByTestId("button-identifier-hex-input"), "#D5BDF7");
-    await fireEvent.press(screen.getByTestId("appearance-hex-done"));
+    await fireEvent.press(screen.getByTestId("appearance-hex-confirm"));
     await slide("appearance-opacity-slider", 82);
     await fireEvent.press(screen.getByTestId("appearance-part-icon"));
     await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
     await fireEvent.changeText(screen.getByTestId("button-identifier-hex-input"), "#2E1C45");
-    await fireEvent.press(screen.getByTestId("appearance-hex-done"));
+    await fireEvent.press(screen.getByTestId("appearance-hex-confirm"));
     await slide("appearance-opacity-slider", 100);
     await fireEvent.press(screen.getByTestId("appearance-part-label"));
     await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
     await fireEvent.changeText(screen.getByTestId("button-identifier-hex-input"), "#FFDAA8");
-    await fireEvent.press(screen.getByTestId("appearance-hex-done"));
+    await fireEvent.press(screen.getByTestId("appearance-hex-confirm"));
     await slide("appearance-opacity-slider", 95);
     await fireEvent.press(screen.getByTestId("button-appearance-confirm"));
     const confirmedAppearance = {
@@ -459,8 +479,8 @@ describe("CustomizeScreen export surfaces", () => {
 
     await render(<CustomizeScreen />);
 
-    expect(mockPreviewProps).toMatchObject({ buttonPanelOpacity: 0.78 });
-    expect(mockExportProps).toMatchObject({ buttonPanelOpacity: 0.78 });
+    expect(mockPreviewProps).toMatchObject({ buttonPanelOpacity: 0.6 });
+    expect(mockExportProps).toMatchObject({ buttonPanelOpacity: 0.6 });
 
     await fireEvent.press(screen.getByTestId("button-adjustment-image-tab"));
     await slide("button-panel-opacity-slider", 35);
@@ -534,9 +554,9 @@ describe("CustomizeScreen export surfaces", () => {
     const second = await render(<CustomizeScreen />);
     expect(mockPreviewProps).toMatchObject({
       buttonIdentifierContentMode: "icon",
-      buttonPanelOpacity: 0.78,
+      buttonPanelOpacity: 0.6,
     });
-    await slide("button-panel-opacity-slider", 60);
+    await slide("button-panel-opacity-slider", 85);
     await second.unmount();
 
     mockUseCustomizeScreen.mockReturnValue({

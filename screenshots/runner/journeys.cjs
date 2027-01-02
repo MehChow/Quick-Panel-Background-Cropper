@@ -143,7 +143,8 @@ async function journey({ dev, link, delay, retryDelay }, locale, colorScheme, fl
     }
     if (hasButtons) {
       const buttonInitial = await link.wait((s) => s.crop && Array.isArray(s.selectedButtons));
-      visible(tree, t("errors.selectAdvancedButton"));
+      visible(tree, t("advancedCalibration.noButtonsSelected"));
+      assert.ok(!contains(tree, t("errors.selectAdvancedButton")));
       // Disabled Next must not advance with 0 Buttons selected.
       dev.guard();
       dev.agent("press", "810", "2100");
@@ -151,6 +152,11 @@ async function journey({ dev, link, delay, retryDelay }, locale, colorScheme, fl
       tree = dev.snapshot();
       visible(tree, selection);
       steps.push({ tap: "Empty button selection", verified: selection });
+      // Selecting then clearing reveals the empty error in place of the info hint.
+      await tap(t("buttonLabels.wi-fi"), "checkbox", selection);
+      await tap(t("buttonLabels.wi-fi"), "checkbox", t("errors.selectAdvancedButton"));
+      assert.ok(!contains(tree, t("advancedCalibration.noButtonsSelected")));
+      steps.push({ tap: "Cleared button selection", verified: t("errors.selectAdvancedButton") });
       for (const label of ["wi-fi", "bluetooth"]) {
         await tap(t("buttonLabels." + label), "checkbox", selection);
         const selected = tree
@@ -158,12 +164,13 @@ async function journey({ dev, link, delay, retryDelay }, locale, colorScheme, fl
           .find((line) => line.includes("[checkbox]") && contains(line, t("buttonLabels." + label)));
         assert.ok(selected?.includes("[checked]"), "Expected a checked " + label);
       }
-      // Search Shazam, open Q5, pick Generic -> Music, cancel via Back -> search & selections survive
+      // Search Shazam, open Q5, pick Generic -> Music, cancel via Back -> search & selections survive, keyboard stays closed
       await fill(tree, customLabel);
       tree = dev.snapshot();
       const addShazam = t("advancedCalibration.addCustomButtonLabel").replace("{{label}}", customLabel);
       visible(tree, addShazam);
       await tap(addShazam, "button", t("advancedCalibration.customIconDialogTitle"));
+      await link.wait((s) => !s.keyboard, 4500);
       await tap(t("advancedCalibration.customIconOtherTab"), undefined, t("advancedCalibration.customIconMusic"));
       await tap(t("advancedCalibration.customIconMusic"), "button", addShazam);
       dev.guard();
@@ -172,14 +179,15 @@ async function journey({ dev, link, delay, retryDelay }, locale, colorScheme, fl
       tree = dev.snapshot();
       assert.ok(!contains(tree, t("advancedCalibration.customIconDialogTitle")));
       visible(tree, addShazam);
-      const afterCancel = await link.wait((s) => s.selectedButtons?.length === 2);
+      const afterCancel = await link.wait((s) => s.selectedButtons?.length === 2 && !s.keyboard);
       assert.deepEqual(afterCancel.selectedButtons.map((b) => b.label), ["Wi-Fi", "Bluetooth"]);
       steps.push({ back: "Icon picker cancel", verified: addShazam });
-      // Reopen Q5, pick Generic -> Music and confirm Add “Shazam”
+      // Reopen Q5, pick Generic -> Music and confirm Add “Shazam” -> keyboard stays closed
       await tap(addShazam, "button", t("advancedCalibration.customIconDialogTitle"));
       await tap(t("advancedCalibration.customIconOtherTab"), undefined, t("advancedCalibration.customIconMusic"));
       await tap(t("advancedCalibration.customIconMusic"), "button", addShazam);
       await tap(addShazam, "button", selection);
+      await link.wait((s) => s.selectedButtons?.length === 3 && !s.keyboard, 4500);
       // Select Quick Share and Mobile Data to complete the 5-chip Q1b example
       for (const label of ["quick-share", "mobile-data"]) {
         // Canonical search also works without a locale-specific test keyboard.
@@ -339,7 +347,7 @@ async function journey({ dev, link, delay, retryDelay }, locale, colorScheme, fl
   await tap(t("mode.gotIt"), "button", photo("chooseAnotherImage"));
   await unchanged(1);
   if (hasButtons) {
-    visible(tree, "78%");
+    visible(tree, "60%");
     await tap(photo("identifiersTab"), undefined, photo("buttonIdentifierContentTitle"));
     visible(tree, photo("positionRowTitle"));
     visible(tree, photo("appearanceRowTitle"));
@@ -403,7 +411,7 @@ async function journey({ dev, link, delay, retryDelay }, locale, colorScheme, fl
   const readyForExport = await link.wait(
     (s) => !s.busy && s.photos === 5 && s.imageWidth === 2048 && s.imageHeight === 1536,
   );
-  if (hasButtons) visible(tree, "78%");
+  if (hasButtons) visible(tree, "60%");
   // Run 1: capture failure after panel #1 -> F6, zero Gallery writes, owned files cleaned, edits preserved.
   await tap(t("customize.exportPngs"), "button", t("export.captureFailedTitle"));
   visible(tree, t("export.captureFailedBody"));

@@ -1,6 +1,7 @@
 import { AppText } from "@/components/ui";
+import { useAppTheme } from "@/theme";
 import { useTranslation } from "react-i18next";
-import { ScrollView, View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import {
   getVisibleIdentifierParts,
   type ButtonIdentifierAppearance,
@@ -10,7 +11,9 @@ import type { ButtonIdentifierArrangement } from "../../model/button-identifier-
 import type { ButtonLayoutCapabilities } from "../hooks/useButtonCustomizeControls";
 import { ButtonAppearanceSwatch } from "./ButtonAppearanceSwatch";
 import { IdentifierConfigRow } from "./IdentifierConfigRow";
+import { IdentifierConfigTile } from "./IdentifierConfigTile";
 import { IdentifierContentSelector } from "./IdentifierContentSelector";
+import { getInlineIconLabelStyle } from "./inline-icon-label-alignment";
 
 interface IdentifiersTabContentProps {
   buttonIdentifierAppearance: ButtonIdentifierAppearance;
@@ -22,6 +25,8 @@ interface IdentifiersTabContentProps {
   onOpenButtonIdentifierPosition?: () => void;
 }
 
+const DOCK_HEIGHT = 70;
+
 export function IdentifiersTabContent({
   buttonIdentifierAppearance,
   buttonIdentifierArrangement = "together",
@@ -32,6 +37,10 @@ export function IdentifiersTabContent({
   onOpenButtonIdentifierPosition,
 }: IdentifiersTabContentProps) {
   const { t } = useTranslation();
+  const { colors } = useAppTheme();
+  const { height, width } = useWindowDimensions();
+  const compact = width < 360;
+  const isShort = height < 720;
   const { hasCornerButtons, hasHorizontalButtons, hasVerticalButtons } = layout;
   const hasAdjustablePosition = hasHorizontalButtons || hasVerticalButtons;
   const showsArrangement = hasHorizontalButtons && buttonIdentifierContentMode === "both";
@@ -50,79 +59,133 @@ export function IdentifiersTabContent({
     ? "customize.fixedCornerPlacementNote"
     : "customize.fixedSingleCellPlacementNote";
   const visibleParts = getVisibleIdentifierParts(buttonIdentifierContentMode);
+  const appearanceSwatches = (
+    <View
+      testID="button-identifier-appearance-swatches"
+      style={{ alignItems: "center", flexDirection: "row", gap: 5 }}
+    >
+      {visibleParts.map((part) => (
+        <ButtonAppearanceSwatch
+          key={part}
+          color={buttonIdentifierAppearance[part].color}
+          opacity={buttonIdentifierAppearance[part].opacity}
+          size={19}
+          testID={`appearance-swatch-${part}`}
+        />
+      ))}
+    </View>
+  );
 
   return (
-    <ScrollView
-      contentContainerStyle={{ flexGrow: 1, paddingTop: 12 }}
-      overScrollMode="never"
-      showsVerticalScrollIndicator={false}
-      style={{ flex: 1 }}
+    <View
+      testID="identifiers-tab-content"
+      style={{
+        flex: 1,
+        gap: 10,
+        paddingTop: isShort ? 8 : 12,
+      }}
     >
-      <IdentifierContentSelector mode={buttonIdentifierContentMode} onChange={onButtonIdentifierContentModeChange} />
+      <IdentifierContentSelector
+        mode={buttonIdentifierContentMode}
+        onChange={onButtonIdentifierContentModeChange}
+      />
       {buttonIdentifierContentMode === "none" ? (
-        <View style={{ flex: 1, justifyContent: "center", minHeight: 64, paddingTop: 10 }}>
-          <AppText align="center" tone="secondary" variant="body" testID="identifier-none-note" style={{ fontWeight: "500" }}>
+        <View style={{ height: DOCK_HEIGHT, justifyContent: "center" }}>
+          <AppText
+            align="center"
+            tone="secondary"
+            variant="body"
+            testID="identifier-none-note"
+            style={{ fontWeight: "500" }}
+          >
             {t("customize.buttonsPhotoOnlyNote")}
           </AppText>
         </View>
-      ) : (
-        <View style={{ gap: 10, paddingTop: 10 }}>
-          {hasAdjustablePosition ? (
-            <IdentifierConfigRow
-              accessibilityLabel={`${t("customize.positionRowTitle")}, ${positionSummary}`}
-              icon="move"
-              onPress={() => onOpenButtonIdentifierPosition?.()}
-              testID="button-identifier-position-trigger"
-              title={t("customize.positionRowTitle")}
-              trailingContent={(
-                <AppText
-                  numberOfLines={1}
-                  tone="secondary"
-                  variant="body"
-                  style={{ fontSize: 14, fontWeight: "500", lineHeight: 20 }}
-                >
-                  {positionSummary}
-                </AppText>
-              )}
-            />
-          ) : (
-            <View style={{ justifyContent: "center", minHeight: 48, paddingHorizontal: 4 }}>
+      ) : hasAdjustablePosition ? (
+        <View
+          testID="identifier-config-dock"
+          style={{
+            alignItems: "center",
+            backgroundColor: colors.surfaceElevated,
+            borderColor: colors.border,
+            borderRadius: 18,
+            borderWidth: 1,
+            flexDirection: "row",
+            height: DOCK_HEIGHT,
+            overflow: "hidden",
+          }}
+        >
+          <IdentifierConfigTile
+            accessibilityLabel={`${t("customize.positionRowTitle")}, ${positionSummary}`}
+            icon="move"
+            onPress={() => onOpenButtonIdentifierPosition?.()}
+            testID="button-identifier-position-trigger"
+            title={t("customize.positionRowTitle")}
+            valueContent={(
               <AppText
-                align="center"
-                tone="secondary"
-                variant="body"
-                testID="identifier-fixed-placement-note"
-                style={{ fontSize: 14, fontWeight: "500", lineHeight: 20 }}
+                adjustsFontSizeToFit
+                minimumFontScale={0.82}
+                numberOfLines={1}
+                tone="ink"
+                variant="bodyStrong"
+                style={[
+                  {
+                    fontSize: compact ? 14 : 15,
+                    lineHeight: 20,
+                  },
+                  getInlineIconLabelStyle(positionSummary),
+                ]}
               >
-                {t(fixedNoteKey)}
+                {positionSummary}
               </AppText>
-            </View>
-          )}
+            )}
+          />
+          <View
+            testID="identifier-config-dock-divider"
+            style={{
+              backgroundColor: colors.border,
+              height: 40,
+              width: 1,
+            }}
+          />
+          <IdentifierConfigTile
+            accessibilityLabel={`${t("customize.appearanceRowTitle")}, ${buttonIdentifierAppearance.icon.color}`}
+            icon="palette"
+            onPress={onOpenButtonIdentifierAppearance}
+            testID="button-identifier-color-trigger"
+            title={t("customize.appearanceRowTitle")}
+            valueContent={appearanceSwatches}
+          />
+        </View>
+      ) : (
+        <View style={{ gap: 6, height: DOCK_HEIGHT }}>
           <IdentifierConfigRow
             accessibilityLabel={`${t("customize.appearanceRowTitle")}, ${buttonIdentifierAppearance.icon.color}`}
             icon="palette"
             onPress={onOpenButtonIdentifierAppearance}
             testID="button-identifier-color-trigger"
             title={t("customize.appearanceRowTitle")}
-            trailingContent={(
-              <View
-                testID="button-identifier-appearance-swatches"
-                style={{ alignItems: "center", flexDirection: "row", gap: 4 }}
-              >
-                {visibleParts.map((part) => (
-                  <ButtonAppearanceSwatch
-                    key={part}
-                    color={buttonIdentifierAppearance[part].color}
-                    opacity={buttonIdentifierAppearance[part].opacity}
-                    size={20}
-                    testID={`appearance-swatch-${part}`}
-                  />
-                ))}
-              </View>
-            )}
+            trailingContent={appearanceSwatches}
           />
+          <AppText
+            adjustsFontSizeToFit
+            align="center"
+            minimumFontScale={0.85}
+            numberOfLines={1}
+            tone="secondary"
+            variant="caption"
+            testID="identifier-fixed-placement-note"
+            style={{
+              fontSize: 12,
+              fontWeight: "500",
+              lineHeight: 16,
+              paddingHorizontal: 4,
+            }}
+          >
+            {t(fixedNoteKey)}
+          </AppText>
         </View>
       )}
-    </ScrollView>
+    </View>
   );
 }

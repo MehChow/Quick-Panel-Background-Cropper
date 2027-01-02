@@ -5,7 +5,10 @@ export type {
   ActionButtonVariant,
 } from "./ActionButton";
 export { AppBottomSheet } from "./AppBottomSheet";
-export type { AppBottomSheetProps } from "./AppBottomSheet";
+export type {
+  AppBottomSheetProps,
+  BottomSheetDragDismissZone,
+} from "./AppBottomSheet";
 export { AppDialog } from "./AppDialog";
 export type { AppDialogProps, DialogTone } from "./AppDialog";
 export { AppText } from "./AppText";
@@ -20,6 +23,7 @@ export type {
 } from "./IconAction";
 export { InlineNotice } from "./InlineNotice";
 export type { InlineNoticeProps } from "./InlineNotice";
+export { NativeOverlayContext } from "./NativeOverlayContext";
 export {
   COMPACT_ACTION_VIEWPORT_BREAKPOINT,
   DIALOG_MAX_WIDTH,
@@ -35,6 +39,7 @@ export type {
   PairedActionFooterProps,
 } from "./PairedActionFooter";
 export { PercentageSlider } from "./PercentageSlider";
+export { ProgressFill } from "./ProgressFill";
 export { QuietToolbar } from "./QuietToolbar";
 export type { QuietToolbarProps } from "./QuietToolbar";
 export { ScreenShell } from "./ScreenShell";
@@ -47,7 +52,7 @@ export {
 } from "./ScrollFadeOverlay";
 export type { ScrollFadeOverlayProps } from "./ScrollFadeOverlay";
 export { SearchInput } from "./SearchInput";
-export type { SearchInputProps } from "./SearchInput";
+export type { SearchInputProps, SearchInputRef } from "./SearchInput";
 export { SegmentedControl } from "./SegmentedControl";
 export type {
   SegmentedControlProps,

@@ -58,7 +58,11 @@ export function ActionButton(props: ActionButtonProps) {
   return (
     <NativeSurfaceHost
       matchContents={fullWidth ? { vertical: true } : true}
-      style={fullWidth ? { width: "100%" } : undefined}
+      style={
+        fullWidth
+          ? { minHeight: visuals.height, width: "100%" }
+          : { minHeight: visuals.height }
+      }
     >
       {renderComposeActionNode({
         disabled,

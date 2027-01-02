@@ -37,4 +37,13 @@ it("shares border-free screenshot coordinates with the scaled crop and ignores d
   expect(StyleSheet.flatten(overlay.props.style)).toMatchObject({
     position: "absolute", left: 10, top: 20, width: 300, height: 400,
   });
+  expect(StyleSheet.flatten(screen.getByTestId("outer-crop-frame").props.style)).toMatchObject({
+    position: "absolute", inset: -2, borderWidth: 2,
+  });
+  expect(StyleSheet.flatten(screen.getByTestId("outer-crop-handle-0").props.style)).toMatchObject({
+    position: "absolute", left: -8, top: -8, width: 14, height: 14, borderRadius: 7,
+  });
+  expect(StyleSheet.flatten(screen.getByTestId("outer-crop-handle-3").props.style)).toMatchObject({
+    position: "absolute", right: -8, bottom: -8, width: 14, height: 14, borderRadius: 7,
+  });
 });

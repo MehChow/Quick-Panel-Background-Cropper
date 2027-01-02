@@ -1,4 +1,5 @@
 import { AdvancedPanelBox } from "@/features/quick-panel/calibration/advanced/components/AdvancedPanelBox";
+import { gridGapRatio } from "@/features/quick-panel/calibration/advanced/advanced-snap-axis";
 import { act, render } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import "../i18next/i18next";
@@ -92,6 +93,10 @@ const baseProps = {
   onGestureBegin: jest.fn(),
   onGestureCommit: jest.fn(),
 };
+const pitchX = baseProps.outerRect.width / (baseProps.grid.columns - gridGapRatio);
+const gapX = pitchX * gridGapRatio;
+const pitchY = baseProps.outerRect.height / (baseProps.grid.rows - gridGapRatio);
+const secondColEnd = 2 * pitchX - gapX;
 
 describe("AdvancedPanelBox gestures", () => {
   beforeEach(() => {
@@ -155,7 +160,10 @@ describe("AdvancedPanelBox gestures", () => {
     expect(baseProps.onGestureCommit).toHaveBeenCalledWith(
       "button-1",
       1,
-      expect.objectContaining({ x: 79.5, y: 84.8 }),
+      expect.objectContaining({
+        x: expect.closeTo(pitchX, 6),
+        y: expect.closeTo(pitchY, 6),
+      }),
     );
   });
 
@@ -176,7 +184,10 @@ describe("AdvancedPanelBox gestures", () => {
     expect(baseProps.onGestureCommit).toHaveBeenCalledWith(
       "button-1",
       1,
-      expect.objectContaining({ width: 95.5, height: 120 }),
+      expect.objectContaining({
+        width: expect.closeTo(secondColEnd - baseProps.rect.x, 6),
+        height: 120,
+      }),
     );
   });
 

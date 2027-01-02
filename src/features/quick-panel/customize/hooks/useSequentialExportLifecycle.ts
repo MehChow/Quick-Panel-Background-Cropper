@@ -39,6 +39,7 @@ export interface SequentialExportState {
   exportRef: React.RefObject<ViewInstance | null>;
   markIdentifierReady: (token: ExportSurfaceToken) => void;
   markImageReady: (token: ExportSurfaceToken) => void;
+  onProgressFilled?: () => void;
   progress: ExportProgress | null;
   startExport: () => void;
 }
@@ -111,6 +112,7 @@ export function useSequentialExportLifecycle({
 }: UseSequentialExportLifecycleParams): SequentialExportState {
   const [activeSurface, setActiveSurface] = useState<ActiveSurface | null>(null);
   const [progress, setProgress] = useState<ExportProgress | null>(null);
+  const [onProgressFilled, setOnProgressFilled] = useState<() => void>();
   const exportRef = useRef<ViewInstance | null>(null);
   const activeRef = useRef<ActiveSurface | null>(null);
   const capturedRef = useRef<GeneratedExport[]>([]);
@@ -159,6 +161,7 @@ export function useSequentialExportLifecycle({
     activeRef.current = null;
     setActiveSurface(null);
     setProgress(null);
+    setOnProgressFilled(undefined);
     const captured = capturedRef.current;
     capturedRef.current = [];
     try {
@@ -184,6 +187,11 @@ export function useSequentialExportLifecycle({
     const captured = [...capturedRef.current];
     const total = captured.length;
     savedCountRef.current = 0;
+    // Start saving immediately. Only this run's final fill can release its Result.
+    const filled = new Promise<void>((resolve) => {
+      setOnProgressFilled(() => () => resolve());
+    });
+    updateProgress({ phase: "capturing", completed: total, total });
     updateProgress({ phase: "saving", completed: 0, total });
     try {
       await saveCapturedExports(captured, {
@@ -195,6 +203,7 @@ export function useSequentialExportLifecycle({
           updateProgress({ phase: "saving", completed: savedCount, total });
         },
       });
+      await filled;
       if (currentRunRef.current !== runId) {
         return;
       }
@@ -203,6 +212,7 @@ export function useSequentialExportLifecycle({
       capturedRef.current = [];
       savedCountRef.current = 0;
       setProgress(null);
+      setOnProgressFilled(undefined);
       onFinished(captured);
     } catch (error) {
       await failRun(error, runId, "saving", runPreset);
@@ -266,16 +276,16 @@ export function useSequentialExportLifecycle({
       capturedRef.current.push(captured);
       activeRef.current = null;
       setActiveSurface(null);
+      if (surface.index === total - 1) {
+        await finishRun(runId, runPreset);
+        return;
+      }
       updateProgress({
         phase: "capturing",
         completed: capturedRef.current.length,
         total,
       });
 
-      if (surface.index === total - 1) {
-        await finishRun(runId, runPreset);
-        return;
-      }
       nextFrameRef.current = requestAnimationFrame(() => {
         nextFrameRef.current = null;
         mountPanel(
@@ -388,6 +398,7 @@ export function useSequentialExportLifecycle({
     exportRef,
     markIdentifierReady,
     markImageReady,
+    onProgressFilled,
     progress,
     startExport,
   };

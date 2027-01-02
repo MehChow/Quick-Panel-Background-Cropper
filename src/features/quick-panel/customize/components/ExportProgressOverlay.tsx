@@ -1,4 +1,4 @@
-import { AppText, ScreenShell } from "@/components/ui";
+import { AppText, ProgressFill, ScreenShell } from "@/components/ui";
 import { useAppTheme } from "@/theme";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,12 +11,14 @@ import type {
   QuickPanelPreset,
 } from "../../model/types";
 import { AppGradientBackground } from "../../shared/AppGradientBackground";
+import { useReducedMotionEnabled } from "../../shared/useReducedMotionEnabled";
 import type { ButtonCustomizeControlState } from "../hooks/useButtonCustomizeControls";
 import { StaticQuickPanelPreview } from "./StaticQuickPanelPreview";
 
 interface ExportProgressOverlayProps {
   buttonControls: ButtonCustomizeControlState;
   image: PickedImage;
+  onProgressFilled?: () => void;
   preset: QuickPanelPreset;
   previewUri: string;
   progress: ExportProgress;
@@ -27,6 +29,7 @@ interface ExportProgressOverlayProps {
 export function ExportProgressOverlay({
   buttonControls,
   image,
+  onProgressFilled,
   preset,
   previewUri,
   progress,
@@ -35,15 +38,14 @@ export function ExportProgressOverlay({
 }: ExportProgressOverlayProps) {
   const { t } = useTranslation();
   const { colors, radii } = useAppTheme();
+  const reducedMotion = useReducedMotionEnabled();
   const [previewSlotHeight, setPreviewSlotHeight] = useState(0);
 
   const total = Math.max(1, progress.total);
-  const completed = Math.max(0, Math.min(total, progress.completed));
-  const percent = Math.round((completed / total) * 100);
-  const phaseLabel =
-    progress.phase === "saving"
-      ? t("export.savingToGallery")
-      : t("export.creatingImages");
+  const completed = progress.phase === "saving"
+    ? total
+    : Math.max(0, Math.min(total, progress.completed));
+  const phaseLabel = t("export.creatingImages");
   const countLabel = t("export.progressCount", { completed, total });
 
   return (
@@ -115,13 +117,11 @@ export function ExportProgressOverlay({
               }}
               testID="export-progress-track"
             >
-              <View
-                style={{
-                  backgroundColor: colors.highlight,
-                  borderRadius: radii.full,
-                  height: "100%",
-                  width: `${percent}%`,
-                }}
+              <ProgressFill
+                fraction={completed / total}
+                onFilled={onProgressFilled}
+                reducedMotion={reducedMotion}
+                rounded
                 testID="export-progress-fill"
               />
             </View>

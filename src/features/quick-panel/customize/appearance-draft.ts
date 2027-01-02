@@ -107,6 +107,16 @@ export function getAppearancePickerValue(state: AppearanceDraftState): string {
   return toAppearancePickerColor(state.appearance[part].color, state.hsv[part]);
 }
 
+export function getAppearanceHexPreviewColor(
+  state: AppearanceDraftState,
+): string {
+  const part = getAppearanceEditedPart(state);
+  return (
+    normalizeButtonIdentifierColor(state.hexText) ??
+    state.appearance[part].color
+  );
+}
+
 export function getConfirmedAppearance(
   state: AppearanceDraftState,
 ): ButtonIdentifierAppearance {
@@ -274,31 +284,10 @@ export function updateAppearanceHexText(
   text: string,
 ): AppearanceDraftState {
   const normalized = normalizeButtonIdentifierColor(text);
-  if (!normalized) {
-    return {
-      ...state,
-      defaultsSnapshot: null,
-      hexText: text,
-      hexInvalid: true,
-    };
-  }
-  const part = getAppearanceEditedPart(state);
-  const prevHsv = state.hsv[part];
-  const nextHsv =
-    normalized === "#000000"
-      ? { h: prevHsv.h, s: prevHsv.s, v: 0 }
-      : hexToHsv(normalized);
-  const nextAppearance = cloneButtonIdentifierAppearance(state.appearance);
-  nextAppearance[part].color = normalized;
-  const nextHsvMap = clonePartHsv(state.hsv);
-  nextHsvMap[part] = nextHsv;
   return {
     ...state,
-    appearance: nextAppearance,
-    hsv: nextHsvMap,
-    defaultsSnapshot: null,
     hexText: text,
-    hexInvalid: false,
+    hexInvalid: normalized === null,
   };
 }
 
@@ -314,16 +303,50 @@ export function openAppearanceHexEditor(
   };
 }
 
+export function confirmAppearanceHexEditor(
+  state: AppearanceDraftState,
+): AppearanceDraftState {
+  const normalized = normalizeButtonIdentifierColor(state.hexText);
+  if (!normalized) {
+    return state;
+  }
+  const part = getAppearanceEditedPart(state);
+  const changed = normalized !== state.appearance[part].color;
+  const prevHsv = state.hsv[part];
+  const nextHsv =
+    normalized === "#000000"
+      ? { h: prevHsv.h, s: prevHsv.s, v: 0 }
+      : hexToHsv(normalized);
+  const nextAppearance = cloneButtonIdentifierAppearance(state.appearance);
+  nextAppearance[part].color = normalized;
+  const nextHsvMap = clonePartHsv(state.hsv);
+  nextHsvMap[part] = nextHsv;
+  return {
+    ...state,
+    appearance: nextAppearance,
+    hsv: nextHsvMap,
+    defaultsSnapshot: changed ? null : state.defaultsSnapshot,
+    hexText: normalized,
+    hexInvalid: false,
+    isHexEditing: false,
+  };
+}
+
 export function closeAppearanceHexEditor(
   state: AppearanceDraftState,
 ): AppearanceDraftState {
-  if (!state.hexInvalid) {
-    return state.isHexEditing ? { ...state, isHexEditing: false } : state;
-  }
   const part = getAppearanceEditedPart(state);
+  const committedColor = state.appearance[part].color;
+  if (
+    !state.isHexEditing &&
+    !state.hexInvalid &&
+    state.hexText === committedColor
+  ) {
+    return state;
+  }
   return {
     ...state,
-    hexText: state.appearance[part].color,
+    hexText: committedColor,
     hexInvalid: false,
     isHexEditing: false,
   };

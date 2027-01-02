@@ -1,7 +1,8 @@
 import { ButtonAppearanceSheetFrame } from "@/features/quick-panel/customize/components/ButtonAppearanceSheetFrame";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { useState } from "react";
-import { Pressable, Text } from "react-native";
+import { AccessibilityInfo, Pressable, Text } from "react-native";
+import { withTiming } from "react-native-reanimated";
 import ColorPicker, { useColorPickerContext } from "reanimated-color-picker";
 
 jest.mock("react-native-safe-area-context", () => ({
@@ -14,9 +15,23 @@ jest.mock("react-i18next", () => ({
 
 jest.mock("react-native-reanimated", () => {
   const React = jest.requireActual<typeof import("react")>("react");
+  const mock = jest.requireActual("react-native-reanimated/mock");
   return {
-    ...jest.requireActual("react-native-reanimated/mock"),
-    useSharedValue: (value: number) => React.useState(() => ({ value }))[0],
+    ...mock,
+    useSharedValue: (initial: number) =>
+      React.useState(() => {
+        const box = {
+          value: initial,
+          get() {
+            return box.value;
+          },
+          set(next: number) {
+            box.value = next;
+          },
+        };
+        return box;
+      })[0],
+    withTiming: jest.fn(mock.withTiming),
   };
 });
 
@@ -106,3 +121,67 @@ it.each([
     }
   },
 );
+
+it("defers the Appearance slide-up entrance animation until layout reports the sheet height", async () => {
+  const reduceMotionSpy = jest
+    .spyOn(AccessibilityInfo, "isReduceMotionEnabled")
+    .mockResolvedValue(false);
+  const rafCallbacks: FrameRequestCallback[] = [];
+  const rafSpy = jest
+    .spyOn(globalThis, "requestAnimationFrame")
+    .mockImplementation((callback: FrameRequestCallback) => {
+      rafCallbacks.push(callback);
+      return rafCallbacks.length;
+    });
+  const timingMock = jest.mocked(withTiming);
+  timingMock.mockClear();
+
+  try {
+    const screen = await render(
+      <ButtonAppearanceSheetFrame
+        confirmDisabled={false}
+        onCancel={() => undefined}
+        onConfirm={() => undefined}
+        onOpenFullPreview={() => undefined}
+        onRequestClose={() => false}
+        onRestoreDefaults={() => undefined}
+        open
+        scrollEnabled
+      >
+        <Text>Appearance body</Text>
+      </ButtonAppearanceSheetFrame>,
+    );
+
+    // Even if animation frames tick before layout, entrance timing does not start.
+    const preLayoutCallbacks = rafCallbacks.splice(0);
+    await act(() => {
+      preLayoutCallbacks.forEach((cb) => cb(16));
+    });
+    expect(timingMock).not.toHaveBeenCalled();
+
+    const sheet = screen.getByTestId("button-appearance-sheet");
+    await act(() => {
+      sheet.props.onLayout({ nativeEvent: { layout: { height: 620 } } });
+    });
+
+    expect(timingMock).not.toHaveBeenCalled();
+    expect(rafCallbacks.length).toBeGreaterThanOrEqual(1);
+
+    const postLayoutCallbacks = rafCallbacks.splice(0);
+    await act(() => {
+      postLayoutCallbacks.forEach((cb) => cb(32));
+    });
+
+    expect(timingMock).toHaveBeenCalledWith(
+      0,
+      expect.objectContaining({ duration: 240 }),
+    );
+    expect(timingMock).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({ duration: 200 }),
+    );
+  } finally {
+    rafSpy.mockRestore();
+    reduceMotionSpy.mockRestore();
+  }
+});

@@ -1,4 +1,4 @@
-import { ActionButton, AppBottomSheet, AppText } from "@/components/ui";
+import { AppBottomSheet, AppText } from "@/components/ui";
 import { useAppTheme } from "@/theme";
 import { useTranslation } from "react-i18next";
 import { useWindowDimensions, View } from "react-native";
@@ -20,7 +20,7 @@ export function OuterCropHelpSheet({ onClose }: Props) {
       title={t("setup.tutorial")}
       body={t("setup.tutorialBody")}
       onDismiss={onClose}
-      footer={<ActionButton fullWidth label={t("mode.gotIt")} onPress={onClose} />}
+      primaryAction={{ label: t("mode.gotIt"), onPress: onClose }}
     >
       <View style={{ flexDirection: "row", alignSelf: "center", width: rowWidth, gap: 12 }}>
         {(["good", "avoid"] as const).map((example) => {

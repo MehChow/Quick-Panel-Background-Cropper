@@ -1,4 +1,5 @@
 import { useMMKVString } from "react-native-mmkv";
+import { readStorageBoundaryRecord } from "./persistence/startup-reset-boundary";
 import {
   declinedPlayUpdateKey,
   getV2Storage,
@@ -14,6 +15,15 @@ export interface PlayUpdatePreferences {
 
 export function loadAcknowledgedReleaseAnnouncement(): string | null {
   return getV2Storage().getString(releaseAnnouncementKey) ?? null;
+}
+
+// The first acknowledgement in the isolated 2.x store also covers the
+// upgrade note. Changing the active release ID cannot bring the note back.
+export function hasPendingUpgradeNote(): boolean {
+  return (
+    loadAcknowledgedReleaseAnnouncement() === null &&
+    readStorageBoundaryRecord()?.legacyResetOrigin === "legacy-reset"
+  );
 }
 
 export function acknowledgeReleaseAnnouncement(id: string) {

@@ -527,7 +527,7 @@ describe("storage", () => {
         String(value),
       );
 
-      expect(loadCombinedButtonImageIntensity()).toBe(value === 64 ? 64 : 78);
+      expect(loadCombinedButtonImageIntensity()).toBe(value === 64 ? 64 : 60);
     },
   );
 

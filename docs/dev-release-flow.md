@@ -4,11 +4,6 @@ Simple Git, Play testing, versioning guide.
 
 ## Branches
 
-For the 2.0.0 upgrade, use the [ticket workflow](../AGENTS.md#qpbc-200-work)
-on `ui/revamp` in place of the usual feature branches from `dev`. Each
-ticket gets its own branch. This does not change the repository default,
-production branch, release approvals or Play upload rules.
-
 - `main`: production source. Production-ready only.
 - `dev`: accepted work for next version. Keep tests green.
 - `feature/<name>`: new work from `dev`. Merge back into `dev`.
@@ -215,7 +210,7 @@ It must run from a clean `release/<version>` or `hotfix/<version>` branch. It:
    Play build.
 5. Runs Jest, lint, and TypeScript.
 6. Updates `app.json` and keeps the intentional build-version label visible on
-   the Landing screen below the [panel preview](../design/openpencil/single-preview-landing.png).
+   the Landing screen below the panel preview.
 7. Runs Expo Android prebuild with `APP_VARIANT=release`.
 8. Reapplies upload-key signing and builds the release AAB.
 9. Verifies the finished AAB uses the expected upload-certificate SHA1.
@@ -278,9 +273,8 @@ diagnostics were removed before the first 2.0.0 candidate.
   Moving Snap strength exposed a crash.
 - **30000053** — included the Snap strength fix. Saving PNGs succeeded but
   the app crashed on the transition to Result.
-- **30000054** — manual Internal QA confirmed both fixes. The subsequent
-  [calibration change](../.scratch/qpbc-2-0-0/calibration-profile.md) landed
-  after this build.
+- **30000054** — manual Internal QA confirmed both fixes. Subsequent
+  calibration performance optimizations landed after this build.
 
 The earlier 30000045 → 30000046 spinner stall remains unexplained.
 Both 30000050 → 30000051 and the 2.0.0 update succeeded. If the stall recurs,
@@ -309,7 +303,7 @@ identity and a tester account that has acquired the app from Google Play.
    later launches. A subsequent higher-code candidate should be offered again.
 4. Accept the update. Confirm that the dialog blocks the app during the
    download, progress is shown when available, and the app installs and
-   restarts after download. Follow the [first-upgrade decision](adr/0001-qpbc-2-reset.md)
+   restarts after download. Follow the [first-upgrade decision](adr/0002-qpbc-2-upgrade-notice.md)
    when applicable. A queued announcement takes precedence. Check Update
    complete separately on a verified update without an announcement. Relaunch
    to check for repeats. If possible, test a failed download and relaunch

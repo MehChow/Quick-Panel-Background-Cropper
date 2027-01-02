@@ -20,9 +20,14 @@ which checks ran on the host and which ran on the phone.
 | Shared rendering, persistence, localization, broad cleanup or release-sensitive change | Run `npm run verify` and cover affected consumers and paths. Run `npm run screenshots:test` for screenshot coverage and harness changes. Rebuild for native changes. |
 | Release candidate or explicit full regression | Follow the [acceptance checklist](production-manual-test-checklist.md) and ticket scope. Keep full frame coverage, all target journeys and real Play, Gallery and QuickStar checks separate from fixture results. |
 
-Combine rows when a change crosses boundaries. Explicit ticket checks still apply. A full set of six journeys in all 12 combinations took [about 102 minutes](../.scratch/qpbc-2-0-0/testing-retro.md) on one phone. Keep that run for changes that need all paths. Use a [checkpoint](screenshot-reference.md#recover-a-run) after interruption only when inputs and device configuration still match.
+Combine rows when a change crosses boundaries. Explicit ticket checks still apply. A full set of six journeys in all 12 combinations takes about 102 minutes on one phone. Keep that run for changes that need all paths. Use a [checkpoint](screenshot-reference.md#recover-a-run) after interruption only when inputs and device configuration still match.
 
 ## Routine checks
+
+Run [sheet dismissal tests](../__tests__/bottom-sheet-dismissal.test.tsx)
+for competing taps, native dismissal and reopening. On device, compare
+**Got it** with a swipe down. The Buttons journey also exercises **Add**
+with a search query and **Cancel** and **Confirm** with a Position draft.
 
 Run [calibration setup tests](../__tests__/calibration-setup.test.tsx)
 and [header tests](../__tests__/calibration-header.test.tsx) for the
@@ -55,7 +60,9 @@ Run [alignment and review tests](../__tests__/advanced-alignment-review.test.tsx
 [gesture tests](../__tests__/advanced-panel-gesture.test.ts) and
 [commit gate tests](../__tests__/advanced-panel-commit-gate.test.tsx) for
 nine-panel Combined and six-step single-family alignment, 21 interior dots on
-both alignment and review, R3 named overlap blocking, R6 one-tap named Fix and
+both alignment and review, a neutral default Wi-Fi box, R3 on Next only,
+fixed header space when the instruction changes to a warning, clearing and
+rechecking a still-overlapping adjustment, R6 one-tap named Fix and
 dashed-box tap repair preserving the rest of the draft, disabled-Control
 exclusion, independent saves, abandoned recalibration and R4/R7 `AppBottomSheet`
 diagrams. The [panel box tests](../__tests__/advanced-panel-box-gesture.test.tsx)
@@ -66,12 +73,21 @@ Run [saved-layout journeys at three widths](../__tests__/photo-workflow.test.tsx
 [replacement lifecycle](../src/features/quick-panel/image-import/__tests__/image-import-lifecycle.test.tsx),
 [proxy readiness](../__tests__/customize-preview-image.test.ts) and
 [shared export settings](../__tests__/customize-screen-export-surfaces.test.tsx)
-for P1, F1–F4 and A1–A4/A8. Verify that the percentage control restores
-the original value on cancellation and commits once on release.
+for P1, F1–F4 and A1–A4/A8. Verify that the percentage slider claims
+touches immediately, locks parent scrolling while scrubbing, keeps and
+commits the last dragged value on interruption, and commits once on release.
 Compare the high-contrast grid and retry paths in the [device runbook](screenshot-reference.md).
 
+Run [header tests](../__tests__/calibration-header.test.tsx) for progress
+reversals and [F5 tests](../__tests__/export-progress-and-recovery.test.tsx)
+for the final fill. Check both completion orders in the
+[export lifecycle tests](../src/features/quick-panel/customize/hooks/__tests__/useSequentialExportLifecycle.test.tsx).
+Compare `combined-exporting` with `combined-exporting-saving` on device.
+Both show **Creating images** and the second shows a full bar.
+
 Run [target tests](../__tests__/select-mode-screen-layout.test.tsx) for the
-T1–T4 masks, swipe and chevron wrap, Help dismissal, saved and fresh routes,
+T1–T4 masks, looping by card tap, swipe and chevron, interrupted slides, reduced motion,
+Continue during a slide, Help dismissal, saved and fresh routes,
 legacy links and successful-export preselection. Repeat with the [device
 runner](screenshot-reference.md) across all locales and navigation modes.
 
@@ -99,7 +115,7 @@ Run the full suite after shared rendering, storage, localization, or broad
 cleanup changes. Do not install an older jest-expo from historical examples.
 
 [Verify CI](../.github/workflows/verify.yml) runs on pull requests, tags and
-all branch pushes, including `arch/revamp` and `ui/revamp`. It uses Node 24 on
+all branch pushes, including `dev` and `uiux/refine`. It uses Node 24 on
 Ubuntu, installs with `npm ci` and runs both commands above. The
 [screenshot host tests](../screenshots/checks.cjs) transform the current app
 modules, exercise deliberate mismatches and check journey timing without

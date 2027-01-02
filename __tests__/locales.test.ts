@@ -1,6 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { activeReleaseAnnouncement } from "../src/features/quick-panel/release/ReleaseAnnouncementContent";
+import {
+  activeReleaseAnnouncement,
+  parseReleaseAnnouncementSections,
+} from "../src/features/quick-panel/release/ReleaseAnnouncementContent";
 import { buttonLabelCatalog } from "../src/features/quick-panel/model/button-labels";
 import * as localeResources from "../i18next/resources";
 
@@ -121,22 +124,23 @@ describe("release announcement locale strings", () => {
     expect(esLocale.translation.advancedCalibration.gridSheetTitle).toBe("Cómo configurar la cuadrícula");
   });
 
-  it("defines the 1.x to 2.x reset warning copy across English, Traditional Chinese, and Spanish", () => {
-    expect(enLocale.translation.resetUpgrade).toMatchObject({
-      title: "Set up your layouts again?",
-      continueAction: "Continue",
-      exitAction: "Exit",
-    });
-    expect(zhLocale.translation.resetUpgrade).toMatchObject({
-      title: "要重新設定版面嗎？",
-      continueAction: "繼續",
-      exitAction: "離開",
-    });
-    expect(esLocale.translation.resetUpgrade).toMatchObject({
-      title: "¿Volver a configurar los diseños?",
-      continueAction: "Continuar",
-      exitAction: "Salir",
-    });
+  it("separates the 1.x note from the highlights and storage recovery actions", () => {
+    for (const locale of [enLocale, zhLocale, esLocale]) {
+      const { resetUpgrade, releaseAnnouncement } = locale.translation;
+      expect(resetUpgrade.noteTitle).toContain("1.x");
+      expect(resetUpgrade.note).toContain("1.x");
+      expect(resetUpgrade.note).not.toContain(resetUpgrade.exitAction);
+      expect(releaseAnnouncement.v2_0.body).not.toContain("1.x");
+
+      const sections = parseReleaseAnnouncementSections(
+        releaseAnnouncement.v2_0.body,
+      );
+      expect(sections).toHaveLength(3);
+      expect(sections.map((section) => section.items.length)).toEqual([4, 1, 3]);
+      for (const section of sections) {
+        expect(section.heading?.trim()).toBeTruthy();
+      }
+    }
   });
 
   it("keeps play-en-US.txt under 500 characters with explicit 1.x reset warning and avoids claiming 1.x layouts survive reset", () => {
@@ -147,8 +151,9 @@ describe("release announcement locale strings", () => {
     const formattedPlayNotes = getPlayReleaseNotes(playNotes, 30000052);
     expect([...formattedPlayNotes].length).toBeLessThanOrEqual(500);
     expect(playNotes).toMatch(/1\.x/i);
-    expect(playNotes).toMatch(/Continue/i);
-    expect(playNotes).toMatch(/erased|removed/i);
+    expect(playNotes).not.toMatch(/Continue/i);
+    expect(playNotes).toMatch(/automatically/i);
+    expect(playNotes).toMatch(/removes/i);
     expect(playNotes).toMatch(/recalibrate/i);
     expect(playNotes).toMatch(/Gallery/i);
 

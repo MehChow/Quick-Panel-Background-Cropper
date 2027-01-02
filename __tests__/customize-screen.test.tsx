@@ -1,6 +1,17 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render as rtlRender, screen } from "@testing-library/react-native";
+import type { ReactElement } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { CustomizeScreen } from "@/features/quick-panel/customize/CustomizeScreen";
 import type { QuickPanelPreset } from "@/features/quick-panel/model/types";
+
+const render = async (ui: ReactElement) => {
+  const result = await rtlRender(<GestureHandlerRootView>{ui}</GestureHandlerRootView>);
+  return {
+    ...result,
+    rerender: (nextUi: ReactElement) =>
+      result.rerender(<GestureHandlerRootView>{nextUi}</GestureHandlerRootView>),
+  };
+};
 
 const mockUseCustomizeScreen = jest.fn();
 let mockPreparingPreview = false;
@@ -93,6 +104,7 @@ describe("CustomizeScreen", () => {
       activePanel: null,
       activeToken: null,
       exportRef: { current: null },
+      isNavigatingToResult: false,
       markIdentifierReady: jest.fn(),
       markImageReady: jest.fn(),
       progress: null,
@@ -111,7 +123,16 @@ describe("CustomizeScreen", () => {
     expect(screen.getByText("mode." + selectedAdvancedTarget)).toBeTruthy();
     await fireEvent.press(screen.getByText("customize.chooseImage"));
     expect(mockScreenState.pickImage).toHaveBeenCalledTimes(1);
-    await fireEvent.press(screen.getByRole("link"));
+    const recalibrateLink = screen.getByRole("link");
+    const underline = screen.getByTestId("recalibrate-link-underline");
+    const recalibrateText = screen.getByText("customize.recalibrate");
+    expect(underline.props.style).toEqual(
+      expect.objectContaining({ borderBottomWidth: 1, borderBottomColor: expect.any(String) }),
+    );
+    expect(recalibrateText.props.style).not.toEqual(
+      expect.arrayContaining([expect.objectContaining({ textDecorationLine: "underline" })]),
+    );
+    await fireEvent.press(recalibrateLink);
     expect(mockScreenState.goToAdvancedCalibration).toHaveBeenCalledTimes(1);
   });
 
@@ -181,6 +202,7 @@ describe("CustomizeScreen", () => {
       },
       activeToken: { panelId: "button-1", runId: 1 },
       exportRef: { current: null },
+      isNavigatingToResult: false,
       markIdentifierReady: jest.fn(),
       markImageReady: jest.fn(),
       progress: { phase: "capturing", completed: 1, total: 2 },
@@ -201,7 +223,7 @@ describe("CustomizeScreen", () => {
     );
   });
 
-  it("renders F5 progress overlay across capturing and Gallery-saving phases", async () => {
+  it("keeps the F5 creation count full during Gallery writes", async () => {
     mockUseCustomizeScreen.mockReturnValue({
       ...mockScreenState,
       exportProgress: { phase: "capturing", completed: 3, total: 6 },
@@ -230,11 +252,11 @@ describe("CustomizeScreen", () => {
       selectedAdvancedTarget: "combined",
     });
     await view.rerender(<CustomizeScreen />);
-    expect(screen.getByText("export.savingToGallery")).toBeTruthy();
+    expect(screen.getByText("export.creatingImages")).toBeTruthy();
     expect(screen.getByTestId("export-progress-track").props.accessibilityValue).toEqual({
       max: 6,
       min: 0,
-      now: 4,
+      now: 6,
     });
   });
 
@@ -259,6 +281,7 @@ describe("CustomizeScreen", () => {
         activePanel: null,
         activeToken: null,
         exportRef: { current: null },
+        isNavigatingToResult: false,
         markIdentifierReady: jest.fn(),
         markImageReady: jest.fn(),
         progress: null,
@@ -311,6 +334,7 @@ describe("CustomizeScreen", () => {
       activePanel: null,
       activeToken: null,
       exportRef: { current: null },
+      isNavigatingToResult: false,
       markIdentifierReady: jest.fn(),
       markImageReady: jest.fn(),
       startExport,

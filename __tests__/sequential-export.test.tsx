@@ -1,4 +1,5 @@
 import { ExportSurfaceHost } from "@/features/quick-panel/customize/components/ExportSurfaceHost";
+import { ProgressFill } from "@/components/ui/ProgressFill";
 import {
   useSequentialExport,
   type SequentialExportState,
@@ -192,6 +193,7 @@ function SequentialExportHarness({
 
   return (
     <View>
+      <ProgressFill reducedMotion fraction={controller.onProgressFilled ? 1 : 0} onFilled={controller.onProgressFilled} />
       <Pressable onPress={controller.startExport}>
         <Text>start</Text>
       </Pressable>
@@ -277,6 +279,17 @@ describe("sequential export", () => {
     )).toEqual(["button-1", "button-2", "button-3"]);
     expect(mockReplace).toHaveBeenCalledWith("/result");
     expect(useQuickPanelStore.getState().isExporting).toBe(false);
+    expect(mockController?.isNavigatingToResult).toBe(true);
+    expect(mockController?.progress).toEqual({
+      completed: 3,
+      phase: "saving",
+      total: 3,
+    });
+    expect(mockController?.onProgressFilled).toBeUndefined();
+
+    // Ignore duplicate export triggers while Result is replacing Customize.
+    await fireEvent.press(screen.getByText("start"));
+    expect(mockPrefetch).toHaveBeenCalledTimes(1);
   });
 
   it("ignores stale readiness callbacks from an older token", async () => {
@@ -392,6 +405,8 @@ describe("sequential export", () => {
     await signalReady("button-1", true);
 
     await waitFor(() => expect(useQuickPanelStore.getState().isExporting).toBe(false));
+    expect(mockController?.isNavigatingToResult).toBe(false);
+    expect(mockController?.progress).toBeNull();
     expect(mockCleanupCapturedExports).toHaveBeenCalledWith([]);
     expect(mockSaveCapturedExports).not.toHaveBeenCalled();
     expect(mockReplace).not.toHaveBeenCalled();
@@ -413,6 +428,8 @@ describe("sequential export", () => {
     expect(mockCleanupCapturedExports.mock.calls[0][0]).toHaveLength(3);
     expect(mockReplace).not.toHaveBeenCalled();
     expect(useQuickPanelStore.getState().isExporting).toBe(false);
+    expect(mockController?.isNavigatingToResult).toBe(false);
+    expect(mockController?.progress).toBeNull();
   });
 
   it("keeps mixed exports in Controls-first Good Lock order with family names", async () => {

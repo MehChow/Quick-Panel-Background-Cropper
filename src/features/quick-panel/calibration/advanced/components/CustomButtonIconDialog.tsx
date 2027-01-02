@@ -1,5 +1,4 @@
 import {
-  ActionButton,
   AppBottomSheet,
   AppText,
   SegmentedControl,
@@ -69,20 +68,15 @@ function CustomButtonIconPickerSheet({
   return (
     <AppBottomSheet
       body={t("advancedCalibration.customIconDialogBody", { label })}
-      footer={
-        <ActionButton
-          disabled={!selectedIconId}
-          fullWidth
-          label={t("advancedCalibration.addCustomButtonLabel", { label })}
-          onPress={() => {
-            if (selectedIconId) {
-              onSelect(selectedIconId);
-            }
-          }}
-          size="large"
-          testID="custom-button-icon-confirm"
-        />
-      }
+      dragDismissZone="header"
+      primaryAction={{
+        disabled: !selectedIconId,
+        label: t("advancedCalibration.addCustomButtonLabel", { label }),
+        onPress: () => {
+          if (selectedIconId) onSelect(selectedIconId);
+        },
+        testID: "custom-button-icon-confirm",
+      }}
       onDismiss={onClose}
       scrollable={false}
       testID="custom-button-icon-sheet"

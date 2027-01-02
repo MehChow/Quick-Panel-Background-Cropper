@@ -1,7 +1,9 @@
 import { UpdateDialogCoordinator } from "@/features/quick-panel/home/play-update/UpdateDialogCoordinator";
+import { AppPreferencesProvider } from "@/features/quick-panel/settings/AppPreferencesProvider";
 import { AppGradientBackground } from "@/features/quick-panel/shared/AppGradientBackground";
 import { StartupResetGate } from "@/features/quick-panel/startup/StartupResetGate";
-import { getTheme, ThemeProvider } from "@/theme";
+import { loadThemePreferenceIfReady } from "@/features/quick-panel/store/preferences-storage";
+import { getTheme, resolveThemeColorScheme } from "@/theme";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import * as SystemUI from "expo-system-ui";
@@ -17,14 +19,19 @@ SplashScreen.setOptions({
   fade: true,
 });
 void SystemUI.setBackgroundColorAsync(
-  getTheme(Appearance.getColorScheme()).colors.canvas,
+  getTheme(
+    resolveThemeColorScheme(
+      loadThemePreferenceIfReady(),
+      Appearance.getColorScheme(),
+    ),
+  ).colors.canvas,
 ).catch(() => {});
 
 export default function RootLayout() {
   return (
     <GestureHandlerRootView className="flex-1">
       <SafeAreaProvider>
-        <ThemeProvider>
+        <AppPreferencesProvider>
           <StartupResetGate>
             <View style={{ flex: 1 }}>
               <AppGradientBackground />
@@ -38,7 +45,7 @@ export default function RootLayout() {
             </View>
             <UpdateDialogCoordinator />
           </StartupResetGate>
-        </ThemeProvider>
+        </AppPreferencesProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

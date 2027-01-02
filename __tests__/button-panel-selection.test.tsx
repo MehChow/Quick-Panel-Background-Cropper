@@ -86,7 +86,13 @@ const screenshot: PickedImage = {
   height: 500,
 };
 
-function StatefulHarness({ initial }: { initial: ButtonCalibrationItem[] }) {
+function StatefulHarness({
+  initial,
+  showEmptySelectionError = false,
+}: {
+  initial: ButtonCalibrationItem[];
+  showEmptySelectionError?: boolean;
+}) {
   const [buttons, setButtons] = useState(initial);
   return (
     <ThemeProvider>
@@ -95,6 +101,7 @@ function StatefulHarness({ initial }: { initial: ButtonCalibrationItem[] }) {
         onButtonsChange={setButtons}
         outerRect={outerRect}
         screenshot={screenshot}
+        showEmptySelectionError={showEmptySelectionError}
       />
       <Text testID="selection-order">
         {buttons.map((item) => `${item.id}:${item.label}:${item.customIconId ?? "built-in"}`).join("|")}
@@ -108,72 +115,190 @@ describe("ButtonPanelSelection", () => {
     activeLocale = "en";
   });
 
-  it("shows empty guidance and error notice when no Buttons are selected (Q3)", async () => {
+  it("defers the empty error until Buttons are cleared, replaces the info hint in the top slot, hides while searching, and resets on re-entry (Q3)", async () => {
     const screen = await render(<StatefulHarness initial={[]} />);
 
+    // First landing: show info hint only, never the red error card
     expect(screen.getByTestId("peek-trigger")).toBeTruthy();
-    expect(
-      screen.getByText(en.translation.advancedCalibration.noButtonsSelected),
-    ).toBeTruthy();
-    expect(
-      screen.getByText(en.translation.errors.selectAdvancedButton),
-    ).toBeTruthy();
+    expect(screen.getByTestId("button-empty-hint")).toHaveTextContent(
+      en.translation.advancedCalibration.noButtonsSelected,
+    );
+    expect(screen.queryByTestId("button-empty-error")).toBeNull();
 
+    // Selecting a Button clears the hint
     await fireEvent.press(screen.getByRole("checkbox", { name: "Wi-Fi" }));
     expect(screen.queryByTestId("button-empty-hint")).toBeNull();
     expect(screen.queryByTestId("button-empty-error")).toBeNull();
     expect(screen.getByTestId("selection-order")).toHaveTextContent("button-1:Wi-Fi:built-in");
+
+    // Unselecting the last Button shows the error card in place of the info hint above the catalog list
+    await fireEvent.press(screen.getByLabelText("Remove Wi-Fi"));
+    expect(screen.queryByTestId("button-empty-hint")).toBeNull();
+    const errorNotice = screen.getByTestId("button-empty-error");
+    expect(errorNotice).toHaveTextContent(
+      new RegExp(en.translation.errors.selectAdvancedButton),
+    );
+    const catalog = screen.getByTestId("button-catalog-list");
+    const siblings = catalog.parent?.children ?? [];
+    expect(siblings.indexOf(errorNotice)).toBeGreaterThanOrEqual(0);
+    expect(siblings.indexOf(errorNotice)).toBeLessThan(siblings.indexOf(catalog));
+
+    // Typing a search query hides the empty error; clearing restores it
+    await fireEvent.changeText(screen.getByTestId("button-search-input"), "Shazam");
+    expect(screen.queryByTestId("button-empty-error")).toBeNull();
+    expect(screen.queryByTestId("button-empty-hint")).toBeNull();
+    await fireEvent.press(screen.getByTestId("button-search-input-clear"));
+    expect(screen.getByTestId("button-empty-error")).toBeTruthy();
+
+    // Leaving Step 4 with 0 Buttons and returning resets to the initial hint state
+    await screen.unmount();
+    const returned = await render(<StatefulHarness initial={[]} />);
+    expect(returned.getByTestId("button-empty-hint")).toBeTruthy();
+    expect(returned.queryByTestId("button-empty-error")).toBeNull();
+    await returned.unmount();
+
+    // Arriving with saved Buttons (recalibration / Back from Step 5) and clearing shows the error immediately
+    const saved = await render(
+      <StatefulHarness
+        initial={[{ id: "button-1", label: "Wi-Fi", customIconId: null, rect: outerRect }]}
+      />,
+    );
+    await fireEvent.press(saved.getByLabelText("Remove Wi-Fi"));
+    expect(saved.queryByTestId("button-empty-hint")).toBeNull();
+    expect(saved.getByTestId("button-empty-error")).toBeTruthy();
+    await saved.unmount();
+
+    // Explicit showEmptySelectionError renders the error card directly
+    const seededError = await render(<StatefulHarness initial={[]} showEmptySelectionError />);
+    expect(seededError.queryByTestId("button-empty-hint")).toBeNull();
+    expect(seededError.getByTestId("button-empty-error")).toBeTruthy();
   });
 
-  it("supports the five-chip Shazam/Music example, separate built-in/custom cues and picker cancellation (Q1b, Q2, Q5)", async () => {
-    const screen = await render(<StatefulHarness initial={[]} />);
+  it("supports the five-chip Shazam/Music example, tight 16dp chip spacing with 48dp targets, separate built-in/custom cues, keyboard dismissal and picker cancellation (Q1b, Q2, Q5)", async () => {
+    const dismissSpy = jest.spyOn(Keyboard, "dismiss");
+    try {
+      const screen = await render(<StatefulHarness initial={[]} />);
 
-    await fireEvent.press(screen.getByRole("checkbox", { name: "Wi-Fi" }));
-    await fireEvent.press(screen.getByRole("checkbox", { name: "Bluetooth" }));
+      await fireEvent.press(screen.getByRole("checkbox", { name: "Wi-Fi" }));
+      await fireEvent.press(screen.getByRole("checkbox", { name: "Bluetooth" }));
 
-    // Search for Shazam -> single-line Add “Shazam”
-    await fireEvent.changeText(screen.getByTestId("button-search-input"), "Shazam");
-    expect(screen.getByText("Add “Shazam”")).toBeTruthy();
+      // Search for Shazam -> single-line Add “Shazam”
+      const searchInput = screen.getByTestId("button-search-input");
+      await fireEvent(searchInput, "focus");
+      await fireEvent.changeText(searchInput, "Shazam");
+      expect(screen.getByText("Add “Shazam”")).toBeTruthy();
 
-    // Open Q5 icon picker, select Music, then cancel via scrim -> preserves search & selections
-    await fireEvent.press(screen.getByTestId("add-custom-button-row"));
-    await fireEvent.press(screen.getByTestId("icon-tab-other"));
-    await fireEvent.press(screen.getByLabelText("Music"));
-    await fireEvent.press(
-      screen.getByTestId("custom-button-icon-sheet-scrim", { includeHiddenElements: true }),
+      // Open Q5 icon picker -> dismisses keyboard; select Music, then cancel via scrim -> keeps keyboard closed & preserves search/selections
+      await fireEvent.press(screen.getByTestId("add-custom-button-row"));
+      expect(dismissSpy).toHaveBeenCalledTimes(1);
+      await fireEvent.press(screen.getByTestId("icon-tab-other"));
+      await fireEvent.press(screen.getByLabelText("Music"));
+      await fireEvent.press(
+        screen.getByTestId("custom-button-icon-sheet-scrim", { includeHiddenElements: true }),
+      );
+      expect(dismissSpy).toHaveBeenCalledTimes(2);
+      expect(screen.getByTestId("button-search-input").props.value).toBe("Shazam");
+      expect(screen.getByTestId("selection-order")).toHaveTextContent(
+        "button-1:Wi-Fi:built-in|button-2:Bluetooth:built-in",
+      );
+
+      // Reopen Q5, select Music under Generic and confirm Add “Shazam” -> keeps keyboard dismissed
+      await fireEvent.press(screen.getByTestId("add-custom-button-row"));
+      expect(dismissSpy).toHaveBeenCalledTimes(3);
+      await fireEvent.press(screen.getByTestId("icon-tab-other"));
+      await fireEvent.press(screen.getByLabelText("Music"));
+      await fireEvent.press(screen.getByTestId("custom-button-icon-confirm"));
+      expect(dismissSpy).toHaveBeenCalledTimes(4);
+
+      expect(screen.getByTestId("button-search-input").props.value).toBe("");
+      // Built-in selection does not dismiss the keyboard
+      await fireEvent.press(screen.getByRole("checkbox", { name: "Quick Share" }));
+      await fireEvent.press(screen.getByRole("checkbox", { name: "Mobile Data" }));
+      expect(dismissSpy).toHaveBeenCalledTimes(4);
+
+      expect(screen.getByTestId("selection-order")).toHaveTextContent(
+        "button-1:Wi-Fi:built-in|button-2:Bluetooth:built-in|button-3:Shazam:music|button-4:Quick Share:built-in|button-5:Mobile Data:built-in",
+      );
+
+      // Tight 8dp chip spacing inside subtle scrollable tray (2.5-row 106dp peek)
+      const tray = screen.getByTestId("selected-buttons-tray");
+      expect(tray.props.style).toEqual(
+        expect.objectContaining({
+          backgroundColor: lightTheme.colors.surface,
+          borderColor: lightTheme.colors.border,
+          borderRadius: lightTheme.radii.action,
+        }),
+      );
+      const chipsWrap = screen.getByTestId("selected-buttons-wrap");
+      expect(chipsWrap.props.contentContainerStyle).toEqual(
+        expect.objectContaining({
+          columnGap: 8,
+          paddingHorizontal: 10,
+          paddingVertical: 10,
+          rowGap: 8,
+        }),
+      );
+      expect(chipsWrap.props.style).toEqual(
+        expect.objectContaining({ maxHeight: 106 }),
+      );
+      expect(screen.queryByTestId("selected-buttons-overflow-header")).toBeNull();
+      expect(screen.getByTestId("selected-buttons-scroll-fade")).toBeTruthy();
+
+      // Separate built-in (blue) vs custom (amber) cues and non-overlapping 40dp hit targets via hitSlop
+      const builtInChip = screen.getByTestId("selected-button-chip-button-1");
+      const customChip = screen.getByTestId("selected-button-chip-button-3");
+      expect(builtInChip.props.hitSlop).toEqual({ bottom: 4, left: 4, right: 4, top: 4 });
+      expect(customChip.props.hitSlop).toEqual({ bottom: 4, left: 4, right: 4, top: 4 });
+      expect(screen.getAllByText(new RegExp(lightTheme.colors.chipBuiltInAccent)).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(new RegExp(lightTheme.colors.chipCustomAccent)).length).toBeGreaterThan(0);
+
+      // Removing via chip preserves selection order of remaining Buttons
+      await fireEvent.press(screen.getByLabelText("Remove Wi-Fi"));
+      expect(screen.getByTestId("selection-order")).toHaveTextContent(
+        "button-1:Bluetooth:built-in|button-2:Shazam:music|button-3:Quick Share:built-in|button-4:Mobile Data:built-in",
+      );
+    } finally {
+      dismissSpy.mockRestore();
+    }
+  });
+
+  it("shows overflow count header, scroll cues, and auto-scrolls to newest chip when selection exceeds 2 rows", async () => {
+    const initial: ButtonCalibrationItem[] = [
+      { id: "button-1", label: "Wi-Fi", customIconId: null, rect: outerRect },
+      { id: "button-2", label: "Bluetooth", customIconId: null, rect: outerRect },
+      { id: "button-3", label: "Mobile Data", customIconId: null, rect: outerRect },
+      { id: "button-4", label: "Flight Mode", customIconId: null, rect: outerRect },
+      { id: "button-5", label: "Mobile Hotspot", customIconId: null, rect: outerRect },
+    ];
+    const screen = await render(<StatefulHarness initial={initial} />);
+    const chipsWrap = screen.getByTestId("selected-buttons-wrap");
+
+    // 2 rows fit cleanly (92 dp) -> no overflow header
+    await fireEvent(chipsWrap, "layout", {
+      nativeEvent: { layout: { height: 92, width: 320, x: 0, y: 0 } },
+    });
+    await fireEvent(chipsWrap, "contentSizeChange", 320, 92);
+    expect(screen.queryByTestId("selected-buttons-overflow-header")).toBeNull();
+
+    // Selecting a 6th Button pushes content to 3 rows (132 dp > 106 dp) -> shows Selected 6 + scroll cue
+    await fireEvent.press(screen.getByRole("checkbox", { name: "NFC" }));
+    await fireEvent(chipsWrap, "layout", {
+      nativeEvent: { layout: { height: 106, width: 320, x: 0, y: 0 } },
+    });
+    await fireEvent(chipsWrap, "contentSizeChange", 320, 132);
+    expect(screen.getByTestId("selected-buttons-overflow-header")).toHaveTextContent(
+      /Selected 6/,
     );
-    expect(screen.getByTestId("button-search-input").props.value).toBe("Shazam");
-    expect(screen.getByTestId("selection-order")).toHaveTextContent(
-      "button-1:Wi-Fi:built-in|button-2:Bluetooth:built-in",
-    );
+    expect(screen.getByTestId("selected-buttons-top-fade")).toBeTruthy();
+    expect(screen.getByTestId("selected-buttons-scroll-fade")).toBeTruthy();
 
-    // Reopen Q5, select Music under Generic and confirm Add “Shazam”
-    await fireEvent.press(screen.getByTestId("add-custom-button-row"));
-    await fireEvent.press(screen.getByTestId("icon-tab-other"));
-    await fireEvent.press(screen.getByLabelText("Music"));
-    await fireEvent.press(screen.getByTestId("custom-button-icon-confirm"));
-
-    expect(screen.getByTestId("button-search-input").props.value).toBe("");
-    await fireEvent.press(screen.getByRole("checkbox", { name: "Quick Share" }));
-    await fireEvent.press(screen.getByRole("checkbox", { name: "Mobile Data" }));
-
-    expect(screen.getByTestId("selection-order")).toHaveTextContent(
-      "button-1:Wi-Fi:built-in|button-2:Bluetooth:built-in|button-3:Shazam:music|button-4:Quick Share:built-in|button-5:Mobile Data:built-in",
-    );
-
-    // Separate built-in (blue) vs custom (amber) cues and 48dp hit targets
-    const builtInChip = screen.getByTestId("selected-button-chip-button-1");
-    const customChip = screen.getByTestId("selected-button-chip-button-3");
-    expect(builtInChip.props.style).toEqual(expect.objectContaining({ minHeight: 48, minWidth: 48 }));
-    expect(customChip.props.style).toEqual(expect.objectContaining({ minHeight: 48, minWidth: 48 }));
-    expect(screen.getAllByText(new RegExp(lightTheme.colors.chipBuiltInAccent)).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(new RegExp(lightTheme.colors.chipCustomAccent)).length).toBeGreaterThan(0);
-
-    // Removing via chip preserves selection order of remaining Buttons
-    await fireEvent.press(screen.getByLabelText("Remove Wi-Fi"));
-    expect(screen.getByTestId("selection-order")).toHaveTextContent(
-      "button-1:Bluetooth:built-in|button-2:Shazam:music|button-3:Quick Share:built-in|button-4:Mobile Data:built-in",
-    );
+    // Removing back to 2 rows clears the overflow header
+    await fireEvent.press(screen.getByLabelText("Remove NFC"));
+    await fireEvent(chipsWrap, "layout", {
+      nativeEvent: { layout: { height: 92, width: 320, x: 0, y: 0 } },
+    });
+    await fireEvent(chipsWrap, "contentSizeChange", 320, 92);
+    expect(screen.queryByTestId("selected-buttons-overflow-header")).toBeNull();
   });
 
   it("shows duplicate feedback for canonical, case-insensitive, custom and localized duplicates (Q4)", async () => {

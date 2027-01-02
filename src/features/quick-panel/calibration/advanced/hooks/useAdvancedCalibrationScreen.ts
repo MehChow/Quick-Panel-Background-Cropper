@@ -118,6 +118,7 @@ export function useAdvancedCalibrationScreen(
         : advancedCalibration;
 
   const [phase, setPhase] = useState<CalibrationPhase>("outer");
+  const [reportedOverlap, setReportedOverlap] = useState<PanelId | null>(null);
   const [grid, setGrid] = useState<AdvancedSnapGrid>(
     () => savedCalibration?.grid ?? { columns: 4, rows: 5 },
   );
@@ -181,7 +182,7 @@ export function useAdvancedCalibrationScreen(
       ? displayedDraft.buttons
       : [];
 
-  const activePanelIssue =
+  const blockingIssue =
     activePanelId && panels && displayedDraft?.outerRect
       ? getActivePanelIssue(
           activePanelId,
@@ -191,12 +192,25 @@ export function useAdvancedCalibrationScreen(
           panelItems,
         )
       : null;
+  // Next validates every placement. Only show overlap feedback for a rejected one.
+  const activePanelIssue =
+    blockingIssue?.kind === "overlap" && reportedOverlap !== blockingIssue.panelId
+      ? null
+      : blockingIssue;
   const reviewIssue =
     isConfirmPhase && panels && displayedDraft?.outerRect
       ? getReviewLayoutIssue(panelItems, panels, displayedDraft.outerRect)
       : null;
 
   const commitPanel = (id: PanelId, rect: PanelRect) => {
+    const previous = panels?.[id];
+    // A tap can finalize a gesture without moving any edge.
+    if (previous && (
+      previous.x !== rect.x || previous.y !== rect.y ||
+      previous.width !== rect.width || previous.height !== rect.height
+    )) {
+      setReportedOverlap(null);
+    }
     setPanel(id, rect);
   };
   const {
@@ -220,12 +234,15 @@ export function useAdvancedCalibrationScreen(
     if (!previousPhase) {
       return;
     }
+    setReportedOverlap(null);
     setError(null);
     setPhase(previousPhase);
   };
 
   const goForward = () => {
-    if (activePanelId && (isPanelGesturePending || activePanelIssue)) {
+    if (activePanelId && isPanelGesturePending) return;
+    if (blockingIssue) {
+      if (blockingIssue.kind === "overlap") setReportedOverlap(blockingIssue.panelId);
       return;
     }
     if (isOuterPhase && !setup.confirmCrop()) {
@@ -250,6 +267,7 @@ export function useAdvancedCalibrationScreen(
     if (!enabledPanels.includes(panelId)) {
       return;
     }
+    setReportedOverlap(reviewIssue?.kind === "overlap" ? panelId : null);
     setError(null);
     setPhase(panelId);
   };

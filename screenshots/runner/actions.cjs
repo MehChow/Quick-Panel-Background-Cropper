@@ -18,6 +18,10 @@ function contains(tree, text) {
 function visible(tree, text) {
   if (!contains(tree, text)) throw new Error("Missing visible " + text);
 }
+function hasOverlapPill(tree, t) {
+  // The English scene ID and the header message also contain "overlap".
+  return tree.includes(`[text] ${JSON.stringify(t("advancedCalibration.overlapPill"))}`);
+}
 function labelForButton(phase, t) {
   const label = ["wi-fi", "bluetooth", "Shazam", "quick-share", "mobile-data"][
     Number(phase.split("-")[1]) - 1
@@ -60,7 +64,15 @@ function checkScene(scene, state, tree, t) {
   }
   if (scene.inventory === "A04") {
     visible(tree, t("setup.peek"));
-    if (scene.empty) visible(tree, t("errors.selectAdvancedButton"));
+    if (scene.empty) {
+      if (scene.error) {
+        visible(tree, t("errors.selectAdvancedButton"));
+        assert.ok(!contains(tree, t("advancedCalibration.noButtonsSelected")));
+      } else {
+        visible(tree, t("advancedCalibration.noButtonsSelected"));
+        assert.ok(!contains(tree, t("errors.selectAdvancedButton")));
+      }
+    }
     if (scene.id.endsWith("-duplicate")) visible(tree, t("advancedCalibration.duplicateButtonHint"));
   }
   if (scene.inventory === "O10") {
@@ -116,56 +128,67 @@ function checkScene(scene, state, tree, t) {
   if (scene.interaction === "keyboard") assert.ok(state.keyboard, "Keyboard did not open");
   else assert.ok(!state.keyboard, "Unexpected keyboard");
   if (scene.inventory === "O12") {
-    visible(tree, t("customize.appearanceRowTitle"));
-    visible(tree, t("customize.appearanceAllButtons"));
-    if (scene.interaction === "restore") {
-      visible(tree, t("customize.appearanceDefaultsRestored"));
-      visible(tree, t("customize.appearanceUndo"));
-      visible(tree, "70%");
-      assert.ok(!tree.split("\n").some(line =>
-        line.includes("[button]") && contains(line, t("customize.appearanceRestoreDefaults"))));
-    } else {
-      visible(tree, t("customize.appearanceRestoreDefaults"));
-    }
-    if (scene.id.endsWith("-mixed") || ["match", "adjust-match"].includes(scene.interaction)) {
-      if (!scene.seeds?.appearanceWidth) visible(tree, t("customize.appearanceCustomInParts"));
-      if (scene.interaction === "match") {
-        visible(tree, t("customize.appearanceMatchBack"));
-        visible(tree, t("customize.appearanceSetOpacity"));
-      } else if (scene.interaction === "adjust-match") {
-        visible(tree, "70%");
-      } else {
-        visible(tree, t("customize.appearanceOpacityByPart"));
-        for (const value of ["82%", "100%", "95%"]) visible(tree, value);
-      }
-    }
     visible(tree, t("common.cancel"));
     visible(tree, t("common.confirm"));
-    if (scene.shape === "unavailable") {
-      visible(tree, t("customize.buttonAppearanceUnavailable"));
-      visible(tree, t("customize.buttonAppearanceUnavailableHint"));
-      assert.ok(!contains(tree, t("customize.appearanceFullPreview")));
-    } else {
-      visible(tree, t("customize.appearanceFullPreview"));
-    }
-    if (scene.seeds?.appearanceWidth) {
-      visible(tree, t("customize.appearanceOpacityAllParts"));
-    } else if (scene.seeds?.isHexEditing) {
+    if (scene.seeds?.isHexEditing) {
+      const partKey = scene.seeds.activeTab === "parts"
+        ? {
+            circle: "customize.appearanceCircleColor",
+            icon: "customize.appearanceIconColor",
+            label: "customize.appearanceLabelColor",
+          }[scene.seeds.selectedPart ?? "circle"]
+        : "customize.appearanceIconColor";
+      visible(tree, t(partKey));
       visible(tree, scene.seeds.hexError ? t("customize.appearanceHexInvalid") : t("customize.appearanceHexHelper"));
+      assert.ok(!contains(tree, t("customize.appearanceRestoreDefaults")));
     } else {
-      visible(tree, t("customize.appearanceTabQuick"));
-      visible(tree, t("customize.appearanceTabParts"));
-      if (scene.id.endsWith("-transparent")) {
-        visible(tree, t("customize.appearanceOpacityHidden"));
-        visible(tree, t("customize.appearanceCircleHiddenHint"));
+      visible(tree, t("customize.appearanceRowTitle"));
+      visible(tree, t("customize.appearanceAllButtons"));
+      if (scene.interaction === "restore") {
+        visible(tree, t("customize.appearanceDefaultsRestored"));
+        visible(tree, t("customize.appearanceUndo"));
+        visible(tree, "70%");
+        assert.ok(!tree.split("\n").some(line =>
+          line.includes("[button]") && contains(line, t("customize.appearanceRestoreDefaults"))));
+      } else {
+        visible(tree, t("customize.appearanceRestoreDefaults"));
       }
-      if (scene.id.endsWith("-icon-only")) {
-        visible(tree, t("customize.appearancePartCircle"));
-        visible(tree, t("customize.appearancePartIcon"));
-        const hasLabelTab = tree
-          .split("\n")
-          .some((line) => line.includes("[tab]") && contains(line, t("customize.appearancePartLabel")));
-        assert.ok(!hasLabelTab);
+      if (scene.id.endsWith("-mixed") || ["match", "adjust-match"].includes(scene.interaction)) {
+        if (!scene.seeds?.appearanceWidth) visible(tree, t("customize.appearanceCustomInParts"));
+        if (scene.interaction === "match") {
+          visible(tree, t("customize.appearanceMatchBack"));
+          visible(tree, t("customize.appearanceSetOpacity"));
+        } else if (scene.interaction === "adjust-match") {
+          visible(tree, "70%");
+        } else {
+          visible(tree, t("customize.appearanceOpacityByPart"));
+          for (const value of ["82%", "100%", "95%"]) visible(tree, value);
+        }
+      }
+      if (scene.shape === "unavailable") {
+        visible(tree, t("customize.buttonAppearanceUnavailable"));
+        visible(tree, t("customize.buttonAppearanceUnavailableHint"));
+        assert.ok(!contains(tree, t("customize.appearanceFullPreview")));
+      } else {
+        visible(tree, t("customize.appearanceFullPreview"));
+      }
+      if (scene.seeds?.appearanceWidth) {
+        visible(tree, t("customize.appearanceOpacityAllParts"));
+      } else {
+        visible(tree, t("customize.appearanceTabQuick"));
+        visible(tree, t("customize.appearanceTabParts"));
+        if (scene.id.endsWith("-transparent")) {
+          visible(tree, t("customize.appearanceOpacityHidden"));
+          visible(tree, t("customize.appearanceCircleHiddenHint"));
+        }
+        if (scene.id.endsWith("-icon-only")) {
+          visible(tree, t("customize.appearancePartCircle"));
+          visible(tree, t("customize.appearancePartIcon"));
+          const hasLabelTab = tree
+            .split("\n")
+            .some((line) => line.includes("[tab]") && contains(line, t("customize.appearancePartLabel")));
+          assert.ok(!hasLabelTab);
+        }
       }
     }
   }
@@ -205,10 +228,21 @@ function checkScene(scene, state, tree, t) {
       ? labelForButton(scene.phase, t)
       : t("panels." + scene.phase);
     visible(tree, t("setup.alignmentTitle", panel));
-    visible(tree, t("advancedCalibration.panelSubtitle"));
+    const instruction = t("advancedCalibration.panelSubtitle");
+    if (scene.interaction === "check-overlap") {
+      const other = scene.flow === "controls" ? t("panels.buttonBox") : t("buttonLabels.wi-fi");
+      visible(tree, t("advancedCalibration.panelOverlapNotice", panel, other));
+      assert.ok(!contains(tree, instruction), "Overlap should replace the instruction");
+    } else {
+      visible(tree, instruction);
+    }
+  }
+  if (scene.id === "combined-wifi-default") {
+    assert.ok(!hasOverlapPill(tree, t));
+    visible(tree, t("advancedCalibration.next"));
   }
   if (scene.id.endsWith("-overlap")) {
-    visible(tree, t("advancedCalibration.overlapPill"));
+    assert.ok(hasOverlapPill(tree, t), "Missing overlap pill");
     visible(tree, t("advancedCalibration.snapStrengthTitle"));
   }
   if (scene.interaction === "other") visible(tree, t("advancedCalibration.customIconStar"));
@@ -273,7 +307,7 @@ function checkScene(scene, state, tree, t) {
     if (scene.flow === "controls") assert.ok(!contains(tree, t("customize.identifiersTab")));
     else {
       visible(tree, t("customize.identifiersTab"));
-      visible(tree, (scene.settings?.buttonPanelOpacity ?? 78) + "%");
+      visible(tree, (scene.settings?.buttonPanelOpacity ?? 60) + "%");
     }
   }
   if (scene.inventory === "C04") {
@@ -307,17 +341,14 @@ function checkScene(scene, state, tree, t) {
     assert.ok(state.isExporting);
     visible(tree, t("export.progressTitle"));
     visible(tree, t("mode." + scene.flow));
-    visible(
-      tree,
-      t(scene.exportPhase === "saving" ? "export.savingToGallery" : "export.creatingImages"),
-    );
+    visible(tree, t("export.creatingImages"));
     const keepOpen = t("export.keepAppOpen");
     visible(tree, keepOpen.length > 34 ? keepOpen.slice(0, 34).trim() : keepOpen);
     if (state.exportProgress) {
       visible(
         tree,
         t("export.progressCount")
-          .replace("{{completed}}", String(state.exportProgress.completed))
+          .replace("{{completed}}", String(scene.exportPhase === "saving" ? state.exportProgress.total : state.exportProgress.completed))
           .replace("{{total}}", String(state.exportProgress.total)),
       );
     }
@@ -410,6 +441,11 @@ function actions(device, bridge, locale, settle = delay) {
   }
   async function performInteraction(scene, tree) {
     switch (scene.interaction) {
+      case "check-overlap":
+        assert.ok(!hasOverlapPill(tree, t), "Premature overlap warning");
+        visible(tree, t("advancedCalibration.panelSubtitle"));
+        press(tree, t("advancedCalibration.next"), "button");
+        break;
       case "restore":
         press(tree, t("customize.appearanceRestoreDefaults"), "button");
         break;

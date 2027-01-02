@@ -1,7 +1,9 @@
 import { useAppTheme } from "@/theme";
 import { Lucide } from "@react-native-vector-icons/lucide";
-import { useState } from "react";
+import { type ComponentRef, type Ref, useState } from "react";
 import { Pressable, TextInput, View } from "react-native";
+
+export type SearchInputRef = ComponentRef<typeof TextInput>;
 
 export interface SearchInputProps {
   accessibilityLabel?: string;
@@ -9,6 +11,7 @@ export interface SearchInputProps {
   onChangeText: (text: string) => void;
   onSubmitEditing?: () => void;
   placeholder: string;
+  ref?: Ref<SearchInputRef>;
   testID?: string;
   value: string;
 }
@@ -19,6 +22,7 @@ export function SearchInput({
   onChangeText,
   onSubmitEditing,
   placeholder,
+  ref,
   testID,
   value,
 }: SearchInputProps) {
@@ -50,6 +54,7 @@ export function SearchInput({
         size={18}
       />
       <TextInput
+        ref={ref}
         accessibilityLabel={accessibilityLabel ?? placeholder}
         autoCapitalize="none"
         autoCorrect={false}

@@ -18,7 +18,7 @@ export const baselineScreenshotSize = {
 } as const;
 
 export const highContrastAlignmentPhotoFixture = {
-  relativePath: ".scratch/qpbc-2-0-0/baseline/high-contrast-alignment-photo.png",
+  relativePath: "test-fixtures/high-contrast-alignment-photo.png",
   width: 2048,
   height: 2048,
   sha256: "6F6301F0B4F8059F75B0EE4A178B04CB8EC93AADCEB93DCA27D9B7E3FBED3319",
@@ -293,7 +293,7 @@ export const legacy1xCustomizeSettings = {
   verticalIdentifierPosition: 65,
 } as const;
 
-// Isolated 1.x MMKV snapshots retained for Ticket 06 consent-gated reset and upgrade tests.
+// Isolated 1.x MMKV snapshots retained for automatic cleanup and upgrade tests.
 export const legacyFull1xMmkvSnapshot: Readonly<Record<string, boolean | string>> = {
   "quick-panel.calibrations": JSON.stringify(reusedThreeTargetCalibrations),
   "quick-panel.button-customize-settings": JSON.stringify(legacy1xCustomizeSettings),

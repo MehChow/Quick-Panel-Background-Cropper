@@ -89,9 +89,9 @@ export function AdvancedPanelCanvas(props: Props) {
           pointerEvents="none"
           style={{
             borderColor: calibration.overlay.outer,
-            borderRadius: isGridPhase ? radii.small + gridStroke : radii.small,
+            borderRadius: radii.small + gridStroke,
             borderWidth: gridStroke,
-            inset: isGridPhase ? -gridStroke : 0,
+            inset: -gridStroke,
             position: "absolute",
           }}
           testID={isGridPhase ? "advanced-grid-frame" : "advanced-outer-frame"}

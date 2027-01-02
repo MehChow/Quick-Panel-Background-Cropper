@@ -93,7 +93,7 @@ export const resetProbeFixturePresets: readonly ResetProbeFixturePreset[] = [
   },
   {
     id: "interrupted",
-    label: "Seed interrupted reset (authorized)",
+    label: "Seed interrupted cleanup",
     statusLabel: "Seeded interrupted reset",
     testID: "reset-probe-seed-interrupted",
     build: () => ({

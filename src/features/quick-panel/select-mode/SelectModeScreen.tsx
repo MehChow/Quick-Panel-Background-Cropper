@@ -13,7 +13,7 @@ import { useTargetSelection } from "./useTargetSelection";
 export function SelectModeScreen() {
   const { t } = useTranslation();
   const { colors, spacing } = useAppTheme();
-  const { target, saved, move, proceed, back } = useTargetSelection();
+  const { target, saved, move, carousel, proceed, back } = useTargetSelection();
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const tone = saved ? "highlight" : "muted";
   const openHelp = () => {
@@ -79,7 +79,7 @@ export function SelectModeScreen() {
         </View>
       }
     >
-      <TargetCarousel target={target} move={move} />
+      <TargetCarousel target={target} {...carousel} />
       <View style={{ alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.page }}>
         <AppText align="center" variant="subhead" style={{ fontWeight: "700" }}>
           {t(`mode.${target}`)}

@@ -2,12 +2,14 @@ import CalibrationRoute from "@/app/advanced-calibration";
 import RetiredRoute from "@/app/calibration";
 import CustomizeRoute from "@/app/customize";
 import { SelectModeScreen } from "@/features/quick-panel/select-mode/SelectModeScreen";
+import { cardPlacement, dragPosition } from "@/features/quick-panel/select-mode/useTargetCarousel";
 import * as calibrationStorage from "@/features/quick-panel/store/calibration-storage";
 import { useQuickPanelStore as store } from "@/features/quick-panel/store/quick-panel-store";
 import { resetStorageRuntimeForTests } from "@/features/quick-panel/store/startup-storage";
 import { darkTheme, lightTheme, ThemeProvider } from "@/theme";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { Appearance, Dimensions, StyleSheet } from "react-native";
+import { AccessibilityInfo, Appearance, Dimensions, StyleSheet } from "react-native";
+import { withTiming } from "react-native-reanimated";
 import { GestureHandlerRootView, State } from "react-native-gesture-handler";
 import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
 import i18n from "../i18next/i18next";
@@ -32,10 +34,25 @@ jest.mock("react-native-safe-area-context", () => ({
 }));
 jest.mock("@/data/images", () => ({ images: { exampleSrc: "sunset" } }));
 jest.mock("expo-image", () => ({ Image: jest.requireActual("react-native").View }));
+jest.mock("react-native-reanimated", () => {
+  const mock = jest.requireActual("react-native-reanimated/mock");
+  return { ...mock, withTiming: jest.fn(mock.withTiming) };
+});
 
 const windowSize = Dimensions.get("window");
 const show = () => render(<GestureHandlerRootView><ThemeProvider><SelectModeScreen /></ThemeProvider></GestureHandlerRootView>);
-const press = (name: string) => fireEvent.press(screen.getByRole("button", { name }));
+async function tapCard(target: "controls" | "buttons" | "combined", state: State = State.END) {
+  await act(async () => {
+    fireGestureHandler(getByGestureTestId(`target-tap-${target}`), [{ state: State.BEGAN }, { state }]);
+  });
+}
+async function press(name: string) {
+  await act(async () => {
+    await fireEvent.press(screen.getByRole("button", { name }));
+    // Flush the Worklets mock's scheduled UI frame.
+    await new Promise(requestAnimationFrame);
+  });
+}
 const style = (id: string) => StyleSheet.flatten(screen.getByTestId(id).props.style);
 const png = { id: "button-1", label: "Wi-Fi", fileName: "1.png", uri: "file://1", previewUri: "file://1" } as const;
 
@@ -52,11 +69,12 @@ afterEach(() => {
 });
 
 it.each([
-  ["en", enLocale.translation.mode, 390, 844],
-  ["zh", zhLocale.translation.mode, 600, 960],
-  ["es", esLocale.translation.mode, 320, 568],
-] as const)("loops both ways and preserves selection across T4 in %s", async (locale, copy, width, height) => {
+  ["en", "dark", enLocale.translation.mode, 390, 844],
+  ["zh", "dark", zhLocale.translation.mode, 600, 960],
+  ["es", "light", esLocale.translation.mode, 320, 568],
+] as const)("loops both ways and preserves selection across T4 in %s %s", async (locale, scheme, copy, width, height) => {
   Dimensions.set({ window: { ...windowSize, width, height } });
+  jest.mocked(Appearance.getColorScheme).mockReturnValue(scheme);
   await i18n.changeLanguage(locale);
   await show();
   expect(screen.getByText(copy.title)).toBeTruthy();
@@ -87,18 +105,111 @@ it.each([
   await press(copy.gotIt);
   expect(screen.queryByText(copy.note)).toBeNull();
   expect(screen.getByText(copy.buttons)).toBeTruthy();
+  await tapCard("combined");
+  expect(screen.getByText(copy.combined)).toBeTruthy();
+  await tapCard("buttons");
+  expect(screen.getByText(copy.buttons)).toBeTruthy();
   expect(mockPush).not.toHaveBeenCalled();
   await press(copy.next);
   expect(screen.getByText(copy.controls)).toBeTruthy();
 });
 
+it("keeps the cards moving through the loop and wraps the far card outside the viewport", () => {
+  expect(cardPlacement(0)).toEqual({ x: 0, focus: 1 });
+  expect(cardPlacement(1)).toEqual({ x: 133, focus: 0 });
+  expect(cardPlacement(-0.5)).toEqual({ x: -66.5, focus: 0.5 });
+  expect(cardPlacement(-2.5)).toEqual({ x: 66.5, focus: 0.5 });
+  expect(cardPlacement(2)).toEqual({ x: -133, focus: 0 });
+  expect(Math.abs(cardPlacement(1.5).x) - 104 / 2).toBeGreaterThanOrEqual(390 / 2);
+});
+
+it("follows the finger and leaves room to settle even on long or interrupted swipes", () => {
+  expect(dragPosition(1, 1, 0.4)).toBeCloseTo(1.4);
+  expect(dragPosition(1, 1, -0.4)).toBeCloseTo(0.6);
+  expect(dragPosition(1, 1, 2)).toBeCloseTo(1.875);
+  expect(dragPosition(1.8, 2, -0.05)).toBeCloseTo(1.75);
+  expect(dragPosition(1.8, 2, -1)).toBeGreaterThan(1);
+  expect(dragPosition(1.8, 2, 1)).toBeGreaterThan(2);
+});
+
+it("waits for a completed slide to update the title, status and dot together", async () => {
+  store.setState({ advancedCalibration: reusedThreeTargetCalibrations.advancedControls });
+  await show();
+  const timing = jest.mocked(withTiming)
+    .mockImplementationOnce((value) => value)
+    .mockImplementationOnce((value) => value);
+  await press("Next target");
+  expect(screen.getByText("Controls only")).toBeTruthy();
+  expect(screen.getByText("Saved layout")).toBeTruthy();
+  expect(screen.getByTestId("dot-controls").props.accessibilityState.selected).toBe(true);
+  await press("Next target");
+  await act(async () => timing.mock.calls[0][2]!(false));
+  expect(screen.getByText("Controls only")).toBeTruthy();
+  await act(async () => timing.mock.calls[1][2]!(true));
+  expect(screen.getByText("Buttons only")).toBeTruthy();
+  expect(screen.getByText("Needs setup")).toBeTruthy();
+  expect(screen.getByTestId("dot-buttons").props.accessibilityState.selected).toBe(true);
+});
+
+it("ignores taps on the center card and cancelled touches", async () => {
+  await show();
+  await tapCard("controls");
+  await tapCard("combined", State.CANCELLED);
+  expect(withTiming).not.toHaveBeenCalled();
+  expect(screen.getByText("Controls only")).toBeTruthy();
+  expect(mockPush).not.toHaveBeenCalled();
+});
+
+it("reverses a moving card without restarting a slide to the same target", async () => {
+  await show();
+  const timing = jest.mocked(withTiming).mockImplementationOnce(() => 0.6);
+  await tapCard("buttons");
+  await tapCard("buttons");
+  expect(timing).toHaveBeenCalledTimes(1);
+  expect(screen.getByText("Controls only")).toBeTruthy();
+  await tapCard("controls");
+  expect(timing.mock.calls.map(([to]) => to)).toEqual([0, 1]);
+  await act(async () => timing.mock.calls[0][2]!(false));
+  expect(screen.getByText("Controls only")).toBeTruthy();
+  expect(mockPush).not.toHaveBeenCalled();
+});
+
+it("taps the visible neighbor across the loop and continues to it during the slide", async () => {
+  await show();
+  await tapCard("buttons");
+  const timing = jest.mocked(withTiming).mockImplementationOnce(() => -0.3);
+  await tapCard("combined");
+  expect(timing.mock.calls.map(([to]) => to)).toEqual([0, -1]);
+  expect(screen.getByText("Buttons only")).toBeTruthy();
+  await press("Continue");
+  expect(store.getState().selectedAdvancedTarget).toBe("combined");
+});
+
+it("uses the incoming target if Continue is pressed while sliding", async () => {
+  await show();
+  jest.mocked(withTiming).mockImplementationOnce((value) => value);
+  await press("Previous target");
+  await press("Continue");
+  expect(store.getState().selectedAdvancedTarget).toBe("buttons");
+});
+
+it("skips the settle animation under reduced motion", async () => {
+  jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
+  await show();
+  await press("Next target");
+  expect(screen.getByText("Controls + Buttons")).toBeTruthy();
+  await tapCard("controls");
+  expect(screen.getByText("Controls only")).toBeTruthy();
+  expect(withTiming).not.toHaveBeenCalled();
+});
+
 it("commits one page per horizontal swipe and ignores cancelled and short drags", async () => {
   await show();
-  async function swipe(translationX: number, state: State = State.END) {
+  async function swipe(translationX: number, state: State = State.END, velocityX = 0) {
     await act(async () => {
       fireGestureHandler(getByGestureTestId("target-swipe"), [
         { state: State.ACTIVE, translationX, velocityX: 0 },
-        { state, translationX, velocityX: 0 },
+        { state, translationX, velocityX },
       ]);
     });
   }
@@ -111,6 +222,8 @@ it("commits one page per horizontal swipe and ignores cancelled and short drags"
   expect(screen.getByText("Buttons only")).toBeTruthy();
   await swipe(100);
   expect(screen.getByText("Controls + Buttons")).toBeTruthy();
+  await swipe(-16, State.END, -730);
+  expect(screen.getByText("Buttons only")).toBeTruthy();
 });
 
 it.each(["controls", "buttons", "combined"] as const)("masks a single sunset crop for %s", async (target) => {
@@ -130,7 +243,9 @@ it.each(["controls", "buttons", "combined"] as const)("masks a single sunset cro
   for (const id of ["box", "large"]) {
     expect(style(`panel-center-${target}-${id}`).borderRadius).toBeCloseTo(11.7);
     const side = screen.getAllByTestId(new RegExp("panel-side-.*-" + id + "$"))[0];
-    expect(StyleSheet.flatten(side.props.style).borderRadius).toBeCloseTo(9.45);
+    const sideArtwork = screen.getAllByTestId(/^artwork-side-/)[0];
+    const scale = StyleSheet.flatten(sideArtwork.props.style).transform[0].scale;
+    expect(StyleSheet.flatten(side.props.style).borderRadius * scale).toBeCloseTo(9.45);
   }
 });
 

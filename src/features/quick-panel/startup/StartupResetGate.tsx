@@ -18,7 +18,6 @@ function StartupReadyEffects() {
 
 export function StartupResetGate({ children }: StartupResetGateProps) {
   const {
-    handleContinue,
     handleExit,
     handleRetry,
     isWorking,
@@ -32,7 +31,6 @@ export function StartupResetGate({ children }: StartupResetGateProps) {
         <StartupResetDialog
           busy={isWorking}
           mode={resolution.status}
-          onContinue={handleContinue}
           onExit={handleExit}
           onRetry={handleRetry}
           visible

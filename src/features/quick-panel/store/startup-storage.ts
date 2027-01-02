@@ -1,6 +1,5 @@
 import {
   applyDevStorageFixture,
-  confirmLegacyResetAndInitializeV2 as confirmLegacyResetAndInitializeV2Impl,
   inspectAndPrepareStartupStorage as inspectAndPrepareStartupStorageImpl,
   inspectDevStorageDiagnostics,
   readStorageBoundaryRecord,
@@ -39,10 +38,4 @@ export function inspectAndPrepareStartupStorage(
   now?: number,
 ): StartupStorageResolution {
   return inspectAndPrepareStartupStorageImpl(now);
-}
-
-export function confirmLegacyResetAndInitializeV2(
-  now?: number,
-): StartupStorageResolution {
-  return confirmLegacyResetAndInitializeV2Impl(now);
 }

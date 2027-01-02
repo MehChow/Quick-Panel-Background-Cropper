@@ -701,12 +701,26 @@ test("Grid step and Help sheet captures cover 4x8 and all 1-8 limit combinations
   }
 });
 
+test("the overlap scene name and header cannot stand in for the visible alert pill", () => {
+  const scene = inventory.find((item) => item.id === "combined-overlap");
+  const state = { id: scene.id, unapplied: [] };
+  const t = translate("en");
+  const header = [
+    "scene-combined-overlap", t("mode.combined"), "Step 6 of 7",
+    t("setup.alignmentTitle", "Bluetooth"), t("advancedCalibration.panelOverlapNotice"),
+    t("advancedCalibration.snapStrengthTitle"),
+  ].join("\n");
+  assert.throws(() => checkScene(scene, state, header, t), /Missing overlap pill/);
+  checkScene(scene, state, header + '\n@e10 [text] "Overlap"', t);
+});
+
 test("Alignment (R1-R4) and Review (R5-R7) captures cover all targets and retire legacy zoom scenarios", () => {
   assert.equal(inventory.some((s) => s.id.includes("-zoom-")), false);
   for (const flow of flows) {
     for (const suffix of ["snap-low", "snap-strong", "gesture-pending", "review", "review-help", "bounds-error", "overlap"]) {
       const scene = inventory.find((item) => item.id === flow + "-" + suffix);
       assert.ok(scene, "Missing alignment/review scene " + flow + "-" + suffix);
+      if (suffix === "overlap") assert.equal(scene.interaction, "check-overlap");
       const state = {
         id: scene.id,
         token: "mounted",
@@ -751,7 +765,7 @@ test("photo scenes cover every saved target, proxy hold, replacement and stable 
       const scene = find("positioned");
       const state = {id: scene.id, unapplied: [], order: []};
       const preview = tree + " quick-panel-preview-stage ";
-      checkScene(scene, state, preview + "78%", t);
+      checkScene(scene, state, preview + "60%", t);
       if (flow !== "controls") assert.throws(() => checkScene(scene, state, preview + "32%", t));
     }
   }
@@ -874,6 +888,42 @@ test("appearance scenes cover D1-D7c, E1-E2, E4-E6, E5b and G2-G6 across Button 
         t,
       );
       checkScene(
+        find("keyboard"),
+        { id: flow + "-appearance-keyboard", unapplied: [], keyboard: true },
+        [
+          t("customize.appearanceCircleColor"),
+          t("customize.appearanceHexHelper"),
+          t("common.cancel"),
+          t("common.confirm"),
+        ].join(" "),
+        t,
+      );
+      checkScene(
+        find("invalid"),
+        { id: flow + "-appearance-invalid", unapplied: [], keyboard: true },
+        [
+          t("customize.appearanceCircleColor"),
+          t("customize.appearanceHexInvalid"),
+          t("common.cancel"),
+          t("common.confirm"),
+        ].join(" "),
+        t,
+      );
+      assert.throws(() =>
+        checkScene(
+          find("keyboard"),
+          { id: flow + "-appearance-keyboard", unapplied: [], keyboard: true },
+          [
+            t("customize.appearanceCircleColor"),
+            t("customize.appearanceHexHelper"),
+            t("customize.appearanceRestoreDefaults"),
+            t("common.cancel"),
+            t("common.confirm"),
+          ].join(" "),
+          t,
+        ),
+      );
+      checkScene(
         find("overall"),
         { id: flow + "-appearance-overall", unapplied: [], keyboard: false },
         [
@@ -923,9 +973,9 @@ test("export progress (F5) and failure recovery (F6-F7, permission denial) scene
     const completed = Math.ceil(total / 2);
     for (const locale of locales) {
       const t = translate(locale);
-      for (const [suffix, phase, phaseKey] of [
-        ["exporting", "capturing", "export.creatingImages"],
-        ["exporting-saving", "saving", "export.savingToGallery"],
+      for (const [suffix, phase, displayed] of [
+        ["exporting", "capturing", completed],
+        ["exporting-saving", "saving", total],
       ]) {
         const scene = find(suffix);
         const state = {
@@ -946,18 +996,19 @@ test("export progress (F5) and failure recovery (F6-F7, permission denial) scene
         };
         assertRender(scene, state, locale, "dark");
         const count = t("export.progressCount")
-          .replace("{{completed}}", String(completed))
+          .replace("{{completed}}", String(displayed))
           .replace("{{total}}", String(total));
         const tree = [
           t("export.progressTitle"),
           t("mode." + flow),
-          t(phaseKey),
+          t("export.creatingImages"),
           count,
           t("export.keepAppOpen"),
           "quick-panel-preview-stage",
         ].join(" ");
         checkScene(scene, state, tree, t);
-        assert.throws(() => checkScene(scene, state, tree.replace(t(phaseKey), ""), t));
+        assert.throws(() => checkScene(scene, state, tree.replace(t("export.creatingImages"), ""), t));
+        assert.throws(() => checkScene(scene, state, tree.replace(count, ""), t));
       }
 
       for (const [suffix, kind, titleKey, bodyKey] of [

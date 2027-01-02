@@ -80,8 +80,14 @@ describe("Q6/Q7 snapping grid geometry, overlay and persistence", () => {
     const dots4x8 = getSnapGridPoints(rect, { columns: 4, rows: 8 });
     expect(dots4x8).toHaveLength(21);
     expect(dots4x8.every((p) => p.x > 0 && p.x < 400 && p.y > 0 && p.y < 800)).toBe(true);
-    expect(dots4x8[0]).toEqual({ x: 100, y: 100 });
-    expect(dots4x8[20]).toEqual({ x: 300, y: 700 });
+    // Equal-cell + equal-gutter spacing places outer interior dots symmetrically closer to outer edges,
+    // while keeping the exact center dot centered on even grids.
+    expect(dots4x8[0].x).toBeCloseTo((400 / 3.88) * 0.94, 6);
+    expect(dots4x8[0].y).toBeCloseTo((800 / 7.88) * 0.94, 6);
+    expect(dots4x8[10].x).toBeCloseTo(200, 6);
+    expect(dots4x8[10].y).toBeCloseTo(400, 6);
+    expect(dots4x8[20].x).toBeCloseTo(400 - dots4x8[0].x, 6);
+    expect(dots4x8[20].y).toBeCloseTo(800 - dots4x8[0].y, 6);
 
     expect(getSnapGridPoints(rect, { columns: 1, rows: 1 })).toHaveLength(0);
 

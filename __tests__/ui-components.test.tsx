@@ -248,6 +248,41 @@ describe("Shared 2.0 UI library", () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
+  it("aligns the bare icon, wrapping title and frameless gradient version badge in one dialog row", async () => {
+    await render(
+      <ThemeProvider>
+        <AppDialog
+          badge="v2.0.0"
+          body="Release notes"
+          testID="version-dialog"
+          title="What's new"
+          visible
+        />
+      </ThemeProvider>,
+    );
+
+    const title = screen.getByText("What's new");
+    const header = title.parent!;
+    const badgeContainer = screen.getByTestId("version-dialog-badge");
+    const badgeText = screen.getByText("v2.0.0");
+
+    expect(header).toHaveStyle({ flexDirection: "row", alignItems: "center" });
+    expect(header.children[0]).toHaveStyle({ fontSize: 20 });
+    expect(header.children[1]).toBe(title);
+    expect(title).toHaveStyle({ flex: 1, fontSize: darkTheme.typography.title.fontSize });
+    expect(header.children[2]).toBe(badgeContainer);
+    expect(badgeText.parent).toBe(badgeContainer);
+    expect(badgeContainer.props.style.backgroundColor).toBeUndefined();
+    expect(badgeContainer.props.style.borderWidth).toBeUndefined();
+    expect(badgeText).toHaveStyle({ fontSize: 16, fontWeight: "700", lineHeight: 22 });
+    expect(screen.getByText("Release notes").parent).toBe(header.parent);
+
+    await fireEvent(badgeContainer, "layout", {
+      nativeEvent: { layout: { height: 22, width: 52, x: 0, y: 0 } },
+    });
+    expect(badgeText).toHaveStyle({ opacity: 0 });
+  });
+
   it("enforces dismissible and non-dismissible dialog and bottom sheet contracts", async () => {
     const onDismiss = jest.fn();
     const onBlocked = jest.fn();
@@ -315,7 +350,7 @@ describe("Shared 2.0 UI library", () => {
           onBackPress={onBackOnly}
           onBlockedDismissAttempt={onOutsideBlocked}
           testID="back-only-dialog"
-          title="Set up your layouts again?"
+          title="Couldn't access app storage"
           tone="error"
           visible
         />

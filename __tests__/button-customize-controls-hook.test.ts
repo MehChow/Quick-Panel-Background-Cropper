@@ -148,21 +148,21 @@ describe("useButtonCustomizeControls", () => {
     });
   });
 
-  it("defaults invalid combined image intensity to 78", async () => {
+  it("defaults invalid combined image intensity to 60", async () => {
     saveCombinedButtonImageIntensity(Number.NaN);
 
     const combined = await renderHook(() =>
       useButtonCustomizeControls(s25PlusOneUi85Preset, "combined"),
     );
 
-    expect(combined.result.current.buttonPanelOpacity).toBe(78);
+    expect(combined.result.current.buttonPanelOpacity).toBe(60);
   });
 
   it("commits transactional placement updates atomically with clamping", async () => {
     saveButtonCustomizeSettings({
       buttonIdentifierAppearance: defaultButtonIdentifierAppearance,
       buttonIdentifierArrangement: "together",
-      buttonPanelOpacity: 78,
+      buttonPanelOpacity: 60,
       horizontalIdentifierPadding: 35,
       horizontalIdentifierPosition: 50,
       buttonIdentifierContentMode: "both",
@@ -213,7 +213,7 @@ describe("useButtonCustomizeControls", () => {
     saveButtonCustomizeSettings({
       buttonIdentifierAppearance: defaultButtonIdentifierAppearance,
       buttonIdentifierArrangement: "together",
-      buttonPanelOpacity: 78,
+      buttonPanelOpacity: 60,
       horizontalIdentifierPadding: 35,
       horizontalIdentifierPosition: 50,
       buttonIdentifierContentMode: "both",

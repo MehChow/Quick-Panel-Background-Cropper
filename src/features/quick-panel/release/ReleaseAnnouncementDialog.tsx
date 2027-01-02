@@ -5,7 +5,8 @@ import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import {
-  parseReleaseAnnouncementItems,
+  guidedRevampAnnouncementId,
+  parseReleaseAnnouncementSections,
   type ReleaseAnnouncementDescriptor,
 } from "./ReleaseAnnouncementContent";
 
@@ -13,22 +14,29 @@ interface ReleaseAnnouncementDialogProps {
   descriptor: ReleaseAnnouncementDescriptor;
   onDismiss: () => void;
   open: boolean;
+  pendingUpgradeNote?: boolean;
 }
 
 export function ReleaseAnnouncementDialog({
   descriptor,
   onDismiss,
   open,
+  pendingUpgradeNote = false,
 }: ReleaseAnnouncementDialogProps) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
   const version = Application.nativeApplicationVersion;
   const badge = version ? `v${version}` : undefined;
   const rawBody = t(descriptor.bodyKey);
-  const items = parseReleaseAnnouncementItems(rawBody);
-  const useBulletList = items.length > 1 || /^\s*[•\-*]/.test(rawBody);
+  const sections = parseReleaseAnnouncementSections(rawBody);
+  const useStructuredList = sections.some((section) => section.items.length > 0);
 
-  const hasContent = useBulletList || Boolean(descriptor.mediaSources?.length);
+  const showUpgradeNote =
+    descriptor.id === guidedRevampAnnouncementId || pendingUpgradeNote;
+  const hasContent =
+    useStructuredList ||
+    showUpgradeNote ||
+    Boolean(descriptor.mediaSources?.length);
 
   return (
     <AppDialog
@@ -43,7 +51,7 @@ export function ReleaseAnnouncementDialog({
         />
       }
       badge={badge}
-      body={useBulletList ? undefined : rawBody}
+      body={useStructuredList ? undefined : rawBody}
       dismissible
       icon="sparkles"
       onDismiss={onDismiss}
@@ -54,25 +62,87 @@ export function ReleaseAnnouncementDialog({
     >
       {hasContent ? (
         <>
-          {useBulletList ? (
-            <View style={{ gap: 10 }} testID="release-announcement-list">
-              {items.map((item, index) => (
-                <View key={index} style={{ flexDirection: "row", gap: 10 }}>
-                  <View style={{ height: 20, justifyContent: "center", width: 6 }}>
+          {useStructuredList ? (
+            <View style={{ gap: 12 }} testID="release-announcement-list">
+              {sections.map((section, sectionIndex) => (
+                <View
+                  key={section.heading ?? sectionIndex}
+                  style={{ gap: 4 }}
+                  testID={`release-announcement-section-${sectionIndex}`}
+                >
+                  {section.heading ? (
+                    <AppText
+                      style={{ fontWeight: "700" }}
+                      tone="highlight"
+                      variant="caption"
+                    >
+                      {section.heading}
+                    </AppText>
+                  ) : null}
+                  {section.items.map((item, itemIndex) => (
                     <View
-                      style={{
-                        backgroundColor: colors.highlight,
-                        borderRadius: 999,
-                        height: 5,
-                        width: 5,
-                      }}
-                    />
-                  </View>
-                  <AppText style={{ flex: 1 }} tone="secondary" variant="body">
-                    {item}
-                  </AppText>
+                      key={itemIndex}
+                      style={{ flexDirection: "row", gap: 8 }}
+                    >
+                      <View
+                        style={{
+                          height: 20,
+                          justifyContent: "center",
+                          width: 6,
+                        }}
+                      >
+                        <View
+                          style={{
+                            backgroundColor: colors.highlight,
+                            borderRadius: 999,
+                            height: 4,
+                            width: 4,
+                          }}
+                        />
+                      </View>
+                      <AppText
+                        style={{ flex: 1, fontSize: 14, lineHeight: 20 }}
+                        tone="secondary"
+                        variant="body"
+                      >
+                        {item}
+                      </AppText>
+                    </View>
+                  ))}
                 </View>
               ))}
+            </View>
+          ) : null}
+
+          {showUpgradeNote ? (
+            <View
+              style={{
+                backgroundColor: colors.surfaceElevated,
+                borderColor: colors.border,
+                borderRadius: 14,
+                borderWidth: 1,
+                gap: 4,
+                paddingHorizontal: 12,
+                paddingVertical: 10,
+              }}
+              testID="release-upgrade-note-card"
+            >
+              <AppText
+                style={{ fontWeight: "700" }}
+                testID="release-upgrade-note-title"
+                tone="ink"
+                variant="caption"
+              >
+                {t("resetUpgrade.noteTitle")}
+              </AppText>
+              <AppText
+                style={{ fontSize: 13, fontWeight: "400", lineHeight: 19 }}
+                testID="release-upgrade-note"
+                tone="secondary"
+                variant="caption"
+              >
+                {t("resetUpgrade.note")}
+              </AppText>
             </View>
           ) : null}
 
@@ -97,7 +167,9 @@ export function ReleaseAnnouncementDialog({
                       ? t(descriptor.mediaAccessibilityKey)
                       : undefined
                   }
-                  accessible={index === 0 && Boolean(descriptor.mediaAccessibilityKey)}
+                  accessible={
+                    index === 0 && Boolean(descriptor.mediaAccessibilityKey)
+                  }
                   contentFit="contain"
                   source={source}
                   style={{ flex: 1, height: "100%" }}

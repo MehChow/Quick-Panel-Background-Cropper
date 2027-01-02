@@ -142,7 +142,15 @@ describe("ThemeProvider and app-shell system appearance", () => {
     expect(mockStatusBarProps.at(-1)?.style).toBe("dark");
     expect(mockNavBarProps.at(-1)?.style).toBe("dark");
     expect(mockNavBarSetStyle).toHaveBeenCalledWith("dark");
-    expect(mockGradientProps.at(-1)?.colors).toEqual(lightTheme.gradient.colors);
+    expect(screen.getByTestId("app-gradient-light").props.colors).toEqual(
+      lightTheme.gradient.colors,
+    );
+    expect(screen.getByTestId("app-gradient-dark").props.colors).toEqual(
+      darkTheme.gradient.colors,
+    );
+    expect(screen.getByTestId("app-gradient-dark-layer")).toHaveStyle({
+      opacity: 0,
+    });
     expect(mockHostProps.at(-1)).toMatchObject({
       colorScheme: "light",
       seedColor: lightTheme.nativeHost.seedColor,
@@ -173,7 +181,9 @@ describe("ThemeProvider and app-shell system appearance", () => {
     );
 
     expect(screen.getByTestId("active-scheme").props.children).toBe("dark");
-    expect(mockGradientProps.at(-1)?.colors).toEqual(darkTheme.gradient.colors);
+    expect(screen.getByTestId("app-gradient-dark-layer")).toHaveStyle({
+      opacity: 1,
+    });
     expect(mockStatusBarProps.at(-1)?.style).toBe("light");
 
     await fireEvent.press(screen.getByTestId("edit-draft"));
@@ -189,7 +199,9 @@ describe("ThemeProvider and app-shell system appearance", () => {
 
     expect(screen.getByTestId("active-scheme").props.children).toBe("light");
     expect(screen.getByTestId("draft-state").props.children).toBe("edited-draft");
-    expect(mockGradientProps.at(-1)?.colors).toEqual(lightTheme.gradient.colors);
+    expect(screen.getByTestId("app-gradient-dark-layer")).toHaveStyle({
+      opacity: 0,
+    });
     expect(mockSetBackgroundColorAsync).toHaveBeenLastCalledWith(lightTheme.colors.canvas);
     expect(mockStatusBarProps.at(-1)?.style).toBe("dark");
     expect(mockNavBarSetStyle).toHaveBeenLastCalledWith("dark");
@@ -205,7 +217,9 @@ describe("ThemeProvider and app-shell system appearance", () => {
 
     expect(screen.getByTestId("active-scheme").props.children).toBe("dark");
     expect(screen.getByTestId("draft-state").props.children).toBe("edited-draft");
-    expect(mockGradientProps.at(-1)?.colors).toEqual(darkTheme.gradient.colors);
+    expect(screen.getByTestId("app-gradient-dark-layer")).toHaveStyle({
+      opacity: 1,
+    });
     expect(mockSetBackgroundColorAsync).toHaveBeenLastCalledWith(darkTheme.colors.canvas);
     expect(mockStatusBarProps.at(-1)?.style).toBe("light");
     expect(mockNavBarSetStyle).toHaveBeenLastCalledWith("light");

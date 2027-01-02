@@ -11,12 +11,12 @@ type Phase = "outer" | "panelSelection" | "controlSelection" | "buttonSelection"
 export interface Scenario {
   id: string;
   flow: Flow | "shared";
-  route: "/" | "/select-mode" | "/advanced-calibration" | "/customize" | "/update-dialog-preview";
+  route: "/" | "/settings" | "/select-mode" | "/advanced-calibration" | "/customize" | "/update-dialog-preview";
   inventory: string;
   expect: string;
   phase?: Phase;
-  interaction?: "match" | "adjust-match" | "restore" | "preview" | "keyboard" | "other" | "export" | "export-scroll" | "carousel" | "recalibrate";
-  overlay?: "announcement" | "offer" | "disabled" | "updating" | "progress" | "error" | "success" | "resetWarning";
+  interaction?: "match" | "adjust-match" | "restore" | "preview" | "keyboard" | "other" | "export" | "export-scroll" | "carousel" | "recalibrate" | "check-overlap";
+  overlay?: "announcement" | "offer" | "disabled" | "updating" | "progress" | "error" | "success" | "storageError";
   saved?: boolean;
   target?: AdvancedTarget;
   seeds?: Record<string, string | boolean | number>;
@@ -45,12 +45,13 @@ function shared(id: string, inventory: string, expect: string, options: Partial<
   add({id, inventory, expect, route: "/", flow: "shared", ...options});
 }
 shared("home", "S01", "landing.startCustomizing");
+shared("settings", "S05", "settings.title", {route: "/settings"});
 for (const [overlay, expect] of [
   ["announcement", "releaseAnnouncement.v2_0.gotIt"], ["offer", "playUpdate.update"],
   ["disabled", "playUpdate.notNow"], ["updating", "playUpdate.downloading"],
   ["progress", "playUpdate.downloadProgressLabel"], ["error", "playUpdate.retry"], ["success", "playUpdate.successTitle"],
 ] as const) shared("home-" + overlay, overlay === "announcement" ? "O01" : "O15", expect, {overlay});
-shared("home-reset-warning", "O16", "resetUpgrade.title", {overlay: "resetWarning"});
+shared("home-storage-error", "O16", "resetUpgrade.errorTitle", {overlay: "storageError"});
 shared("update-preview", "S04", "playUpdate.previewPage", {route: "/update-dialog-preview"});
 for (const target of flows) {
   for (const saved of [false, true]) {
@@ -121,8 +122,9 @@ for (const flow of flows) {
   scene("review-help", "O06", "advancedCalibration.reviewHelpTitle", {phase: "confirm", seeds: {isHelpOpen: true}});
   const error = combined ? "invalidCombinedPanels" : "invalidAdvancedPanels";
   scene("bounds-error", "error", "@fix", {phase: "confirm", error});
+  if (combined) scene("wifi-default", "A10", "@button", {phase: "button-1"});
   scene("overlap", "error", "advancedCalibration.overlapPill",
-    {phase: hasButtons ? "button-2" : "brightness", error: combined ? "combinedPanelOverlap" : error});
+    {phase: hasButtons ? "button-2" : "brightness", interaction: "check-overlap", error: combined ? "combinedPanelOverlap" : error});
   scene("import-failed", "error", "setup.failed", {error: "unableToProcessImage"});
   scene("outer-unconfirmed", "error", "errors.confirmOuterFirst", {phase: "outer", error: "confirmOuterFirst"});
   const customize = (name: string, inventory: string, expect: string, options: Partial<Scenario> = {}) =>
@@ -138,7 +140,7 @@ for (const flow of flows) {
   customize("replacement-failed", "error", "customize.replacementFailed", {error: "unableToProcessImage"});
   customize("replacing", "loading", "customize.replacingPhoto", {loading: "import"});
   customize("exporting", "loading", "export.creatingImages", {loading: "export", exportPhase: "capturing"});
-  customize("exporting-saving", "loading", "export.savingToGallery", {loading: "export", exportPhase: "saving"});
+  customize("exporting-saving", "loading", "export.creatingImages", {loading: "export", exportPhase: "saving"});
   customize("export-capture-failed", "error", "export.captureFailedTitle", {error: "exportSurfaceMissing", exportFailureKind: "capture"});
   customize("export-gallery-failed", "error", "export.galleryFailedTitle", {error: "unableToExport", exportFailureKind: "galleryPartialWrite"});
   if (flow === "controls") {
@@ -218,7 +220,7 @@ for (const flow of flows) {
       icon: { color: "#98F0D3", opacity: 100 },
       label: { color: "#FFDAA8", opacity: 95 },
     }}}, "customize.appearanceOpacityHidden");
-    appearance("keyboard", {interaction:"keyboard",seeds:{activeTab:"parts",selectedPart:"circle",isHexEditing:true},settings:{buttonIdentifierAppearance:customPartsAppearance}});
+    appearance("keyboard", {interaction:"keyboard",seeds:{activeTab:"parts",selectedPart:"circle",isHexEditing:true},settings:{buttonIdentifierAppearance:customPartsAppearance}}, "customize.appearanceHexHelper");
     appearance("invalid", {interaction:"keyboard",seeds:{activeTab:"parts",selectedPart:"circle",isHexEditing:true,hexText:"#D5BF",hexError:"invalid"},settings:{buttonIdentifierAppearance:customPartsAppearance}}, "customize.appearanceHexInvalid");
     appearance("icon-only", {seeds:{activeTab:"parts",selectedPart:"icon"},settings:{buttonIdentifierContentMode:"icon",buttonIdentifierAppearance:customPartsAppearance}});
     appearance("multirow", {shape:"corner-only",settings:{buttonIdentifierAppearance:{

@@ -4,7 +4,12 @@ import {
   customButtonIconChoices,
 } from "@/features/quick-panel/model/button-labels";
 import { ThemeProvider } from "@/theme";
-import { fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
+import { State } from "react-native-gesture-handler";
+import {
+  fireGestureHandler,
+  getByGestureTestId,
+} from "react-native-gesture-handler/jest-utils";
 
 const iconLabels: Record<string, string> = {
   "advancedCalibration.customIconZap": "Zap",
@@ -141,6 +146,45 @@ describe("CustomButtonIconDialog (Q5)", () => {
       }),
     );
 
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("restricts drag-to-close to the top header and ignores short drags", async () => {
+    const onClose = jest.fn();
+    const onSelect = jest.fn();
+    const screen = await render(
+      <ThemeProvider>
+        <CustomButtonIconDialog
+          label="Shazam"
+          onClose={onClose}
+          onSelect={onSelect}
+          open
+        />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId("custom-button-icon-sheet-drag-header")).toBeTruthy();
+    const sheet = screen.getByTestId("custom-button-icon-sheet");
+    await act(() => sheet.props.onLayout({ nativeEvent: { layout: { height: 480 } } }));
+
+    await fireEvent.press(screen.getByLabelText("buttonLabels.wi-fi"));
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId("custom-button-icon-sheet-drag-header-pan"), [
+        { state: State.BEGAN, translationY: 0, velocityY: 0 },
+        { state: State.ACTIVE, translationY: 90, velocityY: 0 },
+        { state: State.END, translationY: 90, velocityY: 0 },
+      ]);
+    });
+    expect(onClose).not.toHaveBeenCalled();
+
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId("custom-button-icon-sheet-drag-header-pan"), [
+        { state: State.BEGAN, translationY: 0, velocityY: 0 },
+        { state: State.ACTIVE, translationY: 200, velocityY: 0 },
+        { state: State.END, translationY: 200, velocityY: 0 },
+      ]);
+    });
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onSelect).not.toHaveBeenCalled();
   });

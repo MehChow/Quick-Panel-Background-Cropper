@@ -1,7 +1,5 @@
-import { ActionButton, ScreenShell } from "@/components/ui";
+import { ActionButton, IconAction, QuietToolbar, ScreenShell } from "@/components/ui";
 import { AppHeader } from "@/features/quick-panel/shared/AppHeader";
-import BuildVersion from "@/features/quick-panel/shared/BuildVersion";
-import { shouldShowBuildVersion } from "@/features/quick-panel/shared/buildFlags";
 import { useQuickPanelStore } from "@/features/quick-panel/store/quick-panel-store";
 import { quickPanelSelectors } from "@/features/quick-panel/store/selectors";
 import { useAppTheme } from "@/theme";
@@ -16,7 +14,6 @@ export function LandingScreen() {
   const { t } = useTranslation();
   const { spacing } = useAppTheme();
   const router = useRouter();
-  const shouldShowVersion = !__DEV__ && shouldShowBuildVersion;
   const { goToModeSelection } = useQuickPanelStore(
     useShallow(quickPanelSelectors.landingScreen),
   );
@@ -27,6 +24,10 @@ export function LandingScreen() {
     router.push("/select-mode" as Href);
   };
 
+  const openSettings = () => {
+    router.push("/settings" as Href);
+  };
+
   return (
     <ScreenShell
       avoidKeyboard={false}
@@ -34,7 +35,7 @@ export function LandingScreen() {
       contentGap={spacing.section}
       contentStyle={{ justifyContent: "space-evenly", paddingVertical: spacing.comfortable }}
       footer={
-        <View style={{ alignItems: "center", gap: spacing.compact, width: "100%" }}>
+        <View style={{ alignItems: "center", width: "100%" }}>
           <ActionButton
             fullWidth
             label={t("landing.startCustomizing")}
@@ -44,10 +45,24 @@ export function LandingScreen() {
             trailingIcon="arrow-right"
             variant="primary"
           />
-          {shouldShowVersion ? <BuildVersion /> : null}
         </View>
       }
       footerTestID="landing-footer"
+      header={
+        <QuietToolbar
+          testID="landing-toolbar"
+          trailing={
+            <IconAction
+              accessibilityLabel={t("settings.openAccessibilityLabel")}
+              icon="settings"
+              iconSize={22}
+              onPress={openSettings}
+              testID="landing-settings-button"
+              tone="ink"
+            />
+          }
+        />
+      }
       scrollable
       scrollTestID="landing-scroll"
       testID="landing-screen"

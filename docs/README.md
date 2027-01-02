@@ -3,18 +3,16 @@
 Use these maintained references for current behavior. Release metadata lives in
 `app.json`; framework and package versions live in `package.json`.
 
-The [23 implementation tickets](../.scratch/qpbc-2-0-0/README.md#ticket-sequence) for 2.0.0 are complete.
-Start with [layout and motion refinement](../design/ui-revamp-progress.md#phase-6--layout-and-motion)
-and [select checks by scope](testing.md#choose-checks-for-the-change).
-The [specification](../.scratch/qpbc-2-0-0/spec.md) and
-[one-time reset decision](adr/0001-qpbc-2-reset.md) still apply.
+Start with [select checks by scope](testing.md#choose-checks-for-the-change)
+and [ADR-0002](adr/0002-qpbc-2-upgrade-notice.md) for the accepted automatic
+1.x → 2.x cleanup and shared launch announcement.
 
 - [Product behavior](product-behavior.md): supported paths and user-visible contracts.
 - [Domain glossary](../GLOSSARY.md): canonical product terms.
 - [Task map](task-map.md): common changes, implementation owners and regression tests.
 - [Architecture](architecture.md): geometry, rendering, gestures, persistence and compatibility.
 - [Styling](styling.md): shared QPBC controls, theme tokens and responsive bounds.
-- [UI revamp workflow](ui-revamp-workflow.md) and [screen index](../design/ui-revamp-progress.md) cover 89 matching screens per theme, both design systems and the shared Customize 3 flows.
+- [UI design workflow](ui-revamp-workflow.md): OpenPencil MCP lookup and sync guide for [qpbc-ui-revamp.fig](../design/openpencil/qpbc-ui-revamp.fig).
 - [Screenshot references](screenshot-reference.md) covers the QPBC Dev capture library, device journeys and offline visual comparisons.
 - [Screen inventory](screen-inventory.md) maps legacy capture groups to the 2.0 design.
 - [Testing](testing.md): automated checks and test boundaries.

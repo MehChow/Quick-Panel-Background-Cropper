@@ -5,6 +5,7 @@ import {
   saveCombinedButtonImageIntensity,
 } from "@/features/quick-panel/store/preferences-storage";
 import { ButtonAppearanceSheet } from "@/features/quick-panel/customize/components/ButtonAppearanceSheet";
+import { CheckerboardOpacitySlider } from "@/features/quick-panel/customize/components/CheckerboardOpacitySlider";
 import { useButtonAppearanceDraft } from "@/features/quick-panel/customize/hooks/useButtonAppearanceDraft";
 import {
   defaultButtonIdentifierAppearance,
@@ -14,6 +15,11 @@ import type { QuickPanelPreset } from "@/features/quick-panel/model/types";
 import { ThemeProvider } from "@/theme";
 import { act, fireEvent, render, renderHook } from "@testing-library/react-native";
 import { Appearance, Keyboard, StyleSheet } from "react-native";
+import { GestureHandlerRootView, State } from "react-native-gesture-handler";
+import {
+  fireGestureHandler,
+  getByGestureTestId,
+} from "react-native-gesture-handler/jest-utils";
 
 const mockSetColor = jest.fn();
 
@@ -255,9 +261,14 @@ async function slideOpacity(
 ) {
   const slider = screen.getByTestId("appearance-opacity-slider");
   await act(() => slider.props.onLayout({ nativeEvent: { layout: { width: 124 } } }));
-  const event = { nativeEvent: { locationX: percent + 12 } };
-  await fireEvent(slider, "responderGrant", event);
-  await fireEvent(slider, "responderRelease", event);
+  const x = percent + 12;
+  await act(async () => {
+    fireGestureHandler(getByGestureTestId("appearance-opacity-slider-gesture"), [
+      { state: State.BEGAN, x },
+      { state: State.ACTIVE, x },
+      { state: State.END, x },
+    ]);
+  });
 }
 
 describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
@@ -289,26 +300,43 @@ describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
     expect(screen.getByText("Circle color")).toBeTruthy();
     expect(screen.getByText("Circle opacity")).toBeTruthy();
 
-    // E1/E2: Open pencil HEX editor, validate invalid then valid 6-digit HEX
+    // E1/E2: Open stacked HEX bottom sheet, validate invalid then valid 6-digit HEX;
+    // Confirming HEX applies to Circle and returns to Appearance without closing Appearance.
     await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
     expect(screen.getByTestId("appearance-hex-editor")).toBeTruthy();
     expect(screen.getByText("Use six digits from 0–9 and A–F.")).toBeTruthy();
+    expect(screen.queryByTestId("appearance-hex-done")).toBeNull();
+    expect(screen.queryByTestId("appearance-restore-defaults")).toBeNull();
 
     const hexInput = screen.getByTestId("button-identifier-hex-input");
     await fireEvent.changeText(hexInput, "#D5BF");
     expect(screen.getByText("Enter six digits from 0–9 and A–F.")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("button-appearance-confirm"));
+    expect(
+      screen.getByTestId("appearance-hex-error-icon", {
+        includeHiddenElements: true,
+      }),
+    ).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("appearance-hex-confirm"));
+    expect(screen.getByTestId("appearance-hex-editor")).toBeTruthy();
     expect(onConfirm).not.toHaveBeenCalled();
 
     await fireEvent.changeText(hexInput, "#d5bdf7");
     expect(screen.getByText("Use six digits from 0–9 and A–F.")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("appearance-hex-done"));
+    expect(
+      screen.queryByTestId("appearance-hex-error-icon", {
+        includeHiddenElements: true,
+      }),
+    ).toBeNull();
+    await fireEvent.press(screen.getByTestId("appearance-hex-confirm"));
+    expect(screen.queryByTestId("appearance-hex-editor")).toBeNull();
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(screen.getByTestId("appearance-part-circle")).toBeTruthy();
 
     // Adjust Circle opacity to 82%
     await slideOpacity(screen, 82);
     expect(screen.getByText("82%")).toBeTruthy();
 
-    // D4: Edit Icon part independently
+    // D4: Edit Icon part independently via stacked HEX sheet
     await fireEvent.press(screen.getByTestId("appearance-part-icon"));
     expect(screen.getByText("Icon color")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
@@ -316,10 +344,11 @@ describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
       screen.getByTestId("button-identifier-hex-input"),
       "#2E1C45",
     );
-    await fireEvent.press(screen.getByTestId("appearance-hex-done"));
+    await fireEvent.press(screen.getByTestId("appearance-hex-confirm"));
+    expect(onConfirm).not.toHaveBeenCalled();
     await slideOpacity(screen, 100);
 
-    // D5: Edit Label part independently
+    // D5: Edit Label part independently via stacked HEX sheet
     await fireEvent.press(screen.getByTestId("appearance-part-label"));
     expect(screen.getByText("Label color")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
@@ -327,7 +356,8 @@ describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
       screen.getByTestId("button-identifier-hex-input"),
       "#FFDAA8",
     );
-    await fireEvent.press(screen.getByTestId("appearance-hex-done"));
+    await fireEvent.press(screen.getByTestId("appearance-hex-confirm"));
+    expect(onConfirm).not.toHaveBeenCalled();
     await slideOpacity(screen, 95);
 
     // Confirm commits independent per-part colors and opacities with no group fade
@@ -355,12 +385,41 @@ describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
     await slideOpacity(screen, 100);
     expect(screen.queryByText("Undo")).toBeNull();
     expect(preview().animatedAppearance.circleOpacity.value).toBe(0.82);
-    const slider = screen.getByTestId("appearance-opacity-slider");
     const live = preview().animatedAppearance;
-    await fireEvent(slider, "responderGrant", { nativeEvent: { locationX: 82 } });
-    expect(live.labelOpacity.value).toBe(0.7);
-    await fireEvent(slider, "responderTerminate");
+    const gesture = getByGestureTestId("appearance-opacity-slider-gesture");
+    const observedLive: number[] = [];
+    const originalSetter = Object.getOwnPropertyDescriptor(
+      Object.getPrototypeOf(live.labelOpacity),
+      "value",
+    );
+    let currentLabelOpacity = live.labelOpacity.value;
+    Object.defineProperty(live.labelOpacity, "value", {
+      configurable: true,
+      get: () => currentLabelOpacity,
+      set: (next: number) => {
+        currentLabelOpacity = next;
+        observedLive.push(next);
+      },
+    });
+    try {
+      await act(async () => {
+        fireGestureHandler(gesture, [
+          { state: State.BEGAN, x: 82 },
+          { state: State.ACTIVE, x: 82 },
+          { state: State.CANCELLED, x: 82 },
+        ]);
+      });
+    } finally {
+      if (originalSetter) {
+        Object.defineProperty(live.labelOpacity, "value", originalSetter);
+      } else {
+        delete (live.labelOpacity as { value?: number }).value;
+        live.labelOpacity.value = currentLabelOpacity;
+      }
+    }
+    expect(observedLive).toContain(0.7);
     expect(preview().animatedAppearance.labelOpacity.value).toBe(0.95);
+    expect(screen.getByTestId("button-appearance-scroll").props.scrollEnabled).toBe(true);
     await fireEvent.press(screen.getByText("Back"));
     await fireEvent.press(screen.getByText("Match opacity"));
     await back();
@@ -398,7 +457,7 @@ describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
     });
   });
 
-  it("restores only the selected part and recovers unfinished HEX and zero brightness hue on Undo", async () => {
+  it("restores only the selected part and recovers committed zero brightness hue on Undo", async () => {
     const hook = await renderHook(() => useButtonAppearanceDraft(mixedAppearance, "both"));
     const draft = () => hook.result.current;
     draft().pickerRef.current = { setColor: mockSetColor };
@@ -406,19 +465,135 @@ describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
     await act(() => draft().handlePartSelect("label"));
     await act(() => draft().openHexEditor());
     await act(() => draft().handleHexChange("#000000"));
+    await act(() => draft().confirmHexEditor());
     const black = draft().readConfirmedAppearance();
     const hsv = mockSetColor.mock.lastCall[0];
-    await act(() => draft().handleHexChange("#12"));
     await act(() => draft().handleRestoreDefaults());
     expect(draft().confirmDisabled).toBe(false);
     expect(draft().draft).toEqual({ ...mixedAppearance, label: defaultButtonIdentifierAppearance.label });
     await act(() => draft().undoDefaults?.());
     expect(draft().draft).toEqual(black);
-    expect(draft().hexText).toBe("#12");
-    expect(draft().confirmDisabled).toBe(true);
+    expect(draft().hexText).toBe("#000000");
+    expect(draft().confirmDisabled).toBe(false);
     expect(mockSetColor).toHaveBeenLastCalledWith(hsv, 0);
     expect(draft().undoDefaults).toBeUndefined();
   });
+
+  it("scopes stacked HEX sheet Cancel, backdrop, Back and keyboard submit to HEX editing without closing Appearance", async () => {
+    const onCancel = jest.fn();
+    const onConfirm = jest.fn();
+    const screen = await render(
+      <ThemeProvider>
+        <ButtonAppearanceSheet
+          {...baseProps}
+          onCancel={onCancel}
+          onConfirm={onConfirm}
+        />
+      </ThemeProvider>,
+    );
+
+    // Quick tab edits Icon color (#FFFFFF)
+    await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
+    expect(screen.getByTestId("appearance-hex-editor")).toBeTruthy();
+    expect(screen.getByText("Icon color")).toBeTruthy();
+
+    // Underlying Appearance sheet stays visibly mounted (not display:none) while inert
+    const rootStyle = StyleSheet.flatten(
+      screen.getByTestId("button-appearance-root", { includeHiddenElements: true }).props.style,
+    );
+    expect(rootStyle.display).toBeUndefined();
+    expect(
+      screen.getByTestId("button-appearance-root", { includeHiddenElements: true }).props.pointerEvents,
+    ).toBe("none");
+
+    // Valid typed HEX updates live swatch without altering Appearance draft until Confirm
+    const input = screen.getByTestId("button-identifier-hex-input");
+    await fireEvent.changeText(input, "#12AB34");
+    expect(
+      StyleSheet.flatten(screen.getByTestId("appearance-hex-swatch").props.style).backgroundColor,
+    ).toBe("#12AB34");
+
+    // Cancel closes ONLY the HEX sheet and discards #12AB34
+    await fireEvent.press(screen.getByTestId("appearance-hex-cancel"));
+    expect(screen.queryByTestId("appearance-hex-editor")).toBeNull();
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(
+      screen.getByTestId("focused-button-preview").props.appearance.icon.color,
+    ).toBe("#FFFFFF");
+
+    // Backdrop dismissal also closes ONLY the HEX sheet and discards valid input
+    await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
+    await fireEvent.changeText(
+      screen.getByTestId("button-identifier-hex-input"),
+      "#ABCDEF",
+    );
+    await fireEvent.press(screen.getByTestId("appearance-hex-backdrop"));
+    expect(screen.queryByTestId("appearance-hex-editor")).toBeNull();
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(
+      screen.getByTestId("focused-button-preview").props.appearance.icon.color,
+    ).toBe("#FFFFFF");
+
+    // Keyboard submit ignores invalid HEX, then commits valid HEX and keeps Appearance open
+    await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
+    const secondInput = screen.getByTestId("button-identifier-hex-input");
+    await fireEvent.changeText(secondInput, "#12");
+    expect(
+      StyleSheet.flatten(screen.getByTestId("appearance-hex-swatch").props.style).backgroundColor,
+    ).toBe("#FFFFFF");
+    await fireEvent(secondInput, "submitEditing");
+    expect(screen.getByTestId("appearance-hex-editor")).toBeTruthy();
+
+    await fireEvent.changeText(secondInput, "#13767F");
+    await fireEvent(secondInput, "submitEditing");
+    expect(screen.queryByTestId("appearance-hex-editor")).toBeNull();
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(
+      screen.getByTestId("focused-button-preview").props.appearance.icon.color,
+    ).toBe("#13767F");
+
+    // Confirming outer Appearance sheet now persists #13767F
+    await fireEvent.press(screen.getByTestId("button-appearance-confirm"));
+    expect(onConfirm).toHaveBeenCalledWith({
+      ...defaultButtonIdentifierAppearance,
+      icon: { color: "#13767F", opacity: 70 },
+    });
+  });
+
+  it.each([
+    { scheme: "dark" as const, width: 320, expectedSurface: "#1B1822" },
+    { scheme: "light" as const, width: 390, expectedSurface: "#FFF9EF" },
+    { scheme: "light" as const, width: 600, expectedSurface: "#FFF9EF" },
+  ])(
+    "renders the stacked HEX sheet cleanly in $scheme theme at $width dp width",
+    async ({ scheme, width, expectedSurface }) => {
+      const schemeSpy = jest
+        .spyOn(Appearance, "getColorScheme")
+        .mockReturnValue(scheme);
+      const dimsSpy = jest
+        .spyOn(require("react-native"), "useWindowDimensions")
+        .mockReturnValue({ fontScale: 1, height: 844, scale: 3, width });
+      try {
+        const screen = await render(
+          <ThemeProvider>
+            <ButtonAppearanceSheet {...baseProps} />
+          </ThemeProvider>,
+        );
+        await fireEvent.press(screen.getByTestId("appearance-hex-trigger"));
+        const sheetStyle = StyleSheet.flatten(
+          screen.getByTestId("appearance-hex-editor").props.style,
+        );
+        expect(sheetStyle.backgroundColor).toBe(expectedSurface);
+        expect(sheetStyle.maxWidth).toBe(520);
+        expect(screen.getByTestId("appearance-hex-cancel")).toBeTruthy();
+        expect(screen.getByTestId("appearance-hex-confirm")).toBeTruthy();
+      } finally {
+        dimsSpy.mockRestore();
+        schemeSpy.mockRestore();
+      }
+    },
+  );
 
   it.each(["cancel", "back", "backdrop"])("discards reset and match on %s", async exit => {
     const screen = await render(<ButtonAppearanceSheet {...baseProps} appearance={mixedAppearance} />);
@@ -688,6 +863,28 @@ describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
       await fireEvent(pickerRegion, "touchEnd");
       expect(screen.getByTestId("button-appearance-scroll").props.scrollEnabled).toBe(true);
 
+      // Opacity slider uses RNGH Pan (not legacy View Responder) so vertical thumb drift
+      // outside the 48 dp strip stays in the slider's coordinate space.
+      const opacitySlider = screen.getByTestId("appearance-opacity-slider");
+      expect(opacitySlider.props.onResponderMove).toBeUndefined();
+      await act(() => opacitySlider.props.onLayout({ nativeEvent: { layout: { width: 124 } } }));
+      const opacityGesture = getByGestureTestId("appearance-opacity-slider-gesture");
+      const animated = screen.getByTestId("focused-button-preview").props.animatedAppearance;
+      await act(async () => {
+        fireGestureHandler(opacityGesture, [
+          { state: State.BEGAN, x: 52, y: 24 },
+          { state: State.ACTIVE, x: 52, y: 24 },
+          { state: State.ACTIVE, x: 64, y: -60 },
+          { state: State.ACTIVE, x: 88, y: 90 },
+          { state: State.END, x: 88, y: 90 },
+        ]);
+      });
+      expect(screen.getByTestId("button-appearance-scroll").props.scrollEnabled).toBe(true);
+      expect(screen.getByText("76%")).toBeTruthy();
+      expect(animated.circleOpacity.value).toBeCloseTo(0.76, 5);
+      expect(animated.iconOpacity.value).toBeCloseTo(0.76, 5);
+      expect(animated.labelOpacity.value).toBeCloseTo(0.76, 5);
+
       // Edit Parts -> Circle opacity 45%, then flip OS theme Dark -> Light mid-draft
       await fireEvent.press(screen.getByTestId("appearance-tab-parts"));
       await slideOpacity(screen, 45);
@@ -704,12 +901,173 @@ describe("ButtonAppearanceSheet (2.0 per-part appearance)", () => {
       await fireEvent.press(screen.getByTestId("button-appearance-confirm"));
       expect(onConfirm).toHaveBeenCalledWith({
         circle: { color: "#666666", opacity: 45 },
-        icon: { color: "#FFFFFF", opacity: 70 },
-        label: { color: "#666666", opacity: 70 },
+        icon: { color: "#FFFFFF", opacity: 76 },
+        label: { color: "#666666", opacity: 76 },
       });
     } finally {
       getSpy.mockRestore();
       addSpy.mockRestore();
     }
+  });
+
+  it("seeds BrightnessReadout from initialPickerValue without reading brightnessValue during render", async () => {
+    const reanimated = jest.requireMock<
+      typeof import("react-native-reanimated")
+    >("react-native-reanimated");
+    const colorPicker = jest.requireMock<
+      typeof import("reanimated-color-picker")
+    >("reanimated-color-picker");
+    const { brightnessValue } = colorPicker.useColorPickerContext();
+
+    let insideAnimatedProps = false;
+    let readsOutsideAnimatedProps = 0;
+    let currentBrightness = 66;
+    const originalDescriptor = Object.getOwnPropertyDescriptor(
+      brightnessValue,
+      "value",
+    );
+    const animatedPropsSpy = jest
+      .spyOn(reanimated, "useAnimatedProps")
+      .mockImplementation((updater: () => object) => {
+        insideAnimatedProps = true;
+        try {
+          return updater();
+        } finally {
+          insideAnimatedProps = false;
+        }
+      });
+
+    Object.defineProperty(brightnessValue, "value", {
+      configurable: true,
+      get() {
+        if (!insideAnimatedProps) readsOutsideAnimatedProps += 1;
+        return currentBrightness;
+      },
+      set(next: number) {
+        currentBrightness = next;
+      },
+    });
+
+    try {
+      const screen = await render(
+        <ButtonAppearanceSheet
+          {...baseProps}
+          appearance={{
+            circle: { color: "#666666", opacity: 70 },
+            icon: { color: "#804020", opacity: 70 },
+            label: { color: "#666666", opacity: 70 },
+          }}
+        />,
+      );
+
+      expect(
+        screen.getByTestId("appearance-brightness-value").props.defaultValue,
+      ).toBe("50%");
+
+      const pickerRegion = screen.getByTestId("button-label-picker-gesture-region");
+      const picker = screen.getByTestId("mock-color-picker");
+      await fireEvent(pickerRegion, "touchStart");
+      currentBrightness = 25;
+      await act(() => {
+        picker.props.onCompleteJS({
+          hsv: "hsv(185, 85%, 25%)",
+          rgba: "#103F40FF",
+        });
+      });
+      await fireEvent(pickerRegion, "touchEnd");
+
+      expect(readsOutsideAnimatedProps).toBe(0);
+      expect(
+        screen.getByTestId("appearance-brightness-value").props.defaultValue,
+      ).toBe("50%");
+      expect(
+        screen.getByTestId("appearance-brightness-value").props.animatedProps,
+      ).toEqual({ defaultValue: "25%", text: "25%" });
+    } finally {
+      animatedPropsSpy.mockRestore();
+      if (originalDescriptor) {
+        Object.defineProperty(brightnessValue, "value", originalDescriptor);
+      }
+    }
+  });
+
+  it("CheckerboardOpacitySlider locks scroll during vertical-drift drags and cancels cleanly on interruption", async () => {
+    const onInteractionStart = jest.fn();
+    const onInteractionEnd = jest.fn();
+    const onLiveChange = jest.fn();
+    const onComplete = jest.fn();
+    const onCancel = jest.fn();
+
+    const screen = await render(
+      <GestureHandlerRootView>
+        <ThemeProvider>
+          <CheckerboardOpacitySlider
+            label="Opacity for all parts"
+            onCancel={onCancel}
+            onComplete={onComplete}
+            onInteractionEnd={onInteractionEnd}
+            onInteractionStart={onInteractionStart}
+            onLiveChange={onLiveChange}
+            testID="opacity-regression"
+            value={70}
+          />
+        </ThemeProvider>
+      </GestureHandlerRootView>,
+    );
+
+    const slider = screen.getByTestId("opacity-regression");
+    expect(slider.props.onResponderMove).toBeUndefined();
+    await act(() => slider.props.onLayout({ nativeEvent: { layout: { width: 124 } } }));
+    const gesture = getByGestureTestId("opacity-regression-gesture");
+
+    // Drag horizontally with large upward and downward thumb drift: monotonic live updates + single commit
+    await act(async () => {
+      fireGestureHandler(gesture, [
+        { state: State.BEGAN, x: 52, y: 24 },
+        { state: State.ACTIVE, x: 64, y: -48 },
+        { state: State.ACTIVE, x: 88, y: 72 },
+        { state: State.END, x: 88, y: 72 },
+      ]);
+    });
+    expect(onInteractionStart).toHaveBeenCalledTimes(1);
+    expect(onInteractionEnd).toHaveBeenCalledTimes(1);
+    expect(onLiveChange.mock.calls.map(([v]) => v)).toEqual([40, 52, 76, 76]);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith(76);
+    expect(onCancel).not.toHaveBeenCalled();
+
+    // Cancelled gesture reverts via onCancel and still releases scroll lock
+    onInteractionStart.mockClear();
+    onInteractionEnd.mockClear();
+    onLiveChange.mockClear();
+    onComplete.mockClear();
+    await act(async () => {
+      fireGestureHandler(gesture, [
+        { state: State.BEGAN, x: 32, y: 24 },
+        { state: State.ACTIVE, x: 42, y: -30 },
+        { state: State.CANCELLED, x: 42, y: -30 },
+      ]);
+    });
+    expect(onInteractionStart).toHaveBeenCalledTimes(1);
+    expect(onInteractionEnd).toHaveBeenCalledTimes(1);
+    expect(onLiveChange.mock.calls.map(([v]) => v)).toEqual([20, 30]);
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(onCancel).toHaveBeenCalledTimes(1);
+
+    // Quick tap that releases before pan activation still commits via the exclusive Tap fallback
+    onLiveChange.mockClear();
+    onComplete.mockClear();
+    onCancel.mockClear();
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId("opacity-regression-tap"), [
+        { state: State.BEGAN, x: 72, y: 24 },
+        { state: State.ACTIVE, x: 72, y: 24 },
+        { state: State.END, x: 72, y: 24 },
+      ]);
+    });
+    expect(onLiveChange).toHaveBeenCalledWith(60);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith(60);
+    expect(onCancel).not.toHaveBeenCalled();
   });
 });

@@ -1,1 +1,5 @@
-Upgrading from 1.x? When you select Continue in 2.0, your saved layouts, custom Buttons and app settings will be erased. You'll need to recalibrate. Your photos and exported PNGs will remain in Gallery. Version 2.0 follows your device theme and adds guided setup and new Button editing tools.
+Upgrading from 1.x? First launch automatically removes old layouts, custom Buttons, and settings—you'll recalibrate once. Your photos and exported PNGs stay in Gallery.
+
+New: Redesigned UI with Light & Dark themes, Settings, together/apart Button icon & label placement, and per-part Button appearance.
+Removed: Default mode (use guided calibration).
+Enhancements: Faster calibration & preview rendering, smoother transitions, and live export progress.

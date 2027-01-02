@@ -7,6 +7,7 @@ import {
   type ButtonIdentifierContentMode,
 } from "../../model/button-identifier-content";
 import { IdentifierModeSymbol } from "./IdentifierModeSymbol";
+import { getInlineIconLabelStyle } from "./inline-icon-label-alignment";
 
 interface IdentifierContentSelectorProps {
   mode: ButtonIdentifierContentMode;
@@ -18,17 +19,19 @@ export function IdentifierContentSelector({
   onChange,
 }: IdentifierContentSelectorProps) {
   const { t } = useTranslation();
-  const { colors, radii } = useAppTheme();
+  const { colors, isDark, radii } = useAppTheme();
   const { width } = useWindowDimensions();
-  const stackOptions = width < 360;
+  const isNarrow = width < 360;
   const title = t("customize.buttonIdentifierContentTitle");
+  const activeBorderColor = `${colors.highlight}${isDark ? "88" : "80"}`;
 
   return (
     <View style={{ gap: 6 }}>
       <AppText
-        tone="secondary"
-        variant="bodyStrong"
-        style={{ fontSize: 14, lineHeight: 20 }}
+        numberOfLines={1}
+        tone="muted"
+        variant="micro"
+        style={{ fontSize: 12, fontWeight: "600", lineHeight: 16 }}
       >
         {title}
       </AppText>
@@ -37,15 +40,10 @@ export function IdentifierContentSelector({
         accessibilityRole="radiogroup"
         testID="button-identifier-content-row"
         style={{
-          alignItems: "center",
-          backgroundColor: colors.surfaceElevated,
-          borderColor: colors.configurationBorder,
-          borderRadius: radii.action,
-          borderWidth: 1,
+          alignItems: "stretch",
           flexDirection: "row",
-          gap: 4,
-          minHeight: 48,
-          padding: 4,
+          gap: 8,
+          height: 48,
         }}
       >
         {buttonIdentifierContentModes.map((option) => {
@@ -53,6 +51,7 @@ export function IdentifierContentSelector({
           const suffix =
             option === "both" ? "Both" : option === "icon" ? "Icon" : "None";
           const color = selected ? colors.highlight : colors.secondary;
+          const optionLabel = t(`customize.buttonIdentifierContent${suffix}`);
           return (
             <Pressable
               key={option}
@@ -69,32 +68,41 @@ export function IdentifierContentSelector({
                   ? colors.surfaceActive
                   : pressed
                     ? colors.surfacePressed
-                    : "transparent",
-                borderColor: selected ? colors.highlight : "transparent",
-                borderRadius: radii.small,
-                borderWidth: 1,
+                    : colors.surface,
+                borderColor: selected ? activeBorderColor : colors.border,
+                borderRadius: radii.action,
+                borderWidth: selected ? 1.25 : 1,
                 flex: 1,
-                flexDirection: stackOptions ? "column" : "row",
-                gap: stackOptions ? 2 : 6,
+                flexDirection: "row",
+                gap: isNarrow ? 4 : 6,
+                height: 48,
                 justifyContent: "center",
-                minHeight: stackOptions ? 48 : 38,
-                paddingHorizontal: 4,
-                paddingVertical: stackOptions ? 4 : 0,
+                paddingHorizontal: isNarrow ? 4 : 6,
               })}
             >
               <IdentifierModeSymbol
                 color={color}
+                compact
                 mode={option}
                 testID={`button-content-${option}-icon`}
               />
               <AppText
+                adjustsFontSizeToFit
                 align="center"
+                minimumFontScale={0.85}
                 numberOfLines={1}
                 tone={selected ? "highlight" : "secondary"}
                 variant="caption"
-                style={{ fontWeight: selected ? "600" : "500" }}
+                style={[
+                  {
+                    flexShrink: 1,
+                    fontWeight: selected ? "600" : "500",
+                    lineHeight: 18,
+                  },
+                  getInlineIconLabelStyle(optionLabel),
+                ]}
               >
-                {t(`customize.buttonIdentifierContent${suffix}`)}
+                {optionLabel}
               </AppText>
             </Pressable>
           );

@@ -1,8 +1,9 @@
-import { type QpbcTheme, useAppTheme } from "@/theme";
+import { useAppTheme } from "@/theme";
 import { Lucide, type LucideIconName } from "@react-native-vector-icons/lucide";
 import type { ReactNode } from "react";
 import { ScrollView, useWindowDimensions, View } from "react-native";
 import { AppText } from "./AppText";
+import { DialogVersionBadge } from "./DialogVersionBadge";
 import { resolveDialogWidth } from "./layout-metrics";
 
 export type DialogTone = "neutral" | "highlight" | "error" | "success";
@@ -19,16 +20,12 @@ export interface DialogCardContentProps {
   tone?: DialogTone;
 }
 
-function resolveToneStyle(theme: QpbcTheme, tone: DialogTone) {
-  const { colors } = theme;
-  const map = {
-    error: { borderColor: "transparent", borderWidth: 0, defaultIcon: "circle-alert" as LucideIconName, iconBg: colors.errorSurface, iconColor: colors.error },
-    highlight: { borderColor: "transparent", borderWidth: 0, defaultIcon: "sparkles" as LucideIconName, iconBg: colors.surfaceActive, iconColor: colors.highlight },
-    neutral: { borderColor: colors.border, borderWidth: 1, defaultIcon: "info" as LucideIconName, iconBg: colors.surfaceElevated, iconColor: colors.secondary },
-    success: { borderColor: "transparent", borderWidth: 0, defaultIcon: "circle-check" as LucideIconName, iconBg: colors.successSurface, iconColor: colors.success },
-  };
-  return map[tone];
-}
+const defaultIcons: Record<DialogTone, LucideIconName> = {
+  error: "circle-alert",
+  highlight: "sparkles",
+  neutral: "info",
+  success: "circle-check",
+};
 
 export function DialogCardContent({
   actions,
@@ -44,9 +41,8 @@ export function DialogCardContent({
   const theme = useAppTheme();
   const { height, width } = useWindowDimensions();
   const { colors, radii, spacing } = theme;
-  const toneStyle = resolveToneStyle(theme, tone);
+  const iconColor = tone === "neutral" ? colors.secondary : colors[tone];
   const dialogWidth = resolveDialogWidth(width, theme);
-  const showHeaderRow = showIcon || Boolean(badge);
 
   return (
     <View
@@ -61,51 +57,21 @@ export function DialogCardContent({
       }}
       testID={testID}
     >
-      {showHeaderRow ? (
-        <View style={{ alignItems: "center", flexDirection: "row", justifyContent: "space-between" }}>
+      <View style={{ gap: spacing.sm }}>
+        <View style={{ alignItems: "center", flexDirection: "row", gap: spacing.sm }}>
           {showIcon ? (
-            <View
-              style={{
-                alignItems: "center",
-                backgroundColor: toneStyle.iconBg,
-                borderColor: toneStyle.borderColor,
-                borderRadius: 12,
-                borderWidth: toneStyle.borderWidth,
-                height: 44,
-                justifyContent: "center",
-                width: 44,
-              }}
-            >
-              <Lucide color={toneStyle.iconColor} name={icon ?? toneStyle.defaultIcon} size={20} />
-            </View>
-          ) : (
-            <View />
-          )}
+            <Lucide color={iconColor} name={icon ?? defaultIcons[tone]} size={20} />
+          ) : null}
+          <AppText style={{ flex: 1 }} tone="ink" variant="title">
+            {title}
+          </AppText>
           {badge ? (
-            <View
-              style={{
-                alignItems: "center",
-                backgroundColor: colors.surfaceElevated,
-                borderColor: colors.border,
-                borderRadius: radii.full,
-                borderWidth: 1,
-                height: 26,
-                justifyContent: "center",
-                paddingHorizontal: 10,
-              }}
-            >
-              <AppText tabularNums tone="highlight" variant="micro">
-                {badge}
-              </AppText>
-            </View>
+            <DialogVersionBadge
+              label={badge}
+              testID={testID ? `${testID}-badge` : undefined}
+            />
           ) : null}
         </View>
-      ) : null}
-
-      <View style={{ gap: spacing.sm }}>
-        <AppText tone="ink" variant="title">
-          {title}
-        </AppText>
         {body ? (
           <AppText tone="secondary" variant="body">
             {body}
@@ -117,9 +83,9 @@ export function DialogCardContent({
         <ScrollView
           nestedScrollEnabled
           showsVerticalScrollIndicator={false}
-          style={{ maxHeight: Math.max(120, Math.round(height * 0.42)) }}
+          style={{ maxHeight: Math.max(120, Math.round(height * 0.52)) }}
         >
-          <View style={{ gap: 10 }}>{children}</View>
+          <View style={{ gap: 12 }}>{children}</View>
         </ScrollView>
       ) : null}
 

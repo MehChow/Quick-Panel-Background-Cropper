@@ -1,41 +1,49 @@
 import { useAppTheme } from "@/theme";
-import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BottomSheetContent } from "./BottomSheetContent";
+import { BottomSheetContent, type BottomSheetContentProps } from "./BottomSheetContent";
+import { HeaderDraggableBottomSheet } from "./HeaderDraggableBottomSheet";
 import { resolveSheetBottomPadding } from "./layout-metrics";
 
-export interface AppBottomSheetProps {
-  body?: string;
-  children?: ReactNode;
+export type BottomSheetDragDismissZone = "sheet" | "header";
+
+export interface AppBottomSheetProps
+  extends Omit<
+    BottomSheetContentProps,
+    "bottomPadding" | "hideHeader" | "onAction" | "useGestureScrollView"
+  > {
   dismissible?: boolean;
-  footer?: ReactNode;
-  maxContentHeight?: number;
+  dragDismissZone?: BottomSheetDragDismissZone;
   onDismiss: () => void;
-  scrollable?: boolean;
-  scrollTestID?: string;
   sheetGesturesEnabled?: boolean;
-  testID?: string;
-  title: string;
   visible: boolean;
 }
 
 export function AppBottomSheet({
-  body,
-  children,
   dismissible = true,
-  footer,
-  maxContentHeight,
+  dragDismissZone = "sheet",
   onDismiss,
-  scrollable = true,
-  scrollTestID,
+  sheetGesturesEnabled = true,
   testID,
-  title,
   visible,
+  ...content
 }: AppBottomSheetProps) {
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const { colors, radii } = theme;
+
+  if (dragDismissZone === "header") {
+    return (
+      <HeaderDraggableBottomSheet
+        {...content}
+        dismissible={dismissible}
+        onDismiss={onDismiss}
+        sheetGesturesEnabled={sheetGesturesEnabled}
+        testID={testID}
+        visible={visible}
+      />
+    );
+  }
 
   if (!visible) {
     return null;
@@ -98,17 +106,10 @@ export function AppBottomSheet({
             />
           </View>
           <BottomSheetContent
-            body={body}
+            {...content}
             bottomPadding={resolveSheetBottomPadding(insets.bottom, theme)}
-            footer={footer}
-            maxContentHeight={maxContentHeight}
-            scrollable={scrollable}
-            scrollTestID={scrollTestID}
             testID={testID}
-            title={title}
-          >
-            {children}
-          </BottomSheetContent>
+          />
         </View>
       </KeyboardAvoidingView>
     </Modal>
