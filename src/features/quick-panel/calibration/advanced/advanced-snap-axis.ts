@@ -32,7 +32,7 @@ export interface SnapAxisOptions {
   sensitivity: SnapSensitivity;
 }
 
-export const gridGapRatio = 0.12;
+export const gridGapRatio = 0.095;
 
 const defaultSnapAxisOptions: SnapAxisOptions = {
   scale: 1,

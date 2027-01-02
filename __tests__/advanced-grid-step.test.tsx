@@ -4,6 +4,7 @@ import {
   snapMovedPanelRect,
   snapResizedPanelRect,
 } from "@/features/quick-panel/calibration/advanced/advanced-grid";
+import { gridGapRatio } from "@/features/quick-panel/calibration/advanced/advanced-snap-axis";
 import { AdvancedGridSheet } from "@/features/quick-panel/calibration/advanced/AdvancedGridSheet";
 import { AdvancedPanelCanvas } from "@/features/quick-panel/calibration/advanced/components/AdvancedPanelCanvas";
 import { CalibrationFlow } from "@/features/quick-panel/calibration/advanced/CalibrationFlow";
@@ -82,8 +83,8 @@ describe("Q6/Q7 snapping grid geometry, overlay and persistence", () => {
     expect(dots4x8.every((p) => p.x > 0 && p.x < 400 && p.y > 0 && p.y < 800)).toBe(true);
     // Equal-cell + equal-gutter spacing places outer interior dots symmetrically closer to outer edges,
     // while keeping the exact center dot centered on even grids.
-    expect(dots4x8[0].x).toBeCloseTo((400 / 3.88) * 0.94, 6);
-    expect(dots4x8[0].y).toBeCloseTo((800 / 7.88) * 0.94, 6);
+    expect(dots4x8[0].x).toBeCloseTo((400 / (4 - gridGapRatio)) * (1 - gridGapRatio / 2), 6);
+    expect(dots4x8[0].y).toBeCloseTo((800 / (8 - gridGapRatio)) * (1 - gridGapRatio / 2), 6);
     expect(dots4x8[10].x).toBeCloseTo(200, 6);
     expect(dots4x8[10].y).toBeCloseTo(400, 6);
     expect(dots4x8[20].x).toBeCloseTo(400 - dots4x8[0].x, 6);

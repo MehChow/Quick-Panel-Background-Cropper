@@ -179,7 +179,7 @@ confirmed crop (`RadiusSmall` clip with outside `2 px` green stroke).
 `getSnapGridPoints` renders interior intersections only (`21` dots at `4 × 8`,
 `0` at `1 × 1`, `7` at `1 × 8` and `8 × 1`, `49` at `8 × 8`) while
 `createSnapAxis` models `N` equal-sized cells separated by `N − 1` proportional
-interior gutters (`gridGapRatio = 0.12` of cell pitch, with no outer gutters)
+interior gutters (`gridGapRatio = 0.095` of cell pitch, with no outer gutters)
 so outer snap edges remain coincident with the confirmed crop and every interior
 dot sits centered between adjacent panels.
 Header **Help** opens Q7 inside `AppBottomSheet` with two cropped tutorial cards
@@ -212,8 +212,12 @@ with explicit width sizing inside `AppBottomSheet`.
 `AdvancedPanelBox` keeps the gesture token while a panel stays mounted.
 Only its active child owns a worklet draft, move detector and resize handles.
 Completed panels and review read committed rectangles directly, using the same
-scale and offsets as the active draft. An invalid review panel retains its Fix
-press target.
+scale and offsets as the active draft. Whenever a panel box edge aligns with
+both sides of an outer crop corner (within `1.5 dp` in display coordinates),
+that matching box corner visually rounds to `RadiusSmall` (`10 dp`, clamped to
+half the displayed box size) to nest concentrically inside the green outer
+frame without altering stored `PanelRect` geometry or out-of-bounds sharp
+corners. An invalid review panel retains its Fix press target.
 
 Persist panel rectangles in full screenshot coordinates, even when Advanced
 editing displays a viewport cropped to the outer rectangle. Convert between

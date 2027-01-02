@@ -14,10 +14,37 @@ import { AdvancedPanelResizeHandle } from "./AdvancedPanelResizeHandle";
 
 const handles = ["topLeft", "top", "topRight", "right", "bottom", "bottomLeft", "bottomRight", "left"] as const;
 const fillCenter = { alignItems: "center", bottom: 0, justifyContent: "center", left: 0, position: "absolute", right: 0, top: 0 } as const;
+const outerCornerToleranceDp = 1.5;
 
-function boxGeometry(rect: PanelRect, scale: number) {
+function boxGeometry(
+  rect: PanelRect,
+  outerRect: PanelRect,
+  scale: number,
+  outerCornerRadius: number,
+) {
   "worklet";
-  return { height: rect.height * scale, left: rect.x * scale, top: rect.y * scale, width: rect.width * scale };
+  const width = rect.width * scale;
+  const height = rect.height * scale;
+  const cornerRadius = Math.max(0, Math.min(outerCornerRadius, width / 2, height / 2));
+  const atLeft = Math.abs((rect.x - outerRect.x) * scale) <= outerCornerToleranceDp;
+  const atTop = Math.abs((rect.y - outerRect.y) * scale) <= outerCornerToleranceDp;
+  const atRight =
+    Math.abs((rect.x + rect.width - (outerRect.x + outerRect.width)) * scale) <=
+    outerCornerToleranceDp;
+  const atBottom =
+    Math.abs((rect.y + rect.height - (outerRect.y + outerRect.height)) * scale) <=
+    outerCornerToleranceDp;
+
+  return {
+    borderBottomLeftRadius: atLeft && atBottom ? cornerRadius : 0,
+    borderBottomRightRadius: atRight && atBottom ? cornerRadius : 0,
+    borderTopLeftRadius: atLeft && atTop ? cornerRadius : 0,
+    borderTopRightRadius: atRight && atTop ? cornerRadius : 0,
+    height,
+    left: rect.x * scale,
+    top: rect.y * scale,
+    width,
+  };
 }
 
 interface Props {
@@ -86,14 +113,23 @@ export function AdvancedPanelBox(props: Props) {
 
   if (props.isActive) {
     return (
-      <ActivePanelBox panel={props} color={color} gestureToken={gestureToken} style={style}>
+      <ActivePanelBox
+        panel={props}
+        color={color}
+        gestureToken={gestureToken}
+        outerCornerRadius={radii.small}
+        style={style}
+      >
         {caption}
       </ActivePanelBox>
     );
   }
 
   return (
-    <View style={[style, boxGeometry(props.rect, props.scale)]} testID={`panel-box-${props.label}`}>
+    <View
+      style={[style, boxGeometry(props.rect, props.outerRect, props.scale, radii.small)]}
+      testID={`panel-box-${props.label}`}
+    >
       {isReviewInvalid && props.onPressInvalid ? (
         <Pressable
           accessibilityLabel={t("advancedCalibration.fixPanel", { panel: props.labelText })}
@@ -114,13 +150,23 @@ interface ActiveProps {
   children: ReactNode;
   color: string;
   gestureToken: SharedValue<number>;
+  outerCornerRadius: number;
   style: ViewStyle;
 }
 
-function ActivePanelBox({ panel, children, color, gestureToken, style }: ActiveProps) {
+function ActivePanelBox({
+  panel,
+  children,
+  color,
+  gestureToken,
+  outerCornerRadius,
+  style,
+}: ActiveProps) {
   const draftRect = useSharedValue(panel.rect);
   const gesture = useAdvancedPanelMoveGesture({ ...panel, draftRect, gestureToken });
-  const animatedStyle = useAnimatedStyle(() => boxGeometry(draftRect.get(), panel.scale));
+  const animatedStyle = useAnimatedStyle(() =>
+    boxGeometry(draftRect.get(), panel.outerRect, panel.scale, outerCornerRadius),
+  );
 
   useEffect(() => {
     draftRect.set(panel.rect);
